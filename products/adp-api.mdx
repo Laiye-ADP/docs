@@ -52,7 +52,7 @@ curl --silent --show-error --include --max-time 30 \
   'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
 ```
 
-成功返回 HTTP 200 和 `code=success`。未发送 Key 时可返回 HTTP 401、`detail="Access key is required"`；无法识别的 Key 可返回 HTTP 404、`detail="Accessor not found"`，不能把所有鉴权失败都当作 401。当前没有统一的鉴权机器错误码，不应将 `detail` 文本当作稳定枚举。
+成功返回 HTTP 200 和 `code=success`。未发送 Key 时可返回 HTTP 401、`detail="Access key is required"`；无法识别的 Key 可返回 HTTP 404、`detail="Accessor not found"`，不能把所有鉴权失败都当作 401。当前没有统一的鉴权机器错误码，不应将 `detail` 文本当作稳定枚举；处理方式见[错误与重试](/api-reference/error-codes)。
 
 ## 第三步：配置接口基础访问地址（BaseURL）
 
@@ -79,7 +79,7 @@ https://adp.laiye.com/open/agentic_doc_processor/laiye/v1
 
 HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功。调用方应先检查 HTTP 状态，再解析 JSON 并检查顶层 `code`；当 `code` 不是接口成功值时，应使用 `message` 和 `tips` 处理错误。文档抽取和文档解析还应检查 `data.status`，确认任务确实执行成功后再消费结果。
 
-各接口页面中的 Python 示例展示了这一判断方式。422 参数校验错误使用 `detail[]` 结构，与 HTTP 200 下的业务错误不是同一种响应。`GET /user/payment` 直接返回账号信息，不包含顶层 `code`。
+各接口页面中的 Python 示例展示了这一判断方式。422 参数校验错误使用 `detail[]` 结构，与 HTTP 200 下的业务错误不是同一种响应。`GET /user/payment` 直接返回账号信息，不包含顶层 `code`。完整处理规则见[错误与重试](/api-reference/error-codes)；批量集成前请阅读[速率、并发与超时](/api-reference/rate-limits)。
 
 ### 按调用接口选择结果类型
 

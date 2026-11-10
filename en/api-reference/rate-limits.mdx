@@ -1,0 +1,73 @@
+---
+title: "Rate limits, concurrency, and timeouts"
+description: "Separate request rate, in-flight processing, and synchronous connection waits when submitting and polling tasks."
+---
+
+Request rate, processing concurrency, and HTTP connection timeouts are different limits. Asynchronous APIs reduce long connection waits, but do not remove processing concurrency or account quota limits.
+
+## Three mechanisms
+
+| Mechanism | What it limits | Current behavior to consider | Client action |
+| --- | --- | --- | --- |
+| Request rate | Requests within a time window, including queries and polling. | Enabled rate limits can return HTTP 429. | Reduce submission/polling frequency and back off. |
+| Processing concurrency | Work processed simultaneously for an account; measurement can differ by capability. | Do not assume excess work is always queued. Some current extraction/parsing checks fail immediately, potentially as business or task failures with HTTP 200. | Bound in-flight tasks and inspect business codes and task status. |
+| Synchronous connection wait | The time a client, proxy, or service will keep a connection open. | A timeout at any layer can close the connection while processing continues. There is no universal connection-count or wait-time guarantee across endpoints. | Prefer asynchronous processing for long tasks; check existing tasks after a timeout. |
+
+Do not automatically interpret account `concurrency` as requests per second or simultaneously processed pages. Batch capacity also depends on page count, document type, capability, and processing time.
+
+## Query account concurrency and quota
+
+Use this read-only endpoint during setup or capacity planning:
+
+```http
+GET /open/agentic_doc_processor/laiye/v1/user/payment
+X-API-KEY: <your API Key>
+```
+
+Success returns `concurrency`, `payment_type`, `remaining_credits`, and related fields directly, without a top-level `code` / `data` wrapper. `concurrency` is the account configuration returned by this endpoint, not a QPS value shared by all APIs. See [query user credits](/en/api-reference/adp-api/account/get-user-payment) for fields.
+
+There is no published QPS/concurrency plan table that applies uniformly to both regions, every account, and all endpoints. Follow account information, endpoint limits, and your service agreement. Contact support if you need a committed capacity. Ordinary document calls do not require a quota precheck on every request.
+
+## HTTP 429
+
+One existing request-rate-limit response is:
+
+```http
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/json
+
+{"detail":"too many request"}
+```
+
+Some responses also provide the following headers. They are not a universal contract guaranteed for every limit or environment:
+
+| Header | Meaning |
+| --- | --- |
+| `X-RateLimit-Limit` | Allowed request count in the current window. |
+| `X-RateLimit-Window` | Window duration in seconds. |
+| `X-RateLimit-Remaining` | Remaining requests in the current window. |
+| `X-RateLimit-Reset` | Seconds remaining until the window resets, not a Unix timestamp. |
+
+For safe GET queries, a suggested client policy is at most three retries using 1, 2, and 4 seconds plus random jitter. Honor `Retry-After` when present. This is a client recommendation, not server-side automatic retry behavior. Avoid fixed high-frequency loops.
+
+## Choose synchronous or asynchronous processing
+
+- Use synchronous APIs for short documents and interactive requests with predictable processing times.
+- Prefer create task → save ID → query results or receive a Webhook for multi-page documents, batches, human collaboration, or unpredictable processing times.
+- There is no universal rule requiring asynchronous processing above 50 pages. Follow endpoint-specific size/page limits and measured processing times.
+- The current synchronous document-conversion endpoint can reach a service timeout at approximately 120 seconds. This is not a shared timeout for extraction, parsing, or workflows, and is not an SLA. Prefer asynchronous APIs for production conversion integrations.
+
+Persist `task_id` or `run_id` immediately after creation succeeds. Poll from a 2-second interval, gradually increasing to 10 seconds, with an overall deadline. Keep the ID for later queries rather than creating another task when that deadline expires.
+
+<Warning>
+  A client timeout or lost connection does not prove task failure or that the request was not accepted. Repeating extraction, task creation, or reruns can cause additional processing and charges. Query an existing task ID first. If no ID was returned, check platform run records before resubmitting.
+</Warning>
+
+## Batch integration recommendations
+
+1. Bound in-flight work using the account configuration. Start with lower concurrency and adjust after observing latency and failure rates.
+2. Keep your own business correlation ID, submission time, and returned task ID for every submission.
+3. Control submission and query rates separately to avoid dense polling by many tasks at once.
+4. Distinguish temporary query failure, terminal task failure, and uncertain submission acceptance rather than resubmitting every non-success result.
+
+See [errors and retries](/en/api-reference/error-codes) for response layers and task status values.

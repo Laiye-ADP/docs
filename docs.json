@@ -54,6 +54,9 @@
                 "root": "products/adp-api",
                 "icon": "astroid",
                 "pages": [
+                  "api-reference/agent-guide",
+                  "api-reference/error-codes",
+                  "api-reference/rate-limits",
                   "api-reference/troubleshooting",
                   {
                     "group": "海外发票和收据",
@@ -258,6 +261,9 @@
                 "root": "en/products/adp-api",
                 "icon": "astroid",
                 "pages": [
+                  "en/api-reference/agent-guide",
+                  "en/api-reference/error-codes",
+                  "en/api-reference/rate-limits",
                   "en/api-reference/troubleshooting",
                   {
                     "group": "Global Invoices and receipts",

@@ -64,4 +64,4 @@ curl.exe --silent --show-error --include --max-time 30 `
 | HTTP 200，错误 `code` | 按 `message` / `tips` 排查。HTTP 200 本身不表示成功。 |
 | HTTP 200，`code=success` | 当前区域的只读接口鉴权通过；再按目标接口文档接入业务。 |
 
-需要支持协助时，提供发生时间、区域、方法、去掉敏感信息的路径、HTTP 状态、响应内容及任务 ID；不要发送 API Key。
+错误详情见[错误与重试](/api-reference/error-codes)，批量调用策略见[速率、并发与超时](/api-reference/rate-limits)。需要支持协助时，提供发生时间、区域、方法、去掉敏感信息的路径、HTTP 状态、响应内容及任务 ID；不要发送 API Key。

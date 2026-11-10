@@ -1,0 +1,132 @@
+---
+title: "错误与重试"
+description: "区分 HTTP 错误、业务错误和任务失败，并按实际返回结果处理重试。"
+---
+
+ADP REST API 的错误需要分三层判断：HTTP 状态、顶层业务 `code`、任务状态。HTTP 200 或 `code=success` 都不能单独证明文档处理成功。
+
+## 错误响应格式
+
+当前接口没有统一的 `error.name`、`retryable`、`fix` 字段。不要依赖这些字段，也不要把 `message` 当作稳定枚举；它可能随错误原因和响应语言变化。保留 HTTP 状态、返回体、任务 ID 和发生时间以便排查，日志中移除 API Key 和文档敏感内容。
+
+| 层级 | 已有返回格式 | 判断方式 |
+| --- | --- | --- |
+| HTTP 鉴权、路由等错误 | `{"detail":"Access key is required"}` | 先检查 HTTP 状态；`detail` 也可能是对象。 |
+| HTTP 422 参数校验 | `{"detail":[{"loc":["body","app_id"],"msg":"Field required","type":"missing"}]}` | 使用 `loc` 定位字段，修正参数后再提交。 |
+| HTTP 200 下的业务错误 | `{"code":"http_server_error","message":"…","tips":null}` | 检查顶层 `code`，读取 `message` 和可为空的 `tips`。 |
+| 文档处理失败 | 成功响应外层内的 `data.status=5` | 检查任务状态和 `data.message`，不能只检查顶层 `code`。 |
+| 非 JSON 响应 | HTML 或文本 | 按 HTTP 状态和 Content-Type 处理，不直接调用 JSON 解析。 |
+
+通常带业务封装的接口以 `code="success"` 表示接口调用正常；部分接口契约兼容数字 `200`。请按对应页面定义判断。`GET /user/payment` 是例外：成功时直接返回 `user_id`、`payment_type`、`concurrency` 和积分字段，没有 `code` 或 `data` 封装。
+
+## HTTP 状态参考
+
+| HTTP 状态 | 含义与排查 | 是否重试 |
+| --- | --- | --- |
+| 400 | 参数或业务条件不满足；检查响应中的字段说明。部分业务错误仍使用 HTTP 200。 | 修正后再提交。 |
+| 401 | 缺失或无法使用的认证信息。未提供 `X-API-KEY` 时可能返回 `Access key is required`。 | 检查请求头、Key 和区域；不要原样重试。 |
+| 403 | 请求被拒绝。检查账号权限、目标资源及网络访问策略；仅凭状态码或 HTML 不能断言是缺少请求头。 | 先定位拒绝原因。 |
+| 404 | 路由、租户、凭证或业务资源不存在。`Accessor not found` 可见于所选环境无法识别该 Key 的情况；任务不存在也可能返回 404。 | 对照响应内容检查完整 URL、租户、Key 区域和资源 ID。 |
+| 422 | 请求格式或字段校验失败，通常返回 `detail[]`。 | 修正字段后再提交。 |
+| 429 | 请求速率限制；检查响应携带的限流信息。 | 降低频率，对安全查询采用退避。 |
+| 500、502、503、504 | 服务或访问链路暂时异常；响应不一定是 JSON。 | 只对可安全重复的请求有限重试；提交结果不明时先查任务。 |
+
+## 现有业务码
+
+下表为当前错误处理已使用的码，不是所有端点共享的穷尽枚举。它们可能随 HTTP 200 返回；同一个码可能包含多个原因，不能仅按码决定重试。
+
+| `code` | 含义 | 处理方式 |
+| --- | --- | --- |
+| `server_error` | 通用执行错误，包括部分并发不足的错误。 | 查看消息及任务状态；不要自动重复收费提交。 |
+| `http_server_error` | 接口处理失败；可包含资源、参数、积分或服务异常。 | 根据消息修正输入、检查资源或处理积分；不能等同于 HTTP 500。 |
+| `app` | 应用选择或应用类型校验失败。 | 检查应用 ID、所属账号/区域，以及是否使用对应能力接口。 |
+| `app_config` | 应用配置不满足要求。 | 检查应用配置与发布版本。 |
+| `app_data` | 应用数据访问或处理失败。 | 检查目标数据是否存在及是否属于当前账号。 |
+| `file` | 文件输入校验失败。 | 按接口要求提供可访问的 URL、文件 ID 或 Base64，检查名称和类型。 |
+| `doc_extract`、`doc_recognize` | 抽取或解析业务错误。 | 检查消息、文件和任务状态。 |
+| `credit` | 积分相关业务错误。 | 检查消息；明确积分不足时前往所选区域的 ADP 平台补充积分。 |
+| `auth`、`concurrency` | 授权或并发相关业务错误。 | 按消息检查权限或降低在途工作量；这些条件也可能使用其他通用码。 |
+
+积分不足也可能返回 `http_server_error`，或出现在任务的 `message` 中；当前没有可跨接口依赖的独立积分不足码。明确收到积分不足后，停止重复提交，前往[中国区](https://adp.laiye.com/)或[全球区](https://adp-global.laiye.com/)平台处理。普通业务请求不需要每次预查积分。
+
+## 任务状态不是错误码
+
+文档抽取和解析的 `data.status` 使用以下数值。工作流、分类和路由抽取使用各自页面定义的状态，不能套用此表。
+
+| 状态 | 含义 | 下一步 |
+| --- | --- | --- |
+| 0 | 未知 | 有限查询并设置总期限，不作为成功。 |
+| 1 | 就绪/待处理 | 继续查询已有任务。 |
+| 2 | 处理中 | 继续查询已有任务。 |
+| 4 | 成功 | 消费接口约定的结果字段。 |
+| 5 | 失败 | 检查 `data.message`；修复原因后决定是否重新提交。 |
+| 6 | 取消或拒绝 | 停止轮询，检查任务消息。 |
+
+发票验真还需检查 `data.result.fpVerification`；`code=success` 仅表示完成接口处理。文档转换的返回结构另有约定，空结果不能可靠地区分处理中与无结果。
+
+## 重试与轮询建议
+
+以下是客户端建议，不是服务端保证的自动重试行为。
+
+- 对只读 GET 查询的临时网络错误、429、502、503、504，最多重试 3 次；可用 1、2、4 秒退避并加入随机抖动。如果响应提供 `Retry-After`，优先遵守；不要假定该头始终存在。
+- 对已有任务进行轮询时，从 2 秒间隔开始，逐步增加到 10 秒，并设置总等待期限；达到期限后保留任务 ID，稍后继续查询。可用时使用 Webhook 减少轮询。
+- 同步提交、异步创建、重新运行和其他有副作用的 POST 发生超时，不能据此断言服务端未受理。有 `task_id` / `run_id` 时先查询；没有 ID 时先核查平台记录，避免盲目重复提交。
+- 认证、字段校验、资源错误和明确积分不足应修正原因后再调用。
+
+并发和速率的区别见[速率、并发与超时](/api-reference/rate-limits)。
+
+## 错误处理示例
+
+下面的只读请求可以检查连接和认证，不会提交文档处理任务。根据 Key 所属区域设置 `ADP_BASE_URL`；示例中 `ADP_API_KEY` 为你自行配置的环境变量。
+
+<CodeGroup>
+```bash cURL
+# 保留 HTTP 状态、Content-Type 和响应体，不自动重试业务提交。
+curl --silent --show-error --include --max-time 30 \
+  --header "X-API-KEY: $ADP_API_KEY" \
+  "$ADP_BASE_URL/open/agentic_doc_processor/laiye/v1/user/payment"
+```
+
+```python Python
+import json
+import os
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+request = Request(
+    os.environ["ADP_BASE_URL"].rstrip("/")
+    + "/open/agentic_doc_processor/laiye/v1/user/payment",
+    headers={"X-API-KEY": os.environ["ADP_API_KEY"]},
+)
+try:
+    with urlopen(request, timeout=30) as response:
+        result = json.load(response)
+except HTTPError as error:
+    # 日志不要记录请求头或完整文档内容。
+    raise RuntimeError(f"HTTP {error.code}; check response details") from error
+if "code" in result and result["code"] not in ("success", 200, "200"):
+    raise RuntimeError(result.get("message") or result.get("tips") or "API error")
+if not result.get("user_id"):
+    raise RuntimeError("Unexpected account response")
+print("Authentication succeeded")
+```
+
+```javascript JavaScript
+const base = process.env.ADP_BASE_URL.replace(/\/$/, "");
+const response = await fetch(
+  `${base}/open/agentic_doc_processor/laiye/v1/user/payment`,
+  { headers: { "X-API-KEY": process.env.ADP_API_KEY },
+    signal: AbortSignal.timeout(30000) }
+);
+const text = await response.text();
+if (!response.ok) throw new Error(`HTTP ${response.status}; check response details`);
+let result;
+try { result = JSON.parse(text); }
+catch { throw new Error("Expected a JSON response"); }
+if ("code" in result && !["success", 200, "200"].includes(result.code)) {
+  throw new Error(result.message || result.tips || "API error");
+}
+if (!result.user_id) throw new Error("Unexpected account response");
+console.log("Authentication succeeded");
+```
+</CodeGroup>

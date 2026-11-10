@@ -1,0 +1,132 @@
+---
+title: "Errors and retries"
+description: "Distinguish HTTP errors, business errors, and task failures before deciding whether to retry."
+---
+
+Check ADP REST API results at three levels: HTTP status, top-level business `code`, and task status. HTTP 200 or `code=success` alone does not prove that document processing succeeded.
+
+## Error response formats
+
+The current API has no shared `error.name`, `retryable`, or `fix` fields. Do not depend on them or treat `message` as a stable enum: messages can vary by cause and response language. Keep the HTTP status, response, task ID, and time for troubleshooting. Remove API Keys and sensitive document content from logs.
+
+| Level | Existing format | How to handle it |
+| --- | --- | --- |
+| HTTP authentication or routing error | `{"detail":"Access key is required"}` | Check HTTP status first. `detail` can also be an object. |
+| HTTP 422 validation error | `{"detail":[{"loc":["body","app_id"],"msg":"Field required","type":"missing"}]}` | Use `loc` to identify the field and correct the request. |
+| Business error with HTTP 200 | `{"code":"http_server_error","message":"…","tips":null}` | Inspect `code`, `message`, and nullable `tips`. |
+| Document processing failure | `data.status=5` inside an otherwise successful response | Inspect task status and `data.message`, not just the top-level `code`. |
+| Non-JSON response | HTML or plain text | Handle HTTP status and Content-Type before attempting JSON parsing. |
+
+Wrapped endpoints normally use `code="success"`; some endpoint contracts also accept numeric `200`. Follow the relevant endpoint page. `GET /user/payment` is an exception: success returns `user_id`, `payment_type`, `concurrency`, and credit fields directly, without `code` or `data` wrappers.
+
+## HTTP status reference
+
+| HTTP status | Meaning and checks | Retry decision |
+| --- | --- | --- |
+| 400 | Invalid parameters or unmet business conditions. Some business errors instead use HTTP 200. | Correct the cause before resubmitting. |
+| 401 | Missing or unusable authentication. A missing `X-API-KEY` can produce `Access key is required`. | Check the header, Key, and region; do not retry unchanged. |
+| 403 | Request denied. Check account permissions, target resource, and network access policies. Neither this status nor an HTML body proves that a header is missing. | Identify the denial first. |
+| 404 | Route, tenant, credential, or resource not found. `Accessor not found` can mean that the selected environment cannot recognize the Key. Missing tasks can also return 404. | Check the complete URL, tenant, Key region, and resource ID against the response. |
+| 422 | Invalid request structure or fields, usually described by `detail[]`. | Correct the fields before resubmitting. |
+| 429 | Request rate limit. Inspect any rate-limit information returned. | Reduce frequency and back off for safe queries. |
+| 500, 502, 503, 504 | Temporary service or request-path failure; the response might not be JSON. | Retry only safe requests a limited number of times. Query existing tasks when submission is uncertain. |
+
+## Existing business codes
+
+The following codes are used by current error handling. They are not an exhaustive enum shared by all endpoints. They can be returned with HTTP 200, and one code can represent multiple causes; a code alone is insufficient for retry decisions.
+
+| `code` | Meaning | Action |
+| --- | --- | --- |
+| `server_error` | General execution error, including some concurrency-limit failures. | Inspect the message and task status; do not automatically repeat chargeable submissions. |
+| `http_server_error` | API processing failure, including resource, parameter, credit, or service failures. | Use the message to correct inputs, check resources, or resolve credits. This code does not imply HTTP 500. |
+| `app` | Application selection or capability validation failure. | Check the application ID, account/region, and selected endpoint. |
+| `app_config` | Invalid or incomplete application configuration. | Check configuration and the published version. |
+| `app_data` | Application data lookup or processing failure. | Check that the data exists and belongs to the account. |
+| `file` | Invalid file input. | Provide a reachable URL, file ID, or Base64 as supported by the endpoint; check the name and type. |
+| `doc_extract`, `doc_recognize` | Extraction or parsing business error. | Inspect the message, file, and task status. |
+| `credit` | Credit-related business error. | Inspect the message. For confirmed insufficient credits, add credits in the selected ADP environment. |
+| `auth`, `concurrency` | Authorization or concurrency business error. | Check access or reduce in-flight work. These conditions can also use generic codes. |
+
+Insufficient credits can also use `http_server_error` or appear in a task's `message`. There is no dedicated insufficient-credit code that clients can depend on across endpoints. When the response clearly reports insufficient credits, stop repeated submissions and resolve the balance on the [China](https://adp.laiye.com/) or [Global](https://adp-global.laiye.com/) platform. Ordinary business calls do not require a credit precheck every time.
+
+## Task status is separate from error codes
+
+Document extraction and parsing use the following numeric `data.status` values. Workflows, classification, and routed extraction have their own documented status values.
+
+| Status | Meaning | Next action |
+| --- | --- | --- |
+| 0 | Unknown | Query a limited number of times with an overall deadline; do not treat as success. |
+| 1 | Ready/pending | Continue querying the existing task. |
+| 2 | Running | Continue querying the existing task. |
+| 4 | Successful | Consume the result fields documented by the endpoint. |
+| 5 | Failed | Inspect `data.message`; correct the cause before deciding to submit again. |
+| 6 | Cancelled or rejected | Stop polling and inspect the task message. |
+
+Invoice verification also requires inspecting `data.result.fpVerification`; `code=success` only indicates API handling completed. Document conversion uses a different response contract: an empty result cannot reliably distinguish pending processing from no result.
+
+## Retry and polling recommendations
+
+These are client recommendations, not guarantees of server-side automatic retries.
+
+- For temporary network errors, 429, 502, 503, or 504 on read-only GET requests, retry at most three times. Suggested delays are 1, 2, and 4 seconds with random jitter. Honor `Retry-After` when present; do not assume that header is always provided.
+- Poll existing tasks starting at 2 seconds, gradually increasing to 10 seconds, with an overall deadline. Keep the task ID for later queries after the deadline. Use Webhooks when available to reduce polling.
+- A timeout on a synchronous submission, asynchronous creation, rerun, or another side-effecting POST does not prove that the server rejected it. Query by `task_id` / `run_id` when available. Without an ID, check platform records before resubmitting.
+- Correct authentication, validation, resource errors, and confirmed insufficient credits before calling again.
+
+See [rate limits, concurrency, and timeouts](/en/api-reference/rate-limits) for the differences between concurrency and request rate.
+
+## Error handling examples
+
+This read-only request checks connectivity and authentication without submitting document processing. Set `ADP_BASE_URL` to the environment that issued your Key, and configure `ADP_API_KEY` as an environment variable.
+
+<CodeGroup>
+```bash cURL
+# Preserve status, Content-Type, and body. Do not automatically retry submissions.
+curl --silent --show-error --include --max-time 30 \
+  --header "X-API-KEY: $ADP_API_KEY" \
+  "$ADP_BASE_URL/open/agentic_doc_processor/laiye/v1/user/payment"
+```
+
+```python Python
+import json
+import os
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+request = Request(
+    os.environ["ADP_BASE_URL"].rstrip("/")
+    + "/open/agentic_doc_processor/laiye/v1/user/payment",
+    headers={"X-API-KEY": os.environ["ADP_API_KEY"]},
+)
+try:
+    with urlopen(request, timeout=30) as response:
+        result = json.load(response)
+except HTTPError as error:
+    # Do not log request headers or document content.
+    raise RuntimeError(f"HTTP {error.code}; check response details") from error
+if "code" in result and result["code"] not in ("success", 200, "200"):
+    raise RuntimeError(result.get("message") or result.get("tips") or "API error")
+if not result.get("user_id"):
+    raise RuntimeError("Unexpected account response")
+print("Authentication succeeded")
+```
+
+```javascript JavaScript
+const base = process.env.ADP_BASE_URL.replace(/\/$/, "");
+const response = await fetch(
+  `${base}/open/agentic_doc_processor/laiye/v1/user/payment`,
+  { headers: { "X-API-KEY": process.env.ADP_API_KEY },
+    signal: AbortSignal.timeout(30000) }
+);
+const text = await response.text();
+if (!response.ok) throw new Error(`HTTP ${response.status}; check response details`);
+let result;
+try { result = JSON.parse(text); }
+catch { throw new Error("Expected a JSON response"); }
+if ("code" in result && !["success", 200, "200"].includes(result.code)) {
+  throw new Error(result.message || result.tips || "API error");
+}
+if (!result.user_id) throw new Error("Unexpected account response");
+console.log("Authentication succeeded");
+```
+</CodeGroup>

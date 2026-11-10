@@ -52,7 +52,7 @@ curl --silent --show-error --include --max-time 30 \
   'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
 ```
 
-A successful response is HTTP 200 with `code=success`. A missing Key can return HTTP 401 with `detail="Access key is required"`; an unrecognized Key can return HTTP 404 with `detail="Accessor not found"`. Do not treat every authentication failure as HTTP 401. There is no unified machine-readable authentication error code; do not treat `detail` text as a stable enum.
+A successful response is HTTP 200 with `code=success`. A missing Key can return HTTP 401 with `detail="Access key is required"`; an unrecognized Key can return HTTP 404 with `detail="Accessor not found"`. Do not treat every authentication failure as HTTP 401. There is no unified machine-readable authentication error code; do not treat `detail` text as a stable enum. See [errors and retries](/en/api-reference/error-codes).
 
 ## Base URL
 
@@ -79,7 +79,7 @@ After configuration, follow the [connectivity and authentication checks](/en/api
 
 An HTTP 2xx status only confirms that the server received the request; it does not always mean that the business operation succeeded. Check the HTTP status first, then parse the JSON response and inspect the top-level `code`. If `code` is not the success value documented by the endpoint, handle the error using `message` and `tips`. For document extraction and parsing, also inspect `data.status` before consuming the result.
 
-The Python samples on the relevant endpoint pages demonstrate this pattern. HTTP 422 validation errors use a `detail[]` structure, which differs from a business error returned with HTTP 200. `GET /user/payment` returns account fields directly without a top-level `code`.
+The Python samples on the relevant endpoint pages demonstrate this pattern. HTTP 422 validation errors use a `detail[]` structure, which differs from a business error returned with HTTP 200. `GET /user/payment` returns account fields directly without a top-level `code`. See [errors and retries](/en/api-reference/error-codes) for handling rules and [rate limits, concurrency, and timeouts](/en/api-reference/rate-limits) before building a batch integration.
 
 ### Select the result type by the called endpoint
 
