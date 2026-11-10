@@ -7,10 +7,6 @@ Check ADP REST API results at three levels: HTTP status, top-level business `cod
 
 ## Error response formats
 
-<Note>
-  API Key authentication adds `error.name=API_KEY_REQUIRED/API_KEY_REJECTED`, pending deployment; older deployments may return only `detail`. This object applies only to explicit Key authentication rejections, not all errors. See [authentication error identifiers](/en/api-reference/troubleshooting#api-key-error-identifiers) for compatibility rules.
-</Note>
-
 The current API has no shared `error.name`, `retryable`, or `fix` fields. Do not depend on them or treat `message` as a stable enum: messages can vary by cause and response language. Keep the HTTP status, response, task ID, and time for troubleshooting. Remove API Keys and sensitive document content from logs.
 
 | Level | Existing format | How to handle it |

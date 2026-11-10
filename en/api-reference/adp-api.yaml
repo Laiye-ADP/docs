@@ -49,8 +49,6 @@ paths:
             example:
               template_key: financial_report_extraction
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
         '200':
           description: Created and published an application, or reused a runnable application.
           content:
@@ -69,11 +67,7 @@ paths:
                   application_status: published
                   can_run: true
         '404':
-          description: The template is disabled or not visible, no workspace is available for the tenant, or the application has no usable published version. A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: The template is disabled or not visible, no workspace is available for the tenant, or the application has no usable published version.
         '422':
           $ref: '#/components/responses/ValidationError'
         '500':
@@ -99,10 +93,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentExtractResponse'
         '422':
@@ -127,10 +117,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/TaskCreateResponse'
         '422':
@@ -147,10 +133,6 @@ paths:
         - $ref: '#/components/parameters/TenantName'
         - $ref: '#/components/parameters/TaskId'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentExtractResponse'
         '422':
@@ -169,10 +151,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentFileRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentRecognizeResponse'
         '422':
@@ -191,10 +169,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentFileRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/TaskCreateResponse'
         '422':
@@ -212,10 +186,6 @@ paths:
         - $ref: '#/components/parameters/TaskId'
         - $ref: '#/components/parameters/AcceptLanguage'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentRecognizeResponse'
         '422':
@@ -236,10 +206,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentConvertRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentConvertResponse'
         '422':
@@ -260,10 +226,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentConvertAsyncRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentConvertTaskResponse'
         '422':
@@ -289,10 +251,6 @@ paths:
             type: string
             minLength: 1
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentConvertResponse'
         '422':
@@ -311,10 +269,6 @@ paths:
       parameters:
         - $ref: '#/components/parameters/TenantName'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WebhookEventListResponse'
         '422':
@@ -337,10 +291,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/WebhookCreateRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WebhookMutationResponse'
         '422':
@@ -362,10 +312,6 @@ paths:
           schema:
             type: string
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WebhookListResponse'
         '422':
@@ -386,10 +332,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/WebhookUpdateRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WebhookMutationResponse'
         '422':
@@ -407,10 +349,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/WebhookDeleteRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/EmptyMutationResponse'
         '422':
@@ -431,10 +369,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/WebhookLogQueryRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WebhookLogResponse'
         '422':
@@ -453,10 +387,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/ExtractionAppCreateRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/ExtractionAppResponse'
         '422':
@@ -474,10 +404,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/AppIdRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/ExtractionAppDeleteResponse'
         '422':
@@ -498,10 +424,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/ExtractionAppUpdateRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/ExtractionAppUpdateResponse'
         '422':
@@ -519,10 +441,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/AppConfigQueryRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           description: Application configuration.
           content:
@@ -680,10 +598,6 @@ paths:
           default: false
         description: Only preset apps associated with currently active system templates; intersects other filters.
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/AppListResponse'
         '422':
@@ -701,10 +615,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/AppVersionDeleteRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/ExtractionAppVersionDeleteResponse'
         '422':
@@ -722,10 +632,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/FieldConfigGenerateRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/FieldConfigGenerateResponse'
         '422':
@@ -760,10 +666,6 @@ paths:
       parameters:
         - $ref: '#/components/parameters/TenantName'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/UserPaymentResponse'
         '422':
@@ -806,10 +708,6 @@ paths:
             minimum: 1
             maximum: 100
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/BusinessWorkflowTemplateListResponse'
         '422':
@@ -847,10 +745,6 @@ paths:
             minimum: 1
             maximum: 100
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WorkflowApplicationListResponse'
         '422':
@@ -875,10 +769,6 @@ paths:
             type: string
             minLength: 1
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WorkflowApplicationResponse'
         '422':
@@ -897,10 +787,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/WorkflowRunRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WorkflowRunResponse'
         '422':
@@ -919,10 +805,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/WorkflowRunRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WorkflowRunResponse'
         '422':
@@ -938,10 +820,6 @@ paths:
       parameters:
         - $ref: '#/components/parameters/RunId'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WorkflowRunResponse'
         '422':
@@ -957,10 +835,6 @@ paths:
       parameters:
         - $ref: '#/components/parameters/RunId'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WorkflowRunResponse'
         '422':
@@ -978,10 +852,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/WorkflowCancelRunRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WorkflowRunResponse'
         '422':
@@ -1002,10 +872,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/WorkflowRunExportRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/WorkflowRunExportResponse'
         '422':
@@ -1025,10 +891,6 @@ paths:
             schema:
               $ref: '#/components/schemas/FileUploadRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/FileUploadResponse'
         '422':
@@ -1044,10 +906,6 @@ paths:
       parameters:
         - $ref: '#/components/parameters/FileId'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/FileInfoResponse'
         '422':
@@ -1097,17 +955,9 @@ paths:
                 tips: null
                 data: {}
         '401':
-          description: Missing API key. The API Key is missing or rejected. New API_KEY_REQUIRED/API_KEY_REJECTED identifiers are pending deployment; older responses may omit error. Rejection because the associated account is unavailable changes from HTTP 200 to 401. Unrecognized Keys can also return HTTP 404.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Missing API key.
         '404':
-          description: Invalid API key or inaccessible request. A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Invalid API key or inaccessible request.
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/collaboration/rules/{app_id}:
@@ -1154,17 +1004,9 @@ paths:
                   created_at: '2026-10-15T10:00:00Z'
                   updated_at: '2026-10-15T10:00:00Z'
         '401':
-          description: Missing API key. The API Key is missing or rejected. New API_KEY_REQUIRED/API_KEY_REJECTED identifiers are pending deployment; older responses may omit error. Rejection because the associated account is unavailable changes from HTTP 200 to 401. Unrecognized Keys can also return HTTP 404.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Missing API key.
         '404':
-          description: Invalid API key or inaccessible request. A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Invalid API key or inaccessible request.
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/collaboration/rules/update:
@@ -1212,17 +1054,9 @@ paths:
                 tips: null
                 data: {}
         '401':
-          description: Missing API key. The API Key is missing or rejected. New API_KEY_REQUIRED/API_KEY_REJECTED identifiers are pending deployment; older responses may omit error. Rejection because the associated account is unavailable changes from HTTP 200 to 401. Unrecognized Keys can also return HTTP 404.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Missing API key.
         '404':
-          description: Invalid API key or inaccessible request. A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Invalid API key or inaccessible request.
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/collaboration/rules/delete:
@@ -1262,17 +1096,9 @@ paths:
                 tips: null
                 data: {}
         '401':
-          description: Missing API key. The API Key is missing or rejected. New API_KEY_REQUIRED/API_KEY_REJECTED identifiers are pending deployment; older responses may omit error. Rejection because the associated account is unavailable changes from HTTP 200 to 401. Unrecognized Keys can also return HTTP 404.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Missing API key.
         '404':
-          description: Invalid API key or inaccessible request. A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Invalid API key or inaccessible request.
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/collaboration/task/{task_id}:
@@ -1319,17 +1145,9 @@ paths:
                   collaboration_result: []
                   output_result: []
         '401':
-          description: Missing API key. The API Key is missing or rejected. New API_KEY_REQUIRED/API_KEY_REJECTED identifiers are pending deployment; older responses may omit error. Rejection because the associated account is unavailable changes from HTTP 200 to 401. Unrecognized Keys can also return HTTP 404.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Missing API key.
         '404':
-          description: Invalid API key or inaccessible request. A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Invalid API key or inaccessible request.
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/collaboration/result/update:
@@ -1390,17 +1208,9 @@ paths:
                 data:
                   file_status: 4
         '401':
-          description: Missing API key. The API Key is missing or rejected. New API_KEY_REQUIRED/API_KEY_REJECTED identifiers are pending deployment; older responses may omit error. Rejection because the associated account is unavailable changes from HTTP 200 to 401. Unrecognized Keys can also return HTTP 404.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Missing API key.
         '404':
-          description: Invalid API key or inaccessible request. A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
+          description: Invalid API key or inaccessible request.
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/query/task/{task_id}:
@@ -1420,10 +1230,6 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           description: Query result; check code and data.status.
           content:
@@ -1535,10 +1341,6 @@ paths:
       - $ref: '#/components/parameters/TenantName'
       - $ref: '#/components/parameters/AcceptLanguage'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           description: Operation result; check code and task status.
           content:
@@ -1597,10 +1399,6 @@ paths:
       - $ref: '#/components/parameters/TenantName'
       - $ref: '#/components/parameters/AcceptLanguage'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           description: Operation result; check code and task status.
           content:
@@ -1738,10 +1536,6 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           description: Operation result; check code and task status.
           content:
@@ -1793,10 +1587,6 @@ paths:
       parameters:
       - $ref: '#/components/parameters/TenantName'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           description: Operation result; check code and task status.
           content:
@@ -1848,10 +1638,6 @@ paths:
       parameters:
       - $ref: '#/components/parameters/TenantName'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           description: Operation result; check code and task status.
           content:
@@ -1919,10 +1705,6 @@ paths:
       parameters:
       - $ref: '#/components/parameters/TenantName'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           description: Publication result; check code, data.config_version, and data.published.
           content:
@@ -2490,18 +2272,6 @@ components:
                 report_mode: task_package
                 format: html
   responses:
-    ApiKeyUnauthorizedError:
-      description: The API Key is missing or rejected. New API_KEY_REQUIRED/API_KEY_REJECTED identifiers are pending deployment; older responses may omit error. Rejection because the associated account is unavailable changes from HTTP 200 to 401. Unrecognized Keys can also return HTTP 404.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/HTTPError'
-    ApiKeyOrResourceNotFoundError:
-      description: A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/HTTPError'
     SimpleResponse:
       description: Common response.
       content:
@@ -3008,37 +2778,6 @@ components:
           schema:
             $ref: '#/components/schemas/WorkflowRunExportResponse'
   schemas:
-    HTTPError:
-      type: object
-      additionalProperties: true
-      description: HTTP error response. The optional error object is limited to API Key authentication failures; older deployments and ordinary 404 responses may omit it.
-      required: [detail]
-      properties:
-        detail:
-          type: string
-        error:
-          $ref: '#/components/schemas/ApiKeyAuthenticationError'
-    ApiKeyAuthenticationError:
-      type: object
-      description: API Key authentication identifiers, pending deployment. These identifiers do not distinguish expiration, disabling, or region mismatches. This is not a universal API error object.
-      required: [code, name, message, field, retryable, fix]
-      properties:
-        code:
-          type: integer
-          enum: [401, 404]
-        name:
-          type: string
-          enum: [API_KEY_REQUIRED, API_KEY_REJECTED]
-        message:
-          type: string
-        field:
-          type: string
-          const: X-API-KEY
-        retryable:
-          type: boolean
-          const: false
-        fix:
-          type: string
     CreateWorkflowTemplateApplicationRequest:
       type: object
       additionalProperties: false

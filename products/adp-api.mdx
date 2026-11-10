@@ -52,13 +52,7 @@ curl --silent --show-error --include --max-time 30 \
   'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
 ```
 
-成功返回 HTTP 200 和 `code=success`。未发送 Key 时可返回 HTTP 401、`detail="Access key is required"`；无法识别的 Key 可返回 HTTP 404、`detail="Accessor not found"`，不能把所有鉴权失败都当作 401。
-
-<Note>
-  API Key 鉴权错误新增以下机器标识，当前变更待部署：`error.name=API_KEY_REQUIRED` 表示缺少 Key，`API_KEY_REJECTED` 表示当前环境未接受该 Key。响应保留原 `detail`；旧部署可能没有 `error`，客户端须兼容。关联账号不可用的拒绝响应将由 HTTP 200 改为 HTTP 401。此变化不表示所有 API 错误已采用统一 `error` 对象。
-</Note>
-
-有 `error` 时按 `error.name` 分支，不要将 `detail` 文本作为稳定枚举。`API_KEY_REJECTED` 不区分无效、过期、停用或区域不匹配，也不能把所有 404 归为 Key 错误。字段与兼容规则见[连通性与鉴权自检](/api-reference/troubleshooting#api-key-机器错误标识)，其他错误处理见[错误与重试](/api-reference/error-codes)。
+成功返回 HTTP 200 和 `code=success`。未发送 Key 时可返回 HTTP 401、`detail="Access key is required"`；无法识别的 Key 可返回 HTTP 404、`detail="Accessor not found"`，不能把所有鉴权失败都当作 401。当前没有统一的鉴权机器错误码，不应将 `detail` 文本当作稳定枚举；处理方式见[错误与重试](/api-reference/error-codes)。
 
 ## 第三步：配置接口基础访问地址（BaseURL）
 

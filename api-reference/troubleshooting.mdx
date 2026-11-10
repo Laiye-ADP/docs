@@ -51,43 +51,10 @@ curl.exe --silent --show-error --include --max-time 30 `
 
 这个请求仅用于首次配置和排障，普通抽取或工作流调用不需要每次先执行自检。它验证当前 host 的只读接口鉴权可用，不等同于某个应用的访问权限或文档处理成功。
 
-## API Key 机器错误标识
-
-<Note>
-  以下新增鉴权响应待部署。旧部署可能只返回 `detail`，不包含 `error`；客户端应兼容两种格式。这不是所有 API 错误的统一响应结构。
-</Note>
-
-新增响应保留 `detail`，并使用 `error.name` 识别 API Key 鉴权拒绝。缺少 Key 的响应示例：
-
-```json
-{
-  "detail": "Access key is required",
-  "error": {
-    "code": 401,
-    "name": "API_KEY_REQUIRED",
-    "message": "Access key is required",
-    "field": "X-API-KEY",
-    "retryable": false,
-    "fix": "Provide an API key issued for the selected environment."
-  }
-}
-```
-
-| `error.name` | HTTP 状态 | 含义与处理 |
-| --- | --- | --- |
-| `API_KEY_REQUIRED` | 401 | 缺少 Key。确认环境变量非空并发送 `X-API-KEY`。 |
-| `API_KEY_REJECTED` | 401 或 404 | 当前环境未接受该 Key。确认 Key 的复制、有效性和获取区域；必要时在对应区域重新获取。关联账号不可用的拒绝响应由 HTTP 200 改为 401。 |
-
-`error.code` 等于本次 HTTP 状态；`field` 固定为 `X-API-KEY`，`retryable` 固定为 `false`。`message` 和 `fix` 为人读说明，不作为机器判别枚举。先修正凭据或配置，再发起请求，不要原样自动重试或向另一区域试探。
-
-`API_KEY_REJECTED` 不保证 Key 在全局无效，也不精确区分过期、停用或错区。普通资源不存在、无效租户、业务权限不足及服务故障不会因此归入该标识。没有 `error` 的旧响应仍按 HTTP 状态和上下文排查；不要把所有 401/404 或某段 `detail` 文本等同于稳定机器码。
-
 ## 按结果排查
 
 | 结果 | 排查与下一步 |
 | --- | --- |
-| `error.name=API_KEY_REQUIRED` | 缺少 Key；检查环境变量和实际发出的 `X-API-KEY`。 |
-| `error.name=API_KEY_REJECTED` | 检查当前区域的 Key 和账号状态；修正后再请求，不自动跨区或原样重试。 |
 | 401，`Access key is required` | 检查环境变量非空、请求头是否发出，以及代理是否移除了该头。 |
 | 401，`Invalid API Key` | 检查 Key 是否正确、有效，并来自当前区域。 |
 | 404，`Accessor not found` | 当前环境未找到可用凭证；检查 Key 的复制、有效性和获取区域。不要把所有 404 都当作凭证错误。 |

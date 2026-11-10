@@ -29,10 +29,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentExtractResponse'
         '422':
@@ -51,10 +47,6 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/TaskCreateResponse'
         '422':
@@ -71,10 +63,6 @@ paths:
         - $ref: '#/components/parameters/TenantName'
         - $ref: '#/components/parameters/TaskId'
       responses:
-        '401':
-          $ref: '#/components/responses/ApiKeyUnauthorizedError'
-        '404':
-          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentExtractResponse'
         '422':
@@ -137,18 +125,6 @@ components:
             fileBase64:
               $ref: '#/components/examples/CardsFileBase64'
   responses:
-    ApiKeyUnauthorizedError:
-      description: The API Key is missing or rejected. New API_KEY_REQUIRED/API_KEY_REJECTED identifiers are pending deployment; older responses may omit error. Rejection because the associated account is unavailable changes from HTTP 200 to 401. Unrecognized Keys can also return HTTP 404.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/HTTPError'
-    ApiKeyOrResourceNotFoundError:
-      description: A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/HTTPError'
     DocumentExtractResponse:
       description: Extraction result.
       content:
@@ -168,37 +144,6 @@ components:
           schema:
             $ref: '#/components/schemas/HTTPValidationError'
   schemas:
-    HTTPError:
-      type: object
-      additionalProperties: true
-      description: HTTP error response. The optional error object is limited to API Key authentication failures; older deployments and ordinary 404 responses may omit it.
-      required: [detail]
-      properties:
-        detail:
-          type: string
-        error:
-          $ref: '#/components/schemas/ApiKeyAuthenticationError'
-    ApiKeyAuthenticationError:
-      type: object
-      description: API Key authentication identifiers, pending deployment. These identifiers do not distinguish expiration, disabling, or region mismatches. This is not a universal API error object.
-      required: [code, name, message, field, retryable, fix]
-      properties:
-        code:
-          type: integer
-          enum: [401, 404]
-        name:
-          type: string
-          enum: [API_KEY_REQUIRED, API_KEY_REJECTED]
-        message:
-          type: string
-        field:
-          type: string
-          const: X-API-KEY
-        retryable:
-          type: boolean
-          const: false
-        fix:
-          type: string
     CardAppId:
       type: string
       example: *cardsAppId
