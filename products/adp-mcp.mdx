@@ -6,13 +6,28 @@ icon: "plug"
 
 ## 概述
 
-**ADP MCP Server** 是来也科技**智能体文档处理产品（Agentic Document Processing，简称 ADP）**的 Model Context Protocol 服务端，让任何支持 MCP 协议的 AI 客户端（Claude Desktop、Cursor、Copilot Chat、通义灵码、Coze 等）无需编写代码即可调用 ADP 的文档解析与抽取能力。与 CLI 工具不同，MCP Server 以 **Streamable HTTP** 传输运行，一条连接即可发现所有可用工具、调用处理、查询结果——完全在对话窗口内完成。
+**ADP MCP Server** 是来也科技**智能体文档处理产品（Agentic Document Processing，简称 ADP）**的 Model Context Protocol 服务端，让任何支持 MCP 协议的 AI 客户端（Claude Desktop、Cursor、Copilot Chat、通义灵码、Coze 等）无需编写代码即可调用 ADP 的文档解析与抽取能力。提供托管 **Streamable HTTP** 和本地 **Node.js stdio** 两种接入方式，一条连接即可发现所有可用工具、调用处理、查询结果——完全在对话窗口内完成。
 
 ADP 产品深度融合视觉语言模型（VLM）、大语言模型（LLM）与智能体自主决策技术，将行业沿用多年的规则驱动的机械字段抽取，全面升级为目标驱动的全流程智能自动化。产品专注于各类业务单据智能化处理，可对海外发票、国内票据、采购合同、物流单据、金融报表、交易合同等文件自动分类并精准抽取关键字段，同时支持表格解析、内容核验与多语种识别，无需人工搭建模板、标注数据和维护规则。
 
 <Card title="立即体验" icon="rocket" href="https://adp.laiye.com/?utm_source=github">
   注册 ADP 账号，新用户每月 100 免费积分
 </Card>
+
+## 区域与 API Key
+
+连接账号所属区域的 endpoint，并使用在同一区域获取的 Key。中国大陆与全球环境的 Key、应用和任务不能跨区域混用。
+
+| 账号区域 | 获取 API Key | 托管 MCP endpoint |
+| --- | --- | --- |
+| 中国大陆 | [adp.laiye.com](https://adp.laiye.com/?from=getkey) | `https://adp.laiye.com/mcp` |
+| 全球 | [adp-global.laiye.com](https://adp-global.laiye.com/?from=getkey) | `https://adp-global.laiye.com/mcp` |
+
+托管 HTTP 的区域由连接的域名决定；`Accept-Language` 是返回语言设置，不会把连接切到另一区域。当前 Node.js 包使用 `ADP_ACCEPT_LANGUAGE`（可由工具参数 `accept_language` 覆盖）同时选择返回语言和 API 地址：`zh` 对应中国大陆（默认），`en` 对应全球。该 Node.js 行为不能套用到托管 HTTP。
+
+Node.js 接入不要仅为更换返回语言而覆盖 `accept_language`：这会同时切换请求区域，但仍使用同一个 `ADP_API_KEY`。当前版本没有独立的 `region` 或 `base_url` 工具参数，不能靠添加这些字段完成区域解耦。
+
+认证失败时检查 Key 所属区域和连接地址；当前错误不一定能区分无效 Key 与区域不匹配。CLI 已保存的凭据不会自动提供给这两种 MCP 接入，需按下方配置单独设置。
 
 ## 快速接入
 
@@ -57,7 +72,8 @@ ADP 产品深度融合视觉语言模型（VLM）、大语言模型（LLM）与�
           "command": "npx",
           "args": ["-y", "@laiye-adp/mcp"],
           "env": {
-            "ADP_API_KEY": "your-adp-api-key"
+            "ADP_API_KEY": "your-adp-api-key",
+            "ADP_ACCEPT_LANGUAGE": "zh"
           }
         }
       }
@@ -78,7 +94,7 @@ ADP 产品深度融合视觉语言模型（VLM）、大语言模型（LLM）与�
 </Tabs>
 
 <Info>
-  私有部署环境请将域名替换为实际服务地址。
+  以上为中国大陆账号示例。全球账号的托管连接使用 `https://adp-global.laiye.com/mcp`，本地 Node.js 配置使用 `ADP_ACCEPT_LANGUAGE=en`，并配置全球账号的 Key。私有部署的托管 endpoint 请使用实际服务地址。
 </Info>
 
 ### 3. 开始使用
@@ -320,15 +336,18 @@ ADP 产品深度融合视觉语言模型（VLM）、大语言模型（LLM）与�
 
 ## 认证说明
 
-ADP MCP Server 使用 API Key 认证，通过 URL Query 参数传递：
+托管 `/mcp` 使用 API Key 认证，通过 URL Query 参数传递：
 
-```
+```text
 https://adp.laiye.com/mcp?key=<YOUR-ADP-API-Key>
 ```
+
+客户端支持自定义 header 时，也可以在不包含 `key` 查询参数的 endpoint 上发送 `X-API-KEY: <YOUR-ADP-API-Key>`。不要同时配置两个不同的 Key；当前实现优先采用 URL 中的 `key`。`Authorization: Bearer` 不是此 API Key 入口的替代写法。
 
 - API Key 可在 ADP 控制台「我的 MCP」页面获取
 - 每个 API Key 绑定一个用户，仅可访问该用户下的应用与数据
 - API Key 不会出现在请求体或响应中，仅用于认证
+- 本地 Node.js 通过 `ADP_API_KEY` 环境变量配置 Key，区域设置见本页开头。它不会自动读取 `~/.adp/config.json` 或 `key.enc`；当前没有一次 `adp login` 即完成 CLI 与这两种 MCP Key 配置的机制。
 
 ## 常见问题
 

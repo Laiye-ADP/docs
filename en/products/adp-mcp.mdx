@@ -6,13 +6,28 @@ icon: "plug"
 
 ## Overview
 
-**ADP MCP Server** is the Model Context Protocol server for Laiye ADP. It lets MCP-compatible AI clients, such as Claude Desktop, Cursor, Copilot Chat, Tongyi Lingma, and Coze, call ADP document parsing and extraction without writing code. Unlike the CLI, MCP Server runs over **Streamable HTTP**. A single connection can discover available tools, submit processing tasks, and query results inside the chat window.
+**ADP MCP Server** is the Model Context Protocol server for Laiye ADP. It lets MCP-compatible AI clients, such as Claude Desktop, Cursor, Copilot Chat, Tongyi Lingma, and Coze, call ADP document parsing and extraction without writing code. It provides hosted **Streamable HTTP** and local **Node.js stdio** connections. A single connection can discover available tools, submit processing tasks, and query results inside the chat window.
 
 ADP combines vision language models, large language models, and agentic decision-making. It upgrades rule-driven field extraction into goal-driven document automation. ADP can classify and extract key fields from invoices, domestic bills, purchase contracts, logistics documents, financial reports, transaction contracts, and more. It supports table parsing, content verification, and multilingual recognition without manual templates, labeled data, or rule maintenance.
 
 <Card title="Try ADP" icon="rocket" href="https://adp-global.laiye.com/?utm_source=github">
   Sign up for ADP. New users receive 100 free credits each month.
 </Card>
+
+## Region and API Key
+
+Connect to your account region's endpoint and use a key obtained in the same region. Keys, applications, and tasks are not interchangeable between the China mainland and Global environments.
+
+| Account region | Get an API Key | Hosted MCP endpoint |
+| --- | --- | --- |
+| China mainland | [adp.laiye.com](https://adp.laiye.com/?from=getkey) | `https://adp.laiye.com/mcp` |
+| Global | [adp-global.laiye.com](https://adp-global.laiye.com/?from=getkey) | `https://adp-global.laiye.com/mcp` |
+
+For hosted HTTP, the endpoint domain selects the region; `Accept-Language` controls the response language and does not switch the connection to another region. The current Node.js package uses `ADP_ACCEPT_LANGUAGE`, overridden by a tool's `accept_language` parameter, for both response language and API address: `zh` selects China mainland (the default), and `en` selects Global. Do not apply this Node.js behavior to hosted HTTP.
+
+For Node.js, do not override `accept_language` just to change the response language: it also switches the request region while retaining the same `ADP_API_KEY`. The current version has no separate `region` or `base_url` tool parameter; adding these fields does not decouple the two settings.
+
+If authentication fails, check the key's origin and endpoint. Current errors do not necessarily distinguish an invalid key from a region mismatch. Credentials saved by the CLI are not automatically supplied to either MCP connection; configure them separately as shown below.
 
 ## Quick start
 
@@ -57,7 +72,8 @@ Visit [adp-global.laiye.com](https://adp-global.laiye.com/?utm_source=github), r
           "command": "npx",
           "args": ["-y", "@laiye-adp/mcp"],
           "env": {
-            "ADP_API_KEY": "your-adp-api-key"
+            "ADP_API_KEY": "your-adp-api-key",
+            "ADP_ACCEPT_LANGUAGE": "en"
           }
         }
       }
@@ -78,7 +94,7 @@ Visit [adp-global.laiye.com](https://adp-global.laiye.com/?utm_source=github), r
 </Tabs>
 
 <Info>
-  For private deployments, replace the domain with your actual service address.
+  These examples use a Global account. For China mainland, use `https://adp.laiye.com/mcp` for hosted access or `ADP_ACCEPT_LANGUAGE=zh` for local Node.js, together with a China mainland key. For a privately deployed hosted endpoint, use its actual service address.
 </Info>
 
 ### 3. Start using ADP
@@ -288,15 +304,18 @@ This tool also requires:
 
 ## Authentication
 
-ADP MCP Server uses API Key authentication through a URL query parameter:
+The hosted `/mcp` endpoint accepts an API Key through a URL query parameter:
 
 ```text
 https://adp-global.laiye.com/mcp?key=<YOUR-ADP-API-Key>
 ```
 
+If your client supports custom headers, you can instead send `X-API-KEY: <YOUR-ADP-API-Key>` to the endpoint without a `key` query parameter. Do not configure different keys in both places; the current implementation prioritizes URL `key`. `Authorization: Bearer` is not an alternative for this API Key endpoint.
+
 - Get the API Key from **My MCP** in the ADP console.
 - Each API Key is bound to one user and can access only that user's applications and data.
 - The API Key is used only for authentication and does not appear in request or response bodies.
+- Local Node.js uses the `ADP_API_KEY` environment variable; see the region settings above. It does not automatically read `~/.adp/config.json` or `key.enc`. A single `adp login` does not currently configure the CLI and both MCP API Key connections.
 
 ## FAQ
 

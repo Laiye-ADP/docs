@@ -8,7 +8,9 @@ info:
     identifier: MIT
 servers:
   - url: https://adp.laiye.com
-    description: ADP 生产环境
+    description: 中国区，使用中国区平台获取的 API Key
+  - url: https://adp-global.laiye.com
+    description: 全球区，使用全球区平台获取的 API Key
 tags:
   - name: 国内通用票据抽取
     description: 抽取国内通用票据字段。

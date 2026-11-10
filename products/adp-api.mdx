@@ -8,13 +8,13 @@ icon: "circle-user-round"
 
 ### 第一步：获取 API Key 与 APP ID
 
-`API Key` 是调用整套 ADP OpenAPI 的**全局身份凭证**，用于校验调用方企业 / 账号访问权限，所有接口发起请求时都必须携带该凭证鉴权，无合法 API Key 的请求会被网关直接拦截。
+`API Key` 是调用 ADP OpenAPI 时**所选区域账号的身份凭证**，用于校验调用方企业 / 账号访问权限，所有接口发起请求时都必须携带该凭证鉴权，无合法 API Key 的请求会被拒绝。请在账号所属区域的平台获取 Key，不要将“账号级凭证”理解为跨区域通用。
 
 `APP ID` 是 ADP 内单个应用的**唯一标识**，用于区分你要操作、调用的目标应用，在文档抽取、工作流执行、应用配置类接口中作为核心业务入参，确定能力归属。
 
 #### 如何获取 API Key？
 
-你需要前往 [ADP 平台](https://adp.laiye.com/?utm_source=apidoc) 获取 API Key。点击个人头像后，进入 **我的 API** 查看令牌。或者点击需要调用的应用卡片右上角的"..."
+先按账号区域进入[中国区平台](https://adp.laiye.com?from=getkey)或[全球区平台](https://adp-global.laiye.com?from=getkey)获取 API Key。点击个人头像后，进入 **我的 API** 查看令牌；也可点击目标应用卡片右上角的"..."。下图仅为界面示例，不代表必须使用中国区。
 
 <Frame>
   ![Screenshot 20260618 120010](/images/screenshot-20260618-120010.png)
@@ -22,7 +22,7 @@ icon: "circle-user-round"
 
 #### 如何获取APP ID?
 
-方法一：前往 [ADP 平台](https://adp.laiye.com/?utm_source=apidoc) 点击需要调用的应用卡片右上角的"..."，即可查看到 APP ID 和 API Key
+方法一：前往账号所属区域的 ADP 平台（[中国区](https://adp.laiye.com/?utm_source=apidoc)或[全球区](https://adp-global.laiye.com/?utm_source=apidoc)），点击目标应用卡片右上角的"..."，即可查看 APP ID 和 API Key。
 
 方法二：通过接口查询名下完整应用列表，应用列表查询接口：[**查询应用列表或应用配置**](https://adp-doc.laiye.com/api-reference/adp-api/%E5%BA%94%E7%94%A8%E7%AE%A1%E7%90%86/%E6%9F%A5%E8%AF%A2%E5%BA%94%E7%94%A8%E5%88%97%E8%A1%A8%E6%88%96%E5%BA%94%E7%94%A8%E9%85%8D%E7%BD%AE)
 
@@ -38,19 +38,48 @@ icon: "circle-user-round"
 
 调用 ADP 工作流、文档抽取、文档解析、应用管理、积分查询全部接口，均需在请求头携带 `X-API-KEY` 完成身份校验。
 
+```http
+X-API-KEY: <你的 API Key>
+```
+
+HTTP 请求头名称不区分大小写；本站示例统一使用 `X-API-KEY`。REST API 不使用 `Authorization: Bearer` 替代该请求头。不要把 API Key 放进请求 URL 或日志。
+
+工作流与文档处理接口使用同一区域账号的 API Key，无需另取一份工作流 Key。首次配置时，可使用以下只读 cURL 示例（Bash 环境变量语法），无需上传文件、创建任务或查询积分；普通业务调用不需要每次先执行自检。
+
+```bash
+curl --silent --show-error --include --max-time 30 \
+  --header "X-API-KEY: $ADP_API_KEY" \
+  'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
+```
+
+成功返回 HTTP 200 和 `code=success`。未发送 Key 时可返回 HTTP 401、`detail="Access key is required"`；无法识别的 Key 可返回 HTTP 404、`detail="Accessor not found"`，不能把所有鉴权失败都当作 401。当前没有统一的鉴权机器错误码，不应将 `detail` 文本当作稳定枚举。
+
 ## 第三步：配置接口基础访问地址（BaseURL）
 
-所有接口统一网关地址为
+根据获取 API Key 的平台选择对应的访问地址。中国区与全球区分别配置凭证，不能假定同一个 Key 可以跨区使用。
+
+| 环境 | 获取 API Key | Base URL |
+| --- | --- | --- |
+| 中国区 | [中国区平台](https://adp.laiye.com?from=getkey) | `https://adp.laiye.com` |
+| 全球区 | [全球区平台](https://adp-global.laiye.com?from=getkey) | `https://adp-global.laiye.com` |
+
+中文和英文文档都列出了两个区域。API 调试台请选择与 Key 来源一致的 server，生成 SDK 后也应显式配置对应 host；中文规范仍默认中国区，英文规范仍默认全球区，这只是文档默认值，不是账号区域的判断依据。`Accept-Language` 不会切换 REST API 的服务地址或自动换 Key。使用同一区域的 Key 和应用、文件、任务 ID；出现鉴权或资源不存在错误时，先检查其来源，不要自动向另一区域重试。
+
+中国区文档处理接口的路径前缀为：
 
 ```text
-https://adp.laiye.com
+https://adp.laiye.com/open/agentic_doc_processor/laiye/v1
 ```
+
+接口路径中的 `{tenant_name}` 是租户名称。使用 ADP 公有云时显式填写 `laiye`，不是你的用户名、企业名称、API Key 或应用 ID。若使用专有部署或管理员分配的其他租户，请使用与 API Key 所属环境、租户对应的管理员分配值；不要自行尝试其他名称。该路径段不可省略，由本站规范生成的 SDK 调用也必须显式传入，示例值不代表自动补全的默认值。工作流及其文件接口的公开路径已写入 `laiye`，请使用接口页给出的完整路径，不额外传入 `tenant_name` 参数。
+
+首次配置后，可按[连通性与鉴权自检](/api-reference/troubleshooting)使用只读请求验证，无需提交抽取任务。
 
 ## 第四步：同时判断 HTTP 状态和业务结果
 
 HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功。调用方应先检查 HTTP 状态，再解析 JSON 并检查顶层 `code`；当 `code` 不是接口成功值时，应使用 `message` 和 `tips` 处理错误。文档抽取和文档解析还应检查 `data.status`，确认任务确实执行成功后再消费结果。
 
-各接口页面中的 Python 示例展示了这一判断方式。422 参数校验错误使用 FastAPI 的 `detail[]` 结构，与 HTTP 200 下的业务错误不是同一种响应。
+各接口页面中的 Python 示例展示了这一判断方式。422 参数校验错误使用 `detail[]` 结构，与 HTTP 200 下的业务错误不是同一种响应。`GET /user/payment` 直接返回账号信息，不包含顶层 `code`。
 
 ## 接口参考
 

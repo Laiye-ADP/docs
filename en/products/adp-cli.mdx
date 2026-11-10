@@ -10,6 +10,8 @@ ADP is Laiye's **Agentic Document Processing** product. It uses the general unde
 
 **agentic-doc-parse-and-extract** (ADP CLI) is ADP's official open-source command-line tool. It supports manual terminal usage and automated AI Skill calls. With one command, you can parse documents into structured data and extract key fields across invoices, orders, IDs, bills, and general documents. Results are returned as standard JSON for automation and AI workflows.
 
+Confirm your account region before configuration: pair a China Key with `https://adp.laiye.com`, or a Global Key with `https://adp-global.laiye.com`. The CLI selects the host through `--api-base-url`; `--lang` does not switch regions.
+
 <CardGroup cols="2">
   <Card title="GitHub" icon="github" href="https://github.com/laiye-ai/adp-cli">
     laiye-ai/adp-cli
@@ -64,13 +66,25 @@ npm install -g @laiye-adp/agentic-doc-parse-and-extract-cli
 
 ## Configure
 
-Get an API Key from [adp-global.laiye.com](https://adp-global.laiye.com/). New users receive 100 free credits each month.
+### Region and API Key
+
+Obtain a key in your account region and pair it with that region's service URL. Keys, applications, and tasks are not interchangeable between the China mainland and Global environments.
+
+| Account region | Get an API Key | `--api-base-url` |
+| --- | --- | --- |
+| China mainland | [adp.laiye.com](https://adp.laiye.com/?from=getkey) | `https://adp.laiye.com` |
+| Global | [adp-global.laiye.com](https://adp-global.laiye.com/?from=getkey) | `https://adp-global.laiye.com` |
+
+The following example uses a Global account. For a China mainland account, replace both the key and service URL.
 
 ```bash
-adp config set --api-key <your-api-key>
-adp config set --api-base-url https://adp-global.laiye.com
+adp config set --api-key <your-api-key> --api-base-url https://adp-global.laiye.com
 adp config get
 ```
+
+`--lang` controls the CLI interface language only; it does not select a region. On authentication failure, check the key's origin and `--api-base-url`. Changing the language is not a region fix. CLI credentials are not automatically shared with MCP clients: configure `ADP_API_KEY` separately for local Node.js MCP, or the connection credentials for the matching hosted MCP region.
+
+When changing regions, set the Key and URL in the same `config set` command. This avoids a configuration check that sends the new Key to the previously saved host.
 
 ## Quick examples
 
@@ -222,18 +236,24 @@ adp_results_20250417_153020/
 
 ## Environment variables
 
+The current CLI stores its API Key and service URL through configuration commands. Do not apply the Node.js MCP `ADP_API_KEY` environment-variable configuration to the CLI:
+
+```bash
+adp config set --api-key <your-api-key> --api-base-url https://adp-global.laiye.com
+```
+
+The CLI does not currently read `ADP_API_KEY` or `ADP_API_BASE_URL` environment variables. For China mainland accounts, replace the example URL with `https://adp.laiye.com` and use a China mainland key.
+
 | Variable | Description |
 | --- | --- |
-| `ADP_API_KEY` | API Key. Overrides the config file. |
-| `ADP_API_BASE_URL` | Service URL. |
 | `ADP_LANG` | UI language: `en` or `zh`. |
 | `ADP_LOG_LEVEL` | Log level: `debug`, `info`, `warn`, or `error`. |
 
 ## Configuration storage
 
 - Config directory: `~/.adp/`
-- Config file: `~/.adp/config.json`
-- Encrypted API Key: `~/.adp/key.enc` (AES-256-GCM)
+- Config file, including the encrypted API Key: `~/.adp/config.json`
+- Local credential support file: `~/.adp/key.enc`; this is not an API Key that can be sent to the service.
 - App cache: `~/.adp/app_cache.json`
 - Version check cache: `~/.adp/version_check.json`, refreshed every 24 hours
 

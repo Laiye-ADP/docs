@@ -1,0 +1,67 @@
+---
+title: "Connectivity and authentication checks"
+description: "Use existing read-only APIs to check the ADP host, API Key, and tenant without submitting chargeable processing tasks."
+---
+
+Before your first integration, identify where the API Key was obtained and use a read-only request in that environment. The public REST API currently has no general `/version` or `/whoami` contract. Use the existing endpoint below rather than guessing a health-check path.
+
+## 1. Confirm the host and credential
+
+| Environment | Obtain an API Key | Base URL |
+| --- | --- | --- |
+| China | [China platform](https://adp.laiye.com?from=getkey) | `https://adp.laiye.com` |
+| Global | [Global platform](https://adp-global.laiye.com?from=getkey) | `https://adp-global.laiye.com` |
+
+Use the `X-API-KEY` request header, not `Authorization: Bearer`. Use `laiye` for the public-cloud `tenant_name`, or the value supplied by your administrator for a dedicated deployment. The documentation language and `Accept-Language` do not switch REST API regions.
+
+Identify the region from the platform where the Key was obtained, not from the Key string or a single 401/404 response. There is no reliable `wrong_region` error code; a region mismatch and an invalid Key can produce the same message. The examples pair a Global Key with the Global host. For China, use both a China host and a Key obtained there. Do not automatically send credentials to another region to test them.
+
+## 2. Check network and HTTP reachability
+
+This credential-free request uses the read-only event catalog. It does not upload files, create tasks, or query credits:
+
+```bash
+curl --silent --show-error --include --max-time 15 \
+  'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
+```
+
+For China, replace the host with `adp.laiye.com`. A JSON authentication error, such as HTTP 401 with `{"detail":"Access key is required"}`, confirms network access to the endpoint. It does not confirm authentication or document-processing availability.
+
+For DNS, TLS, connection, or proxy errors, check the local network and proxy first. For HTML, redirects, or an unexpected-path 404, inspect the full URL and response Content-Type. An arbitrary 403 or HTML response alone does not prove a Key error.
+
+## 3. Check the API Key
+
+Configure `ADP_API_KEY` and send the same read-only GET. This cURL example uses Bash environment-variable syntax:
+
+```bash
+curl --silent --show-error --include --max-time 30 \
+  --header "X-API-KEY: $ADP_API_KEY" \
+  'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
+```
+
+In PowerShell, use `$env:ADP_API_KEY` and `curl.exe`:
+
+```powershell
+curl.exe --silent --show-error --include --max-time 30 `
+  --header "X-API-KEY: $env:ADP_API_KEY" `
+  'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
+```
+
+Success returns HTTP 200 with `code=success` and the event catalog in `data`. HTTP 200 containing an error `code` is still a failure.
+
+Use this check only during initial configuration or troubleshooting, not before every business request. It confirms read-only authentication on the selected host, not permission to access every application or successful document processing.
+
+## Troubleshoot by result
+
+| Result | Checks and next action |
+| --- | --- |
+| 401, `Access key is required` | Check that the environment variable is nonempty, the header was sent, and a proxy did not remove it. |
+| 401, `Invalid API Key` | Check that the Key is correct, valid, and from the selected environment. |
+| 404, `Accessor not found` | No usable credential was found in the selected environment. Check the copied Key, validity, and issuing region. Do not classify every 404 as a credential error. |
+| 404 mentioning a tenant or route | Check the host and full path. Public cloud uses tenant `laiye`. |
+| 403 or HTML | Inspect the response source, permissions, and network access policy as well as the Key. |
+| 429 | Reduce frequency and back off. Do not repeatedly run connectivity checks. |
+| HTTP 200 with an error `code` | Inspect `message` / `tips`. HTTP 200 alone is insufficient. |
+| HTTP 200 with `code=success` | Read-only authentication succeeded in this environment. Follow the target endpoint documentation to integrate the business operation. |
+
+When contacting support, provide the time, region, method, sanitized path, HTTP status, response, and task ID. Do not share your API Key.

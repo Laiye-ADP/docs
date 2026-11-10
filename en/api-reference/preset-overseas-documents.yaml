@@ -8,7 +8,9 @@ info:
     identifier: MIT
 servers:
   - url: https://adp-global.laiye.com
-    description: ADP global production endpoint
+    description: Global region; use an API Key obtained from the Global platform
+  - url: https://adp.laiye.com
+    description: China region; use an API Key obtained from the China platform
 tags:
   - name: Global Invoices and receipts extraction
     description: Extract fields from Global Invoices and receipts.
@@ -92,7 +94,7 @@ components:
       name: accept-language
       in: header
       required: false
-      description: Field name language. Use zh for Chinese or en for English.
+      description: Field name language. Use zh for Chinese or en for English. Does not change the request host or the API Key's region.
       schema:
         type: string
         enum: [zh, en]

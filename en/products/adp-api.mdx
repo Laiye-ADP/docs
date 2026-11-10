@@ -8,13 +8,13 @@ icon: "circle-user-round"
 
 ### Step 1: Obtain API Key and APP ID
 
-The `API Key` serves as the global identity credential for invoking the entire set of ADP OpenAPIs. It verifies the access permissions of the calling enterprise or account. This credential must be included for all API requests; any request without a valid API Key will be directly blocked by the gateway.
+The `API Key` is the identity credential for your account in the selected region when invoking ADP OpenAPIs. It verifies the permissions of the calling enterprise or account and is required for every API request. Requests without a valid Key are rejected. Obtain the Key from your account's regional platform; an account-level credential is not a cross-region credential.
 
 The `APP ID` is the unique identifier of a single application within ADP. It identifies the target application you intend to operate and invoke. As a core business parameter for document extraction, workflow execution and application configuration APIs, it defines the ownership of capabilities.
 
 #### How to get your API Key?
 
-You need to log in to the [ADP platform](https://adp-global.laiye.com/?utm_source=apidoc) to retrieve your API Key. Click your personal avatar and go to My APIs to view your token. Alternatively, click the "..." icon in the upper-right corner of the target application card you want to invoke.
+Choose the platform matching your account region: [China](https://adp.laiye.com?from=getkey) or [Global](https://adp-global.laiye.com?from=getkey). Click your personal avatar and go to My APIs to view your Key, or click "..." on the target application card. The screenshot is only an interface example; using English documentation does not require a Global account.
 
 <Frame>
   ![Image](/images/image-2.png)
@@ -22,9 +22,9 @@ You need to log in to the [ADP platform](https://adp-global.laiye.com/?utm_sourc
 
 #### How to get your APP ID?
 
-Method 1: Navigate to the ADP Platform ([https://adp-global.laiye.com/?utm\_source=apidoc](https://adp-global.laiye.com/?utm_source=apidoc)), click the "..." icon in the upper right corner of the target application card to view your `APP ID` and `API Key`.
+Method 1: Open the ADP platform for your account region ([China](https://adp.laiye.com/?utm_source=apidoc) or [Global](https://adp-global.laiye.com/?utm_source=apidoc)), then click "..." on the target application card to view your `APP ID` and `API Key`.
 
-Method 2: Query the full list of your applications via API. [API for querying application list](../api-reference/adp-api/application-management/list-applications)
+Method 2: Query the full list of your applications via API. [API for querying application list](/en/api-reference/adp-api/application-management/list-applications)
 
 <Frame>
   ![Image](/images/image-3.png)
@@ -36,21 +36,50 @@ Method 2: Query the full list of your applications via API. [API for querying ap
 
 ## Authentication Method
 
-APIs for document extraction, document parsing, application management and point query use the `X-API-KEY` request header.
+Workflow, document extraction, document parsing, application management, and credit query APIs use the `X-API-KEY` request header.
 
-Workflow APIs also adopt the `X-API-Key` request header for authentication.
+```http
+X-API-KEY: <your API Key>
+```
+
+HTTP header names are case-insensitive; this documentation uses `X-API-KEY` consistently. Do not substitute `Authorization: Bearer` for this REST API header. Keep API Keys out of request URLs and logs.
+
+Workflow and document-processing APIs use the account API Key from the selected region; a separate workflow Key is not required. For initial configuration, use this read-only cURL example (Bash environment-variable syntax). It does not upload files, create tasks, or query credits. Do not run a preflight check before every business request.
+
+```bash
+curl --silent --show-error --include --max-time 30 \
+  --header "X-API-KEY: $ADP_API_KEY" \
+  'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
+```
+
+A successful response is HTTP 200 with `code=success`. A missing Key can return HTTP 401 with `detail="Access key is required"`; an unrecognized Key can return HTTP 404 with `detail="Accessor not found"`. Do not treat every authentication failure as HTTP 401. There is no unified machine-readable authentication error code; do not treat `detail` text as a stable enum.
 
 ## Base URL
 
+Select the host that matches the platform where you obtained your API Key. China and Global environments manage credentials separately; do not assume a Key works across both.
+
+| Environment | Obtain an API Key | Base URL |
+| --- | --- | --- |
+| China | [China platform](https://adp.laiye.com?from=getkey) | `https://adp.laiye.com` |
+| Global | [Global platform](https://adp-global.laiye.com?from=getkey) | `https://adp-global.laiye.com` |
+
+Both documentation languages list both regions. In the API playground, select the server matching the platform where you obtained the Key; explicitly configure that host in a generated SDK as well. Chinese specifications still default to China and English specifications to Global; these defaults do not identify your account's region. `Accept-Language` does not switch the REST API host or automatically change the Key. Use a Key and application, file, and task IDs from the same region. Check their origin on authentication or resource errors; do not automatically retry against another region.
+
+The Global document-processing API prefix is:
+
 ```text
-https://adp-global.laiye.com
+https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1
 ```
+
+The `{tenant_name}` path parameter is a tenant name. Explicitly send `laiye` for ADP public cloud; it is not your username, company name, API Key, or application ID. For a dedicated deployment or another assigned tenant, use the administrator-supplied value matching your API Key's environment and tenant. Do not try other names. This path segment cannot be omitted, and calls through SDKs generated from these specifications must supply it explicitly; the example is not an automatically applied default. The public paths for workflow and workflow-file APIs already include `laiye`; use the complete path on each endpoint page without an additional `tenant_name` parameter.
+
+After configuration, follow the [connectivity and authentication checks](/en/api-reference/troubleshooting). These use read-only requests and do not submit extraction tasks.
 
 ## Check both the HTTP status and the business result
 
 An HTTP 2xx status only confirms that the server received the request; it does not always mean that the business operation succeeded. Check the HTTP status first, then parse the JSON response and inspect the top-level `code`. If `code` is not the success value documented by the endpoint, handle the error using `message` and `tips`. For document extraction and parsing, also inspect `data.status` before consuming the result.
 
-The Python samples on the relevant endpoint pages demonstrate this pattern. HTTP 422 request validation errors use FastAPI's `detail[]` structure, which is different from a business error returned with HTTP 200.
+The Python samples on the relevant endpoint pages demonstrate this pattern. HTTP 422 validation errors use a `detail[]` structure, which differs from a business error returned with HTTP 200. `GET /user/payment` returns account fields directly without a top-level `code`.
 
 ## API Reference
 

@@ -54,6 +54,7 @@
                 "root": "products/adp-api",
                 "icon": "astroid",
                 "pages": [
+                  "api-reference/troubleshooting",
                   {
                     "group": "海外发票和收据",
                     "root": "api-reference/preset-overseas-documents",
@@ -257,6 +258,7 @@
                 "root": "en/products/adp-api",
                 "icon": "astroid",
                 "pages": [
+                  "en/api-reference/troubleshooting",
                   {
                     "group": "Global Invoices and receipts",
                     "root": "en/api-reference/preset-overseas-documents",

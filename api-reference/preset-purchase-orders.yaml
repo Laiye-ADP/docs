@@ -8,7 +8,9 @@ info:
     identifier: MIT
 servers:
   - url: https://adp.laiye.com
-    description: ADP 生产环境
+    description: 中国区，使用中国区平台获取的 API Key
+  - url: https://adp-global.laiye.com
+    description: 全球区，使用全球区平台获取的 API Key
 tags:
   - name: 采购订单抽取
     description: 抽取采购订单字段。
@@ -92,7 +94,7 @@ components:
       name: accept-language
       in: header
       required: false
-      description: 返回字段名称的语言。默认 zh 返回中文字段名；设置为 en 返回英文字段名。
+      description: 返回字段名称的语言。默认 zh 返回中文字段名；设置为 en 返回英文字段名。不改变请求 host 或 API Key 所属区域。
       schema:
         type: string
         enum: [zh, en]
