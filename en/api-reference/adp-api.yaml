@@ -2978,8 +2978,7 @@ components:
             type: object
             additionalProperties: true
         billing:
-          type: object
-          additionalProperties: true
+          $ref: '#/components/schemas/SpreadsheetBilling'
       required: [task_id, img_detail_list, total_num, metadata, file_type, source_file_type, spreadsheet_manifest_file_id, spreadsheet_manifest_url, view_type, page_count, sheet_count, logical_unit_count, document_contents, document_details, warnings, billing]
     DocumentConvertImage:
       type: object
@@ -3973,11 +3972,9 @@ components:
           type: string
           description: Native Excel preview manifest download URL. Usually an empty string for non-Excel documents.
         spreadsheet_billing:
-          type:
-          - object
-          - 'null'
-          additionalProperties: true
-          description: Billing details for Excel worksheets and embedded images.
+          anyOf:
+          - $ref: '#/components/schemas/SpreadsheetBilling'
+          - enum: [null]
         ticket_count:
           type:
           - integer
@@ -4056,6 +4053,9 @@ components:
         convert_result:
           type: object
           additionalProperties: true
+          properties:
+            billing:
+              $ref: '#/components/schemas/SpreadsheetBilling'
           description: Document conversion result. For Excel files, this includes the native preview manifest and billing details.
         spreadsheet:
           type: object
@@ -6668,3 +6668,24 @@ components:
           type: number
         classification_method:
           type: string
+    SpreadsheetBilling:
+      type: object
+      description: Available Excel equivalent-page metrics. These units are not credits consumed or a complete per-call charge breakdown. Non-spreadsheet results can return an empty object; extraction can return null. No unified usage.credits_consumed or usage.billing_breakdown is currently returned.
+      additionalProperties: true
+      properties:
+        unit_type:
+          type: string
+          enum: [excel_equivalent_page]
+        units:
+          type: integer
+          minimum: 0
+          description: Equivalent-page processing units; not credits.
+        metric_version:
+          type: string
+          enum: [excel-v1]
+        visible_sheet_count:
+          type: integer
+          minimum: 0
+        embedded_image_instance_count:
+          type: integer
+          minimum: 0

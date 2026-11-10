@@ -2942,8 +2942,7 @@ components:
             type: object
             additionalProperties: true
         billing:
-          type: object
-          additionalProperties: true
+          $ref: '#/components/schemas/SpreadsheetBilling'
       required: [task_id, img_detail_list, total_num, metadata, file_type, source_file_type, spreadsheet_manifest_file_id, spreadsheet_manifest_url, view_type, page_count, sheet_count, logical_unit_count, document_contents, document_details, warnings, billing]
     DocumentConvertImage:
       type: object
@@ -3909,11 +3908,9 @@ components:
           type: string
           description: Excel 原生预览 Manifest 下载地址；非 Excel 文档通常返回空字符串。
         spreadsheet_billing:
-          type:
-          - object
-          - 'null'
-          additionalProperties: true
-          description: Excel 工作表与内嵌图片计费信息。
+          anyOf:
+          - $ref: '#/components/schemas/SpreadsheetBilling'
+          - enum: [null]
         ticket_count:
           type:
           - integer
@@ -3992,6 +3989,9 @@ components:
         convert_result:
           type: object
           additionalProperties: true
+          properties:
+            billing:
+              $ref: '#/components/schemas/SpreadsheetBilling'
           description: 文档转换结果；Excel 文件会携带原生预览 Manifest 与计费信息。
         spreadsheet:
           type: object
@@ -6563,3 +6563,24 @@ components:
           type: number
         classification_method:
           type: string
+    SpreadsheetBilling:
+      type: object
+      description: 当前可返回的 Excel 等价页指标。处理单位不是实际扣除积分，也不是本次调用完整的费用明细。非电子表格转换可返回空对象，抽取可返回 null。当前没有统一返回 usage.credits_consumed 或 usage.billing_breakdown。
+      additionalProperties: true
+      properties:
+        unit_type:
+          type: string
+          enum: [excel_equivalent_page]
+        units:
+          type: integer
+          minimum: 0
+          description: 等价页处理单位数，不是积分数。
+        metric_version:
+          type: string
+          enum: [excel-v1]
+        visible_sheet_count:
+          type: integer
+          minimum: 0
+        embedded_image_instance_count:
+          type: integer
+          minimum: 0
