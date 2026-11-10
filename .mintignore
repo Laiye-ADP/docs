@@ -13,3 +13,8 @@ output/
 internal/
 laiye-adp-mcp-nodejs/
 laiye-adp-api-skill/
+
+# Error-reference maintenance metadata is not public documentation.
+scripts/data/
+scripts/generate-error-codes.py
+scripts/error_code_examples.py

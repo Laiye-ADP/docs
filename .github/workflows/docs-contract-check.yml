@@ -37,6 +37,8 @@ jobs:
       - run: python scripts/validate-docs-contract.py
       - name: Check generated agent references
         run: python scripts/generate-agent-guide.py --check
+      - name: Check generated error references
+        run: python scripts/generate-error-codes.py --check
       - name: Run offline contract regression tests
         run: python scripts/test-docs-contract.py -v
       - name: Check optional SDK probe inputs

@@ -1,132 +1,332 @@
 ---
-title: "错误与重试"
-description: "区分 HTTP 错误、业务错误和任务失败，并按实际返回结果处理重试。"
+title: "错误码与重试"
+description: "按 HTTP、业务码与任务状态分层处理错误，查找修复方法与安全重试边界。"
 ---
 
-ADP REST API 的错误需要分三层判断：HTTP 状态、顶层业务 `code`、任务状态。HTTP 200 或 `code=success` 都不能单独证明文档处理成功。
+按顺序判断 **HTTP 状态 → 顶层业务 `code` → 对应能力的任务状态**。HTTP 200 不一定成功，`code=success` 也不一定表示任务已经完成。
 
 ## 错误响应格式
 
-当前接口没有统一的 `error.name`、`retryable`、`fix` 字段。不要依赖这些字段，也不要把 `message` 当作稳定枚举；它可能随错误原因和响应语言变化。保留 HTTP 状态、返回体、任务 ID 和发生时间以便排查，日志中移除 API Key 和文档敏感内容。
+当前 API 没有统一的 `error.{code,name,message,retryable,fix}` 对象。不要依赖未返回的 `name`、`retryable` 或 `fix`，也不要把人读的 `message` 当作稳定枚举。下例展示结构，动态文案和附加字段可能不同。
 
-| 层级 | 已有返回格式 | 判断方式 |
+| 层级 | 代表响应 | 如何处理 |
 | --- | --- | --- |
-| HTTP 鉴权、路由等错误 | `{"detail":"Access key is required"}` | 先检查 HTTP 状态；`detail` 也可能是对象。 |
-| HTTP 422 参数校验 | `{"detail":[{"loc":["body","app_id"],"msg":"Field required","type":"missing"}]}` | 使用 `loc` 定位字段，修正参数后再提交。 |
-| HTTP 200 下的业务错误 | `{"code":"http_server_error","message":"…","tips":null}` | 检查顶层 `code`，读取 `message` 和可为空的 `tips`。 |
-| 文档处理失败 | 成功响应外层内的 `data.status=5` | 检查任务状态和 `data.message`，不能只检查顶层 `code`。 |
-| 非 JSON 响应 | HTML 或文本 | 按 HTTP 状态和 Content-Type 处理，不直接调用 JSON 解析。 |
+| HTTP 401，缺少凭据 | `{"detail":"Access key is required"}` | 本地检查 Key 非空，再检查请求头。 |
+| HTTP 404，凭据或资源未找到 | `{"detail":"Accessor not found"}` | 结合路径和 `detail` 排查，不把所有 404 都当作 Key 错误。 |
+| HTTP 422，参数校验失败 | `{"detail":[{"loc":["body","application_id"],"msg":"Field required","type":"missing"}]}` | 按 `loc` 修正参数；此例对应缺少 `application_id` 的工作流创建任务请求。 |
+| HTTP 200，业务失败 | `{"code":"http_server_error","message":"示例错误信息","tips":null}` | 检查实际 `code` 和 `message`；`tips` 可以为空。 |
+| HTTP 200，任务失败 | `{"code":"success","data":{"task_id":"task-demo","status":5,"message":"示例失败原因"}}` | 这是文档任务的结构示例，仍须处理任务失败。 |
+| HTML、文本、空或异常 JSON | 不保证有上述字段 | 保留 HTTP 状态，检查响应来源；不把解析失败或缺失 `code` 当成功。 |
 
-通常带业务封装的接口以 `code="success"` 表示接口调用正常；部分接口契约兼容数字 `200`。请按对应页面定义判断。`GET /user/payment` 是例外：成功时直接返回 `user_id`、`payment_type`、`concurrency` 和积分字段，没有 `code` 或 `data` 封装。
+业务封装通常以 `code="success"` 表示接口处理正常；部分接口契约兼容数字 `200`。不要自行扩展为字符串 `"200"`。`GET /user/payment` 是已说明的例外：成功返回账号对象，没有 `code/data`，不能套用业务封装检测，也不需要每次先查积分。
 
-## HTTP 状态参考
+记录排障信息时保留发生时间、区域、方法、脱敏路径、HTTP 状态和已有任务 ID。`detail`、`message`、`tips` 可能含敏感内容，先脱敏再记录；不要记录 API Key、认证头或完整业务文件。
 
-| HTTP 状态 | 含义与排查 | 是否重试 |
+## HTTP 4xx：修复请求或访问条件
+
+下表的 **Name 是标准 HTTP 状态名称，不是服务端返回的业务 `name` 字段**。部分状态可能来自访问层或特定配置，并非所有部署统一返回：参数失败不一定是 400，权限问题不一定是 403。
+
+{/* error-http-client:start */}
+
+| HTTP | HTTP 标准名称 | 含义 | 客户端建议 |
+| --- | --- | --- | --- |
+| 400 | `BAD_REQUEST` | 请求内容不合法或操作条件不满足。 | 核对参数、输入文件及操作条件；修正后再发起，不原样自动重试。 |
+| 401 | `UNAUTHORIZED` | 缺少凭证、凭证无效或认证失败。 | 先在本地检查 API Key 非空，再核对 Key 与 host 区域配对；配置正确后重试。 |
+| 403 | `FORBIDDEN` | 访问被拒绝，可能由资源权限、访问策略或网络访问控制引起；响应也可能不是 JSON。 | 结合响应来源和内容核对资源权限、访问策略及网络限制；不要直接认定为 API Key 错误，也不要原样自动重试。 |
+| 404 | `NOT_FOUND` | 路由、资源或认证主体未找到；不一定是文件或任务不存在。 | 若 detail 为 Accessor not found，先核对 API Key 与区域；否则检查路径、资源 ID 及访问范围。 |
+| 422 | `UNPROCESSABLE_CONTENT` | 请求未通过字段或结构校验。 | 按 detail 中的 loc、msg、type 修正字段类型、必填项或组合约束。 |
+| 429 | `TOO_MANY_REQUESTS` | 请求频率受到限制，包括过于频繁的查询或轮询；并发额度不足也可能通过 HTTP 200 业务失败或任务失败返回。 | 降低请求频率并放缓轮询；若返回 Retry-After 则遵循。只对可安全重放的请求做有上限的退避，收费提交不盲目重发。 |
+
+{/* error-http-client:end */}
+
+## HTTP 5xx：先区分查询与提交
+
+这些 HTTP 状态不等于正文中的 `server_error` 或 `http_server_error`。响应可能不是 JSON；是否重试取决于请求能否安全重复，而不是错误名称中是否包含 `server`。
+
+{/* error-http-server:start */}
+
+| HTTP | HTTP 标准名称 | 含义 | 客户端建议 |
+| --- | --- | --- | --- |
+| 500 | `INTERNAL_SERVER_ERROR` | 服务端未能完成请求；响应可能不是 JSON。 | 保留状态和脱敏响应；查询类请求可有限退避，提交类先确认是否已有任务，避免重复执行或收费。 |
+| 502 | `BAD_GATEWAY` | 服务暂时未能完成处理。 | 查询类请求可有限退避；提交结果未知时先查任务，不因状态码直接重复提交。 |
+| 503 | `SERVICE_UNAVAILABLE` | 服务暂时不可用。 | 若返回 Retry-After 则遵循；仅对可安全重放的请求有限退避，必要时联系支持。 |
+| 504 | `GATEWAY_TIMEOUT` | 请求等待超时，不能据此认定任务未执行。 | 已有 task_id 或 run_id 时先查询；没有 ID 时确认提交结果，不自动重发收费任务。 |
+
+{/* error-http-server:end */}
+
+## 已核对的业务码
+
+下面的值依据已审核的公开返回定义快照生成，不是全量枚举，也不承诺所有端点都返回每一项。该表不会自动发现服务端新增错误，也不能据此判断线上部署版本。当前没有跨接口统一的全量错误码枚举；不要把内部错误分类、异常名称或日志子码当作响应 `code`。修复建议是客户端指导，不是响应中的 `fix` 或 `retryable` 字段。
+
+{/* error-business:start */}
+
+| 正文 `code` | 适用范围 | 含义 | 客户端建议 |
+| --- | --- | --- | --- |
+| `server_error` | 文档处理、应用操作及工作流文件上传等通用失败 | 请求未完成；也可能由输入、应用配置或资源状态引起，不能仅凭该值认定是服务端故障。 | 结合 message、HTTP 状态与任务状态定位；先修正输入或配置，未知原因时保留请求信息联系支持，不盲目重提收费任务。 |
+| `http_server_error` | 文档处理、上传、查验等请求或执行失败 | 请求被拒绝或处理失败；可能是参数、积分、资源或执行问题，不等价于 HTTP 5xx，也不是积分不足专用码。 | 按 message 定位原因；提示积分不足时到同一区域平台补充积分后再发起，不需每次调用前查询积分，也不要自动重复提交。 |
+| `permission_denied` | 工作流文件访问及上传限制 | 当前操作不满足资源权限要求，或超过文件大小、文件数量、存储空间限制。 | 结合 message 核对凭证、文件所属应用、共享范围与文件/存储额度；取得权限或调整文件、额度后再试，原样重试不会解决问题。 |
+| `WORKFLOW_INPUT_INVALID` | 创建工作流运行时的输入校验 | 上传文件或输入参数不符合当前应用要求，本次运行尚未创建。 | 按 message 补齐文件，核对文件类型及允许的输入方式；修正后再提交，不自动重试相同输入。 |
+| `RULE_CONFIG_INVALID` | 创建工作流运行时的应用输入规则校验 | 应用的输入规则配置无效，本次运行尚未创建。 | 联系应用维护者修正输入规则并重新发布；之后使用正确输入再提交，不反复重试原请求。 |
+| `WORKFLOW_TEST_INPUT_REQUIRED` | 创建工作流运行时的文件必填校验 | 当前应用需要文件，但本次请求没有提供所需文件；该码并非仅用于测试调用。 | 先上传文件，把返回的文件 URL、名称和类型传入运行请求的 files 后再提交。 |
+| `WORKFLOW_VALIDATION_FAILED` | 创建工作流运行时的应用可运行性校验 | 应用当前配置未通过运行前校验，本次运行尚未创建。 | 联系应用维护者依据 message 修复应用配置并重新发布，然后再提交；不要自动重复发起。 |
+| `WORKFLOW_RUNTIME_INPUT_INVALID` | 创建工作流运行时的业务参数校验 | 运行缺少应用所需参数，或参数格式不符合要求，本次运行尚未创建。 | 根据 message 在 inputs 中补齐或修正业务参数；若应用只应要求上传文件，联系维护者修正应用输入配置后重新发布。 |
+| `timeout` | 工作流应用准备等操作等待超时 | 当前操作未能在等待时限内完成；不能仅凭该码推断是否已有资源或任务。 | 先检查已有资源或已返回的任务 ID；必要时等待后再确认状态，不把 timeout 当作安全重提收费操作的依据。 |
+
+{/* error-business:end */}
+
+同一个 `code` 可以对应多个原因。例如，积分不足可表现为 `http_server_error`，也可能进入任务失败消息；并发不足可表现为 `server_error` 或任务失败，不能假定一定返回 429、自动排队或有独立稳定码。
+
+表中的工作流输入、运行参数和发布版本校验码也可能通过 HTTP 200 返回。收到这些明确的校验失败时，应先补充输入或修正应用，再发起运行；不要把它们当成临时服务故障重试。`WORKFLOW_TEST_INPUT_REQUIRED` 不只用于测试，也可能表示正常运行未提供必需的文件。
+
+## 任务状态与“资源不存在”
+
+查询必须与创建接口的能力对应，不能只凭 ID 名称或某个非空字段猜结果类型。
+
+| 能力 | 成功判定 | 非成功结果与下一步 |
 | --- | --- | --- |
-| 400 | 参数或业务条件不满足；检查响应中的字段说明。部分业务错误仍使用 HTTP 200。 | 修正后再提交。 |
-| 401 | 缺失或无法使用的认证信息。未提供 `X-API-KEY` 时可能返回 `Access key is required`。 | 检查请求头、Key 和区域；不要原样重试。 |
-| 403 | 请求被拒绝。检查账号权限、目标资源及网络访问策略；仅凭状态码或 HTML 不能断言是缺少请求头。 | 先定位拒绝原因。 |
-| 404 | 路由、租户、凭证或业务资源不存在。`Accessor not found` 可见于所选环境无法识别该 Key 的情况；任务不存在也可能返回 404。 | 对照响应内容检查完整 URL、租户、Key 区域和资源 ID。 |
-| 422 | 请求格式或字段校验失败，通常返回 `detail[]`。 | 修正字段后再提交。 |
-| 429 | 请求速率限制；检查响应携带的限流信息。 | 降低频率，对安全查询采用退避。 |
-| 500、502、503、504 | 服务或访问链路暂时异常；响应不一定是 JSON。 | 只对可安全重复的请求有限重试；提交结果不明时先查任务。 |
+| 文档抽取、解析 | `data.status=4` | `1/2` 继续查询；`0` 未知且须设期限；`5` 失败、`6` 取消或拒绝，检查 `data.message` 后停止本次轮询。 |
+| 工作流 | `data.status="succeeded"` | `pending/running` 继续查询；`failed/cancelled/timeout` 停止并读 `data.error`；`paused` 需按工作流处理，不当成功。 |
+| 独立分类 | `data.status="success"` | `pending/running` 继续查询；`failed` 检查错误与任务消息。 |
+| 自动路由抽取 | `data.status="success"` | `partial_success` 不是全成功，逐个文档实例检查；`failed` 停止，其他在途状态有限查询。 |
+| 文档转换 | 返回可用的转换结果对象 | 没有上述数字任务 `status`；按页面图片或电子表格结果读取。`data=null` 不能当成功，设置查询期限，未得到结果则报告“未确认”。 |
+| 发票查验 | 另查 `data.result.fpVerification` | 顶层成功只表示完成请求，不等于发票查验通过。 |
 
-## 现有业务码
+“任务不存在”也不是全接口统一的 HTTP 404：
 
-下表为当前错误处理已使用的码，不是所有端点共享的穷尽枚举。它们可能随 HTTP 200 返回；同一个码可能包含多个原因，不能仅按码决定重试。
+| 查询类型 | 已确认的代表结果 |
+| --- | --- |
+| 抽取或解析任务不存在 | HTTP 200，`code="http_server_error"`。 |
+| 分类或路由任务不存在 | HTTP 200，`code="server_error"`。 |
+| 工作流运行不存在 | HTTP 404，`detail` 描述运行不存在。 |
 
-| `code` | 含义 | 处理方式 |
-| --- | --- | --- |
-| `server_error` | 通用执行错误，包括部分并发不足的错误。 | 查看消息及任务状态；不要自动重复收费提交。 |
-| `http_server_error` | 接口处理失败；可包含资源、参数、积分或服务异常。 | 根据消息修正输入、检查资源或处理积分；不能等同于 HTTP 500。 |
-| `app` | 应用选择或应用类型校验失败。 | 检查应用 ID、所属账号/区域，以及是否使用对应能力接口。 |
-| `app_config` | 应用配置不满足要求。 | 检查应用配置与发布版本。 |
-| `app_data` | 应用数据访问或处理失败。 | 检查目标数据是否存在及是否属于当前账号。 |
-| `file` | 文件输入校验失败。 | 按接口要求提供可访问的 URL、文件 ID 或 Base64，检查名称和类型。 |
-| `doc_extract`、`doc_recognize` | 抽取或解析业务错误。 | 检查消息、文件和任务状态。 |
-| `credit` | 积分相关业务错误。 | 检查消息；明确积分不足时前往所选区域的 ADP 平台补充积分。 |
-| `auth`、`concurrency` | 授权或并发相关业务错误。 | 按消息检查权限或降低在途工作量；这些条件也可能使用其他通用码。 |
+未知状态、未知业务码或缺少必要结果字段都不能视为成功。保留已有 `task_id/run_id`，不要因此重新创建处理任务。
 
-积分不足也可能返回 `http_server_error`，或出现在任务的 `message` 中；当前没有可跨接口依赖的独立积分不足码。明确收到积分不足后，停止重复提交，前往[中国区](https://adp.laiye.com/)或[全球区](https://adp-global.laiye.com/)平台处理。普通业务请求不需要每次预查积分。
+## SDK 与客户端重试策略
 
-## 任务状态不是错误码
+以下是**客户端建议**，不是 ADP 自动重试或任一生成 SDK 的默认行为。先查所用 SDK 的配置；不要叠加多层重试放大请求量。
 
-文档抽取和解析的 `data.status` 使用以下数值。工作流、分类和路由抽取使用各自页面定义的状态，不能套用此表。
+- 仅对可安全重复的只读 GET，遇临时网络异常或 HTTP `429/500/502/503/504`，最多重试 3 次（连同首次共 4 次）。三次等待可分别以 1、2、4 秒为上限加入随机抖动；反复失败就停止排查。
+- 响应有有效 `Retry-After` 时优先遵守；不保证所有限制或环境都提供该头。不要把 HTTP 200 下的业务错误直接归入上述重试范围。
+- 已有任务的轮询可从 2 秒间隔逐步增加到 10 秒，并设置总等待期限。到期保留 ID，稍后续查；可用时用 Webhook 减少轮询。
+- 同步处理、创建任务、重新运行、协同修正等有副作用的 POST 超时，可能已经受理。有 ID 先查原任务；没有 ID 先核查平台记录，不盲目重提。不能假定提交接口已提供通用幂等保证。
+- 缺失或无效凭据、参数校验、权限、资源条件和明确积分不足，应先修正原因，不原样自动重试。任务终态失败不等于查询请求暂时失败。
 
-| 状态 | 含义 | 下一步 |
-| --- | --- | --- |
-| 0 | 未知 | 有限查询并设置总期限，不作为成功。 |
-| 1 | 就绪/待处理 | 继续查询已有任务。 |
-| 2 | 处理中 | 继续查询已有任务。 |
-| 4 | 成功 | 消费接口约定的结果字段。 |
-| 5 | 失败 | 检查 `data.message`；修复原因后决定是否重新提交。 |
-| 6 | 取消或拒绝 | 停止轮询，检查任务消息。 |
+## 三语言错误处理示例
 
-发票验真还需检查 `data.result.fpVerification`；`code=success` 仅表示完成接口处理。文档转换的返回结构另有约定，空结果不能可靠地区分处理中与无结果。
+{/* error-examples:start */}
 
-## 重试与轮询建议
+以下示例仅在首次接入或排障时发送一次只读 `webhook/events` 请求，不是每次业务调用的前置步骤。不会查询积分或提交处理任务。`ADP_BASE_URL` 与 API Key 必须来自同一区域；示例不会自动切换区域试探，也不会跟随重定向。
 
-以下是客户端建议，不是服务端保证的自动重试行为。
-
-- 对只读 GET 查询的临时网络错误、429、502、503、504，最多重试 3 次；可用 1、2、4 秒退避并加入随机抖动。如果响应提供 `Retry-After`，优先遵守；不要假定该头始终存在。
-- 对已有任务进行轮询时，从 2 秒间隔开始，逐步增加到 10 秒，并设置总等待期限；达到期限后保留任务 ID，稍后继续查询。可用时使用 Webhook 减少轮询。
-- 同步提交、异步创建、重新运行和其他有副作用的 POST 发生超时，不能据此断言服务端未受理。有 `task_id` / `run_id` 时先查询；没有 ID 时先核查平台记录，避免盲目重复提交。
-- 认证、字段校验、资源错误和明确积分不足应修正原因后再调用。
-
-并发和速率的区别见[速率、并发与超时](/api-reference/rate-limits)。
-
-## 错误处理示例
-
-下面的只读请求可以检查连接和认证，不会提交文档处理任务。根据 Key 所属区域设置 `ADP_BASE_URL`；示例中 `ADP_API_KEY` 为你自行配置的环境变量。
+Bash 需安装 `curl` 和 `jq`；Python 仅使用标准库；JavaScript 需 Node.js 20+。遇到错误均停止本次请求，不自动重试；可在自己的错误处理位置、退出前私下检查局部响应详情，示例不直接打印。`APIError` 和 `details` 是本地辅助定义，不是服务端新增字段。
 
 <CodeGroup>
 ```bash cURL
-# 保留 HTTP 状态、Content-Type 和响应体，不自动重试业务提交。
-curl --silent --show-error --include --max-time 30 \
-  --header "X-API-KEY: $ADP_API_KEY" \
-  "$ADP_BASE_URL/open/agentic_doc_processor/laiye/v1/user/payment"
+# Requires Bash, curl, and jq. Sends one GET; no automatic retries.
+base="${ADP_BASE_URL:-https://adp.laiye.com}"
+base="${base%/}"
+key="${ADP_API_KEY:-}"
+if [[ -z "${key//[[:space:]]/}" ]]; then
+  echo "Set ADP_API_KEY first: ${base}?from=getkey (same region)" >&2
+  exit 1
+fi
+if [[ "$key" == *$'\r'* || "$key" == *$'\n'* ]]; then
+  echo 'Invalid ADP_API_KEY; remove line breaks' >&2; exit 1
+fi
+command -v jq >/dev/null || { echo 'Install jq first' >&2; exit 1; }
+umask 077
+response_file=$(mktemp) || exit 1
+trap 'rm -f -- "$response_file"' EXIT
+# No --location: do not forward the Key through a redirect.
+if ! status=$(curl --silent --show-error --max-time 30 \
+  --output "$response_file" --write-out '%{http_code}' \
+  --header "X-API-KEY: $key" \
+  "$base/open/agentic_doc_processor/laiye/v1/webhook/events"); then
+  echo 'Network/timeout; stopped without retry' >&2; exit 1
+fi
+if [[ ! "$status" =~ ^2[0-9][0-9]$ ]]; then
+  # Inspect response_file privately in your handler; do not dump it.
+  echo "HTTP $status; inspect detail securely" >&2; exit 1
+fi
+jq -e 'type == "object"' "$response_file" >/dev/null 2>&1 || {
+  echo 'Expected a JSON object' >&2; exit 1;
+}
+jq -e 'has("code") and (.code == "success" or .code == 200)' \
+  "$response_file" >/dev/null 2>&1 || {
+  echo 'Business failure; inspect code/message/tips securely' >&2; exit 1;
+}
+jq -e '.data | if type == "object" then .events | type == "array" else false end' \
+  "$response_file" >/dev/null 2>&1 || {
+  echo 'Unexpected event response' >&2; exit 1;
+}
+echo 'Connection and authentication succeeded'
 ```
 
 ```python Python
+# Python 3 standard library. Sends one GET; no automatic retries.
 import json
 import os
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from http.client import HTTPException
+from urllib.error import HTTPError, URLError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-request = Request(
-    os.environ["ADP_BASE_URL"].rstrip("/")
-    + "/open/agentic_doc_processor/laiye/v1/user/payment",
-    headers={"X-API-KEY": os.environ["ADP_API_KEY"]},
-)
-try:
-    with urlopen(request, timeout=30) as response:
-        result = json.load(response)
-except HTTPError as error:
-    # 日志不要记录请求头或完整文档内容。
-    raise RuntimeError(f"HTTP {error.code}; check response details") from error
-if "code" in result and result["code"] not in ("success", 200, "200"):
-    raise RuntimeError(result.get("message") or result.get("tips") or "API error")
-if not result.get("user_id"):
-    raise RuntimeError("Unexpected account response")
-print("Authentication succeeded")
+class APIError(Exception):
+    def __init__(self, message, details=None):
+        super().__init__(message)
+        self.details = details  # Inspect privately; never dump credentials/documents.
+
+def check_response(status, text):
+    if not 200 <= status < 300:
+        raise APIError(f"HTTP {status}; inspect detail securely", text)
+    try:
+        result = json.loads(text)
+    except (ValueError, UnicodeError):
+        raise APIError("Expected a JSON object", text) from None
+    if not isinstance(result, dict):
+        raise APIError("Expected a JSON object", result)
+    if "code" not in result or result["code"] not in ("success", 200):
+        raise APIError("Business failure; inspect code/message/tips securely", result)
+    return result
+
+def check_task(result, kind):
+    # Use only with an existing processing response; performs no request.
+    states = {
+        "document": (4, (0, 1, 2)),
+        "workflow": ("succeeded", ("pending", "running")),
+        "classification": ("success", ("pending", "running")),
+        "routing": ("success", ("pending", "running")),
+    }
+    if not isinstance(kind, str) or kind not in states:
+        raise APIError("Choose the endpoint's task kind; conversion is excluded")
+    if not isinstance(result, dict) or result.get("code") not in ("success", 200):
+        raise APIError("Business failure; inspect response securely", result)
+    data = result.get("data")
+    if not isinstance(data, dict):
+        raise APIError("Expected task data object", result)
+    status = data.get("status")
+    if (kind == "document" and type(status) is not int) or (
+        kind != "document" and not isinstance(status, str)
+    ):
+        raise APIError("Unexpected task status type", data)
+    success, pending = states[kind]
+    if status == success:
+        return True
+    if status in pending:
+        return False  # Keep the existing ID; query later with a deadline.
+    if kind == "routing" and status == "partial_success":
+        raise APIError("Partial success; inspect extraction_result[].object_values[].error", data)
+    raise APIError("Task not successful; inspect status/message/error securely", data)
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # Do not forward the Key to another location.
+
+def main():
+    base = os.getenv("ADP_BASE_URL", "https://adp.laiye.com").strip().rstrip("/")
+    key = os.getenv("ADP_API_KEY", "").strip()
+    if not key:
+        raise APIError(f"Set ADP_API_KEY first: {base}?from=getkey (same region)")
+    if "\r" in key or "\n" in key:
+        raise APIError("Invalid ADP_API_KEY; remove line breaks")
+    if not base:
+        raise APIError("Set ADP_BASE_URL to the Key's region")
+    request = Request(
+        base + "/open/agentic_doc_processor/laiye/v1/webhook/events",
+        headers={"X-API-KEY": key},
+    )
+    try:
+        with build_opener(NoRedirect()).open(request, timeout=30) as response:
+            status, text = response.status, response.read()
+    except HTTPError as error:
+        try:
+            status, text = error.code, error.read()
+        except (OSError, HTTPException, ValueError):
+            raise APIError("Could not read HTTP response; stopped without retry") from None
+    except (URLError, OSError, HTTPException):
+        raise APIError("Network/timeout; stopped without retry") from None
+    result = check_response(status, text)
+    data = result.get("data")
+    if not isinstance(data, dict) or not isinstance(data.get("events"), list):
+        raise APIError("Unexpected event response", result)
+    print("Connection and authentication succeeded")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except APIError as error:
+        raise SystemExit(str(error)) from None
+    except ValueError:
+        raise SystemExit("Invalid local configuration; check ADP_BASE_URL and ADP_API_KEY") from None
 ```
 
 ```javascript JavaScript
-const base = process.env.ADP_BASE_URL.replace(/\/$/, "");
-const response = await fetch(
-  `${base}/open/agentic_doc_processor/laiye/v1/user/payment`,
-  { headers: { "X-API-KEY": process.env.ADP_API_KEY },
-    signal: AbortSignal.timeout(30000) }
-);
-const text = await response.text();
-if (!response.ok) throw new Error(`HTTP ${response.status}; check response details`);
-let result;
-try { result = JSON.parse(text); }
-catch { throw new Error("Expected a JSON response"); }
-if ("code" in result && !["success", 200, "200"].includes(result.code)) {
-  throw new Error(result.message || result.tips || "API error");
+// Node.js 20+. Sends one GET; no automatic retries.
+class APIError extends Error {
+  constructor(message, details) {
+    super(message);
+    this.details = details; // Inspect privately; never dump credentials/documents.
+  }
 }
-if (!result.user_id) throw new Error("Unexpected account response");
-console.log("Authentication succeeded");
+
+function checkResponse(status, text) {
+  if (status < 200 || status >= 300) {
+    throw new APIError(`HTTP ${status}; inspect detail securely`, text);
+  }
+  let result;
+  try { result = JSON.parse(text); }
+  catch { throw new APIError("Expected a JSON object", text); }
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    throw new APIError("Expected a JSON object", result);
+  }
+  if (!Object.hasOwn(result, "code") || !["success", 200].includes(result.code)) {
+    throw new APIError("Business failure; inspect code/message/tips securely", result);
+  }
+  return result;
+}
+
+async function main() {
+  const base = (process.env.ADP_BASE_URL ?? "https://adp.laiye.com").trim().replace(/\/+$/, "");
+  const key = (process.env.ADP_API_KEY ?? "").trim();
+  if (!key) throw new APIError(`Set ADP_API_KEY first: ${base}?from=getkey (same region)`);
+  if (/[\r\n]/.test(key)) throw new APIError("Invalid ADP_API_KEY; remove line breaks");
+  if (!base) throw new APIError("Set ADP_BASE_URL to the Key's region");
+  let response, text;
+  try {
+    response = await fetch(
+      `${base}/open/agentic_doc_processor/laiye/v1/webhook/events`,
+      { headers: { "X-API-KEY": key }, redirect: "manual", signal: AbortSignal.timeout(30000) }
+    );
+    text = await response.text();
+  } catch { throw new APIError("Network/timeout; stopped without retry"); }
+  const result = checkResponse(response.status, text);
+  if (!result.data || typeof result.data !== "object" || Array.isArray(result.data)
+      || !Array.isArray(result.data.events)) {
+    throw new APIError("Unexpected event response", result);
+  }
+  console.log("Connection and authentication succeeded");
+}
+
+try { await main(); }
+catch (error) {
+  console.error(error.message); // Do not print error.details or the request headers.
+  process.exitCode = 1;
+}
 ```
+
 </CodeGroup>
+
+Python 的 `check_task(result, kind)` 可用于已有处理响应，不用于事件目录；按所调用接口选择 `document`、`workflow`、`classification` 或 `routing`。返回 `True` 表示达到该能力的成功状态，`False` 表示保留原 ID 并在截止期限内稍后查询；异常时检查保留的详情（包括路由失败实例），不自动重新提交。
+
+{/* error-examples:end */}
+
+## 常见问题
+
+| 问题 | 原因与解决方案 |
+| --- | --- |
+| 没有 `ADP_API_KEY`，应先调用接口验证吗？ | 不应。先本地拦截缺失或纯空白，前往[中国区获取 Key](https://adp.laiye.com?from=getkey)或[全球区获取 Key](https://adp-global.laiye.com?from=getkey)，保存到环境变量或宿主凭据，再调用同区域地址。 |
+| 404 就是 Key 错误吗？ | 不是。`Accessor not found`、工作流运行不存在、错误路径可能都返回 404；结合 `detail`、完整 URL、租户和资源 ID 排查。 |
+| HTTP 200、`code=success` 为什么还失败？ | 外层是请求处理结果。继续检查该能力的任务状态、错误和结果字段；数字与字符串状态不能混用。 |
+| 为什么没有独立的积分不足码？ | 当前没有跨接口可依赖的专用码。实际消息明确提示不足时停止重提，到同一区域平台补充积分；不在每次调用前增加余额查询。 |
+| 并发不足为什么不是 429？ | 请求速率与处理并发不同。降低提交和轮询频率、控制在途任务；不能假定超并发会排队。 |
+| 为什么示例拒绝 HTML、null、数组或未知码？ | 这些不是该示例约定的成功响应，可能是访问层错误、错误路径或契约变化。保留脱敏证据排查，不猜成功、不重提收费任务。 |
+
+进一步排查见[连通性与鉴权自检](/api-reference/troubleshooting)及[速率、并发与超时](/api-reference/rate-limits)。

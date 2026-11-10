@@ -8,6 +8,7 @@ python scripts/validate-docs-contract.py
 python scripts/test-docs-contract.py -v
 python scripts/test-sdk-probe-inputs.py -v
 python scripts/generate-agent-guide.py --check
+python scripts/generate-error-codes.py --check
 ```
 
 这些命令检查规范、导航、公开示例和匿名合成数据，不调用 ADP 业务接口，不需要 API Key。通过检查不代表领导清单中的各项已经完成生产验收。
@@ -22,6 +23,20 @@ python scripts/generate-agent-guide.py --check
 ```
 
 指南保留全部操作的核心参数、去重请求/响应形状及常用嵌套输入，不把整套 OpenAPI 模型复制进正文。维护时检查单页体积，行数不等于模型上下文占用。`llms.txt` 是覆盖 Mintlify 自动索引的自定义文件，因此必须保留全部可见导航页面（包括分组 `root`），不能只列两篇指南。
+
+## 错误码参考页
+
+使用与 CI 一致的 Python 3.13 维护。`generate-error-codes.py` 从已审核的 `data/error-code-catalog.json` 生成中英文 HTTP 参考表、业务码表，并从 `error_code_examples.py` 同步三语言示例。HTTP 标准名称来自标准库 `HTTPStatus`，不是服务端业务 `name` 字段。
+
+```bash
+python scripts/generate-error-codes.py
+python scripts/generate-error-codes.py --check
+python scripts/generate-error-codes.py --check-source --backend-root /path/to/backend
+```
+
+默认生成和 `--check` 不需要后端仓库或 API Key，只检查审核快照与页面同步，不代表已经核对最新服务端。显式 `--check-source` 通过 AST 比对已登记源码常量和公开返回映射的摘要，不导入或运行后端模块；仅当选定节点的值或语义发生变化时失败，注释和格式变化不影响摘要。它不监控整个后端，也不自动发现新增错误码或确认线上部署版本。
+
+确认公开返回语义后，用 `--refresh-source --backend-root /path/to/backend` 刷新审核快照并生成页面。代码值来自实际定义，中英文解释与处理建议由维护者审核；当前没有全接口统一枚举，不把内部分类或未验证的值扩成公共清单。维护元数据中的源码路径和符号不得渲染到公开文档。
 
 ## MCP 工具目录
 

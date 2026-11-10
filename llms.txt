@@ -10,7 +10,7 @@
 ## Documentation
 
 - [ADP API](https://adp-doc.laiye.com/products/adp-api.md): 本文档为来也 ADP 平台官方标准化 OpenAPI 接口规范。支持将文档解析、文档结构化抽取、智能工作流调度等核心智能能力通过标准 API 对外开放，支持企业各类业务系统快速对接集成。 
-- [错误与重试](https://adp-doc.laiye.com/api-reference/error-codes.md): 区分 HTTP 错误、业务错误和任务失败，并按实际返回结果处理重试。
+- [错误码与重试](https://adp-doc.laiye.com/api-reference/error-codes.md): 按 HTTP、业务码与任务状态分层处理错误，查找修复方法与安全重试边界。
 - [速率、并发与超时](https://adp-doc.laiye.com/api-reference/rate-limits.md): 区分请求速率、在途处理并发和同步连接等待，选择安全的批量提交与轮询方式。
 - [连通性与鉴权自检](https://adp-doc.laiye.com/api-reference/troubleshooting.md): 使用现有只读接口检查 ADP 服务地址、API Key 和租户配置，无需提交收费处理任务。
 - [海外发票和收据](https://adp-doc.laiye.com/api-reference/preset-overseas-documents.md): 使用 ADP 预置应用抽取海外发票和收据字段。
@@ -90,7 +90,7 @@
 - [n8n-nodes-adp](https://adp-doc.laiye.com/products/n8n-nodes-adp.md): 在 n8n 中使用 Laiye ADP 节点，构建端到端的发票与文档自动化工作流
 - [飞书插件文档](https://adp-doc.laiye.com/products/feishu-plugin-documentation.md): ADP 飞书字段捷径插件说明文档
 - [ADP API](https://adp-doc.laiye.com/en/products/adp-api.md): This document serves as the official standardized OpenAPI specification for Laiye ADP Platform. It exposes core intelligent capabilities including document parsing, structured document extraction, and intelligent workflow orchestration via standard APIs, enabling rapid integration with various enterprise business systems.
-- [Errors and retries](https://adp-doc.laiye.com/en/api-reference/error-codes.md): Distinguish HTTP errors, business errors, and task failures before deciding whether to retry.
+- [Error codes and retries](https://adp-doc.laiye.com/en/api-reference/error-codes.md): Handle HTTP errors, business codes, and task states separately, with fixes and safe retry boundaries.
 - [Rate limits, concurrency, and timeouts](https://adp-doc.laiye.com/en/api-reference/rate-limits.md): Separate request rate, in-flight processing, and synchronous connection waits when submitting and polling tasks.
 - [Connectivity and authentication checks](https://adp-doc.laiye.com/en/api-reference/troubleshooting.md): Use existing read-only APIs to check the ADP host, API Key, and tenant without submitting chargeable processing tasks.
 - [Global Invoices and receipts](https://adp-doc.laiye.com/en/api-reference/preset-overseas-documents.md): Use ADP preset applications to extract fields from Global Invoices and receipts.

@@ -1,132 +1,332 @@
 ---
-title: "Errors and retries"
-description: "Distinguish HTTP errors, business errors, and task failures before deciding whether to retry."
+title: "Error codes and retries"
+description: "Handle HTTP errors, business codes, and task states separately, with fixes and safe retry boundaries."
 ---
 
-Check ADP REST API results at three levels: HTTP status, top-level business `code`, and task status. HTTP 200 or `code=success` alone does not prove that document processing succeeded.
+Check **HTTP status → top-level business `code` → the selected capability's task state**, in that order. HTTP 200 need not mean success, and `code=success` need not mean that processing has completed.
 
 ## Error response formats
 
-The current API has no shared `error.name`, `retryable`, or `fix` fields. Do not depend on them or treat `message` as a stable enum: messages can vary by cause and response language. Keep the HTTP status, response, task ID, and time for troubleshooting. Remove API Keys and sensitive document content from logs.
+The current API has no shared `error.{code,name,message,retryable,fix}` object. Do not depend on absent `name`, `retryable`, or `fix` fields, or treat human-readable `message` as a stable enum. The examples show structure; dynamic wording and additional fields can differ.
 
-| Level | Existing format | How to handle it |
+| Layer | Representative response | Action |
 | --- | --- | --- |
-| HTTP authentication or routing error | `{"detail":"Access key is required"}` | Check HTTP status first. `detail` can also be an object. |
-| HTTP 422 validation error | `{"detail":[{"loc":["body","app_id"],"msg":"Field required","type":"missing"}]}` | Use `loc` to identify the field and correct the request. |
-| Business error with HTTP 200 | `{"code":"http_server_error","message":"…","tips":null}` | Inspect `code`, `message`, and nullable `tips`. |
-| Document processing failure | `data.status=5` inside an otherwise successful response | Inspect task status and `data.message`, not just the top-level `code`. |
-| Non-JSON response | HTML or plain text | Handle HTTP status and Content-Type before attempting JSON parsing. |
+| HTTP 401, missing credentials | `{"detail":"Access key is required"}` | Check for a nonempty Key locally, then check the header. |
+| HTTP 404, credential or resource not found | `{"detail":"Accessor not found"}` | Inspect the path and `detail`; not every 404 is a Key failure. |
+| HTTP 422, validation failure | `{"detail":[{"loc":["body","application_id"],"msg":"Field required","type":"missing"}]}` | Correct the field named by `loc`; this example is a workflow task request missing `application_id`. |
+| HTTP 200, business failure | `{"code":"http_server_error","message":"Example error message","tips":null}` | Inspect the actual `code` and `message`; `tips` can be null. |
+| HTTP 200, task failure | `{"code":"success","data":{"task_id":"task-demo","status":5,"message":"Example failure cause"}}` | This document-task shape still requires handling task failure. |
+| HTML, text, empty or unexpected JSON | The fields above are not guaranteed | Retain HTTP status and inspect the response source. Parsing failure or missing `code` is not success. |
 
-Wrapped endpoints normally use `code="success"`; some endpoint contracts also accept numeric `200`. Follow the relevant endpoint page. `GET /user/payment` is an exception: success returns `user_id`, `payment_type`, `concurrency`, and credit fields directly, without `code` or `data` wrappers.
+Wrapped responses normally use `code="success"`; some endpoint contracts also accept numeric `200`. Do not extend this to the string `"200"`. The documented exception `GET /user/payment` returns an account object without `code/data`; do not apply wrapped-response checks to it or make it a per-call credit precheck.
 
-## HTTP status reference
+For troubleshooting retain the time, region, method, redacted path, HTTP status, and existing task ID. `detail`, `message`, and `tips` can contain sensitive information: redact them before logging. Never log API Keys, authentication headers, or full business documents.
 
-| HTTP status | Meaning and checks | Retry decision |
+## HTTP 4xx: correct the request or access conditions
+
+**Name below is the standard HTTP status name, not an API business `name` field.** Some statuses come from access layers or optional configuration and are not uniform across deployments: invalid inputs need not return 400, and permission failures need not return 403.
+
+{/* error-http-client:start */}
+
+| HTTP | HTTP standard name | Meaning | Recommended client action |
+| --- | --- | --- | --- |
+| 400 | `BAD_REQUEST` | The request is invalid or operation requirements are not met. | Check parameters, input files, and operation requirements. Correct the request before trying again; do not automatically repeat it unchanged. |
+| 401 | `UNAUTHORIZED` | Credentials are missing, invalid, or authentication failed. | First verify locally that the API key is nonempty, then check that the key and host belong to the same region. Retry only after correcting credentials. |
+| 403 | `FORBIDDEN` | Access was denied, possibly by resource permissions, access policy, or network access controls. The response may not be JSON. | Inspect the response source and body, then check resource permissions, access policies, and network restrictions. Do not assume an API key error or automatically repeat the unchanged request. |
+| 404 | `NOT_FOUND` | A route, resource, or authentication subject was not found; this does not necessarily mean a file or task is missing. | If detail is Accessor not found, check the API key and region first. Otherwise verify the path, resource ID, and access scope. |
+| 422 | `UNPROCESSABLE_CONTENT` | Request fields or structure failed validation. | Use loc, msg, and type in detail to correct field types, required fields, or combination constraints. |
+| 429 | `TOO_MANY_REQUESTS` | The request rate was limited, including overly frequent queries or polling. Exhausted concurrency allowance can instead appear as an HTTP 200 business failure or a failed task. | Reduce request frequency and slow polling; honor Retry-After when present. Use bounded backoff only for safely replayable requests and do not blindly resubmit chargeable operations. |
+
+{/* error-http-client:end */}
+
+## HTTP 5xx: distinguish queries from submissions
+
+These HTTP statuses are not equivalent to body codes `server_error` or `http_server_error`. Responses need not be JSON. Whether to retry depends on whether repeating the request is safe, not on whether its code contains `server`.
+
+{/* error-http-server:start */}
+
+| HTTP | HTTP standard name | Meaning | Recommended client action |
+| --- | --- | --- | --- |
+| 500 | `INTERNAL_SERVER_ERROR` | The server could not complete the request; the response may not be JSON. | Retain the status and redacted response. Read-only queries may use bounded backoff; confirm whether a task already exists before repeating a submission. |
+| 502 | `BAD_GATEWAY` | The service temporarily could not complete processing. | Read-only queries may use bounded backoff. If a submission outcome is unknown, check the task before resubmitting. |
+| 503 | `SERVICE_UNAVAILABLE` | The service is temporarily unavailable. | Honor Retry-After when present. Use bounded backoff only for safely replayable requests, and contact support when necessary. |
+| 504 | `GATEWAY_TIMEOUT` | The request timed out while waiting; the task may still have executed. | Query an existing task_id or run_id first. Without an ID, confirm the submission outcome instead of automatically resubmitting a chargeable task. |
+
+{/* error-http-server:end */}
+
+## Reviewed business codes
+
+The values below are generated from a reviewed snapshot of public response definitions. This is not an exhaustive enum or a promise that every endpoint returns every code. The table does not automatically discover new server errors or establish the deployed service version. There is no shared complete cross-endpoint error enum. Internal classifications, exception names, and log subcodes are not response `code` values. Suggested fixes are client guidance, not returned `fix` or `retryable` fields.
+
+{/* error-business:start */}
+
+| Body `code` | Documented scope | Meaning | Recommended client action |
+| --- | --- | --- | --- |
+| `server_error` | General failures in document processing, application operations, and workflow file upload | The request did not complete. Input, application configuration, or resource state can also cause this value; it does not by itself prove a server fault. | Inspect message, HTTP status, and task status. Correct input or configuration first; retain request details for support when uncertain and do not blindly resubmit chargeable tasks. |
+| `http_server_error` | Request or execution failures in document processing, upload, verification, and related operations | The request was rejected or processing failed. Causes include input, credits, resources, or execution; this is neither an HTTP 5xx status nor a dedicated insufficient-credit code. | Inspect message for the cause. If it reports insufficient credits, add credits on the same regional platform before another request; do not preflight the balance on every call or automatically resubmit. |
+| `permission_denied` | Workflow file access and upload limits | The operation does not meet resource permission requirements, or exceeds a file size, file count, or storage limit. | Use message to check credentials, the owning application, sharing scope, and file/storage allowances. Obtain access or adjust files or allowances before retrying; repeating the unchanged request will not fix the issue. |
+| `WORKFLOW_INPUT_INVALID` | Input validation when creating a workflow run | Uploaded files or request inputs do not meet the application requirements; the run has not been created. | Use message to supply required files and check file types and permitted input methods. Correct the request before submitting again; do not automatically retry unchanged inputs. |
+| `RULE_CONFIG_INVALID` | Application input-rule validation when creating a workflow run | The application's input-rule configuration is invalid; the run has not been created. | Ask the application maintainer to correct the input rules and publish again, then submit valid inputs. Do not repeatedly retry the original request. |
+| `WORKFLOW_TEST_INPUT_REQUIRED` | Required-file validation when creating a workflow run | The application requires files that were not supplied. Despite its name, this code is not limited to test calls. | Upload the files first, then include the returned file URL, name, and media type in the run request's files before submitting again. |
+| `WORKFLOW_VALIDATION_FAILED` | Application readiness validation when creating a workflow run | The current application configuration failed pre-run validation; the run has not been created. | Ask the application maintainer to use message to repair the application configuration and publish again before another submission. Do not automatically repeat the request. |
+| `WORKFLOW_RUNTIME_INPUT_INVALID` | Business input validation when creating a workflow run | Required application inputs are missing or incorrectly formatted; the run has not been created. | Use message to supply or correct business parameters in inputs. If the application should require only file uploads, ask its maintainer to correct the input configuration and publish again. |
+| `timeout` | Operations such as preparing a workflow application | The operation could not complete within its waiting limit. This code alone does not establish whether a resource or task already exists. | Check existing resources or any returned task ID first, and allow time before checking again if necessary. Do not treat timeout as proof that a chargeable operation can be safely resubmitted. |
+
+{/* error-business:end */}
+
+One code can cover multiple causes. Insufficient credits can use `http_server_error` or appear in a task failure message. Concurrency exhaustion can use `server_error` or a task failure; do not assume HTTP 429, automatic queuing, or a dedicated stable code.
+
+The workflow input, runtime-parameter, and published-version validation codes in the table can also arrive with HTTP 200. Correct the input or application before starting another run; do not retry these as temporary service failures. `WORKFLOW_TEST_INPUT_REQUIRED` is not limited to tests: a normal run can return it when required files are missing.
+
+## Task states and missing resources
+
+Query the capability that created the task. Do not infer the result type solely from an ID's name or a nonempty field.
+
+| Capability | Success | Other outcomes and next action |
 | --- | --- | --- |
-| 400 | Invalid parameters or unmet business conditions. Some business errors instead use HTTP 200. | Correct the cause before resubmitting. |
-| 401 | Missing or unusable authentication. A missing `X-API-KEY` can produce `Access key is required`. | Check the header, Key, and region; do not retry unchanged. |
-| 403 | Request denied. Check account permissions, target resource, and network access policies. Neither this status nor an HTML body proves that a header is missing. | Identify the denial first. |
-| 404 | Route, tenant, credential, or resource not found. `Accessor not found` can mean that the selected environment cannot recognize the Key. Missing tasks can also return 404. | Check the complete URL, tenant, Key region, and resource ID against the response. |
-| 422 | Invalid request structure or fields, usually described by `detail[]`. | Correct the fields before resubmitting. |
-| 429 | Request rate limit. Inspect any rate-limit information returned. | Reduce frequency and back off for safe queries. |
-| 500, 502, 503, 504 | Temporary service or request-path failure; the response might not be JSON. | Retry only safe requests a limited number of times. Query existing tasks when submission is uncertain. |
+| Document extraction and parsing | `data.status=4` | Continue querying `1/2`; `0` is unknown and requires a deadline. Stop on `5` failed or `6` cancelled/rejected and inspect `data.message`. |
+| Workflow | `data.status="succeeded"` | Query `pending/running`; stop on `failed/cancelled/timeout` and inspect `data.error`. Handle `paused` according to the workflow, not as success. |
+| Classification | `data.status="success"` | Query `pending/running`; inspect errors and task messages on `failed`. |
+| Routed extraction | `data.status="success"` | `partial_success` is not complete success: inspect individual document instances. Stop on `failed`; query in-flight states within a deadline. |
+| Document conversion | A usable conversion result object | There is no corresponding numeric task `status`. Read page-image or spreadsheet results. Null data is not success: use a query deadline and report unresolved if no result arrives. |
+| Invoice verification | Also inspect `data.result.fpVerification` | Top-level success means that request handling completed, not that verification passed. |
 
-## Existing business codes
+A missing task does not uniformly produce HTTP 404:
 
-The following codes are used by current error handling. They are not an exhaustive enum shared by all endpoints. They can be returned with HTTP 200, and one code can represent multiple causes; a code alone is insufficient for retry decisions.
+| Query type | Confirmed representative result |
+| --- | --- |
+| Missing extraction or parsing task | HTTP 200, `code="http_server_error"`. |
+| Missing classification or routed-extraction task | HTTP 200, `code="server_error"`. |
+| Missing workflow run | HTTP 404, with `detail` describing the missing run. |
 
-| `code` | Meaning | Action |
-| --- | --- | --- |
-| `server_error` | General execution error, including some concurrency-limit failures. | Inspect the message and task status; do not automatically repeat chargeable submissions. |
-| `http_server_error` | API processing failure, including resource, parameter, credit, or service failures. | Use the message to correct inputs, check resources, or resolve credits. This code does not imply HTTP 500. |
-| `app` | Application selection or capability validation failure. | Check the application ID, account/region, and selected endpoint. |
-| `app_config` | Invalid or incomplete application configuration. | Check configuration and the published version. |
-| `app_data` | Application data lookup or processing failure. | Check that the data exists and belongs to the account. |
-| `file` | Invalid file input. | Provide a reachable URL, file ID, or Base64 as supported by the endpoint; check the name and type. |
-| `doc_extract`, `doc_recognize` | Extraction or parsing business error. | Inspect the message, file, and task status. |
-| `credit` | Credit-related business error. | Inspect the message. For confirmed insufficient credits, add credits in the selected ADP environment. |
-| `auth`, `concurrency` | Authorization or concurrency business error. | Check access or reduce in-flight work. These conditions can also use generic codes. |
+Unknown states, unknown business codes, or missing required result fields are not success. Keep existing `task_id/run_id` values rather than creating another processing task.
 
-Insufficient credits can also use `http_server_error` or appear in a task's `message`. There is no dedicated insufficient-credit code that clients can depend on across endpoints. When the response clearly reports insufficient credits, stop repeated submissions and resolve the balance on the [China](https://adp.laiye.com/) or [Global](https://adp-global.laiye.com/) platform. Ordinary business calls do not require a credit precheck every time.
+## SDK and client retry policy
 
-## Task status is separate from error codes
+These are **client recommendations**, not ADP automatic retries or defaults in every generated SDK. Check the SDK configuration and avoid stacking multiple retry layers.
 
-Document extraction and parsing use the following numeric `data.status` values. Workflows, classification, and routed extraction have their own documented status values.
+- Only for safely repeatable read-only GET requests, retry temporary network failures or HTTP `429/500/502/503/504` at most three times (four attempts including the first). Suggested jitter ceilings are 1, 2, and 4 seconds; stop and investigate repeated failures.
+- Honor a valid `Retry-After` when present; no universal guarantee exists that it will be sent. Do not automatically classify HTTP 200 business failures as retryable HTTP errors.
+- Poll existing tasks from a 2-second interval, increasing to 10 seconds, with an overall deadline. Preserve the ID for later queries after expiry. Use Webhooks when available to reduce polling.
+- A timed-out side-effecting POST, including processing, task creation, reruns, and review corrections, may already have been accepted. Query an existing ID first. Without an ID, check platform records before resubmitting. Do not assume a universal submission-idempotency guarantee.
+- Correct credentials, validation, permission, resource conditions, and confirmed insufficient credits before trying again. A terminal task failure is not a temporary query-request failure.
 
-| Status | Meaning | Next action |
-| --- | --- | --- |
-| 0 | Unknown | Query a limited number of times with an overall deadline; do not treat as success. |
-| 1 | Ready/pending | Continue querying the existing task. |
-| 2 | Running | Continue querying the existing task. |
-| 4 | Successful | Consume the result fields documented by the endpoint. |
-| 5 | Failed | Inspect `data.message`; correct the cause before deciding to submit again. |
-| 6 | Cancelled or rejected | Stop polling and inspect the task message. |
+## Error handling in three languages
 
-Invoice verification also requires inspecting `data.result.fpVerification`; `code=success` only indicates API handling completed. Document conversion uses a different response contract: an empty result cannot reliably distinguish pending processing from no result.
+{/* error-examples:start */}
 
-## Retry and polling recommendations
+These examples send one read-only `webhook/events` request for initial setup or troubleshooting, not before every business call. They do not query credits or submit a processing task. Set `ADP_BASE_URL` and obtain the API Key from the same region; no example automatically tries another region or follows a redirect.
 
-These are client recommendations, not guarantees of server-side automatic retries.
-
-- For temporary network errors, 429, 502, 503, or 504 on read-only GET requests, retry at most three times. Suggested delays are 1, 2, and 4 seconds with random jitter. Honor `Retry-After` when present; do not assume that header is always provided.
-- Poll existing tasks starting at 2 seconds, gradually increasing to 10 seconds, with an overall deadline. Keep the task ID for later queries after the deadline. Use Webhooks when available to reduce polling.
-- A timeout on a synchronous submission, asynchronous creation, rerun, or another side-effecting POST does not prove that the server rejected it. Query by `task_id` / `run_id` when available. Without an ID, check platform records before resubmitting.
-- Correct authentication, validation, resource errors, and confirmed insufficient credits before calling again.
-
-See [rate limits, concurrency, and timeouts](/en/api-reference/rate-limits) for the differences between concurrency and request rate.
-
-## Error handling examples
-
-This read-only request checks connectivity and authentication without submitting document processing. Set `ADP_BASE_URL` to the environment that issued your Key, and configure `ADP_API_KEY` as an environment variable.
+Bash requires `curl` and `jq`; Python uses only its standard library; JavaScript requires Node.js 20+. Each example stops on an error without retrying. Inspect response details privately in your error handler before exit; the examples do not print them. `APIError` and its `details` property are local helpers, not additional server response fields.
 
 <CodeGroup>
 ```bash cURL
-# Preserve status, Content-Type, and body. Do not automatically retry submissions.
-curl --silent --show-error --include --max-time 30 \
-  --header "X-API-KEY: $ADP_API_KEY" \
-  "$ADP_BASE_URL/open/agentic_doc_processor/laiye/v1/user/payment"
+# Requires Bash, curl, and jq. Sends one GET; no automatic retries.
+base="${ADP_BASE_URL:-https://adp-global.laiye.com}"
+base="${base%/}"
+key="${ADP_API_KEY:-}"
+if [[ -z "${key//[[:space:]]/}" ]]; then
+  echo "Set ADP_API_KEY first: ${base}?from=getkey (same region)" >&2
+  exit 1
+fi
+if [[ "$key" == *$'\r'* || "$key" == *$'\n'* ]]; then
+  echo 'Invalid ADP_API_KEY; remove line breaks' >&2; exit 1
+fi
+command -v jq >/dev/null || { echo 'Install jq first' >&2; exit 1; }
+umask 077
+response_file=$(mktemp) || exit 1
+trap 'rm -f -- "$response_file"' EXIT
+# No --location: do not forward the Key through a redirect.
+if ! status=$(curl --silent --show-error --max-time 30 \
+  --output "$response_file" --write-out '%{http_code}' \
+  --header "X-API-KEY: $key" \
+  "$base/open/agentic_doc_processor/laiye/v1/webhook/events"); then
+  echo 'Network/timeout; stopped without retry' >&2; exit 1
+fi
+if [[ ! "$status" =~ ^2[0-9][0-9]$ ]]; then
+  # Inspect response_file privately in your handler; do not dump it.
+  echo "HTTP $status; inspect detail securely" >&2; exit 1
+fi
+jq -e 'type == "object"' "$response_file" >/dev/null 2>&1 || {
+  echo 'Expected a JSON object' >&2; exit 1;
+}
+jq -e 'has("code") and (.code == "success" or .code == 200)' \
+  "$response_file" >/dev/null 2>&1 || {
+  echo 'Business failure; inspect code/message/tips securely' >&2; exit 1;
+}
+jq -e '.data | if type == "object" then .events | type == "array" else false end' \
+  "$response_file" >/dev/null 2>&1 || {
+  echo 'Unexpected event response' >&2; exit 1;
+}
+echo 'Connection and authentication succeeded'
 ```
 
 ```python Python
+# Python 3 standard library. Sends one GET; no automatic retries.
 import json
 import os
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from http.client import HTTPException
+from urllib.error import HTTPError, URLError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-request = Request(
-    os.environ["ADP_BASE_URL"].rstrip("/")
-    + "/open/agentic_doc_processor/laiye/v1/user/payment",
-    headers={"X-API-KEY": os.environ["ADP_API_KEY"]},
-)
-try:
-    with urlopen(request, timeout=30) as response:
-        result = json.load(response)
-except HTTPError as error:
-    # Do not log request headers or document content.
-    raise RuntimeError(f"HTTP {error.code}; check response details") from error
-if "code" in result and result["code"] not in ("success", 200, "200"):
-    raise RuntimeError(result.get("message") or result.get("tips") or "API error")
-if not result.get("user_id"):
-    raise RuntimeError("Unexpected account response")
-print("Authentication succeeded")
+class APIError(Exception):
+    def __init__(self, message, details=None):
+        super().__init__(message)
+        self.details = details  # Inspect privately; never dump credentials/documents.
+
+def check_response(status, text):
+    if not 200 <= status < 300:
+        raise APIError(f"HTTP {status}; inspect detail securely", text)
+    try:
+        result = json.loads(text)
+    except (ValueError, UnicodeError):
+        raise APIError("Expected a JSON object", text) from None
+    if not isinstance(result, dict):
+        raise APIError("Expected a JSON object", result)
+    if "code" not in result or result["code"] not in ("success", 200):
+        raise APIError("Business failure; inspect code/message/tips securely", result)
+    return result
+
+def check_task(result, kind):
+    # Use only with an existing processing response; performs no request.
+    states = {
+        "document": (4, (0, 1, 2)),
+        "workflow": ("succeeded", ("pending", "running")),
+        "classification": ("success", ("pending", "running")),
+        "routing": ("success", ("pending", "running")),
+    }
+    if not isinstance(kind, str) or kind not in states:
+        raise APIError("Choose the endpoint's task kind; conversion is excluded")
+    if not isinstance(result, dict) or result.get("code") not in ("success", 200):
+        raise APIError("Business failure; inspect response securely", result)
+    data = result.get("data")
+    if not isinstance(data, dict):
+        raise APIError("Expected task data object", result)
+    status = data.get("status")
+    if (kind == "document" and type(status) is not int) or (
+        kind != "document" and not isinstance(status, str)
+    ):
+        raise APIError("Unexpected task status type", data)
+    success, pending = states[kind]
+    if status == success:
+        return True
+    if status in pending:
+        return False  # Keep the existing ID; query later with a deadline.
+    if kind == "routing" and status == "partial_success":
+        raise APIError("Partial success; inspect extraction_result[].object_values[].error", data)
+    raise APIError("Task not successful; inspect status/message/error securely", data)
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # Do not forward the Key to another location.
+
+def main():
+    base = os.getenv("ADP_BASE_URL", "https://adp-global.laiye.com").strip().rstrip("/")
+    key = os.getenv("ADP_API_KEY", "").strip()
+    if not key:
+        raise APIError(f"Set ADP_API_KEY first: {base}?from=getkey (same region)")
+    if "\r" in key or "\n" in key:
+        raise APIError("Invalid ADP_API_KEY; remove line breaks")
+    if not base:
+        raise APIError("Set ADP_BASE_URL to the Key's region")
+    request = Request(
+        base + "/open/agentic_doc_processor/laiye/v1/webhook/events",
+        headers={"X-API-KEY": key},
+    )
+    try:
+        with build_opener(NoRedirect()).open(request, timeout=30) as response:
+            status, text = response.status, response.read()
+    except HTTPError as error:
+        try:
+            status, text = error.code, error.read()
+        except (OSError, HTTPException, ValueError):
+            raise APIError("Could not read HTTP response; stopped without retry") from None
+    except (URLError, OSError, HTTPException):
+        raise APIError("Network/timeout; stopped without retry") from None
+    result = check_response(status, text)
+    data = result.get("data")
+    if not isinstance(data, dict) or not isinstance(data.get("events"), list):
+        raise APIError("Unexpected event response", result)
+    print("Connection and authentication succeeded")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except APIError as error:
+        raise SystemExit(str(error)) from None
+    except ValueError:
+        raise SystemExit("Invalid local configuration; check ADP_BASE_URL and ADP_API_KEY") from None
 ```
 
 ```javascript JavaScript
-const base = process.env.ADP_BASE_URL.replace(/\/$/, "");
-const response = await fetch(
-  `${base}/open/agentic_doc_processor/laiye/v1/user/payment`,
-  { headers: { "X-API-KEY": process.env.ADP_API_KEY },
-    signal: AbortSignal.timeout(30000) }
-);
-const text = await response.text();
-if (!response.ok) throw new Error(`HTTP ${response.status}; check response details`);
-let result;
-try { result = JSON.parse(text); }
-catch { throw new Error("Expected a JSON response"); }
-if ("code" in result && !["success", 200, "200"].includes(result.code)) {
-  throw new Error(result.message || result.tips || "API error");
+// Node.js 20+. Sends one GET; no automatic retries.
+class APIError extends Error {
+  constructor(message, details) {
+    super(message);
+    this.details = details; // Inspect privately; never dump credentials/documents.
+  }
 }
-if (!result.user_id) throw new Error("Unexpected account response");
-console.log("Authentication succeeded");
+
+function checkResponse(status, text) {
+  if (status < 200 || status >= 300) {
+    throw new APIError(`HTTP ${status}; inspect detail securely`, text);
+  }
+  let result;
+  try { result = JSON.parse(text); }
+  catch { throw new APIError("Expected a JSON object", text); }
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    throw new APIError("Expected a JSON object", result);
+  }
+  if (!Object.hasOwn(result, "code") || !["success", 200].includes(result.code)) {
+    throw new APIError("Business failure; inspect code/message/tips securely", result);
+  }
+  return result;
+}
+
+async function main() {
+  const base = (process.env.ADP_BASE_URL ?? "https://adp-global.laiye.com").trim().replace(/\/+$/, "");
+  const key = (process.env.ADP_API_KEY ?? "").trim();
+  if (!key) throw new APIError(`Set ADP_API_KEY first: ${base}?from=getkey (same region)`);
+  if (/[\r\n]/.test(key)) throw new APIError("Invalid ADP_API_KEY; remove line breaks");
+  if (!base) throw new APIError("Set ADP_BASE_URL to the Key's region");
+  let response, text;
+  try {
+    response = await fetch(
+      `${base}/open/agentic_doc_processor/laiye/v1/webhook/events`,
+      { headers: { "X-API-KEY": key }, redirect: "manual", signal: AbortSignal.timeout(30000) }
+    );
+    text = await response.text();
+  } catch { throw new APIError("Network/timeout; stopped without retry"); }
+  const result = checkResponse(response.status, text);
+  if (!result.data || typeof result.data !== "object" || Array.isArray(result.data)
+      || !Array.isArray(result.data.events)) {
+    throw new APIError("Unexpected event response", result);
+  }
+  console.log("Connection and authentication succeeded");
+}
+
+try { await main(); }
+catch (error) {
+  console.error(error.message); // Do not print error.details or the request headers.
+  process.exitCode = 1;
+}
 ```
+
 </CodeGroup>
+
+The Python `check_task(result, kind)` helper is optional and uses an existing processing response, not the event catalog: choose `document`, `workflow`, `classification`, or `routing` from the endpoint you called. `True` means the documented success state, `False` means query the existing ID later with a deadline; exceptions require inspecting the saved details, including failed routing instances, and never automatically resubmitting.
+
+{/* error-examples:end */}
+
+## Common questions
+
+| Question | Cause and fix |
+| --- | --- |
+| Should I call the API to validate a missing `ADP_API_KEY`? | No. Reject missing or whitespace-only values locally. Get a Key from [China](https://adp.laiye.com?from=getkey) or [Global](https://adp-global.laiye.com?from=getkey), save it in environment variables or host credentials, and use the matching host. |
+| Does 404 always mean an invalid Key? | No. `Accessor not found`, a missing workflow run, and an unknown route can all return 404. Inspect `detail`, complete URL, tenant, and resource ID. |
+| Why can HTTP 200 and `code=success` still fail? | The outer layer describes request handling. Inspect the selected capability's task state, errors, and result fields; numeric and string states are not interchangeable. |
+| Why is there no dedicated insufficient-credit code? | No cross-endpoint dedicated code is currently guaranteed. When the actual message confirms insufficient credits, stop resubmitting and add credits on the same regional platform; do not add a balance request before every call. |
+| Why is concurrency exhaustion not always 429? | Request rate and processing concurrency differ. Reduce submission and polling frequency and limit in-flight tasks. Excess concurrency is not guaranteed to queue. |
+| Why reject HTML, null, arrays, or unknown codes? | These are not the example's expected success response. They can indicate an access-layer error, incorrect route, or contract change. Preserve redacted evidence; do not assume success or resubmit chargeable tasks. |
+
+See [connectivity and authentication checks](/en/api-reference/troubleshooting) and [rate limits, concurrency, and timeouts](/en/api-reference/rate-limits) for further diagnostics.

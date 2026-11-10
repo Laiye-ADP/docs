@@ -1,0 +1,586 @@
+{
+  "version": 1,
+  "scope": "Reviewed public REST response projections only. Source symbols and digests are maintenance metadata and must not be rendered on public pages. A backend class or Literal member alone is not proof of a public wire value.",
+  "business": [
+    {
+      "id": "general_failure",
+      "code": "server_error",
+      "source": {
+        "file": "uci/core/exception/__init__.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "LYError",
+          "attribute": "code"
+        }
+      },
+      "source_digest": "7f793c5b8ddc0380ac8f79301dd3e9e1066c5349cc92ecfecf647131928613ca",
+      "evidence": [
+        "general_error_response",
+        "document_error_normalization",
+        "workflow_upload_failure"
+      ],
+      "zh": {
+        "scope": "文档处理、应用操作及工作流文件上传等通用失败",
+        "meaning": "请求未完成；也可能由输入、应用配置或资源状态引起，不能仅凭该值认定是服务端故障。",
+        "action": "结合 message、HTTP 状态与任务状态定位；先修正输入或配置，未知原因时保留请求信息联系支持，不盲目重提收费任务。"
+      },
+      "en": {
+        "scope": "General failures in document processing, application operations, and workflow file upload",
+        "meaning": "The request did not complete. Input, application configuration, or resource state can also cause this value; it does not by itself prove a server fault.",
+        "action": "Inspect message, HTTP status, and task status. Correct input or configuration first; retain request details for support when uncertain and do not blindly resubmit chargeable tasks."
+      },
+      "source_line": 20
+    },
+    {
+      "id": "request_or_processing_failure",
+      "code": "http_server_error",
+      "source": {
+        "file": "uci/server/exception/__init__.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "LYHttpServerError",
+          "attribute": "code"
+        }
+      },
+      "source_digest": "95e8fa8ead47273ffb46336a9352aa356dd23e23ef229d9bf2567d47eb34840b",
+      "evidence": [
+        "general_error_response",
+        "document_error_normalization",
+        "document_upload_failure"
+      ],
+      "zh": {
+        "scope": "文档处理、上传、查验等请求或执行失败",
+        "meaning": "请求被拒绝或处理失败；可能是参数、积分、资源或执行问题，不等价于 HTTP 5xx，也不是积分不足专用码。",
+        "action": "按 message 定位原因；提示积分不足时到同一区域平台补充积分后再发起，不需每次调用前查询积分，也不要自动重复提交。"
+      },
+      "en": {
+        "scope": "Request or execution failures in document processing, upload, verification, and related operations",
+        "meaning": "The request was rejected or processing failed. Causes include input, credits, resources, or execution; this is neither an HTTP 5xx status nor a dedicated insufficient-credit code.",
+        "action": "Inspect message for the cause. If it reports insufficient credits, add credits on the same regional platform before another request; do not preflight the balance on every call or automatically resubmit."
+      },
+      "source_line": 24
+    },
+    {
+      "id": "file_access_denied",
+      "code": "permission_denied",
+      "source": {
+        "file": "uci/core/exception/__init__.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "LYPermissionError",
+          "attribute": "code"
+        }
+      },
+      "source_digest": "2717cb197d4464ad24d48dbcb3979db9d088b42e0453d7af68f006b00d062934",
+      "evidence": [
+        "general_error_response",
+        "workflow_file_read_permission",
+        "workflow_upload_failure",
+        "workflow_file_quota"
+      ],
+      "zh": {
+        "scope": "工作流文件访问及上传限制",
+        "meaning": "当前操作不满足资源权限要求，或超过文件大小、文件数量、存储空间限制。",
+        "action": "结合 message 核对凭证、文件所属应用、共享范围与文件/存储额度；取得权限或调整文件、额度后再试，原样重试不会解决问题。"
+      },
+      "en": {
+        "scope": "Workflow file access and upload limits",
+        "meaning": "The operation does not meet resource permission requirements, or exceeds a file size, file count, or storage limit.",
+        "action": "Use message to check credentials, the owning application, sharing scope, and file/storage allowances. Obtain access or adjust files or allowances before retrying; repeating the unchanged request will not fix the issue."
+      },
+      "source_line": 119
+    },
+    {
+      "id": "workflow_input_invalid",
+      "code": "WORKFLOW_INPUT_INVALID",
+      "source": {
+        "file": "server/agentic_engine/modules/templates/services/workflow_input_contract_service.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "WorkflowInputContractError",
+          "attribute": "code"
+        }
+      },
+      "source_digest": "3f2a1976e8b24a69748da0a7e10d691c9067e4ce8a59d7a8586ee739a4b6c600",
+      "evidence": [
+        "general_error_response",
+        "workflow_public_run_create",
+        "workflow_run_preparation",
+        "workflow_input_validation",
+        "workflow_input_code_projection"
+      ],
+      "zh": {
+        "scope": "创建工作流运行时的输入校验",
+        "meaning": "上传文件或输入参数不符合当前应用要求，本次运行尚未创建。",
+        "action": "按 message 补齐文件，核对文件类型及允许的输入方式；修正后再提交，不自动重试相同输入。"
+      },
+      "en": {
+        "scope": "Input validation when creating a workflow run",
+        "meaning": "Uploaded files or request inputs do not meet the application requirements; the run has not been created.",
+        "action": "Use message to supply required files and check file types and permitted input methods. Correct the request before submitting again; do not automatically retry unchanged inputs."
+      },
+      "source_line": 20
+    },
+    {
+      "id": "workflow_input_rules_invalid",
+      "code": "RULE_CONFIG_INVALID",
+      "source": {
+        "file": "server/agentic_engine/modules/templates/services/workflow_input_contract_service.py",
+        "selector": {
+          "kind": "call_keyword",
+          "symbol": "WorkflowInputContractService.validate_snapshot",
+          "callee": "WorkflowInputContractError",
+          "keyword": "code",
+          "match_argument": {
+            "position": 0,
+            "value": "invalid_policy"
+          }
+        }
+      },
+      "source_digest": "acc57e6a374c114d56d85829e1b57e92a2b1ed800c20874e137155e2d74c84ef",
+      "evidence": [
+        "general_error_response",
+        "workflow_public_run_create",
+        "workflow_run_preparation",
+        "workflow_input_validation",
+        "workflow_input_code_projection"
+      ],
+      "zh": {
+        "scope": "创建工作流运行时的应用输入规则校验",
+        "meaning": "应用的输入规则配置无效，本次运行尚未创建。",
+        "action": "联系应用维护者修正输入规则并重新发布；之后使用正确输入再提交，不反复重试原请求。"
+      },
+      "en": {
+        "scope": "Application input-rule validation when creating a workflow run",
+        "meaning": "The application's input-rule configuration is invalid; the run has not been created.",
+        "action": "Ask the application maintainer to correct the input rules and publish again, then submit valid inputs. Do not repeatedly retry the original request."
+      },
+      "source_line": 39
+    },
+    {
+      "id": "workflow_file_input_required",
+      "code": "WORKFLOW_TEST_INPUT_REQUIRED",
+      "source": {
+        "file": "server/agentic_engine/modules/templates/services/workflow_input_contract_service.py",
+        "selector": {
+          "kind": "call_keyword",
+          "symbol": "WorkflowInputContractService.validate_snapshot",
+          "callee": "WorkflowInputContractError",
+          "keyword": "code",
+          "match_argument": {
+            "position": 0,
+            "value": "files_required"
+          }
+        }
+      },
+      "source_digest": "a513201d23564b49cbafe6e74a47f59516661176e7bf54d7c4bb2d2a6bd1b7e8",
+      "evidence": [
+        "general_error_response",
+        "workflow_public_run_create",
+        "workflow_run_preparation",
+        "workflow_input_validation",
+        "workflow_input_code_projection"
+      ],
+      "zh": {
+        "scope": "创建工作流运行时的文件必填校验",
+        "meaning": "当前应用需要文件，但本次请求没有提供所需文件；该码并非仅用于测试调用。",
+        "action": "先上传文件，把返回的文件 URL、名称和类型传入运行请求的 files 后再提交。"
+      },
+      "en": {
+        "scope": "Required-file validation when creating a workflow run",
+        "meaning": "The application requires files that were not supplied. Despite its name, this code is not limited to test calls.",
+        "action": "Upload the files first, then include the returned file URL, name, and media type in the run request's files before submitting again."
+      },
+      "source_line": 52
+    },
+    {
+      "id": "workflow_configuration_invalid",
+      "code": "WORKFLOW_VALIDATION_FAILED",
+      "source": {
+        "file": "server/agentic_engine/modules/workflow/services/snapshot_validation_error.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "WorkflowSnapshotValidationError",
+          "attribute": "code"
+        }
+      },
+      "source_digest": "ba33031aa4cb31fa58dfadf97e57645fc4569be6cbc4ee4af849f9491397e2bc",
+      "evidence": [
+        "general_error_response",
+        "workflow_public_run_create",
+        "workflow_run_preparation",
+        "workflow_runnability_validation"
+      ],
+      "zh": {
+        "scope": "创建工作流运行时的应用可运行性校验",
+        "meaning": "应用当前配置未通过运行前校验，本次运行尚未创建。",
+        "action": "联系应用维护者依据 message 修复应用配置并重新发布，然后再提交；不要自动重复发起。"
+      },
+      "en": {
+        "scope": "Application readiness validation when creating a workflow run",
+        "meaning": "The current application configuration failed pre-run validation; the run has not been created.",
+        "action": "Ask the application maintainer to use message to repair the application configuration and publish again before another submission. Do not automatically repeat the request."
+      },
+      "source_line": 6
+    },
+    {
+      "id": "workflow_runtime_input_invalid",
+      "code": "WORKFLOW_RUNTIME_INPUT_INVALID",
+      "source": {
+        "file": "server/agentic_engine/modules/workflow/services/runtime_input_contract.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "RuntimeInputContractError",
+          "attribute": "code"
+        }
+      },
+      "source_digest": "bcc82b5e0e71767af14281d9afc69f9a7421433624d1b819944fa84ee7f46f07",
+      "evidence": [
+        "general_error_response",
+        "workflow_public_run_create",
+        "workflow_run_preparation",
+        "workflow_runtime_input_validation"
+      ],
+      "zh": {
+        "scope": "创建工作流运行时的业务参数校验",
+        "meaning": "运行缺少应用所需参数，或参数格式不符合要求，本次运行尚未创建。",
+        "action": "根据 message 在 inputs 中补齐或修正业务参数；若应用只应要求上传文件，联系维护者修正应用输入配置后重新发布。"
+      },
+      "en": {
+        "scope": "Business input validation when creating a workflow run",
+        "meaning": "Required application inputs are missing or incorrectly formatted; the run has not been created.",
+        "action": "Use message to supply or correct business parameters in inputs. If the application should require only file uploads, ask its maintainer to correct the input configuration and publish again."
+      },
+      "source_line": 15
+    },
+    {
+      "id": "operation_timeout",
+      "code": "timeout",
+      "source": {
+        "file": "uci/core/exception/__init__.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "LYTimeoutError",
+          "attribute": "code"
+        }
+      },
+      "source_digest": "b123620ec80d9e8832c99d5d3f408e85b2c121082d2391f8aa9ac39c38cca993",
+      "evidence": [
+        "general_error_response",
+        "workflow_public_run_create",
+        "workflow_template_identity",
+        "workflow_template_provisioning",
+        "operation_timeout_projection"
+      ],
+      "zh": {
+        "scope": "工作流应用准备等操作等待超时",
+        "meaning": "当前操作未能在等待时限内完成；不能仅凭该码推断是否已有资源或任务。",
+        "action": "先检查已有资源或已返回的任务 ID；必要时等待后再确认状态，不把 timeout 当作安全重提收费操作的依据。"
+      },
+      "en": {
+        "scope": "Operations such as preparing a workflow application",
+        "meaning": "The operation could not complete within its waiting limit. This code alone does not establish whether a resource or task already exists.",
+        "action": "Check existing resources or any returned task ID first, and allow time before checking again if necessary. Do not treat timeout as proof that a chargeable operation can be safely resubmitted."
+      },
+      "source_line": 43
+    }
+  ],
+  "projection_evidence": [
+    {
+      "id": "general_error_response",
+      "source": {
+        "file": "uci/server/interceptor/__init__.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "_handle_ly_error_simple"
+        }
+      },
+      "source_digest": "ea95319d445b37529aba07ee74963d1166a478386eee381ed13b6931be09911d",
+      "source_line": 600
+    },
+    {
+      "id": "document_error_normalization",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/record.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "api_record.decorator.async_wrapper"
+        }
+      },
+      "source_digest": "3026fc7eaaf7c85568703bd0d7f36e06c23e0d5a39661300480d34ac105d8605",
+      "source_line": 67
+    },
+    {
+      "id": "workflow_upload_failure",
+      "source": {
+        "file": "server/agentic_engine/modules/file_storage/api/open/router.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "_upload_bytes_with_retry"
+        }
+      },
+      "source_digest": "e9fdc3b3c077eb87810adf4f9bdcc74df4132c248a12d5c4017c6d71991ce033",
+      "source_line": 36
+    },
+    {
+      "id": "document_upload_failure",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open/file_upload_router.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "upload_open_file"
+        }
+      },
+      "source_digest": "e4cb7ee716ddbfbb292967ca623a1c46dc66a929f85ac65bdf4897ce1d60e733",
+      "source_line": 69
+    },
+    {
+      "id": "workflow_file_read_permission",
+      "source": {
+        "file": "server/agentic_engine/modules/file_storage/api/open/router.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "open_get_file_info"
+        }
+      },
+      "source_digest": "ad5d232ea3aee8b8319deb79351f3ae66d3e6b3c4c1aa1dc0a2ca935839bff22",
+      "source_line": 167
+    },
+    {
+      "id": "workflow_file_quota",
+      "source": {
+        "file": "server/agentic_engine/modules/file_storage/services/file_service.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "FileService._check_quota_before_upload"
+        }
+      },
+      "source_digest": "d44bcd1f270457f5e0b96fc26206e3605eabe13e6ca1f9494afb0a9c6248ecd6",
+      "source_line": 589
+    },
+    {
+      "id": "workflow_public_run_create",
+      "source": {
+        "file": "server/agentic_engine/modules/applications/api/open/router.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "open_run_create_task"
+        }
+      },
+      "source_digest": "cfbb30c049feab15a1421275f0a0ccdcbd361c0ab05ab0ec19cdc35a6356bf64",
+      "source_line": 196
+    },
+    {
+      "id": "workflow_run_preparation",
+      "source": {
+        "file": "server/agentic_engine/modules/execution/services/execution_service.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "ExecutionService._prepare_run"
+        }
+      },
+      "source_digest": "9c33076dbbc911d73125578ad77e0bdc7f6be5c69f0633c16de41d06d3907ce6",
+      "source_line": 2682
+    },
+    {
+      "id": "workflow_input_validation",
+      "source": {
+        "file": "server/agentic_engine/modules/templates/services/workflow_input_contract_service.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "WorkflowInputContractService.validate_snapshot"
+        }
+      },
+      "source_digest": "930f8fe0e9df34e2733719b13839a9a246eca3e9fc7662834a718a77b4930ea7",
+      "source_line": 35
+    },
+    {
+      "id": "workflow_input_code_projection",
+      "source": {
+        "file": "server/agentic_engine/modules/templates/services/workflow_input_contract_service.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "WorkflowInputContractError.__init__"
+        }
+      },
+      "source_digest": "1a47b516ead64087ec093152445324c3ef6a6fb51a76fb4aae0e84da713bf862",
+      "source_line": 22
+    },
+    {
+      "id": "workflow_runnability_validation",
+      "source": {
+        "file": "server/agentic_engine/modules/execution/services/execution_service.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "ExecutionService._ensure_workflow_snapshot_runnable"
+        }
+      },
+      "source_digest": "d6a9a13691acaf291c2134ea786a0dd8869fd616539432aa6b1758038cf7d0a6",
+      "source_line": 1108
+    },
+    {
+      "id": "workflow_runtime_input_validation",
+      "source": {
+        "file": "server/agentic_engine/modules/workflow/services/runtime_input_contract.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "validate_runtime_inputs"
+        }
+      },
+      "source_digest": "242612da247458102afc23b0ad9d27fcf098804c69f273ec2813e48a3dcbbcda",
+      "source_line": 117
+    },
+    {
+      "id": "workflow_template_identity",
+      "source": {
+        "file": "server/agentic_engine/modules/applications/services/application_identity_resolver.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "ApplicationIdentityResolver.resolve_open_application_id"
+        }
+      },
+      "source_digest": "c222f2f36ccc315a4d33c752190098bf27863ffb3c67c68a7ba2ecb06d73a538",
+      "source_line": 51
+    },
+    {
+      "id": "workflow_template_provisioning",
+      "source": {
+        "file": "server/agentic_engine/modules/applications/services/workflow_template_application_creator.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "WorkflowTemplateApplicationCreator.get_or_create_published_application_id"
+        }
+      },
+      "source_digest": "ec3be75c4fae048f82036d17485d2cef91e1333129f351e1b1037b1d8a22330b",
+      "source_line": 30
+    },
+    {
+      "id": "operation_timeout_projection",
+      "source": {
+        "file": "uci/server/support/lock/base.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "LYBaseLock.use"
+        }
+      },
+      "source_digest": "b482ee6d2be2540f36111bf1fa4f032fa2dec27986198541b781f6e081f03bcb",
+      "source_line": 155
+    }
+  ],
+  "http": {
+    "client": [
+      {
+        "status": 400,
+        "zh": {
+          "meaning": "请求内容不合法或操作条件不满足。",
+          "action": "核对参数、输入文件及操作条件；修正后再发起，不原样自动重试。"
+        },
+        "en": {
+          "meaning": "The request is invalid or operation requirements are not met.",
+          "action": "Check parameters, input files, and operation requirements. Correct the request before trying again; do not automatically repeat it unchanged."
+        }
+      },
+      {
+        "status": 401,
+        "zh": {
+          "meaning": "缺少凭证、凭证无效或认证失败。",
+          "action": "先在本地检查 API Key 非空，再核对 Key 与 host 区域配对；配置正确后重试。"
+        },
+        "en": {
+          "meaning": "Credentials are missing, invalid, or authentication failed.",
+          "action": "First verify locally that the API key is nonempty, then check that the key and host belong to the same region. Retry only after correcting credentials."
+        }
+      },
+      {
+        "status": 403,
+        "zh": {
+          "meaning": "访问被拒绝，可能由资源权限、访问策略或网络访问控制引起；响应也可能不是 JSON。",
+          "action": "结合响应来源和内容核对资源权限、访问策略及网络限制；不要直接认定为 API Key 错误，也不要原样自动重试。"
+        },
+        "en": {
+          "meaning": "Access was denied, possibly by resource permissions, access policy, or network access controls. The response may not be JSON.",
+          "action": "Inspect the response source and body, then check resource permissions, access policies, and network restrictions. Do not assume an API key error or automatically repeat the unchanged request."
+        }
+      },
+      {
+        "status": 404,
+        "zh": {
+          "meaning": "路由、资源或认证主体未找到；不一定是文件或任务不存在。",
+          "action": "若 detail 为 Accessor not found，先核对 API Key 与区域；否则检查路径、资源 ID 及访问范围。"
+        },
+        "en": {
+          "meaning": "A route, resource, or authentication subject was not found; this does not necessarily mean a file or task is missing.",
+          "action": "If detail is Accessor not found, check the API key and region first. Otherwise verify the path, resource ID, and access scope."
+        }
+      },
+      {
+        "status": 422,
+        "zh": {
+          "meaning": "请求未通过字段或结构校验。",
+          "action": "按 detail 中的 loc、msg、type 修正字段类型、必填项或组合约束。"
+        },
+        "en": {
+          "meaning": "Request fields or structure failed validation.",
+          "action": "Use loc, msg, and type in detail to correct field types, required fields, or combination constraints."
+        }
+      },
+      {
+        "status": 429,
+        "zh": {
+          "meaning": "请求频率受到限制，包括过于频繁的查询或轮询；并发额度不足也可能通过 HTTP 200 业务失败或任务失败返回。",
+          "action": "降低请求频率并放缓轮询；若返回 Retry-After 则遵循。只对可安全重放的请求做有上限的退避，收费提交不盲目重发。"
+        },
+        "en": {
+          "meaning": "The request rate was limited, including overly frequent queries or polling. Exhausted concurrency allowance can instead appear as an HTTP 200 business failure or a failed task.",
+          "action": "Reduce request frequency and slow polling; honor Retry-After when present. Use bounded backoff only for safely replayable requests and do not blindly resubmit chargeable operations."
+        }
+      }
+    ],
+    "server": [
+      {
+        "status": 500,
+        "zh": {
+          "meaning": "服务端未能完成请求；响应可能不是 JSON。",
+          "action": "保留状态和脱敏响应；查询类请求可有限退避，提交类先确认是否已有任务，避免重复执行或收费。"
+        },
+        "en": {
+          "meaning": "The server could not complete the request; the response may not be JSON.",
+          "action": "Retain the status and redacted response. Read-only queries may use bounded backoff; confirm whether a task already exists before repeating a submission."
+        }
+      },
+      {
+        "status": 502,
+        "zh": {
+          "meaning": "服务暂时未能完成处理。",
+          "action": "查询类请求可有限退避；提交结果未知时先查任务，不因状态码直接重复提交。"
+        },
+        "en": {
+          "meaning": "The service temporarily could not complete processing.",
+          "action": "Read-only queries may use bounded backoff. If a submission outcome is unknown, check the task before resubmitting."
+        }
+      },
+      {
+        "status": 503,
+        "zh": {
+          "meaning": "服务暂时不可用。",
+          "action": "若返回 Retry-After 则遵循；仅对可安全重放的请求有限退避，必要时联系支持。"
+        },
+        "en": {
+          "meaning": "The service is temporarily unavailable.",
+          "action": "Honor Retry-After when present. Use bounded backoff only for safely replayable requests, and contact support when necessary."
+        }
+      },
+      {
+        "status": 504,
+        "zh": {
+          "meaning": "请求等待超时，不能据此认定任务未执行。",
+          "action": "已有 task_id 或 run_id 时先查询；没有 ID 时确认提交结果，不自动重发收费任务。"
+        },
+        "en": {
+          "meaning": "The request timed out while waiting; the task may still have executed.",
+          "action": "Query an existing task_id or run_id first. Without an ID, confirm the submission outcome instead of automatically resubmitting a chargeable task."
+        }
+      }
+    ]
+  }
+}
