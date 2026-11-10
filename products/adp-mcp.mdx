@@ -6,7 +6,7 @@ icon: "plug"
 
 ## 概述
 
-**ADP MCP Server** 是来也科技**智能体文档处理产品（Agentic Document Processing，简称 ADP）**的 Model Context Protocol 服务端，让任何支持 MCP 协议的 AI 客户端（Claude Desktop、Cursor、Copilot Chat、通义灵码、Coze 等）无需编写代码即可调用 ADP 的文档解析与抽取能力。提供托管 **Streamable HTTP** 和本地 **Node.js stdio** 两种接入方式，一条连接即可发现所有可用工具、调用处理、查询结果——完全在对话窗口内完成。
+**ADP MCP Server** 是来也科技**智能体文档处理产品（Agentic Document Processing，简称 ADP）**的 Model Context Protocol 服务端，让支持 MCP 协议的 AI 客户端调用 ADP 的文档解析、抽取、分类与工作流能力。提供托管 **Streamable HTTP** 和本地 **Node.js stdio** 两种接入方式；文件访问范围和部分工具随接入方式不同。
 
 ADP 产品深度融合视觉语言模型（VLM）、大语言模型（LLM）与智能体自主决策技术，将行业沿用多年的规则驱动的机械字段抽取，全面升级为目标驱动的全流程智能自动化。产品专注于各类业务单据智能化处理，可对海外发票、国内票据、采购合同、物流单据、金融报表、交易合同等文件自动分类并精准抽取关键字段，同时支持表格解析、内容核验与多语种识别，无需人工搭建模板、标注数据和维护规则。
 
@@ -28,6 +28,22 @@ ADP 产品深度融合视觉语言模型（VLM）、大语言模型（LLM）与�
 Node.js 接入不要仅为更换返回语言而覆盖 `accept_language`：这会同时切换请求区域，但仍使用同一个 `ADP_API_KEY`。当前版本没有独立的 `region` 或 `base_url` 工具参数，不能靠添加这些字段完成区域解耦。
 
 认证失败时检查 Key 所属区域和连接地址；当前错误不一定能区分无效 Key 与区域不匹配。CLI 已保存的凭据不会自动提供给这两种 MCP 接入，需按下方配置单独设置。
+
+## 托管与本地能力
+
+| 能力 | 托管 Streamable HTTP | 本地 Node.js stdio |
+| --- | --- | --- |
+| 安装 | 客户端支持远程 MCP，无需安装服务端 | 需要 Node.js 20+，通过 npm/npx 启动 |
+| API Key | 连接 URL 的 `key` 参数，或客户端支持时使用 `X-API-KEY` header | `ADP_API_KEY` 环境变量；不自动读取 CLI 配置文件 |
+| 文档解析/抽取的 `file` | 服务端可访问的 HTTP(S) URL 或 Base64 | HTTP(S) URL 或 Base64；本地文件先用上传工具 |
+| 读取客户端本地路径 | 不支持；客户端或宿主必须先读取、上传文件 | `upload_temporary_file` 可读取 Node.js 进程所在机器可访问的本地路径或 `file://` |
+| 工作流上传 | `prepare_file_upload` 只返回上传授权；宿主按合同直接上传原文件 | `upload_temporary_file` 读取文件并完成上传 |
+| 自定义抽取应用创建 | 提供 `create_high_speed_extract_app` | 当前包未提供该工具 |
+| 与 CLI 共享本地凭据 | 不支持自动共享 | 当前不支持自动共享 |
+
+<Warning>
+  托管 MCP 无法读取你电脑上的 `C:\\...`、`/Users/...` 或 `file://...`。对话中附上文件也不代表上传已经完成；宿主需具备读取附件并执行上传的能力。如果宿主没有这项能力，请提供可访问的文件 URL，或使用本地 Node.js MCP。
+</Warning>
 
 ## 快速接入
 
@@ -107,6 +123,56 @@ Node.js 接入不要仅为更换返回语言而覆盖 `accept_language`：这会
 
 ## 工具列表
 
+以下目录根据已发布的 npm 包 `@laiye-adp/mcp@0.1.9` 工具定义生成并离线核对。当前托管 HTTP 工具定义使用 `prepare_file_upload` 替代 `upload_temporary_file`，另提供 `create_high_speed_extract_app`。托管端还可能按当前账号应用、`agents` 筛选和部署版本动态增减工具；以连接后完整的 `tools/list`（含分页）为准，不能把静态数量当作每个账号的保证。
+
+{/* mcp-tool-catalog:start */}
+
+Node.js（`@laiye-adp/mcp@0.1.9`）工具数：**32**。必填项为工具定义中的顶层要求；条件约束和可选参数请以客户端工具 Schema 为准。
+
+| 工具名 | 必填输入 |
+| --- | --- |
+| `classify_document` | `app_id`, `file` |
+| `create_workflow_application_from_template` | `template_key` |
+| `execute_custom_extract_app` | `app_id`, `file` |
+| `execute_workflow_app` | `application_id` 或 `template_key` |
+| `export_workflow_runs` | `application_id` |
+| `extract_account_permit` | `file` |
+| `extract_bank_card` | `file` |
+| `extract_business_license` | `file` |
+| `extract_china_invoice` | `file` |
+| `extract_driver_license` | `file` |
+| `extract_global_invoice` | `file` |
+| `extract_global_invoice_fast` | `file` |
+| `extract_hk_macao_permit` | `file` |
+| `extract_household_book` | `file` |
+| `extract_id_card` | `file` |
+| `extract_org_code_cert` | `file` |
+| `extract_passport_cn` | `file` |
+| `extract_purchase_order` | `file` |
+| `extract_routed_document` | `app_ids`, `file` |
+| `extract_sea_invoice_fast` | `file` |
+| `extract_vehicle_cert` | `file` |
+| `extract_vehicle_license` | `file` |
+| `list_classification_apps` | 无 |
+| `list_custom_extract_apps` | 无 |
+| `list_workflow_templates` | 无 |
+| `parse_document` | `file` |
+| `query_classify_task` | `task_id` |
+| `query_extract_task` | `task_id` |
+| `query_parse_task` | `task_id` |
+| `query_routed_task` | `task_id` |
+| `query_workflow_run` | `run_id` |
+| `upload_temporary_file` | `chunk` |
+
+{/* mcp-tool-catalog:end */}
+
+### 托管端专有工具
+
+| 工具名 | 说明 |
+| --- | --- |
+| `prepare_file_upload` | 准备单文件或批量上传授权，不接收文件内容、Base64 或本地路径。宿主实际上传成功后，才能使用上传响应中的文件信息。 |
+| `create_high_speed_extract_app` | 创建高速自定义抽取应用及初始字段配置。使用当前工具定义提供应用名称和字段，保存返回的 `app_id`，不要重复创建结果不明的请求。 |
+
 ### 文档解析
 
 | 工具名 | 说明 |
@@ -119,6 +185,8 @@ Node.js 接入不要仅为更换返回语言而覆盖 `accept_language`：这会
 | --- | --- | --- |
 | `extract_china_invoice` | 中国票据 | 覆盖中国地区 30\+ 种常见票据：全电发票、普通发票、专用发票、出租车票、火车票、飞机行程单、财政发票等 |
 | `extract_global_invoice` | 海外发票/收据 | 从 PDF 或图片中提取海外发票、收据的关键字段（发票号、金额、税额、币种、明细行等） |
+| `extract_global_invoice_fast` | 海外发票/收据高速版 | 面向海外发票与收据的高速抽取；未要求其他模式时优先使用 |
+| `extract_sea_invoice_fast` | 东南亚发票/收据高速版 | 适用于东南亚发票与收据，支持 WHT 等地区字段 |
 | `extract_purchase_order` | 订单 | 从采购订单、销售订单中提取订单号、买卖双方信息、商品明细、总金额等 |
 
 ### 卡证抽取
@@ -144,11 +212,36 @@ Node.js 接入不要仅为更换返回语言而覆盖 `accept_language`：这会
 | 工具名 | 说明 |
 | --- | --- |
 | `list_custom_extract_apps` | 列出当前用户的所有自定义抽取应用，返回每个应用的 ID、名称、描述、标签和输出字段定义 |
-| `execute_custom_extract_app` | 使用指定的自定义抽取应用处理文件，需先通过 `list_custom_extract_apps` 获取 `app_id` |
+| `execute_custom_extract_app` | 使用指定的自定义抽取应用处理文件；可直接使用已知的自有 `app_id`，需要查找时再调用列表 |
 
 <Tip>
-  使用流程：先调用 `list_custom_extract_apps` 查看可用应用列表，获取目标应用的 `app_id`，再调用 `execute_custom_extract_app` 传入 `app_id` 与文件进行抽取。
+  仅在用户要求使用自定义应用且尚未给出 `app_id` 时查询列表。已知官方票据、卡证类型直接使用专用工具，无需遍历自定义应用。
 </Tip>
+
+### 分类与自动路由抽取
+
+| 工具名 | 说明 |
+| --- | --- |
+| `list_classification_apps` | 查找当前账号的分类应用，获取 `app_id` |
+| `classify_document` | 按分类应用返回文档实例及原始页码；异步任务使用 `query_classify_task` |
+| `query_classify_task` | 仅查询独立分类的异步 `task_id` |
+| `extract_routed_document` | 在候选 `app_ids` 中分类并逐实例抽取；`partial_success` 表示部分失败，需保留成功结果及实例错误 |
+| `query_routed_task` | 仅查询自动路由抽取的异步 `task_id` |
+
+### 工作流
+
+| 工具名 | 说明 |
+| --- | --- |
+| `list_workflow_templates` | 查询财务应付、费用报销、金融财报模板；已知方案无需先遍历目录 |
+| `create_workflow_application_from_template` | 从官方模板创建、发布或复用当前账号的工作流应用 |
+| `upload_temporary_file` | 仅本地 Node.js：读取本地文件或 Base64 并上传，保存返回的 `download_url`、`file_name`、`content_type` |
+| `execute_workflow_app` | 运行已发布账号应用，或用 `template_key` 直接运行官方模板；默认同步，异步返回 `run_id` |
+| `query_workflow_run` | 按 `run_id` 查询状态与完整结果；只有 `succeeded` 表示业务成功 |
+| `export_workflow_runs` | 用户明确要求时导出有权访问的工作流运行，保留下载信息和运行计数 |
+
+官方模板键为 `finance_payable`（财务应付）、`expense_reimbursement`（费用报销）、`financial_report_extraction`（金融财报）。推荐从模板创建账号应用，再上传文件并运行。直接运行已知模板时，也可使用 `template_key`，文件按 `sharing_scope=user` 上传并省略 `application_id`；与账号应用模式二选一，模板模式不能指定 `release_version_id`。
+
+托管方式先调用 `prepare_file_upload`，由宿主按返回的 URL、headers、form fields 和文件字段完成 multipart 上传。本地方式使用 `upload_temporary_file`。两种方式均在实际上传成功后，用返回的 `download_url`、`file_name`、`content_type` 组织运行参数 `files[].url/name/mime_type`；`file_id`、`upload_id` 和上传授权 URL 都不是运行文件的 URL。受理结果不明时不要自动重复创建、运行或导出。
 
 ### 异步任务查询
 
@@ -171,15 +264,15 @@ Node.js 接入不要仅为更换返回语言而覆盖 `accept_language`：这会
 
 ### 文档解析与 OOTB 抽取工具
 
-所有开箱即用工具共享统一的输入 Schema：
+以下为基础输入参数；各工具的专用开关和约束以客户端发现的工具 Schema 为准：
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `file` | string | 是 | 文件 URL 或 Base64 编码内容 |
 | `file_name` | string | 否 | 文件名（含扩展名） |
-| `with_rec_result` | boolean | 否 | 是否包含 OCR 中间结果，默认 `true` |
+| `with_rec_result` | boolean | 否 | 是否包含文档解析结果，默认 `true`；高速自定义抽取不返回解析结果 |
 | `wait` | boolean | 否 | 是否同步等待结果，默认 `true` |
-| `timeout_seconds` | integer | 否 | 同步等待超时秒数，默认 `300`，范围 1–900 |
+| `timeout_seconds` | integer | 否 | 同步等待超时秒数，默认 `300`；各端、各工具的上下限以其 Schema 为准 |
 
 ### execute\_custom\_extract\_app
 
@@ -187,17 +280,23 @@ Node.js 接入不要仅为更换返回语言而覆盖 `accept_language`：这会
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app_id` | string | 是 | 自定义抽取应用 ID（通过 `list_custom_extract_apps` 获取） |
+| `app_id` | string | 是 | 自有自定义抽取应用 ID；已知时直接使用，需要查找时调用 `list_custom_extract_apps` |
 
 <Note>
-  **文件传入方式：** `file` 传入以 `http://`、`https://`、`file://` 开头的链接为 URL 模式；传入非 URL 格式内容时自动识别为 Base64 编码。
+  **文件传入方式：** 解析和抽取的 `file` 使用服务端可访问的 HTTP(S) URL 或 Base64。不要传入客户端本地路径或 `file://`；本地 Node.js 的 `file://` 支持仅适用于 `upload_temporary_file.chunk`，上传成功后再传下载 URL。
 
   **同步 vs 异步：** `wait=true`（默认）阻塞等待处理完成直接返回结果；`wait=false` 立即返回 `task_id`。解析任务用 `query_parse_task`，抽取任务用 `query_extract_task` 查询状态和结果。
 </Note>
 
 ## 工具输出
 
+以下为业务数据示例。客户端还需检查 MCP 工具调用的 `isError`、响应业务码及任务状态，不能把传输成功或获得 `task_id` 视为处理成功。托管 HTTP 与 Node.js 的响应包裹形式可能不同，以当前工具返回为准。
+
+当前工具不保证统一返回 `next_steps` 或 `truncated` 字段，也没有通用 `get_task` 工具。按创建任务的类型选择查询工具；不要把普通 `task_id` 当作可跨工具复用的已解析输入。查询或重试前保留已有 ID，确认服务端是否受理。
+
 ### parse\_document 输出
+
+下例展示解析业务数据的字段结构。托管 HTTP 当前将解析页数组命名为 `recognize_result`；Node.js 保留 API 的响应信封，解析页数组通常位于 `data.doc_recognize_result`，不要固定读取顶层同名字段。
 
 ```json
 {
@@ -315,6 +414,8 @@ Node.js 接入不要仅为更换返回语言而覆盖 `accept_language`：这会
 
 ## 任务状态码
 
+下表适用于普通解析与单应用抽取。独立分类使用 `pending/running/success/failed`；自动路由还可返回 `partial_success`。工作流使用 `pending/running/paused/succeeded/failed/cancelled/timeout`，不要套用下表判断所有工具。
+
 | 状态码 | MCP 状态 | 说明 |
 | --- | --- | --- |
 | `0` | running | 未知 |
@@ -353,22 +454,22 @@ https://adp.laiye.com/mcp?key=<YOUR-ADP-API-Key>
 
 <AccordionGroup>
   <Accordion title="MCP 连接后看不到某些卡证工具？">
-    工具列表按当前用户的已初始化应用动态生成。首次连接时系统会自动初始化所有开箱即用应用，初始化完成后刷新工具列表即可看到全部工具。
+    托管工具列表根据当前账号可用的应用、`agents` 筛选和部署版本生成。请确认对应应用可用、未被筛选，并读取完整分页工具列表；更新或重新连接后刷新客户端缓存。本地 Node.js 的固定工具目录以安装包版本为准。
   </Accordion>
   <Accordion title="卡证工具返回「文档抽取失败」？">
     请确认上传的文件与工具类型匹配（例如：身份证图片使用 `extract_id_card`，不要用 `extract_vehicle_cert`）。文件格式需为支持的图片或 PDF。
   </Accordion>
   <Accordion title="超时怎么处理？">
-    默认超时 300 秒（5 分钟），可通过 `timeout_seconds` 参数调整（最大 900 秒）。大文件或复杂文档建议使用 `wait=false` 异步模式，再通过 `task_id` 查询结果。
+    默认超时 300 秒（5 分钟），可通过 `timeout_seconds` 参数调整；上下限以当前接入方式和工具 Schema 为准。大文件或复杂文档建议使用 `wait=false` 异步模式，再使用对应查询工具和 `task_id` 获取结果。
   </Accordion>
   <Accordion title="与 ADP CLI / OpenAPI 有什么区别？">
-    三者功能等价，区别仅在接入方式：
+    三者覆盖范围不同，应按任务和当前工具列表选择：
 
     | 接入方式 | 适合场景 |
     | --- | --- |
-    | **MCP Server** | AI 客户端（Claude Desktop、Cursor 等）直接调用，无需写代码 |
-    | **ADP CLI** | 终端命令行、脚本自动化、AI Skill 集成 |
-    | **OpenAPI** | 业务系统集成、后端服务调用 |
+    | **MCP Server** | AI 客户端工具调用，支持解析、抽取、分类、路由和工作流；HTTP 与 Node.js 存在文件上传及应用创建差异 |
+    | **ADP CLI** | 终端、脚本与 Skill，支持解析、抽取、批处理、自定义应用、人机协同及 Webhook；当前没有分类、路由或工作流命令 |
+    | **OpenAPI** | 业务系统集成，提供完整公开接口目录；并非每个接口均有 MCP 工具或 CLI 命令 |
   </Accordion>
 </AccordionGroup>
 
