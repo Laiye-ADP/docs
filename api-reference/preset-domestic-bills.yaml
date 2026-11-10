@@ -131,16 +131,17 @@ components:
     ApiKeyAuth:
       type: apiKey
       in: header
-      name: X-API-Key
+      name: X-API-KEY
       description: ADP OpenAPI 密钥。
   parameters:
     TenantName:
       name: tenant_name
       in: path
       required: true
-      description: 租户名称。该路径参数必须显式提供。
+      description: 租户路由名称。公共云示例使用 laiye；专属部署或已分配租户应使用该环境提供的名称，未知名称返回 HTTP 404。它不是用户 ID、API Key 或区域选择参数。请求必须显式填入路径值，laiye 是公共云示例值，不表示可以省略该路径段。
       schema:
         type: string
+        minLength: 1
       example: laiye
     TaskId:
       name: task_id
@@ -452,7 +453,7 @@ components:
                   fpDate: '2026-08-25'
                   fpAmount: '100.00'
     UnauthorizedError:
-      description: 未提供有效的 OpenAPI 密钥。
+      description: 未发送 API Key。无法识别的 Key 也可能返回 HTTP 404，不应只判断 401；detail 是说明文本，不是稳定的错误码枚举。
       headers:
         X-Process-Time:
           $ref: '#/components/headers/ProcessTime'
@@ -461,7 +462,7 @@ components:
           schema:
             $ref: '#/components/schemas/HTTPError'
           example:
-            detail: Invalid API Key
+            detail: Access key is required
     TenantNotFoundError:
       description: 路径中的租户不存在。
       headers:
@@ -491,7 +492,7 @@ components:
           additionalProperties: false
           properties:
             file_url:
-              default: *domesticBillsFileUrl
+              example: *domesticBillsFileUrl
               type: string
               format: uri
               description: 待抽取文件 URL，与 file_base64 二选一。
@@ -499,7 +500,7 @@ components:
               type: string
               description: 文件名称。使用 Base64 或无法从 URL 判断文件名时可传入。
             app_id:
-              default: *domesticBillsAppId
+              example: *domesticBillsAppId
               type: string
               description: 国内通用票据预置应用的唯一标识。
             enable_invoice_verify:
@@ -511,14 +512,14 @@ components:
           additionalProperties: false
           properties:
             file_base64:
-              default: *domesticBillsFileBase64
+              example: *domesticBillsFileBase64
               type: string
               description: 待抽取文件 Base64，与 file_url 二选一。
             file_name:
               type: string
               description: 文件名称。使用 Base64 或无法从 URL 判断文件名时可传入。
             app_id:
-              default: *domesticBillsAppId
+              example: *domesticBillsAppId
               type: string
               description: 国内通用票据预置应用的唯一标识。
             enable_invoice_verify:
@@ -582,14 +583,16 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                task_id:
-                  type: string
-                metadata:
-                  type: object
-                  additionalProperties: true
-                  description: 文档处理任务元数据。
+              anyOf:
+                - type: object
+                  properties:
+                    task_id:
+                      type: string
+                    metadata:
+                      type: object
+                      additionalProperties: true
+                      description: 文档处理任务元数据。
+                - enum: [null]
     InvoiceVerifyRequest:
       description: 按发票票种选择请求模型。选择 type_key 后，接口文档仅展示该票种需要的查验字段；既有调用可选择兼容模式并省略 type_key。
       oneOf:
@@ -679,7 +682,7 @@ components:
             data:
               oneOf:
                 - $ref: '#/components/schemas/InvoiceVerifyData'
-                - type: 'null'
+                - enum: [null]
               description: |
                 正常进入业务流程时返回验真数据；框架级业务错误时可能为空或不返回。
     InvoiceVerifyResult:
@@ -791,8 +794,10 @@ components:
         - billable_pages
       properties:
         trace_id:
-          type: string
-          description: 链路追踪 ID；排查问题时应随工单提供。
+          anyOf:
+            - type: string
+              description: 链路追踪 ID；排查问题时应随工单提供。
+            - enum: [null]
         attempt_verify_page_count:
           type: integer
           enum: [0, 1]
@@ -811,48 +816,52 @@ components:
             type: integer
             const: 1
     DocumentExtractResponse:
+      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或路由抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。当前接口不返回 response_type。
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - type: object
           properties:
             data:
-              type: object
-              additionalProperties: true
-              properties:
-                task_id:
-                  type: string
-                file_url:
-                  type: string
-                message:
-                  type: string
-                  description: 任务状态或处理结果说明。
-                status:
-                  type: integer
-                  enum: [0, 1, 2, 4, 5, 6]
-                  description: 0=未知，1=就绪，2=运行中，4=成功，5=失败，6=取消或拒绝。
-                doc_recognize_result:
-                  type: array
-                  items:
-                    type: object
-                    additionalProperties: true
-                extraction_result:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/ExtractionResult'
-                extract_config_version:
-                  type: string
-                  description: 本次抽取使用的配置版本。
-                metadata:
-                  type: [object, 'null']
+              anyOf:
+                - type: object
                   additionalProperties: true
-                  description: 文档处理任务元数据。
-                aigc:
-                  type: [object, 'null']
-                  additionalProperties: true
-                  description: AI 生成内容合规标识。
-                classify_result:
-                  type: object
-                  additionalProperties: true
+                  properties:
+                    task_id:
+                      type: string
+                    file_url:
+                      type: string
+                    message:
+                      type: string
+                      description: 任务状态或处理结果说明。
+                    status:
+                      type: integer
+                      enum: [0, 1, 2, 4, 5, 6]
+                      description: 0=未知，1=就绪，2=运行中，4=成功，5=失败，6=取消或拒绝。
+                    doc_recognize_result:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: true
+                    extraction_result:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/ExtractionResult'
+                    extract_config_version:
+                      type: string
+                      description: 本次抽取使用的配置版本。
+                    metadata:
+                      type: [object, 'null']
+                      additionalProperties: true
+                      description: 文档处理任务元数据。
+                    aigc:
+                      type: [object, 'null']
+                      additionalProperties: true
+                      description: AI 生成内容合规标识。
+                    classify_result:
+                      anyOf:
+                      - $ref: '#/components/schemas/ExtractionClassificationSummary'
+                      - enum: [null]
+                - enum: [null]
     ExtractionResult:
       type: object
       additionalProperties: true
@@ -1284,6 +1293,17 @@ components:
         fpAmount:
           type: string
           description: 价税合计、合计金额或票价，不包含货币符号或千位分隔符。
+    ExtractionClassificationSummary:
+      type: object
+      description: 抽取应用附带的可选分类摘要，不是独立文档分类接口的逐页分类结果。
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        confidence_score:
+          type: number
+        classification_method:
+          type: string
   headers:
     ProcessTime:
       description: 服务端处理耗时，单位为秒。

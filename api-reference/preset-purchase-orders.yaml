@@ -76,10 +76,11 @@ components:
       name: tenant_name
       in: path
       required: true
-      description: 租户名称，默认 laiye。
+      description: 租户路由名称。公共云示例使用 laiye；专属部署或已分配租户应使用该环境提供的名称，未知名称返回 HTTP 404。它不是用户 ID、API Key 或区域选择参数。请求必须显式填入路径值，laiye 是公共云示例值，不表示可以省略该路径段。
       schema:
         type: string
-        default: laiye
+        minLength: 1
+      example: laiye
     TaskId:
       name: task_id
       in: path
@@ -148,7 +149,7 @@ components:
           additionalProperties: false
           properties:
             file_url:
-              default: *purchaseOrderFileUrl
+              example: *purchaseOrderFileUrl
               type: string
               format: uri
               description: 待抽取文件 URL，与 file_base64 二选一。
@@ -156,7 +157,7 @@ components:
               type: string
               description: 文件名（含扩展名）。使用文件 Base64，或无法从 URL 判断文件名时传入。
             app_id:
-              default: *purchaseOrderAppId
+              example: *purchaseOrderAppId
               type: string
               description: 预置应用的唯一标识。
             with_rec_result:
@@ -169,14 +170,14 @@ components:
           additionalProperties: false
           properties:
             file_base64:
-              default: *purchaseOrderFileBase64
+              example: *purchaseOrderFileBase64
               type: string
               description: 待抽取文件 Base64，与 file_url 二选一。
             file_name:
               type: string
               description: 文件名（含扩展名）。使用文件 Base64，或无法从 URL 判断文件名时传入。
             app_id:
-              default: *purchaseOrderAppId
+              example: *purchaseOrderAppId
               type: string
               description: 预置应用的唯一标识。
             with_rec_result:
@@ -225,54 +226,71 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                task_id:
-                  type: string
-                metadata:
-                  type: object
-                  additionalProperties: true
+              anyOf:
+                - type: object
+                  properties:
+                    task_id:
+                      type: string
+                    metadata:
+                      type: object
+                      additionalProperties: true
+                - enum: [null]
     DocumentExtractResponse:
+      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或路由抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。当前接口不返回 response_type。
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - type: object
           properties:
             data:
-              type: object
-              additionalProperties: true
-              properties:
-                task_id:
-                  type: string
-                file_url:
-                  type: string
-                status:
-                  type: integer
-                  enum: [0, 1, 2, 4, 5, 6]
-                  description: 0=未知，1=就绪，2=运行中，4=成功，5=失败，6=取消或拒绝。
-                message:
-                  type: string
-                extract_config_version:
-                  type: string
-                metadata:
-                  type:
-                    - object
-                    - 'null'
+              anyOf:
+                - type: object
                   additionalProperties: true
-                aigc:
-                  type:
-                    - object
-                    - 'null'
-                  additionalProperties: true
-                doc_recognize_result:
-                  type: array
-                  items:
-                    type: object
-                    additionalProperties: true
-                extraction_result:
-                  type: array
-                  items:
-                    type: object
-                    additionalProperties: true
-                classify_result:
-                  type: object
-                  additionalProperties: true
+                  properties:
+                    task_id:
+                      type: string
+                    file_url:
+                      type: string
+                    status:
+                      type: integer
+                      enum: [0, 1, 2, 4, 5, 6]
+                      description: 0=未知，1=就绪，2=运行中，4=成功，5=失败，6=取消或拒绝。
+                    message:
+                      type: string
+                    extract_config_version:
+                      type: string
+                    metadata:
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: true
+                    aigc:
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: true
+                    doc_recognize_result:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: true
+                    extraction_result:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: true
+                    classify_result:
+                      anyOf:
+                      - $ref: '#/components/schemas/ExtractionClassificationSummary'
+                      - enum: [null]
+                - enum: [null]
+    ExtractionClassificationSummary:
+      type: object
+      description: 抽取应用附带的可选分类摘要，不是独立文档分类接口的逐页分类结果。
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        confidence_score:
+          type: number
+        classification_method:
+          type: string

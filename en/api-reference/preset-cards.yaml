@@ -76,10 +76,11 @@ components:
       name: tenant_name
       in: path
       required: true
-      description: "Tenant name. Default: laiye."
+      description: Tenant routing name. Use laiye for the public cloud examples. For a dedicated deployment or an assigned tenant, use the tenant name supplied with that environment; an unknown name returns HTTP 404. This is not a user ID, API Key or region selector. The path value must be sent explicitly; laiye is the public cloud example value and does not omit the path segment.
       schema:
         type: string
-        default: laiye
+        minLength: 1
+      example: laiye
     TaskId:
       name: task_id
       in: path
@@ -143,7 +144,7 @@ components:
   schemas:
     CardAppId:
       type: string
-      default: *cardsAppId
+      example: *cardsAppId
       enum:
         - ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8
         - ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c
@@ -200,7 +201,7 @@ components:
           additionalProperties: false
           properties:
             file_url:
-              default: *cardsFileUrl
+              example: *cardsFileUrl
               type: string
               format: uri
               description: File URL. Use either file_url or file_base64.
@@ -219,7 +220,7 @@ components:
           additionalProperties: false
           properties:
             file_base64:
-              default: *cardsFileBase64
+              example: *cardsFileBase64
               type: string
               description: Base64-encoded file. Use either file_base64 or file_url.
             file_name:
@@ -278,34 +279,72 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                task_id:
-                  type: string
-                metadata:
-                  type: object
-                  additionalProperties: true
-                  description: Document processing task metadata.
+              anyOf:
+                - type: object
+                  properties:
+                    task_id:
+                      type: string
+                    metadata:
+                      type: object
+                      additionalProperties: true
+                      description: Document processing task metadata.
+                - enum: [null]
     DocumentExtractResponse:
+      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. The API does not return response_type.
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - type: object
           properties:
             data:
-              type: object
-              additionalProperties: true
-              properties:
-                message:
-                  type: string
-                  description: Task status or processing result message.
-                extract_config_version:
-                  type: string
-                  description: Extraction configuration version used for this request.
-                metadata:
-                  type: [object, 'null']
+              anyOf:
+                - type: object
                   additionalProperties: true
-                  description: Document processing task metadata.
-                aigc:
-                  type: [object, 'null']
-                  additionalProperties: true
-                  description: AI-generated content compliance label.
+                  properties:
+                    task_id:
+                      type: string
+                    file_url:
+                      type: string
+                    status:
+                      type: integer
+                      enum: [0, 1, 2, 4, 5, 6]
+                      description: 0=unknown, 1=ready, 2=running, 4=success, 5=failed, 6=cancelled or rejected.
+                    message:
+                      type: string
+                    extract_config_version:
+                      type: string
+                    metadata:
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: true
+                    aigc:
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: true
+                    doc_recognize_result:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: true
+                    extraction_result:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: true
+                    classify_result:
+                      anyOf:
+                      - $ref: '#/components/schemas/ExtractionClassificationSummary'
+                      - enum: [null]
+                - enum: [null]
+    ExtractionClassificationSummary:
+      type: object
+      description: Optional classification summary attached to an extraction application. It is not the standalone page-classification response.
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        confidence_score:
+          type: number
+        classification_method:
+          type: string

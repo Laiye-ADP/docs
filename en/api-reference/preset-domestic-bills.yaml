@@ -127,16 +127,17 @@ components:
     ApiKeyAuth:
       type: apiKey
       in: header
-      name: X-API-Key
+      name: X-API-KEY
       description: ADP API Key.
   parameters:
     TenantName:
       name: tenant_name
       in: path
       required: true
-      description: Tenant name. This path parameter must be provided explicitly.
+      description: Tenant routing name. Use laiye for the public cloud examples. For a dedicated deployment or an assigned tenant, use the tenant name supplied with that environment; an unknown name returns HTTP 404. This is not a user ID, API Key or region selector. The path value must be sent explicitly; laiye is the public cloud example value and does not omit the path segment.
       schema:
         type: string
+        minLength: 1
       example: laiye
     TaskId:
       name: task_id
@@ -447,7 +448,7 @@ components:
                   fpDate: '2026-08-25'
                   fpAmount: '100.00'
     UnauthorizedError:
-      description: A valid API Key was not provided.
+      description: No API Key was sent. An unrecognized Key can instead return HTTP 404; do not check only for 401. The detail text is explanatory, not a stable error-code enum.
       headers:
         X-Process-Time:
           $ref: '#/components/headers/ProcessTime'
@@ -456,7 +457,7 @@ components:
           schema:
             $ref: '#/components/schemas/HTTPError'
           example:
-            detail: Invalid API Key
+            detail: Access key is required
     TenantNotFoundError:
       description: The tenant in the request path does not exist.
       headers:
@@ -486,7 +487,7 @@ components:
           additionalProperties: false
           properties:
             file_url:
-              default: *domesticBillsFileUrl
+              example: *domesticBillsFileUrl
               type: string
               format: uri
               description: File URL. Use either file_url or file_base64.
@@ -494,7 +495,7 @@ components:
               type: string
               description: File name. Provide it for Base64 input or when the name cannot be determined from the URL.
             app_id:
-              default: *domesticBillsAppId
+              example: *domesticBillsAppId
               type: string
               description: Unique identifier of the domestic general bills preset application.
             enable_invoice_verify:
@@ -506,14 +507,14 @@ components:
           additionalProperties: false
           properties:
             file_base64:
-              default: *domesticBillsFileBase64
+              example: *domesticBillsFileBase64
               type: string
               description: Base64-encoded file. Use either file_base64 or file_url.
             file_name:
               type: string
               description: File name. Provide it for Base64 input or when the name cannot be determined from the URL.
             app_id:
-              default: *domesticBillsAppId
+              example: *domesticBillsAppId
               type: string
               description: Unique identifier of the domestic general bills preset application.
             enable_invoice_verify:
@@ -579,14 +580,16 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                task_id:
-                  type: string
-                metadata:
-                  type: object
-                  additionalProperties: true
-                  description: Document processing task metadata.
+              anyOf:
+                - type: object
+                  properties:
+                    task_id:
+                      type: string
+                    metadata:
+                      type: object
+                      additionalProperties: true
+                      description: Document processing task metadata.
+                - enum: [null]
     InvoiceVerifyRequest:
       description: Select a request model by invoice type. After choosing type_key, the API reference shows only the verification fields for that type. Existing callers can use compatibility mode and omit type_key.
       oneOf:
@@ -676,7 +679,7 @@ components:
             data:
               oneOf:
                 - $ref: '#/components/schemas/InvoiceVerifyData'
-                - type: 'null'
+                - enum: [null]
               description: |-
                 Verification data when the request enters the business flow. It can be null or omitted for framework-level business errors.
     InvoiceVerifyResult:
@@ -786,8 +789,10 @@ components:
         - billable_pages
       properties:
         trace_id:
-          type: string
-          description: Trace ID. Include it in support requests when troubleshooting.
+          anyOf:
+            - type: string
+              description: Trace ID. Include it in support requests when troubleshooting.
+            - enum: [null]
         attempt_verify_page_count:
           type: integer
           enum: [0, 1]
@@ -806,48 +811,52 @@ components:
             type: integer
             const: 1
     DocumentExtractResponse:
+      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. The API does not return response_type.
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - type: object
           properties:
             data:
-              type: object
-              additionalProperties: true
-              properties:
-                task_id:
-                  type: string
-                file_url:
-                  type: string
-                message:
-                  type: string
-                  description: Task status or processing result message.
-                status:
-                  type: integer
-                  enum: [0, 1, 2, 4, 5, 6]
-                  description: 0=unknown, 1=ready, 2=running, 4=succeeded, 5=failed, 6=cancelled or rejected.
-                doc_recognize_result:
-                  type: array
-                  items:
-                    type: object
-                    additionalProperties: true
-                extraction_result:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/ExtractionResult'
-                extract_config_version:
-                  type: string
-                  description: Extraction configuration version used for this request.
-                metadata:
-                  type: [object, 'null']
+              anyOf:
+                - type: object
                   additionalProperties: true
-                  description: Document processing task metadata.
-                aigc:
-                  type: [object, 'null']
-                  additionalProperties: true
-                  description: AI-generated content compliance label.
-                classify_result:
-                  type: object
-                  additionalProperties: true
+                  properties:
+                    task_id:
+                      type: string
+                    file_url:
+                      type: string
+                    message:
+                      type: string
+                      description: Task status or processing result message.
+                    status:
+                      type: integer
+                      enum: [0, 1, 2, 4, 5, 6]
+                      description: 0=unknown, 1=ready, 2=running, 4=succeeded, 5=failed, 6=cancelled or rejected.
+                    doc_recognize_result:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: true
+                    extraction_result:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/ExtractionResult'
+                    extract_config_version:
+                      type: string
+                      description: Extraction configuration version used for this request.
+                    metadata:
+                      type: [object, 'null']
+                      additionalProperties: true
+                      description: Document processing task metadata.
+                    aigc:
+                      type: [object, 'null']
+                      additionalProperties: true
+                      description: AI-generated content compliance label.
+                    classify_result:
+                      anyOf:
+                      - $ref: '#/components/schemas/ExtractionClassificationSummary'
+                      - enum: [null]
+                - enum: [null]
     ExtractionResult:
       type: object
       additionalProperties: true
@@ -1281,6 +1290,17 @@ components:
         fpAmount:
           type: string
           description: Tax-inclusive total, total amount, or fare, without a currency symbol or thousands separator.
+    ExtractionClassificationSummary:
+      type: object
+      description: Optional classification summary attached to an extraction application. It is not the standalone page-classification response.
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        confidence_score:
+          type: number
+        classification_method:
+          type: string
   headers:
     ProcessTime:
       description: Server processing time in seconds.

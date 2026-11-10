@@ -37,7 +37,7 @@ paths:
       description: 从财务应付、费用报销或金融财报模板，为当前 API Key 所属账号创建并发布工作流应用。已有对应的可运行应用时复用，重复调用不会为同一模板再创建一个可运行副本。复用应用时保留其模板版本。返回的 application_id 是当前账号的应用 ID，可直接用于文件上传和运行；不要求预先 can_run=true。仅支持当前环境中已启用且对当前账号可见的模板。 工作流修改目前只能在 ADP 网站界面完成，测试并重新发布后再通过 OpenAPI 运行。
       operationId: createWorkflowApplicationFromTemplate
       security:
-      - EngineApiKeyAuth: []
+      - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -664,7 +664,7 @@ paths:
         接入步骤见[业务工作流模板接入](/api-reference/adp-api/application-management/business-workflow-templates)。需要修改工作流时，目前只能在 ADP 网站界面操作。
       operationId: listBusinessWorkflowTemplates
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - name: search
           in: query
@@ -701,7 +701,7 @@ paths:
       description: 查询当前 API Key 可见且已发布的工作流应用，可按名称搜索并分页。使用返回的 id 作为运行接口的 application_id。
       operationId: listWorkflowApplications
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - name: search
           in: query
@@ -741,7 +741,7 @@ paths:
         受限预览：当前详情路由的可见性校验与列表路由不完全一致。仅查询由当前账号拥有或明确共享给当前租户、且已从列表中取得的 application_id；不要把任意外部 ID 直接传入该接口。
       operationId: getWorkflowApplication
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - name: application_id
           in: path
@@ -765,7 +765,7 @@ paths:
         备选方式：`application_id` 也可传入模板列表返回的固定模板 ID。系统复用当前账号已有的对应可运行应用；没有时自动创建并发布应用，然后运行。此方式可在 `can_run=false` 时使用，请省略 `release_version_id`，由系统选择对应应用的发布版本。详见[直接运行工作流模板](/api-reference/adp-api/application-management/business-workflow-templates#备选直接运行工作流模板)。
       operationId: runDocFlowApp
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       requestBody:
         $ref: '#/components/requestBodies/DocFlowRunRequest'
       responses:
@@ -783,7 +783,7 @@ paths:
         备选方式：`application_id` 也可传入模板列表返回的固定模板 ID。系统复用当前账号已有的对应可运行应用；没有时自动创建并发布应用，然后创建运行任务。此方式可在 `can_run=false` 时使用，请省略 `release_version_id`，由系统选择对应应用的发布版本。详见[直接运行工作流模板](/api-reference/adp-api/application-management/business-workflow-templates#备选直接运行工作流模板)。
       operationId: createDocFlowRunTask
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       requestBody:
         $ref: '#/components/requestBodies/DocFlowRunRequest'
       responses:
@@ -798,7 +798,7 @@ paths:
       description: 根据 run_id 查询工作流应用运行状态和结果。
       operationId: queryDocFlowRunTask
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - $ref: '#/components/parameters/RunId'
       responses:
@@ -813,7 +813,7 @@ paths:
       description: 根据历史运行记录重新触发一次工作流运行。接口会复用原运行的应用、版本和输入，并创建新的异步运行任务。
       operationId: rerunDocFlowRunTask
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - $ref: '#/components/parameters/RunId'
       responses:
@@ -828,7 +828,7 @@ paths:
       description: 取消等待中、运行中或已暂停的工作流运行。已成功、失败、已取消或超时的运行不能取消。
       operationId: cancelDocFlowRunTask
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - $ref: '#/components/parameters/RunId'
       requestBody:
@@ -846,7 +846,7 @@ paths:
       description: 导出当前API Key所属用户在当前租户内触发、且属于指定应用的运行结果，不要求管理员角色，也不授权导出其他用户的运行。merged/per_run支持run_ids省略、null或空数组以选择当前用户符合条件的运行；建议显式指定ID控制范围。task_data/task_package要求恰好一个任务，另校验应用可访问性、运行归属及已留存的可导出结果。通用导出最多200个运行、500000行，临时链接有效期取决于部署配置。仍为受限预览。
       operationId: exportWorkflowRuns
       security:
-      - EngineApiKeyAuth: []
+      - ApiKeyAuth: []
       requestBody:
         $ref: '#/components/requestBodies/WorkflowRunExportRequest'
       responses:
@@ -861,7 +861,7 @@ paths:
       description: 上传文件到智能引擎存储，返回文件 ID 和下载地址。上传后的文件可在运行工作流接口的 files 参数中使用。
       operationId: uploadDocFlowFile
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -880,7 +880,7 @@ paths:
       description: 根据文件 ID 获取文件元信息。
       operationId: getDocFlowFile
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - $ref: '#/components/parameters/FileId'
       responses:
@@ -1700,21 +1700,17 @@ components:
       type: apiKey
       in: header
       name: X-API-KEY
-      description: 生产环境 API Key，可在 ADP 平台的「我的 API」中查看。请确保 API Key 有效且属于生产环境。
-    EngineApiKeyAuth:
-      type: apiKey
-      in: header
-      name: X-API-Key
-      description: 用于调用工作流接口的 API Key。
+      description: 在对应区域 ADP 平台的「我的 API」中获取账号 API Key。工作流与文档处理使用同一请求头，无需另取工作流 Key。发送 X-API-KEY，不要使用 Authorization Bearer 替代；鉴权错误与排查见[接入指南](/products/adp-api)。
   parameters:
     TenantName:
       name: tenant_name
       in: path
       required: true
-      description: 租户名称，默认 laiye。
+      description: 租户路由名称。公共云示例使用 laiye；专属部署或已分配租户应使用该环境提供的名称，未知名称返回 HTTP 404。它不是用户 ID、API Key 或区域选择参数。请求必须显式填入路径值，laiye 是公共云示例值，不表示可以省略该路径段。
       schema:
         type: string
-        default: laiye
+        minLength: 1
+      example: laiye
     TaskId:
       name: task_id
       in: path
@@ -2270,20 +2266,22 @@ components:
               - type: object
                 properties:
                   data:
-                    type: object
-                    properties:
-                      task_id:
-                        type: string
-                      metadata:
-                        type: object
-                        additionalProperties: true
-                        description: 文档处理任务元数据。
+                    anyOf:
+                      - type: object
                         properties:
-                          collaboration_task_id:
-                            type:
-                            - string
-                            - 'null'
-                            description: 启用协同时返回的协同任务主键 ID，用于查询协同任务及提交 file_task_id。与外层 task_id 不同。
+                          task_id:
+                            type: string
+                          metadata:
+                            type: object
+                            additionalProperties: true
+                            description: 文档处理任务元数据。
+                            properties:
+                              collaboration_task_id:
+                                type:
+                                - string
+                                - 'null'
+                                description: 启用协同时返回的协同任务主键 ID，用于查询协同任务及提交 file_task_id。与外层 task_id 不同。
+                      - enum: [null]
           example:
             code: success
             message: ''
@@ -2780,7 +2778,8 @@ components:
           - published
         can_run:
           type: boolean
-          const: true
+          not:
+            const: false
           description: 当前应用是否可运行；成功时为 true。
       required:
       - template_key
@@ -2796,7 +2795,9 @@ components:
       - type: object
         properties:
           data:
-            $ref: '#/components/schemas/CreatedWorkflowTemplateApplication'
+            anyOf:
+              - $ref: '#/components/schemas/CreatedWorkflowTemplateApplication'
+              - enum: [null]
         required:
         - data
     # Schemas for the public and limited-preview operations above.
@@ -2877,7 +2878,7 @@ components:
                     task_id:
                       type: string
                   required: [task_id]
-                - type: 'null'
+                - enum: [null]
     DocumentConvertResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -2886,8 +2887,9 @@ components:
             data:
               oneOf:
                 - $ref: '#/components/schemas/DocumentConvertData'
-                - type: 'null'
+                - enum: [null]
     DocumentConvertData:
+      description: 转换接口结果，通过 img_detail_list 读取页面或通过 file_type/view_type 读取电子表格结构；没有抽取/分类任务的 status 或 response_type。
       type: object
       properties:
         task_id:
@@ -2943,8 +2945,12 @@ components:
       required: [task_id, img_detail_list, total_num, metadata, file_type, source_file_type, spreadsheet_manifest_file_id, spreadsheet_manifest_url, view_type, page_count, sheet_count, logical_unit_count, document_contents, document_details, warnings, billing]
     DocumentConvertImage:
       type: object
+      additionalProperties: true
       properties:
         page_num: {type: integer, minimum: 0}
+        file_id:
+          type: string
+          description: 转换后页面图片的文件 ID；未生成时为空字符串。
         img_base64:
           type: string
           description: result_mode=base64 时的页面图片内容，否则通常为空字符串。
@@ -2963,8 +2969,10 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              additionalProperties: false
+              anyOf:
+                - type: object
+                  additionalProperties: false
+                - enum: [null]
           required: [data]
     WebhookEventType:
       type: string
@@ -2982,13 +2990,15 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                events:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/WebhookEvent'
-              required: [events]
+              anyOf:
+                - type: object
+                  properties:
+                    events:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/WebhookEvent'
+                  required: [events]
+                - enum: [null]
           required: [data]
     WebhookEvent:
       type: object
@@ -3075,20 +3085,22 @@ components:
                     webhook_id:
                       type: string
                   required: [webhook_id]
-                - type: 'null'
+                - enum: [null]
     WebhookListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                webhook_list:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/WebhookConfig'
-              required: [webhook_list]
+              anyOf:
+                - type: object
+                  properties:
+                    webhook_list:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/WebhookConfig'
+                  required: [webhook_list]
+                - enum: [null]
           required: [data]
     WebhookConfig:
       type: object
@@ -3145,16 +3157,18 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                logs:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/WebhookLog'
-                total: {type: integer, minimum: 0}
-                page: {type: integer, minimum: 1}
-                page_size: {type: integer, minimum: 1, maximum: 100}
-              required: [logs, total, page, page_size]
+              anyOf:
+                - type: object
+                  properties:
+                    logs:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/WebhookLog'
+                    total: {type: integer, minimum: 0}
+                    page: {type: integer, minimum: 1}
+                    page_size: {type: integer, minimum: 1, maximum: 100}
+                  required: [logs, total, page, page_size]
+                - enum: [null]
           required: [data]
     WebhookLog:
       type: object
@@ -3213,7 +3227,7 @@ components:
           oneOf:
             - type: string
               enum: [draft, published]
-            - type: 'null'
+            - enum: [null]
           description: 当前账号中对应应用的状态；未添加时为 null。
         can_run:
           type: boolean
@@ -3225,20 +3239,22 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                range:
-                  type: object
+              anyOf:
+                - type: object
                   properties:
-                    offset: {type: integer, minimum: 0}
-                    size: {type: integer, minimum: 1, maximum: 100}
-                    total: {type: integer, minimum: 0}
-                  required: [offset, size, total]
-                list:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/BusinessWorkflowTemplate'
-              required: [range, list]
+                    range:
+                      type: [object, 'null']
+                      properties:
+                        offset: {type: integer, minimum: 0}
+                        size: {type: integer, minimum: 1, maximum: 100}
+                        total: {type: [integer, 'null'], minimum: 0}
+                      required: [offset, size, total]
+                    list:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/BusinessWorkflowTemplate'
+                  required: [range, list]
+                - enum: [null]
           required: [data]
     WorkflowApplication:
       type: object
@@ -3263,20 +3279,22 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                range:
-                  type: object
+              anyOf:
+                - type: object
                   properties:
-                    offset: {type: integer, minimum: 0}
-                    size: {type: integer, minimum: 1}
-                    total: {type: [integer, 'null'], minimum: 0}
-                  required: [offset, size, total]
-                list:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/WorkflowApplication'
-              required: [range, list]
+                    range:
+                      type: [object, 'null']
+                      properties:
+                        offset: {type: integer, minimum: 0}
+                        size: {type: integer, minimum: 1}
+                        total: {type: [integer, 'null'], minimum: 0}
+                      required: [offset, size, total]
+                    list:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/WorkflowApplication'
+                  required: [range, list]
+                - enum: [null]
           required: [data]
     WorkflowApplicationResponse:
       allOf:
@@ -3286,7 +3304,7 @@ components:
             data:
               oneOf:
                 - $ref: '#/components/schemas/WorkflowApplication'
-                - type: 'null'
+                - enum: [null]
     WorkflowRunExportRequest:
       type: object
       additionalProperties: false
@@ -3439,7 +3457,7 @@ components:
             data:
               oneOf:
                 - $ref: '#/components/schemas/WorkflowRunExportData'
-                - type: 'null'
+                - enum: [null]
     WorkflowRunExportData:
       type: object
       properties:
@@ -3532,7 +3550,7 @@ components:
           description: 详细信息，默认为空。
     HTTPValidationError:
       type: object
-      description: FastAPI/Pydantic 请求参数校验错误。
+      description: 请求参数校验错误。
       properties:
         detail:
           type: array
@@ -3565,7 +3583,7 @@ components:
         url:
           type: string
           format: uri
-          description: Pydantic 错误说明链接。
+          description: 参数校验错误说明链接。
       required: [type, loc, msg]
     DocumentFileRequest:
       oneOf:
@@ -3574,11 +3592,11 @@ components:
           additionalProperties: false
           properties:
             app_id:
-              default: *documentRecognitionAppId
+              example: *documentRecognitionAppId
               type: string
               description: 应用的唯一标识。
             file_url:
-              default: *documentRecognitionFileUrl
+              example: *documentRecognitionFileUrl
               type: string
               format: uri
               description: 待处理文件 URL，与 file_base64 二选一。
@@ -3593,11 +3611,11 @@ components:
           additionalProperties: false
           properties:
             app_id:
-              default: *documentRecognitionAppId
+              example: *documentRecognitionAppId
               type: string
               description: 应用的唯一标识。
             file_base64:
-              default: *documentRecognitionFileBase64
+              example: *documentRecognitionFileBase64
               type: string
               description: 待处理文件 Base64，与 file_url 二选一。
             file_name:
@@ -3753,7 +3771,7 @@ components:
           type:
           - string
           - 'null'
-          description: 历史应用凭证，须与app_secret成对传入；仍需X-API-Key。
+          description: 历史应用凭证，须与app_secret成对传入；仍需X-API-KEY。
         app_secret:
           type:
           - string
@@ -3814,9 +3832,13 @@ components:
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/DocumentExtractData'
+              anyOf:
+                - $ref: '#/components/schemas/DocumentExtractData'
+                - enum: [null]
     DocumentExtractData:
+      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或路由抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。当前接口不返回 response_type。
       type: object
+      additionalProperties: true
       properties:
         task_id:
           type: string
@@ -3876,7 +3898,7 @@ components:
         aigc:
           oneOf:
           - $ref: '#/components/schemas/AigcLabel'
-          - type: 'null'
+          - enum: [null]
           description: AI 生成内容合规标识。
         spreadsheet_manifest_file_id:
           type: string
@@ -3920,10 +3942,9 @@ components:
                 - integer
                 - 'null'
         classify_result:
-          type:
-          - object
-          - 'null'
-          additionalProperties: true
+          anyOf:
+          - $ref: '#/components/schemas/ExtractionClassificationSummary'
+          - enum: [null]
         document_classification_detail:
           type:
           - object
@@ -3935,40 +3956,45 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                task_id:
-                  type: string
-                file_url:
-                  type: string
-                message:
-                  type: string
-                  description: 任务状态或处理结果说明。
-                status:
-                  type: integer
-                  enum: [0, 1, 2, 4, 5, 6]
-                  description: 0=未知，1=就绪，2=运行中，4=成功，5=失败，6=取消或拒绝。
-                doc_recognize_result:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/RecognizePage'
-                metadata:
-                  type: object
-                  additionalProperties: true
-                  description: 文档处理任务元数据。
-                aigc:
-                  oneOf:
-                    - $ref: '#/components/schemas/AigcLabel'
-                    - type: 'null'
-                  description: AI 生成内容合规标识。
-                convert_result:
-                  type: object
-                  additionalProperties: true
-                  description: 文档转换结果；Excel 文件会携带原生预览 Manifest 与计费信息。
-                spreadsheet:
-                  type: object
-                  additionalProperties: true
-                  description: Excel 原生结构摘要。
+              anyOf:
+                - $ref: '#/components/schemas/DocumentRecognizeData'
+                - enum: [null]
+    DocumentRecognizeData:
+      description: 解析接口结果，使用数字 status 与 doc_recognize_result。与抽取、独立分类、路由抽取、文档转换分别建模；当前不返回 response_type 字段。
+      type: object
+      properties:
+        task_id:
+          type: string
+        file_url:
+          type: string
+        message:
+          type: string
+          description: 任务状态或处理结果说明。
+        status:
+          type: integer
+          enum: [0, 1, 2, 4, 5, 6]
+          description: 0=未知，1=就绪，2=运行中，4=成功，5=失败，6=取消或拒绝。
+        doc_recognize_result:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecognizePage'
+        metadata:
+          type: object
+          additionalProperties: true
+          description: 文档处理任务元数据。
+        aigc:
+          oneOf:
+            - $ref: '#/components/schemas/AigcLabel'
+            - enum: [null]
+          description: AI 生成内容合规标识。
+        convert_result:
+          type: object
+          additionalProperties: true
+          description: 文档转换结果；Excel 文件会携带原生预览 Manifest 与计费信息。
+        spreadsheet:
+          type: object
+          additionalProperties: true
+          description: Excel 原生结构摘要。
     AigcLabel:
       type: object
       properties:
@@ -4000,11 +4026,18 @@ components:
             type: string
     RecognizePage:
       type: object
+      additionalProperties: true
       properties:
         page_num:
           type: integer
+        recognition_status:
+          type: string
+          description: 页级解析状态，如 success、failed、timeout；不同于任务级 data.status。
         document_content:
           type: string
+        document_content_url:
+          type: string
+          description: 单页解析结果 JSON 文件的临时下载地址；无链接时为空字符串。
         document_details:
           type: array
           items:
@@ -4370,7 +4403,7 @@ components:
         format:
           anyOf:
           - $ref: '#/components/schemas/FieldFormat'
-          - type: 'null'
+          - enum: [null]
           description: 仅数值/日期字段和列可用，不用于表格本身。更新省略时继承同key同类型格式；null清除。
       required:
       - field_key
@@ -4417,7 +4450,7 @@ components:
         format:
           anyOf:
           - $ref: '#/components/schemas/FieldFormat'
-          - type: 'null'
+          - enum: [null]
           description: 仅数值/日期字段和列可用，不用于表格本身。更新省略时继承同key同类型格式；null清除。
       required:
       - field_key
@@ -4658,6 +4691,7 @@ components:
             anyOf:
             - $ref: '#/components/schemas/ExtractionAppCreateData'
             - $ref: '#/components/schemas/ClassificationAppResponse'
+            - enum: [null]
     ExtractionAppCreateData:
       type: object
       properties:
@@ -4700,14 +4734,16 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                success:
-                  type: boolean
-                  description: 是否删除成功。
-                message:
-                  type: string
-                  description: 操作消息。
+              anyOf:
+                - type: object
+                  properties:
+                    success:
+                      type: boolean
+                      description: 是否删除成功。
+                    message:
+                      type: string
+                      description: 操作消息。
+                - enum: [null]
     ExtractionAppUpdateResponse:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
@@ -4718,6 +4754,7 @@ components:
             anyOf:
             - $ref: '#/components/schemas/ExtractionAppUpdateData'
             - $ref: '#/components/schemas/ClassificationAppResponse'
+            - enum: [null]
     ExtractionAppUpdateData:
       type: object
       properties:
@@ -4754,26 +4791,32 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                success:
-                  type: boolean
-                  description: 是否删除成功。
-                message:
-                  type: string
-                  description: 操作消息。
+              anyOf:
+                - type: object
+                  properties:
+                    success:
+                      type: boolean
+                      description: 是否删除成功。
+                    message:
+                      type: string
+                      description: 操作消息。
+                - enum: [null]
     AppListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/AppListData'
+              anyOf:
+                - $ref: '#/components/schemas/AppListData'
+                - enum: [null]
     AppListData:
       type: object
       properties:
         range:
-          $ref: '#/components/schemas/PaginationRange'
+          anyOf:
+            - $ref: '#/components/schemas/PaginationRange'
+            - enum: [null]
         list:
           type: array
           items:
@@ -4789,8 +4832,10 @@ components:
           type: integer
           minimum: 0
         total:
-          type: integer
-          minimum: 0
+          anyOf:
+            - type: integer
+              minimum: 0
+            - enum: [null]
       required: [offset, size, total]
     AppListItem:
       type: object
@@ -4862,6 +4907,7 @@ components:
             anyOf:
             - $ref: '#/components/schemas/AppConfigData'
             - $ref: '#/components/schemas/ClassificationAppResponse'
+            - enum: [null]
     AppConfigData:
       type: object
       additionalProperties: true
@@ -4899,7 +4945,7 @@ components:
             enum:
             - 0
             - 1
-          - type: 'null'
+          - enum: [null]
           description: 1425返回实际布尔值；经典版兼容返回0/1。
         remove_header_footer:
           type:
@@ -4988,7 +5034,7 @@ components:
         format:
           anyOf:
           - $ref: '#/components/schemas/FieldFormat'
-          - type: 'null'
+          - enum: [null]
           description: 数值或日期字段的输出格式；未配置或不适用时为 null。
       required:
       - field_name
@@ -5015,7 +5061,7 @@ components:
         format:
           anyOf:
           - $ref: '#/components/schemas/FieldFormat'
-          - type: 'null'
+          - enum: [null]
           description: 数值或日期子字段的输出格式；未配置或不适用时为 null。
       required:
       - field_name
@@ -5039,8 +5085,10 @@ components:
         - type: object
           properties:
             data:
-              description: 生成的字段配置数据。
-              $ref: '#/components/schemas/FieldConfigGenerateData'
+              anyOf:
+                - description: 生成的字段配置数据。
+                  $ref: '#/components/schemas/FieldConfigGenerateData'
+                - enum: [null]
           required: [data]
     FieldConfigGenerateData:
       type: object
@@ -5084,7 +5132,7 @@ components:
           maxLength: 3000
           description: 字段抽取提示词；未生成时为 null。
         format:
-          type: 'null'
+          enum: [null]
           description: 固定为 null，表示保留模型原始输出值。
       required: [field_key, field_name, field_type, format]
     GeneratedTableFieldConfig:
@@ -5131,7 +5179,7 @@ components:
           maxLength: 3000
           description: 表格列抽取提示词；未生成时为 null。
         format:
-          type: 'null'
+          enum: [null]
           description: 固定为 null，表示保留模型原始输出值。
       required: [field_key, field_name, field_type, format]
     UserPaymentResponse:
@@ -5217,32 +5265,34 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                run_id:
-                  type: string
-                status:
-                  type: string
-                  enum: [pending, running, succeeded, failed, cancelled, paused, timeout]
-                output:
-                  type:
-                    - object
-                    - 'null'
-                  additionalProperties: true
-                error:
-                  type:
-                    - string
-                    - 'null'
-                started_at:
-                  type:
-                    - string
-                    - 'null'
-                  format: date-time
-                ended_at:
-                  type:
-                    - string
-                    - 'null'
-                  format: date-time
+              anyOf:
+                - type: object
+                  properties:
+                    run_id:
+                      type: string
+                    status:
+                      type: string
+                      enum: [pending, running, succeeded, failed, cancelled, paused, timeout]
+                    output:
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: true
+                    error:
+                      type:
+                        - string
+                        - 'null'
+                    started_at:
+                      type:
+                        - string
+                        - 'null'
+                      format: date-time
+                    ended_at:
+                      type:
+                        - string
+                        - 'null'
+                      format: date-time
+                - enum: [null]
     FileUploadRequest:
       type: object
       additionalProperties: false
@@ -5263,7 +5313,9 @@ components:
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/FileUploadData'
+              anyOf:
+                - $ref: '#/components/schemas/FileUploadData'
+                - enum: [null]
     FileUploadData:
       type: object
       properties:
@@ -5293,7 +5345,9 @@ components:
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/FileInfoData'
+              anyOf:
+                - $ref: '#/components/schemas/FileInfoData'
+                - enum: [null]
     FileInfoData:
       type: object
       properties:
@@ -5461,7 +5515,7 @@ components:
                 type: array
                 items:
                   $ref: '#/components/schemas/CollaborationTableCell'
-            - type: 'null'
+            - enum: [null]
           description: 表格整块替换：外层是行，行内是单元格对象。提交完整目标表格，并复制需要保留的 field_key/references 等信息。不要同时传 field_values。
       required:
         - field_name
@@ -5603,7 +5657,7 @@ components:
         data:
           anyOf:
             - type: object
-            - type: 'null'
+            - enum: [null]
     CollaborationRuleResponse:
       type: object
       properties:
@@ -5619,7 +5673,7 @@ components:
         data:
           anyOf:
             - $ref: '#/components/schemas/CollaborationRuleData'
-            - type: 'null'
+            - enum: [null]
     CollaborationTaskResponse:
       type: object
       properties:
@@ -5635,7 +5689,7 @@ components:
         data:
           anyOf:
             - $ref: '#/components/schemas/CollaborationTaskData'
-            - type: 'null'
+            - enum: [null]
     CollaborationResultResponse:
       type: object
       properties:
@@ -5651,7 +5705,7 @@ components:
         data:
           anyOf:
             - $ref: '#/components/schemas/CollaborationResultData'
-            - type: 'null'
+            - enum: [null]
     CollaborationOutputField:
       type: object
       additionalProperties: true
@@ -5755,24 +5809,30 @@ components:
       - type: object
         properties:
           data:
-            description: 已发布的应用配置版本信息。
-            $ref: '#/components/schemas/AppManagePublishResponse'
+            anyOf:
+              - description: 已发布的应用配置版本信息。
+                $ref: '#/components/schemas/AppManagePublishResponse'
+              - enum: [null]
     RoutedExtractionResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
       - type: object
         properties:
           data:
-            description: 自动分类路由抽取任务及结果数据。
-            $ref: '#/components/schemas/AppDocRoutedResponse'
+            anyOf:
+              - description: 自动分类路由抽取任务及结果数据。
+                $ref: '#/components/schemas/AppDocRoutedResponse'
+              - enum: [null]
     ClassificationTaskResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
       - type: object
         properties:
           data:
-            description: 文档分类任务及结果数据。
-            $ref: '#/components/schemas/AppDocClassifyResponse'
+            anyOf:
+              - description: 文档分类任务及结果数据。
+                $ref: '#/components/schemas/AppDocClassifyResponse'
+              - enum: [null]
     ClassificationApplicationResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
@@ -5865,7 +5925,7 @@ components:
         config_version:
           anyOf:
           - type: string
-          - type: 'null'
+          - enum: [null]
           default: null
           description: 要发布的配置版本。省略或传 null 时发布最新未发布版本；若不存在未发布版本则返回错误。显式传入已发布版本时幂等成功。
           title: Config Version
@@ -5874,6 +5934,7 @@ components:
       title: AppManagePublishRequest
       type: object
     AppDocRoutedResponse:
+      description: 路由抽取接口结果，使用字符串 status 与按应用分组的 extraction_result。与普通字段数组不同，先按应用读取 object_values，再读取文档实例。当前不返回 response_type 字段。
       properties:
         task_id:
           description: 任务 ID。异步创建接口返回的值可用于查询任务；同步接口返回本次执行 ID。
@@ -5953,14 +6014,14 @@ components:
               additionalProperties: true
               type: object
             type: array
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Extraction Result
         error:
           description: 当前文档实例失败时的错误信息；成功时为空。
           anyOf:
           - $ref: '#/components/schemas/RoutedError'
-          - type: 'null'
+          - enum: [null]
           default: null
       required:
       - doc_type
@@ -5982,7 +6043,7 @@ components:
           description: 候选应用的可选业务编码。
           anyOf:
           - type: string
-          - type: 'null'
+          - enum: [null]
           default: null
           title: App Code
         config_version:
@@ -6022,7 +6083,7 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - type: 'null'
+          - enum: [null]
           default: null
           title: File Url
         file_base64:
@@ -6031,14 +6092,14 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - type: 'null'
+          - enum: [null]
           default: null
           title: File Base64
         file_name:
           description: 文件名。使用 file_base64 时建议提供并保留正确扩展名。
           anyOf:
           - type: string
-          - type: 'null'
+          - enum: [null]
           default: null
           title: File Name
         model_params:
@@ -6061,33 +6122,34 @@ components:
             minItems: 1
             uniqueItems: true
             type: array
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Pages
         enable_highlight:
           anyOf:
           - type: boolean
-          - type: 'null'
+          - enum: [null]
           default: null
           description: 原文定位；本次所有子应用生效，省略/null沿用各自配置。
           title: Enable Highlight
         enable_field_value_translation:
           anyOf:
           - type: boolean
-          - type: 'null'
+          - enum: [null]
           default: null
           description: 字段值翻译；本次所有子应用生效，省略/null沿用各自配置。
           title: Enable Field Value Translation
         enable_confidence:
           anyOf:
           - type: boolean
-          - type: 'null'
+          - enum: [null]
           default: null
           description: 字段置信度评估；本次所有子应用生效，省略/null沿用各自配置。
           title: Enable Confidence
       title: RoutedExtractionModelParams
       type: object
     AppDocClassifyResponse:
+      description: 独立分类接口结果，使用字符串 status、segments 和 unclassified_pages；不使用抽取接口的数字状态或 classify_result。当前不返回 response_type 字段。
       properties:
         task_id:
           description: 任务 ID。异步创建接口返回的值可用于查询任务；同步接口返回本次执行 ID。
@@ -6177,7 +6239,7 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - type: 'null'
+          - enum: [null]
           default: null
           title: File Url
         file_base64:
@@ -6186,7 +6248,7 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - type: 'null'
+          - enum: [null]
           default: null
           title: File Base64
         file_name:
@@ -6214,7 +6276,7 @@ components:
             minItems: 1
             uniqueItems: true
             type: array
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Pages
       title: ClassificationModelParams
@@ -6348,7 +6410,7 @@ components:
           anyOf:
           - maxLength: 1500
             type: string
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Description
       required:
@@ -6488,3 +6550,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExtractionField'
+    ExtractionClassificationSummary:
+      type: object
+      description: 抽取应用附带的可选分类摘要，不是独立文档分类接口的逐页分类结果。
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        confidence_score:
+          type: number
+        classification_method:
+          type: string

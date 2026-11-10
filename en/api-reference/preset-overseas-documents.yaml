@@ -76,10 +76,11 @@ components:
       name: tenant_name
       in: path
       required: true
-      description: "Tenant name. Default: laiye."
+      description: Tenant routing name. Use laiye for the public cloud examples. For a dedicated deployment or an assigned tenant, use the tenant name supplied with that environment; an unknown name returns HTTP 404. This is not a user ID, API Key or region selector. The path value must be sent explicitly; laiye is the public cloud example value and does not omit the path segment.
       schema:
         type: string
-        default: laiye
+        minLength: 1
+      example: laiye
     TaskId:
       name: task_id
       in: path
@@ -282,7 +283,7 @@ components:
           type:
           - string
           - 'null'
-          description: Legacy app credential; requires app_secret and still requires X-API-Key.
+          description: Legacy app credential; requires app_secret and still requires X-API-KEY.
         app_secret:
           type:
           - string
@@ -373,91 +374,94 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                task_id:
-                  type: string
-                metadata:
-                  type: object
-                  additionalProperties: true
-                  description: Document processing task metadata.
+              anyOf:
+                - type: object
+                  properties:
+                    task_id:
+                      type: string
+                    metadata:
+                      type: object
+                      additionalProperties: true
+                      description: Document processing task metadata.
+                - enum: [null]
     DocumentExtractResponse:
+      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. The API does not return response_type.
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
       - type: object
         properties:
           data:
-            type: object
-            additionalProperties: true
-            properties:
-              task_id:
-                type: string
-              file_url:
-                type: string
-              status:
-                type: integer
-                enum:
-                - 0
-                - 1
-                - 2
-                - 4
-                - 5
-                - 6
-                description: 0=unknown, 1=ready, 2=running, 4=succeeded, 5=failed, 6=canceled or rejected.
-              message:
-                type: string
-                description: Task status or processing result message.
-              extract_config_version:
-                type: string
-                description: Extraction configuration version used for this request.
-              metadata:
-                type:
-                - object
-                - 'null'
+            anyOf:
+              - type: object
                 additionalProperties: true
-                description: Document processing task metadata.
-              aigc:
-                type:
-                - object
-                - 'null'
-                additionalProperties: true
-                description: AI-generated content compliance label.
-              doc_recognize_result:
-                type: array
-                description: Document parsing results.
-                items:
-                  type: object
-                  additionalProperties: true
-              extraction_result:
-                type: array
-                description: Document field extraction results.
-                items:
-                  anyOf:
-                  - $ref: '#/components/schemas/InvoiceField'
-                  - $ref: '#/components/schemas/InvoiceTicketGroup'
-              classify_result:
-                type:
-                - object
-                - 'null'
-                description: Document classification result.
-                additionalProperties: true
-              ticket_count:
-                type:
-                - integer
-                - 'null'
-              tickets:
-                type:
-                - array
-                - 'null'
-                items:
-                  $ref: '#/components/schemas/InvoiceTicketResult'
-              page_labels:
-                type:
-                - array
-                - 'null'
-                items:
-                  type: object
-                  additionalProperties: true
+                properties:
+                  task_id:
+                    type: string
+                  file_url:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                    - 0
+                    - 1
+                    - 2
+                    - 4
+                    - 5
+                    - 6
+                    description: 0=unknown, 1=ready, 2=running, 4=succeeded, 5=failed, 6=canceled or rejected.
+                  message:
+                    type: string
+                    description: Task status or processing result message.
+                  extract_config_version:
+                    type: string
+                    description: Extraction configuration version used for this request.
+                  metadata:
+                    type:
+                    - object
+                    - 'null'
+                    additionalProperties: true
+                    description: Document processing task metadata.
+                  aigc:
+                    type:
+                    - object
+                    - 'null'
+                    additionalProperties: true
+                    description: AI-generated content compliance label.
+                  doc_recognize_result:
+                    type: array
+                    description: Document parsing results.
+                    items:
+                      type: object
+                      additionalProperties: true
+                  extraction_result:
+                    type: array
+                    description: Document field extraction results.
+                    items:
+                      anyOf:
+                      - $ref: '#/components/schemas/InvoiceField'
+                      - $ref: '#/components/schemas/InvoiceTicketGroup'
+                  classify_result:
+                    anyOf:
+                    - $ref: '#/components/schemas/ExtractionClassificationSummary'
+                    - enum: [null]
+                  ticket_count:
+                    type:
+                    - integer
+                    - 'null'
+                  tickets:
+                    type:
+                    - array
+                    - 'null'
+                    items:
+                      $ref: '#/components/schemas/InvoiceTicketResult'
+                  page_labels:
+                    type:
+                    - array
+                    - 'null'
+                    items:
+                      type: object
+                      additionalProperties: true
+              - enum: [null]
     InvoiceTicketGroup:
       type: object
       properties:
@@ -549,3 +553,14 @@ components:
               additionalProperties: true
       description: 1425 missing scalar values/cells in existing rows return field_value=""; absent tables return table_values=[]
         without fabricated rows. Zero and valid multiple values are preserved.
+    ExtractionClassificationSummary:
+      type: object
+      description: Optional classification summary attached to an extraction application. It is not the standalone page-classification response.
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        confidence_score:
+          type: number
+        classification_method:
+          type: string

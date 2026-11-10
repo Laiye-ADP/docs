@@ -37,7 +37,7 @@ paths:
       description: Create and publish an accounts payable, expense reimbursement, or financial reporting workflow application for the account associated with the current API key. Reuse the corresponding runnable application if one already exists. Repeated calls do not create another runnable copy for the same template. Reusing an existing application preserves its template version. The returned application_id identifies the account application and can be used directly for file uploads and runs; can_run=true is not a prerequisite for creation. Only enabled templates visible to the current account in this environment are supported. Workflow changes are currently available only through the ADP website interface. Test and publish the modified application before running it through OpenAPI.
       operationId: createWorkflowApplicationFromTemplate
       security:
-      - EngineApiKeyAuth: []
+      - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -680,7 +680,7 @@ paths:
         See [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates). Workflow changes are currently available only through the ADP website interface.
       operationId: listBusinessWorkflowTemplates
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - name: search
           in: query
@@ -717,7 +717,7 @@ paths:
       description: List published workflow applications visible to the current API Key. Results can be searched by name and paginated. Use the returned `id` as `application_id` when calling a run endpoint.
       operationId: listWorkflowApplications
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - name: search
           in: query
@@ -757,7 +757,7 @@ paths:
         Limited preview: the detail route's visibility check is not fully aligned with the list route. Query only an `application_id` obtained from the list endpoint that is owned by the current account or explicitly shared with the current tenant. Do not pass an arbitrary external ID to this endpoint.
       operationId: getWorkflowApplication
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - name: application_id
           in: path
@@ -781,7 +781,7 @@ paths:
         Alternative: pass a fixed template ID from the template list as `application_id`. ADP reuses the corresponding runnable application in the current account, or creates and publishes one before running it. This alternative works when `can_run=false`. Omit `release_version_id` so ADP selects the published version of the corresponding account application. See [Run a workflow template directly](/en/api-reference/adp-api/application-management/business-workflow-templates#alternative-run-a-workflow-template-directly).
       operationId: runWorkflowApp
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       requestBody:
         $ref: '#/components/requestBodies/WorkflowRunRequest'
       responses:
@@ -799,7 +799,7 @@ paths:
         Alternative: pass a fixed template ID from the template list as `application_id`. ADP reuses the corresponding runnable application in the current account, or creates and publishes one before creating the run task. This alternative works when `can_run=false`. Omit `release_version_id` so ADP selects the published version of the corresponding account application. See [Run a workflow template directly](/en/api-reference/adp-api/application-management/business-workflow-templates#alternative-run-a-workflow-template-directly).
       operationId: createWorkflowRunTask
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       requestBody:
         $ref: '#/components/requestBodies/WorkflowRunRequest'
       responses:
@@ -814,7 +814,7 @@ paths:
       description: Query workflow run status and result by run_id.
       operationId: queryWorkflowRunTask
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - $ref: '#/components/parameters/RunId'
       responses:
@@ -829,7 +829,7 @@ paths:
       description: Trigger a new workflow run from a historical run. The API reuses the original run's application, version, and inputs, and creates a new asynchronous run task.
       operationId: rerunWorkflowRunTask
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - $ref: '#/components/parameters/RunId'
       responses:
@@ -844,7 +844,7 @@ paths:
       description: Cancel a pending, running, or paused workflow run. Succeeded, failed, cancelled, or timed-out runs cannot be cancelled.
       operationId: cancelWorkflowRunTask
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - $ref: '#/components/parameters/RunId'
       requestBody:
@@ -866,7 +866,7 @@ paths:
         lifetime depends on deployment configuration. Remains restricted preview.'
       operationId: exportWorkflowRuns
       security:
-      - EngineApiKeyAuth: []
+      - ApiKeyAuth: []
       requestBody:
         $ref: '#/components/requestBodies/WorkflowRunExportRequest'
       responses:
@@ -881,7 +881,7 @@ paths:
       description: Upload a file to engine storage and return the file ID and download URL.
       operationId: uploadWorkflowFile
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -900,7 +900,7 @@ paths:
       description: Get file metadata by file ID.
       operationId: getWorkflowFile
       security:
-        - EngineApiKeyAuth: []
+        - ApiKeyAuth: []
       parameters:
         - $ref: '#/components/parameters/FileId'
       responses:
@@ -1737,21 +1737,17 @@ components:
       type: apiKey
       in: header
       name: X-API-KEY
-      description: Production API Key. You can find it under My API in the ADP platform. Make sure the API Key is active and belongs to the production environment.
-    EngineApiKeyAuth:
-      type: apiKey
-      in: header
-      name: X-API-Key
-      description: API Key for workflow endpoints.
+      description: Obtain the account API Key from My API in the ADP platform for the selected region. Workflow and document-processing APIs use the same header; no separate workflow Key is required. Send X-API-KEY, not Authorization Bearer. See the [integration guide](/en/products/adp-api) for authentication errors and troubleshooting.
   parameters:
     TenantName:
       name: tenant_name
       in: path
       required: true
-      description: "Tenant name. Default: laiye."
+      description: Tenant routing name. Use laiye for the public cloud examples. For a dedicated deployment or an assigned tenant, use the tenant name supplied with that environment; an unknown name returns HTTP 404. This is not a user ID, API Key or region selector. The path value must be sent explicitly; laiye is the public cloud example value and does not omit the path segment.
       schema:
         type: string
-        default: laiye
+        minLength: 1
+      example: laiye
     TaskId:
       name: task_id
       in: path
@@ -2307,20 +2303,22 @@ components:
               - type: object
                 properties:
                   data:
-                    type: object
-                    properties:
-                      task_id:
-                        type: string
-                      metadata:
-                        type: object
-                        additionalProperties: true
-                        description: Document processing task metadata.
+                    anyOf:
+                      - type: object
                         properties:
-                          collaboration_task_id:
-                            type:
-                            - string
-                            - 'null'
-                            description: Collaboration task primary ID when enabled, used for task queries and file_task_id. Distinct from the outer task_id.
+                          task_id:
+                            type: string
+                          metadata:
+                            type: object
+                            additionalProperties: true
+                            description: Document processing task metadata.
+                            properties:
+                              collaboration_task_id:
+                                type:
+                                - string
+                                - 'null'
+                                description: Collaboration task primary ID when enabled, used for task queries and file_task_id. Distinct from the outer task_id.
+                      - enum: [null]
           example:
             code: success
             message: ''
@@ -2817,7 +2815,8 @@ components:
           - published
         can_run:
           type: boolean
-          const: true
+          not:
+            const: false
           description: Whether the application can run, always true on success.
       required:
       - template_key
@@ -2833,7 +2832,9 @@ components:
       - type: object
         properties:
           data:
-            $ref: '#/components/schemas/CreatedWorkflowTemplateApplication'
+            anyOf:
+              - $ref: '#/components/schemas/CreatedWorkflowTemplateApplication'
+              - enum: [null]
         required:
         - data
     DocumentConvertRequest:
@@ -2913,7 +2914,7 @@ components:
                     task_id:
                       type: string
                   required: [task_id]
-                - type: 'null'
+                - enum: [null]
     DocumentConvertResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -2922,8 +2923,9 @@ components:
             data:
               oneOf:
                 - $ref: '#/components/schemas/DocumentConvertData'
-                - type: 'null'
+                - enum: [null]
     DocumentConvertData:
+      description: Conversion result with img_detail_list for pages and file_type/view_type for spreadsheet structure. It has no extraction/classification status or response_type.
       type: object
       properties:
         task_id:
@@ -2979,8 +2981,12 @@ components:
       required: [task_id, img_detail_list, total_num, metadata, file_type, source_file_type, spreadsheet_manifest_file_id, spreadsheet_manifest_url, view_type, page_count, sheet_count, logical_unit_count, document_contents, document_details, warnings, billing]
     DocumentConvertImage:
       type: object
+      additionalProperties: true
       properties:
         page_num: {type: integer, minimum: 0}
+        file_id:
+          type: string
+          description: File ID of the converted page image; an empty string when unavailable.
         img_base64:
           type: string
           description: Page-image content when `result_mode=base64`; otherwise it is generally an empty string.
@@ -2999,8 +3005,10 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              additionalProperties: false
+              anyOf:
+                - type: object
+                  additionalProperties: false
+                - enum: [null]
           required: [data]
     WebhookEventType:
       type: string
@@ -3018,13 +3026,15 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                events:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/WebhookEvent'
-              required: [events]
+              anyOf:
+                - type: object
+                  properties:
+                    events:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/WebhookEvent'
+                  required: [events]
+                - enum: [null]
           required: [data]
     WebhookEvent:
       type: object
@@ -3111,20 +3121,22 @@ components:
                     webhook_id:
                       type: string
                   required: [webhook_id]
-                - type: 'null'
+                - enum: [null]
     WebhookListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                webhook_list:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/WebhookConfig'
-              required: [webhook_list]
+              anyOf:
+                - type: object
+                  properties:
+                    webhook_list:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/WebhookConfig'
+                  required: [webhook_list]
+                - enum: [null]
           required: [data]
     WebhookConfig:
       type: object
@@ -3181,16 +3193,18 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                logs:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/WebhookLog'
-                total: {type: integer, minimum: 0}
-                page: {type: integer, minimum: 1}
-                page_size: {type: integer, minimum: 1, maximum: 100}
-              required: [logs, total, page, page_size]
+              anyOf:
+                - type: object
+                  properties:
+                    logs:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/WebhookLog'
+                    total: {type: integer, minimum: 0}
+                    page: {type: integer, minimum: 1}
+                    page_size: {type: integer, minimum: 1, maximum: 100}
+                  required: [logs, total, page, page_size]
+                - enum: [null]
           required: [data]
     WebhookLog:
       type: object
@@ -3249,7 +3263,7 @@ components:
           oneOf:
             - type: string
               enum: [draft, published]
-            - type: 'null'
+            - enum: [null]
           description: Status of the corresponding application in the current account. It is null when the template has not been added.
         can_run:
           type: boolean
@@ -3261,20 +3275,22 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                range:
-                  type: object
+              anyOf:
+                - type: object
                   properties:
-                    offset: {type: integer, minimum: 0}
-                    size: {type: integer, minimum: 1, maximum: 100}
-                    total: {type: integer, minimum: 0}
-                  required: [offset, size, total]
-                list:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/BusinessWorkflowTemplate'
-              required: [range, list]
+                    range:
+                      type: [object, 'null']
+                      properties:
+                        offset: {type: integer, minimum: 0}
+                        size: {type: integer, minimum: 1, maximum: 100}
+                        total: {type: [integer, 'null'], minimum: 0}
+                      required: [offset, size, total]
+                    list:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/BusinessWorkflowTemplate'
+                  required: [range, list]
+                - enum: [null]
           required: [data]
     WorkflowApplication:
       type: object
@@ -3299,20 +3315,22 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                range:
-                  type: object
+              anyOf:
+                - type: object
                   properties:
-                    offset: {type: integer, minimum: 0}
-                    size: {type: integer, minimum: 1}
-                    total: {type: [integer, 'null'], minimum: 0}
-                  required: [offset, size, total]
-                list:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/WorkflowApplication'
-              required: [range, list]
+                    range:
+                      type: [object, 'null']
+                      properties:
+                        offset: {type: integer, minimum: 0}
+                        size: {type: integer, minimum: 1}
+                        total: {type: [integer, 'null'], minimum: 0}
+                      required: [offset, size, total]
+                    list:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/WorkflowApplication'
+                  required: [range, list]
+                - enum: [null]
           required: [data]
     WorkflowApplicationResponse:
       allOf:
@@ -3322,7 +3340,7 @@ components:
             data:
               oneOf:
                 - $ref: '#/components/schemas/WorkflowApplication'
-                - type: 'null'
+                - enum: [null]
     WorkflowRunExportRequest:
       type: object
       additionalProperties: false
@@ -3479,7 +3497,7 @@ components:
             data:
               oneOf:
                 - $ref: '#/components/schemas/WorkflowRunExportData'
-                - type: 'null'
+                - enum: [null]
     WorkflowRunExportData:
       type: object
       properties:
@@ -3573,7 +3591,7 @@ components:
           description: Details. Defaults to null.
     HTTPValidationError:
       type: object
-      description: FastAPI/Pydantic request validation error.
+      description: Request validation error.
       properties:
         detail:
           type: array
@@ -3606,7 +3624,7 @@ components:
         url:
           type: string
           format: uri
-          description: Link to the Pydantic error documentation.
+          description: Link to the validation error documentation.
       required: [type, loc, msg]
     DocumentFileRequest:
       oneOf:
@@ -3615,11 +3633,11 @@ components:
           additionalProperties: false
           properties:
             app_id:
-              default: *documentRecognitionAppId
+              example: *documentRecognitionAppId
               type: string
               description: Unique application ID.
             file_url:
-              default: *documentRecognitionFileUrl
+              example: *documentRecognitionFileUrl
               type: string
               format: uri
               description: File URL. Use either file_url or file_base64.
@@ -3634,11 +3652,11 @@ components:
           additionalProperties: false
           properties:
             app_id:
-              default: *documentRecognitionAppId
+              example: *documentRecognitionAppId
               type: string
               description: Unique application ID.
             file_base64:
-              default: *documentRecognitionFileBase64
+              example: *documentRecognitionFileBase64
               type: string
               description: Base64-encoded file. Use either file_base64 or file_url.
             file_name:
@@ -3799,7 +3817,7 @@ components:
           type:
           - string
           - 'null'
-          description: Legacy app credential; requires app_secret and still requires X-API-Key.
+          description: Legacy app credential; requires app_secret and still requires X-API-KEY.
         app_secret:
           type:
           - string
@@ -3876,9 +3894,13 @@ components:
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/DocumentExtractData'
+              anyOf:
+                - $ref: '#/components/schemas/DocumentExtractData'
+                - enum: [null]
     DocumentExtractData:
+      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. The API does not return response_type.
       type: object
+      additionalProperties: true
       properties:
         task_id:
           type: string
@@ -3940,7 +3962,7 @@ components:
         aigc:
           oneOf:
           - $ref: '#/components/schemas/AigcLabel'
-          - type: 'null'
+          - enum: [null]
           description: AI-generated content compliance label.
         spreadsheet_manifest_file_id:
           type: string
@@ -3984,10 +4006,9 @@ components:
                 - integer
                 - 'null'
         classify_result:
-          type:
-          - object
-          - 'null'
-          additionalProperties: true
+          anyOf:
+          - $ref: '#/components/schemas/ExtractionClassificationSummary'
+          - enum: [null]
         document_classification_detail:
           type:
           - object
@@ -3999,40 +4020,45 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                task_id:
-                  type: string
-                file_url:
-                  type: string
-                message:
-                  type: string
-                  description: Task status or processing result message.
-                status:
-                  type: integer
-                  enum: [0, 1, 2, 4, 5, 6]
-                  description: 0=unknown, 1=ready, 2=running, 4=succeeded, 5=failed, 6=canceled or rejected.
-                doc_recognize_result:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/RecognizePage'
-                metadata:
-                  type: object
-                  additionalProperties: true
-                  description: Document processing task metadata.
-                aigc:
-                  oneOf:
-                    - $ref: '#/components/schemas/AigcLabel'
-                    - type: 'null'
-                  description: AI-generated content compliance label.
-                convert_result:
-                  type: object
-                  additionalProperties: true
-                  description: Document conversion result. For Excel files, this includes the native preview manifest and billing details.
-                spreadsheet:
-                  type: object
-                  additionalProperties: true
-                  description: Summary of the native Excel structure.
+              anyOf:
+                - $ref: '#/components/schemas/DocumentRecognizeData'
+                - enum: [null]
+    DocumentRecognizeData:
+      description: Recognition result with numeric status and doc_recognize_result. Separate from extraction, standalone classification, routed extraction and conversion. No response_type is returned.
+      type: object
+      properties:
+        task_id:
+          type: string
+        file_url:
+          type: string
+        message:
+          type: string
+          description: Task status or processing result message.
+        status:
+          type: integer
+          enum: [0, 1, 2, 4, 5, 6]
+          description: 0=unknown, 1=ready, 2=running, 4=succeeded, 5=failed, 6=canceled or rejected.
+        doc_recognize_result:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecognizePage'
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Document processing task metadata.
+        aigc:
+          oneOf:
+            - $ref: '#/components/schemas/AigcLabel'
+            - enum: [null]
+          description: AI-generated content compliance label.
+        convert_result:
+          type: object
+          additionalProperties: true
+          description: Document conversion result. For Excel files, this includes the native preview manifest and billing details.
+        spreadsheet:
+          type: object
+          additionalProperties: true
+          description: Summary of the native Excel structure.
     AigcLabel:
       type: object
       properties:
@@ -4064,11 +4090,18 @@ components:
             type: string
     RecognizePage:
       type: object
+      additionalProperties: true
       properties:
         page_num:
           type: integer
+        recognition_status:
+          type: string
+          description: Page-level recognition status, such as success, failed, or timeout; distinct from task-level data.status.
         document_content:
           type: string
+        document_content_url:
+          type: string
+          description: Temporary download URL for the page recognition result JSON file; an empty string when unavailable.
         document_details:
           type: array
           items:
@@ -4447,7 +4480,7 @@ components:
         format:
           anyOf:
           - $ref: '#/components/schemas/FieldFormat'
-          - type: 'null'
+          - enum: [null]
           description: For number/date fields and columns, not a whole table. Omit on update to retain a same-key/same-type format;
             null clears it.
       required:
@@ -4496,7 +4529,7 @@ components:
         format:
           anyOf:
           - $ref: '#/components/schemas/FieldFormat'
-          - type: 'null'
+          - enum: [null]
           description: For number/date fields and columns, not a whole table. Omit on update to retain a same-key/same-type format;
             null clears it.
       required:
@@ -4749,6 +4782,7 @@ components:
             anyOf:
             - $ref: '#/components/schemas/ExtractionAppCreateData'
             - $ref: '#/components/schemas/ClassificationAppResponse'
+            - enum: [null]
     ExtractionAppCreateData:
       type: object
       properties:
@@ -4792,14 +4826,16 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                success:
-                  type: boolean
-                  description: Whether deletion succeeded.
-                message:
-                  type: string
-                  description: Operation message.
+              anyOf:
+                - type: object
+                  properties:
+                    success:
+                      type: boolean
+                      description: Whether deletion succeeded.
+                    message:
+                      type: string
+                      description: Operation message.
+                - enum: [null]
     ExtractionAppUpdateResponse:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
@@ -4810,6 +4846,7 @@ components:
             anyOf:
             - $ref: '#/components/schemas/ExtractionAppUpdateData'
             - $ref: '#/components/schemas/ClassificationAppResponse'
+            - enum: [null]
     ExtractionAppUpdateData:
       type: object
       properties:
@@ -4848,26 +4885,32 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                success:
-                  type: boolean
-                  description: Whether deletion succeeded.
-                message:
-                  type: string
-                  description: Operation message.
+              anyOf:
+                - type: object
+                  properties:
+                    success:
+                      type: boolean
+                      description: Whether deletion succeeded.
+                    message:
+                      type: string
+                      description: Operation message.
+                - enum: [null]
     AppListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/AppListData'
+              anyOf:
+                - $ref: '#/components/schemas/AppListData'
+                - enum: [null]
     AppListData:
       type: object
       properties:
         range:
-          $ref: '#/components/schemas/PaginationRange'
+          anyOf:
+            - $ref: '#/components/schemas/PaginationRange'
+            - enum: [null]
         list:
           type: array
           items:
@@ -4883,8 +4926,10 @@ components:
           type: integer
           minimum: 0
         total:
-          type: integer
-          minimum: 0
+          anyOf:
+            - type: integer
+              minimum: 0
+            - enum: [null]
       required: [offset, size, total]
     AppListItem:
       type: object
@@ -4958,6 +5003,7 @@ components:
             anyOf:
             - $ref: '#/components/schemas/AppConfigData'
             - $ref: '#/components/schemas/ClassificationAppResponse'
+            - enum: [null]
     AppConfigData:
       type: object
       additionalProperties: true
@@ -4995,7 +5041,7 @@ components:
             enum:
             - 0
             - 1
-          - type: 'null'
+          - enum: [null]
           description: 1425 returns actual booleans; classic apps retain 0/1 responses.
         remove_header_footer:
           type:
@@ -5086,7 +5132,7 @@ components:
         format:
           anyOf:
           - $ref: '#/components/schemas/FieldFormat'
-          - type: 'null'
+          - enum: [null]
           description: Output format for number or date fields; null when unset or not applicable.
       required:
       - field_name
@@ -5113,7 +5159,7 @@ components:
         format:
           anyOf:
           - $ref: '#/components/schemas/FieldFormat'
-          - type: 'null'
+          - enum: [null]
           description: Output format for number or date sub-fields; null when unset or not applicable.
       required:
       - field_name
@@ -5137,8 +5183,10 @@ components:
         - type: object
           properties:
             data:
-              description: Generated field configuration data.
-              $ref: '#/components/schemas/FieldConfigGenerateData'
+              anyOf:
+                - description: Generated field configuration data.
+                  $ref: '#/components/schemas/FieldConfigGenerateData'
+                - enum: [null]
           required: [data]
     FieldConfigGenerateData:
       type: object
@@ -5182,7 +5230,7 @@ components:
           maxLength: 3000
           description: Field extraction prompt; null when no prompt was generated.
         format:
-          type: 'null'
+          enum: [null]
           description: Always null to preserve the model's original output value.
       required: [field_key, field_name, field_type, format]
     GeneratedTableFieldConfig:
@@ -5229,7 +5277,7 @@ components:
           maxLength: 3000
           description: Table column extraction prompt; null when no prompt was generated.
         format:
-          type: 'null'
+          enum: [null]
           description: Always null to preserve the model's original output value.
       required: [field_key, field_name, field_type, format]
     UserPaymentResponse:
@@ -5315,32 +5363,34 @@ components:
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                run_id:
-                  type: string
-                status:
-                  type: string
-                  enum: [pending, running, succeeded, failed, cancelled, paused, timeout]
-                output:
-                  type:
-                    - object
-                    - 'null'
-                  additionalProperties: true
-                error:
-                  type:
-                    - string
-                    - 'null'
-                started_at:
-                  type:
-                    - string
-                    - 'null'
-                  format: date-time
-                ended_at:
-                  type:
-                    - string
-                    - 'null'
-                  format: date-time
+              anyOf:
+                - type: object
+                  properties:
+                    run_id:
+                      type: string
+                    status:
+                      type: string
+                      enum: [pending, running, succeeded, failed, cancelled, paused, timeout]
+                    output:
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: true
+                    error:
+                      type:
+                        - string
+                        - 'null'
+                    started_at:
+                      type:
+                        - string
+                        - 'null'
+                      format: date-time
+                    ended_at:
+                      type:
+                        - string
+                        - 'null'
+                      format: date-time
+                - enum: [null]
     FileUploadRequest:
       type: object
       additionalProperties: false
@@ -5361,7 +5411,9 @@ components:
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/FileUploadData'
+              anyOf:
+                - $ref: '#/components/schemas/FileUploadData'
+                - enum: [null]
     FileUploadData:
       type: object
       properties:
@@ -5391,7 +5443,9 @@ components:
         - type: object
           properties:
             data:
-              $ref: '#/components/schemas/FileInfoData'
+              anyOf:
+                - $ref: '#/components/schemas/FileInfoData'
+                - enum: [null]
     FileInfoData:
       type: object
       properties:
@@ -5561,7 +5615,7 @@ components:
                 type: array
                 items:
                   $ref: '#/components/schemas/CollaborationTableCell'
-            - type: 'null'
+            - enum: [null]
           description: 'Replaces the entire table: outer array=rows, each row=array of cell objects. Submit the complete target table, copying field_key/references and other information
             to retain. Do not also send field_values.'
       required:
@@ -5705,7 +5759,7 @@ components:
         data:
           anyOf:
             - type: object
-            - type: 'null'
+            - enum: [null]
     CollaborationRuleResponse:
       type: object
       properties:
@@ -5721,7 +5775,7 @@ components:
         data:
           anyOf:
             - $ref: '#/components/schemas/CollaborationRuleData'
-            - type: 'null'
+            - enum: [null]
     CollaborationTaskResponse:
       type: object
       properties:
@@ -5737,7 +5791,7 @@ components:
         data:
           anyOf:
             - $ref: '#/components/schemas/CollaborationTaskData'
-            - type: 'null'
+            - enum: [null]
     CollaborationResultResponse:
       type: object
       properties:
@@ -5753,7 +5807,7 @@ components:
         data:
           anyOf:
             - $ref: '#/components/schemas/CollaborationResultData'
-            - type: 'null'
+            - enum: [null]
     CollaborationOutputField:
       type: object
       additionalProperties: true
@@ -5857,24 +5911,30 @@ components:
       - type: object
         properties:
           data:
-            description: Published application configuration version information.
-            $ref: '#/components/schemas/AppManagePublishResponse'
+            anyOf:
+              - description: Published application configuration version information.
+                $ref: '#/components/schemas/AppManagePublishResponse'
+              - enum: [null]
     RoutedExtractionResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
       - type: object
         properties:
           data:
-            description: Routed extraction task and result data.
-            $ref: '#/components/schemas/AppDocRoutedResponse'
+            anyOf:
+              - description: Routed extraction task and result data.
+                $ref: '#/components/schemas/AppDocRoutedResponse'
+              - enum: [null]
     ClassificationTaskResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
       - type: object
         properties:
           data:
-            description: Document classification task and result data.
-            $ref: '#/components/schemas/AppDocClassifyResponse'
+            anyOf:
+              - description: Document classification task and result data.
+                $ref: '#/components/schemas/AppDocClassifyResponse'
+              - enum: [null]
     ClassificationApplicationResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
@@ -5969,7 +6029,7 @@ components:
         config_version:
           anyOf:
           - type: string
-          - type: 'null'
+          - enum: [null]
           default: null
           description: Configuration version to publish. Omit or send null to publish the latest unpublished version; an error is returned if none exists. Supplying an already published version succeeds idempotently.
           title: Config Version
@@ -5978,6 +6038,7 @@ components:
       title: AppManagePublishRequest
       type: object
     AppDocRoutedResponse:
+      description: Routed-extraction result with string status and extraction_result grouped by application. Read each application object_values and then its document instances, rather than treating it as an ordinary field array. No response_type is returned.
       properties:
         task_id:
           description: Task ID. The asynchronous create endpoint returns a queryable task ID; the synchronous endpoint returns an execution ID.
@@ -6057,14 +6118,14 @@ components:
               additionalProperties: true
               type: object
             type: array
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Extraction Result
         error:
           description: Error details when this document instance fails; null on success.
           anyOf:
           - $ref: '#/components/schemas/RoutedError'
-          - type: 'null'
+          - enum: [null]
           default: null
       required:
       - doc_type
@@ -6086,7 +6147,7 @@ components:
           description: Optional business code of the candidate application.
           anyOf:
           - type: string
-          - type: 'null'
+          - enum: [null]
           default: null
           title: App Code
         config_version:
@@ -6127,7 +6188,7 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - type: 'null'
+          - enum: [null]
           default: null
           title: File Url
         file_base64:
@@ -6136,14 +6197,14 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - type: 'null'
+          - enum: [null]
           default: null
           title: File Base64
         file_name:
           description: File name. When using file_base64, include the correct file extension.
           anyOf:
           - type: string
-          - type: 'null'
+          - enum: [null]
           default: null
           title: File Name
         model_params:
@@ -6166,33 +6227,34 @@ components:
             minItems: 1
             uniqueItems: true
             type: array
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Pages
         enable_highlight:
           anyOf:
           - type: boolean
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Enable Highlight
           description: Source locations; all children in this request only. Omitted/null inherits each app setting.
         enable_field_value_translation:
           anyOf:
           - type: boolean
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Enable Field Value Translation
           description: Field-value translation; all children in this request only. Omitted/null inherits each app setting.
         enable_confidence:
           anyOf:
           - type: boolean
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Enable Confidence
           description: Field confidence evaluation; all children in this request only. Omitted/null inherits each app setting.
       title: RoutedExtractionModelParams
       type: object
     AppDocClassifyResponse:
+      description: Standalone classification result with string status, segments and unclassified_pages. It does not use extraction numeric status or classify_result. No response_type is returned.
       properties:
         task_id:
           description: Task ID. The asynchronous create endpoint returns a queryable task ID; the synchronous endpoint returns an execution ID.
@@ -6282,7 +6344,7 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - type: 'null'
+          - enum: [null]
           default: null
           title: File Url
         file_base64:
@@ -6291,7 +6353,7 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - type: 'null'
+          - enum: [null]
           default: null
           title: File Base64
         file_name:
@@ -6319,7 +6381,7 @@ components:
             minItems: 1
             uniqueItems: true
             type: array
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Pages
       title: ClassificationModelParams
@@ -6453,7 +6515,7 @@ components:
           anyOf:
           - maxLength: 1500
             type: string
-          - type: 'null'
+          - enum: [null]
           default: null
           title: Description
       required:
@@ -6593,3 +6655,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExtractionField'
+    ExtractionClassificationSummary:
+      type: object
+      description: Optional classification summary attached to an extraction application. It is not the standalone page-classification response.
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        confidence_score:
+          type: number
+        classification_method:
+          type: string
