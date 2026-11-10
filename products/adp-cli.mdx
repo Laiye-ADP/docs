@@ -235,12 +235,44 @@ adp_results_20250417_153020/
 | Code | 含义 |
 | --- | --- |
 | `0` | 全部成功 |
-| `1` | 全部失败 / 系统错误 |
-| `2` | 参数错误 |
+| `1` | 全部任务失败、系统错误，或命令行解析错误（如未知命令、缺少必填 `--app-id`） |
+| `2` | 被 CLI 显式分类的参数错误；并非所有参数错误都返回 `2` |
 | `3` | 资源不存在 |
-| `4` | 权限不足 |
+| `4` | 认证失败或权限不足 |
 | `5` | 冲突 |
 | `6` | 部分失败（批量中部分任务失败） |
+
+<Warning>
+  当前版本中，`adp badcmd` 和 `adp extract local ./invoice.pdf --json`（缺少 `--app-id`）均返回 `1`，不能仅凭退出码 `1` 自动重试。命令解析阶段即使指定 `--json`，也可能在 stderr 输出文本、帮助信息或日志，而不是统一的错误 JSON。
+</Warning>
+
+### 结构化错误
+
+CLI 已分类的错误在 `--json` 模式下输出到 **stderr**，例如本地资源不存在：
+
+```json
+{
+  "code": 3,
+  "type": "RESOURCE_ERROR",
+  "message": "Resource not found: path not found: /tmp/missing.pdf",
+  "fix": "Check the resource ID or path is correct.",
+  "retryable": false,
+  "details": {
+    "context": "extract local"
+  }
+}
+```
+
+| 字段 | 含义 |
+| --- | --- |
+| `code` | CLI 退出码，不是 HTTP 状态码 |
+| `type` | 错误类别，如 `PARAM_ERROR`、`RESOURCE_ERROR`、`AUTH_ERROR`、`API_ERROR`、`NETWORK_ERROR`、`CONFLICT_ERROR`、`SYSTEM_ERROR` |
+| `message` | 可读的错误说明 |
+| `fix` | 修复建议，可能为空字符串 |
+| `retryable` | CLI 是否将该错误标记为可重试；不表示重复提交一定安全 |
+| `details` | 可选的上下文数据，可为 `null` |
+
+自动化脚本应分别捕获 stdout、stderr 和退出码；先判断 stderr 是否为结构化错误，再使用 `type`、`fix` 和 `retryable`。参数、认证、资源与冲突错误应先修复。提交请求后若受理结果不明，即使错误可重试，也应先查询已有任务，避免重复处理和计费。
 
 ## 环境变量
 

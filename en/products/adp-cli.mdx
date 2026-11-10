@@ -227,12 +227,44 @@ adp_results_20250417_153020/
 | Code | Meaning |
 | --- | --- |
 | `0` | All tasks succeeded. |
-| `1` | All tasks failed or a system error occurred. |
-| `2` | Invalid arguments. |
+| `1` | All tasks failed, a system error occurred, or command parsing failed, such as an unknown command or missing required `--app-id`. |
+| `2` | An argument error explicitly classified by the CLI. Not every argument error returns `2`. |
 | `3` | Resource not found. |
-| `4` | Permission denied. |
+| `4` | Authentication failed or permission denied. |
 | `5` | Conflict. |
 | `6` | Partial failure in a batch. |
+
+<Warning>
+  The current version returns `1` for both `adp badcmd` and `adp extract local ./invoice.pdf --json` without `--app-id`. Do not automatically retry based on exit code `1` alone. Command parsing failures can write text, usage information, or logs to stderr even with `--json`; they do not guarantee the structured error format below.
+</Warning>
+
+### Structured errors
+
+Classified CLI errors are written to **stderr** in `--json` mode. For example, a missing local resource:
+
+```json
+{
+  "code": 3,
+  "type": "RESOURCE_ERROR",
+  "message": "Resource not found: path not found: /tmp/missing.pdf",
+  "fix": "Check the resource ID or path is correct.",
+  "retryable": false,
+  "details": {
+    "context": "extract local"
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `code` | CLI exit code, not an HTTP status code. |
+| `type` | Error category, such as `PARAM_ERROR`, `RESOURCE_ERROR`, `AUTH_ERROR`, `API_ERROR`, `NETWORK_ERROR`, `CONFLICT_ERROR`, or `SYSTEM_ERROR`. |
+| `message` | Human-readable error message. |
+| `fix` | Suggested correction; may be an empty string. |
+| `retryable` | Whether the CLI classified the error as retryable. This does not guarantee that repeating a submission is safe. |
+| `details` | Optional context data; may be `null`. |
+
+Capture stdout, stderr, and the exit code separately. Check whether stderr contains a structured error before using `type`, `fix`, or `retryable`. Correct argument, authentication, resource, and conflict errors first. If acceptance of a submitted request is uncertain, query an existing task before resubmitting to avoid duplicate processing and charges.
 
 ## Environment variables
 
