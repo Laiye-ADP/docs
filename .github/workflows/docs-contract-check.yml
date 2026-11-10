@@ -8,6 +8,7 @@ on:
       - 'products/**'
       - 'scripts/**'
       - 'docs.json'
+      - 'llms.txt'
       - '.github/workflows/docs-contract-check.yml'
   push:
     paths:
@@ -16,6 +17,7 @@ on:
       - 'products/**'
       - 'scripts/**'
       - 'docs.json'
+      - 'llms.txt'
 
 permissions:
   contents: read

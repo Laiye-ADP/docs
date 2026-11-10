@@ -14,14 +14,14 @@ python scripts/generate-agent-guide.py --check
 
 ## Agent 指南
 
-`generate-agent-guide.py` 从中英文 OpenAPI 生成对应的 `agent-guide.md`。修改规范后运行生成，再用 `--check` 检查是否同步；不要直接编辑生成区内容。
+`generate-agent-guide.py` 从中英文公开 OpenAPI 生成对应的 `agent-guide.md`，并从 `docs.json` 导航生成根目录 `llms.txt`。`agent_guide_examples.py` 维护任务编排与可执行示例，`agent_guide_reference.py` 生成核心参数表及明确标注为合成数据的响应 shape。修改规范、导航或上述模块后运行生成，再用 `--check` 检查是否同步；不要直接编辑生成内容。
 
 ```bash
 python scripts/generate-agent-guide.py
 python scripts/generate-agent-guide.py --check
 ```
 
-生成器不内联过长的默认字符串；完整请求约束仍以 OpenAPI 为准。
+指南保留全部操作的核心参数、去重请求/响应形状及常用嵌套输入，不把整套 OpenAPI 模型复制进正文。维护时检查单页体积，行数不等于模型上下文占用。`llms.txt` 是覆盖 Mintlify 自动索引的自定义文件，因此必须保留全部可见导航页面（包括分组 `root`），不能只列两篇指南。
 
 ## MCP 工具目录
 

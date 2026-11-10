@@ -1,810 +1,385 @@
 ---
 title: "ADP agent guide"
-description: "A self-contained reference for connection, routing, request parameters, response shapes and error handling."
+description: "ADP setup, recipes and API quick reference."
 ---
 
-> Generated from the published OpenAPI files by `scripts/generate-agent-guide.py`.
+> Generated from public contracts, not private apps.
 
-This single Markdown file contains the integration essentials and the complete operation index. Parameters and response shapes below are generated from the English OpenAPI specification. Type strings in response shapes describe structure; they are not literal response values.
+Setup, five recipes, all operations' core inputs/responses and essential nested inputs are here; full schemas remain in OpenAPI.
 
-## Choose an integration
+## Connection
 
-| Situation | Entry point | Scope |
+| Need | Entry point | First step |
 | --- | --- | --- |
-| Application code or a complete workflow integration | REST OpenAPI; send `X-API-KEY` | Public document, application, workflow and collaboration APIs |
-| Desktop processing with local files | ADP CLI after installing it and configuring the matching region | Parsing, extraction, custom apps, webhooks and human review; no workflow or classification command in the verified CLI release |
-| An agent with remote MCP support | Configure the hosted ADP MCP connection in the host | Only tools actually advertised by that connection; the host must upload local attachments |
-| An agent needing local MCP file access | Configure `npx -y @laiye-adp/mcp` with its environment variables | Node.js 20+; local means the MCP process filesystem, not the user browser filesystem |
+| Local files/batches | CLI | Install, run `adp --help` below |
+| Agent tools | MCP | Save the host configuration below and connect |
+| Application integration | REST | Match Key/host; choose one example below |
 
-Installing a Skill does not install a CLI or connect an MCP server. These integrations do not share every feature or automatically share credentials. Use the exposed tool schema or `adp schema` for the installed version.
-
-## Connection and authentication
-
-| Region | Base URL | Credential |
-| --- | --- | --- |
-| Mainland China | `https://adp.laiye.com` | API Key issued in that environment |
-| Global | `https://adp-global.laiye.com` | API Key issued in that environment |
-
-Get the Key from the matching ADP account. REST uses `X-API-KEY`, not an assumed Bearer replacement. Keep the Key out of source control and logs. For public-cloud document APIs, use the documented `tenant_name=laiye`; a dedicated deployment must use its assigned host and tenant. Language and tenant are not region selectors. Hosted MCP uses its configured host; the current Node MCP uses `ADP_ACCEPT_LANGUAGE` / `accept_language` to select its documented regional endpoint. OAuth MCP connections are authorized through the host and do not require copying an API Key into the Skill.
-
-## First document smoke test
-
-The fixed public sample is `https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf`. It is a one-page plain-text PDF for testing parsing, not an invoice or a model-quality benchmark. Fetching the sample does not call ADP; submitting it to ADP may consume credits.
-
+CLI (Node.js/npm required; install only if chosen):
 ```bash
-export ADP_BASE_URL="https://adp.laiye.com"
-export ADP_TENANT="laiye"
-# Set ADP_API_KEY in your shell or secret manager first.
-curl --silent --show-error --request POST \
+export ADP_BASE_URL="https://adp-global.laiye.com"
+npm install -g @laiye-adp/agentic-doc-parse-and-extract-cli
+adp --help
+case "${ADP_API_KEY:-}" in *[![:space:]]*) ;; *) printf '%s\n' 'Missing ADP_API_KEY' >&2; exit 1 ;; esac
+adp config set --api-key "$ADP_API_KEY" --api-base-url "$ADP_BASE_URL"
+```
+Config may check connectivity; change Key/host together. `--lang` does not switch regions.
+
+Hosted MCP (a Streamable HTTP host is required; adapt its format):
+```json
+{"mcpServers":{"adp":{"url":"https://adp-global.laiye.com/mcp","transport":"streamable-http","headers":{"X-API-KEY":"<your-global-key>"}}}}
+```
+Node.js MCP (Node.js 20+; the host injects env at startup):
+```json
+{"mcpServers":{"adp":{"command":"npx","args":["-y","@laiye-adp/mcp"],"env":{"ADP_API_KEY":"<your-global-key>","ADP_ACCEPT_LANGUAGE":"en"}}}}
+```
+Set Keys securely; JSON need not expand env. Skills do not install CLI/connect MCP; credentials are separate.
+
+### Capability matrix
+
+| Capability | REST | CLI | Hosted MCP | Node.js MCP |
+| --- | --- | --- | --- | --- |
+| Parse/extract | Yes | `parse`/`extract` | `parse_document`/presets/`execute_custom_extract_app` | Same |
+| Classify/route | Yes | No | `classify_document`/`extract_routed_document` and queries | Same |
+| Workflows | Yes | No | `create_workflow_application_from_template`/`execute_workflow_app`/`query_workflow_run` | Same |
+| Review/Webhooks | Yes | `human-review`/`webhook` | No dedicated tools; use REST | Same |
+| Local files | Client reads Base64/uploads | Process filesystem | No local access; host uploads | Process filesystem |
+| Workflow upload | Multipart | No | `prepare_file_upload` authorizes; host uploads | `upload_temporary_file` uploads |
+| Create custom app | Yes | `custom-app create` | `create_high_speed_extract_app` | No; use REST/CLI |
+Version/account/filters vary; inspect paginated `tools/list` or installed `adp schema`.
+
+## Region and credentials
+
+| Region | Get a Key | REST Base URL / hosted MCP |
+| --- | --- | --- |
+| Mainland China | [Get an API Key](https://adp.laiye.com?from=getkey) | `https://adp.laiye.com` / `/mcp` |
+| Global | [Get an API Key](https://adp-global.laiye.com?from=getkey) | `https://adp-global.laiye.com` / `/mcp` |
+
+Reject absent/blank `ADP_API_KEY` before requests; obtain above, save in host credentials/env. Never print/commit/trace Keys. REST: `X-API-KEY`, not Bearer; public `tenant_name=laiye`, dedicated assigned values.
+Language/tenant do not switch REST/hosted regions. Node `ADP_ACCEPT_LANGUAGE`/`accept_language` selects language/region (zh China/en global), not Key. No cross-region probing; 404 alone is inconclusive.
+No per-call credit/auth precheck. Optional diagnostics: read-only `GET /open/agentic_doc_processor/laiye/v1/webhook/events`. On an actual insufficient-credit error, stop resubmitting and use the matching platform.
+
+## Optional paid smoke test
+
+Sample: `https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf`, one plain-text PDF page, not an invoice benchmark. Processing may cost credits: choose one language, run once with user consent, never automatically. The official parsing app_id is supplied; no custom app is needed.
+Requires Bash+curl+jq, Python stdlib, or Node.js 20+. Set the Key securely; examples default to global. Change Key/`ADP_BASE_URL` together to switch regions.
+```bash
+case "${ADP_API_KEY:-}" in *[![:space:]]*) ;; *) echo 'Missing ADP_API_KEY' >&2; exit 1 ;; esac
+command -v jq >/dev/null || { echo 'Install jq' >&2; exit 1; }
+ADP_BASE_URL="${ADP_BASE_URL:-https://adp-global.laiye.com}"
+ADP_TENANT="${ADP_TENANT:-laiye}"
+response_file=$(mktemp) || exit 1
+trap 'rm -f "$response_file"' EXIT
+if ! http=$(curl --silent --show-error --max-time 120 --output "$response_file" --write-out '%{http_code}' \
   "$ADP_BASE_URL/open/agentic_doc_processor/$ADP_TENANT/v1/app/doc/recognize" \
-  --header "X-API-KEY: $ADP_API_KEY" \
-  --header "Content-Type: application/json" \
-  --data '{"file_url":"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"}'
+  --header "X-API-KEY: $ADP_API_KEY" --header 'Content-Type: application/json' \
+  --data '{"app_id":"ootb_k7m2x9p4v1n8w3q6r5t0y2b4","file_url":"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"}'); then
+  echo 'POST outcome unknown; preserve task_id; do not resend' >&2; exit 1
+fi
+case "$http" in 2??) ;; *) echo "HTTP $http" >&2; exit 1 ;; esac
+jq -e 'has("code") and (.code == "success" or .code == 200)' "$response_file" >/dev/null || { echo 'Business failure' >&2; exit 1; }
+jq -e '.data.status == 4' "$response_file" >/dev/null || { jq '{task_id:.data.task_id,status:.data.status}' "$response_file"; exit 1; }
+jq '.data' "$response_file"
 ```
 
+Python stdlib:
 ```python
 import json, os, urllib.request, urllib.error
-base = os.environ.get("ADP_BASE_URL", "https://adp.laiye.com")
+key = os.environ.get("ADP_API_KEY", "")
+if not key.strip():
+    raise SystemExit("Missing ADP_API_KEY")
+base = os.environ.get("ADP_BASE_URL", "https://adp-global.laiye.com")
 tenant = os.environ.get("ADP_TENANT", "laiye")
-payload = {"file_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"}
+payload = {"app_id":"ootb_k7m2x9p4v1n8w3q6r5t0y2b4","file_url":"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"}
 request = urllib.request.Request(
     f"{base}/open/agentic_doc_processor/{tenant}/v1/app/doc/recognize",
     data=json.dumps(payload).encode(),
-    headers={"X-API-KEY": os.environ["ADP_API_KEY"], "Content-Type": "application/json"},
-    method="POST",
-)
+    headers={"X-API-KEY": key, "Content-Type": "application/json"}, method="POST")
 try:
     with urllib.request.urlopen(request, timeout=120) as response:
+        if not 200 <= response.status < 300:
+            raise RuntimeError(f"HTTP {response.status}")
         result = json.load(response)
 except urllib.error.HTTPError as error:
-    raise RuntimeError(f"HTTP {error.code}: {error.read().decode()}") from error
+    raise RuntimeError(f"HTTP {error.code}") from error
 except (urllib.error.URLError, TimeoutError) as error:
-    raise RuntimeError("Submission outcome unknown; do not blindly resubmit the POST") from error
-if result.get("code", "success") not in ("success", 200):
-    raise RuntimeError(f"Business failure: {result.get('message')} {result.get('tips')}")
-data = result.get("data") or {}
+    raise RuntimeError("POST outcome unknown; preserve task_id; do not resend") from error
+if not isinstance(result, dict) or result.get("code") not in ("success", 200):
+    raise RuntimeError("Business failure; inspect code/message/tips")
+data = result.get("data")
+data = data if isinstance(data, dict) else {}
 if data.get("status") != 4:
-    raise RuntimeError(f"Document not successful: {data.get('status')}; preserve any task_id")
+    raise RuntimeError(f"Preserve task_id={data.get('task_id')}, status={data.get('status')}")
 print(json.dumps(data, ensure_ascii=False))
 ```
 
+JavaScript: Node.js 20+:
 ```javascript
-const base = process.env.ADP_BASE_URL ?? "https://adp.laiye.com";
+const key = process.env.ADP_API_KEY;
+if (!key?.trim()) throw new Error("Missing ADP_API_KEY");
+const base = process.env.ADP_BASE_URL ?? "https://adp-global.laiye.com";
 const tenant = process.env.ADP_TENANT ?? "laiye";
 let response;
 try {
   response = await fetch(`${base}/open/agentic_doc_processor/${tenant}/v1/app/doc/recognize`, {
-    method: "POST",
-    headers: { "X-API-KEY": process.env.ADP_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ file_url: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf" }),
-    signal: AbortSignal.timeout(120000),
+    method: "POST", headers: { "X-API-KEY": key, "Content-Type": "application/json" },
+    body: JSON.stringify({"app_id":"ootb_k7m2x9p4v1n8w3q6r5t0y2b4","file_url":"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"}), signal: AbortSignal.timeout(120000),
   });
 } catch (error) {
-  throw new Error("Submission outcome unknown; do not blindly resubmit the POST", { cause: error });
+  throw new Error("POST outcome unknown; preserve task_id; do not resend", { cause: error });
 }
-const text = await response.text();
-if (!response.ok) throw new Error(`HTTP ${response.status}: ${text}`);
-const result = JSON.parse(text);
-if (result.code !== undefined && !["success", 200].includes(result.code)) {
-  throw new Error(`${result.message ?? "Business failure"}: ${result.tips ?? ""}`);
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+const result = await response.json();
+if (!result || !Object.hasOwn(result, "code") || !["success", 200].includes(result.code)) {
+  throw new Error("Business failure; inspect code/message/tips");
 }
-if (result.data?.status !== 4) throw new Error("Document not successful; preserve any task_id");
+if (result.data?.status !== 4) {
+  throw new Error(`Preserve task_id/status: ${result.data?.task_id}/${result.data?.status}`);
+}
 console.log(result.data);
 ```
 
-## Routing and result handling
+## Task recipes
 
-- Use the matching preset for invoices, receipts, cards and purchase orders; prefer a documented fast mode when available. Custom extraction uses an owned `app_id`.
-- Parsing does not require an extraction app. For custom extraction, obtain the intended application ID; do not enumerate unrelated applications for a known preset.
-- Do not list custom applications or workflows by default. Enumerate them only when the user explicitly requests it.
-- Official workflows include accounts payable, expense reimbursement and financial reporting. Create/publish from a template and run its account application ID, or use a documented fixed template ID where supported. A fixed template ID is not an account application ID for application-scoped upload.
-- Workflow files are uploaded as binary multipart data. Use the successful upload response URL in the documented run input; a local path, upload authorization URL or arbitrary file ID is not a document URL.
-- Check HTTP status first, then the actual business envelope, then task status. Not all endpoints share an envelope: `/user/payment` returns the account object directly.
-- Extraction/parsing task status values: `0` unknown, `1` ready, `2` running, `4` success, `5` failure, `6` cancelled/rejected. Classification, routed extraction and workflows have separate contracts; only workflow `succeeded` is workflow success.
-- Keep document `task_id`, workflow `run_id`, and collaboration task IDs distinct. Query the endpoint matching the operation that created the task.
-- A timed-out or disconnected POST may already have been accepted. Preserve IDs and query existing work; do not resubmit automatically.
+Prefer published fast options; never invent fast IDs. Do not list custom apps/workflows unless requested; use known owned `app_id` directly.
 
-## Integration pitfalls and current limits
+### 1. Invoices, cards and purchase orders
 
-- `file_url` and `file_base64` are alternative document inputs; use an accessible HTTP(S) URL, not `file://`.
-- Request switches such as `enable_highlight` belong at the documented top level, not arbitrarily inside `model_params`. Preserve false, null and omitted values.
-- Route by the known API operation. There is no universal returned `response_type` discriminator in the current contract.
-- `spreadsheet_billing` reports spreadsheet processing units. It is not `usage.credits_consumed`, nor a per-request credit breakdown.
-- A missing Key, an invalid Key, a wrong host and permission errors can have different HTTP/body shapes. A 404 is not by itself proof that the Key is invalid.
-- Error bodies are not universally `{error:{name,retryable,fix}}`. Inspect the actual response; validation may use `detail[]`, while other failures use `code/message/tips` or `detail`.
-- No public `/whoami` or version response shape is promised here. If needed, use the documented read-only Webhook event catalog for authentication diagnostics; do not add a balance precheck before every processing call.
-- Concurrency, request rate and client timeout are different controls. Do not assume concurrency excess always queues, invent plan limits, or automatically retry processing POSTs after 429/timeouts.
+Public preset `app_id` values; no private inventory needed:
+| Capability | `app_id` | Selection |
+| --- | --- | --- |
+| Domestic bills | `ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7` | preset |
+| Purchase orders | `ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5` | preset |
+| Document parsing | `ootb_k7m2x9p4v1n8w3q6r5t0y2b4` | preset |
+| Overseas: High-speed (global) | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | preset |
+| Overseas: Southeast Asia | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | preset |
+| Overseas: Standard | `ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1` | preset |
+| Bank card | `ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8` | preset |
+| Exit-entry permit for Hong Kong and Macao | `ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c` | preset |
+| Organization code certificate | `ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4` | preset |
+| ID card | `ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5` | preset |
+| Household register | `ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7` | preset |
+| Chinese passport | `ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4` | preset |
+| Vehicle license | `ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1` | preset |
+| Account opening permit | `ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b` | preset |
+| Driver license | `ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b` | preset |
+| Business license | `ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b` | preset |
+| Vehicle certificate of conformity | `ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c` | preset |
 
-## Generated operation reference
+`app_id` + HTTP(S) `file_url` or `file_base64` → `createDocumentExtractTask` → `data.task_id` → `queryDocumentExtractTask` → `status=4`: `extraction_result`. Upload optional; paths/authorizations/file_id are not URLs. Use the listed card ID; never guess `card_type`.
 
-`*` marks a required field; `=value` is the documented default and `=…` omits a long default (see the OpenAPI schema for its value). `body[n]` denotes alternative request shapes, not simultaneously required inputs. Fields inside nested objects remain governed by their schema. All operations below use the selected Base URL and `X-API-KEY`.
+### 2. Official workflows
 
-### Create an application from a workflow template
+Accounts payable `finance_payable`, expenses `expense_reimbursement`, financial reports `financial_report_extraction`; call `POST /open/agentic_engine/laiye/v1/app/applications/create-from-template`:
+`{"template_key":"financial_report_extraction"}` → `data.application_id` + `data.release_version_id`.
+Creates/publishes or reuses an account app; call its returned ID A. Fixed template IDs cannot scope uploads.
+`POST /open/agentic_engine/laiye/files/upload` (`multipart/form-data`): `chunk=@report.pdf`, `application_id=A`, `sharing_scope=application`.
+Map successful `data.download_url/file_name/content_type` → `files[].url/name/mime_type`; let the client set boundary. Public URLs can populate files directly.
+`POST /open/agentic_engine/laiye/v1/app/run/create/task`: `{"application_id":"A","files":[{"url":"<download_url>","name":"report.pdf","mime_type":"application/pdf"}]}`.
+Optional: published `inputs`, version ID. `data.run_id` → `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}`; only `succeeded`: consume `output`; failure: inspect `error`; `paused` is not success.
 
-`POST /open/agentic_engine/laiye/v1/app/applications/create-from-template`
+### 3. Custom extraction
 
-Inputs: `body.template_key*: string {"finance_payable","expense_reimbursement","financial_report_extraction"}`
+Create only when requested: `{"ai_function":1425,"app_name":"Invoice","extract_fields":[{"field_key":"no","field_name":"Number","field_type":"string"}]}`. Tables require `field_type=table` plus `sub_fields`. A returned `config_version` is not publication; publish as needed.
+Single-app top-level `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement`: omitted/null inherit, false disables; one call. Cross-page requires highlight/confidence=false. Fast: no review/parsing output, even `with_rec_result=true`.
 
-Response (`application/json`):
+### 4. Human review
+
+Published standard app + async only. Create: `ai_function=1406`, app_name/extract_fields/parse_mode required, not fast1425. `rule_dimension`:actual field; `rule_setting`:review trigger; `rule_logic`:1 OR/2 AND. Verify toggles with new files.
+Save extraction `data.task_id` and `data.metadata.collaboration_task_id`. The latter goes in `/collaboration/task/{task_id}` and correction `file_task_id`, not extraction ID/task_number/data_id. `task_state`:1 waiting/2 review/3 auto-pass/4 reviewed/5 failed/6 cancelled; submit only at2.
+Correction: `{"file_task_id":"<review-id>","collaboration_result":[{"field_name":"Number","field_type":"string","field_values":["corrected"]}]}`. Table `table_values`:rows→cells, values `[{"field_value":"corrected","references":[]}]`; replaces whole table, preserve rows/field_key/references. Submission completes review; re-query even on error. Extract ID gives final `output_result`.
+
+### 5. Classify/route
+
+Classification app: `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`. `/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`; read `segments[].category_key/category_name/pages`, `unclassified_pages`.
+Routing `/app/doc/extract/routed/create/task`: `app_ids`=1–10 types1425/1423/1424; trimmed names case-insensitively unique, used with descriptions for selection. Query `/app/doc/extract/routed/query/task/{task_id}`. Switches in `model_params`, not top-level. App-grouped `extraction_result[].object_values[]`; inspect `partial_success` instances.
+Both: PDF/PNG/JPEG, ≤100 MB/260 original pages; exactly one file source, pages start at1. Classification states pending/running/success/failed; routing adds partial_success. Sync classification task_id cannot be queried asynchronously.
+
+## Results and SDKs
+
+Check HTTP→business code→task state; missing code is not success. Extract/parse:0 unknown/1 ready/2 running/4 success/5 failed/6 cancelled, not string states. `/user/payment` has no code/data. Conversion may return HTTP200/code=success/data=null.
+Identify results by operation, not a universal `response_type`. Timed-out POSTs may be accepted: keep IDs/query, never auto-resubmit. Rate/concurrency/timeouts differ; no queue guarantee. Inspect actual detail[]/detail/code/message/tips. `spreadsheet_billing` is not charges.
+`operationId` is not a promised official SDK method; inspect generated signatures, e.g. Python may map `createDocumentExtractTask` to `create_document_extract_task`.
+
+## Core API reference
+
+D=`/open/agentic_doc_processor/{tenant_name}/v1`; W=`/open/agentic_engine/laiye`. Every path placeholder is a required string; public-cloud tenant_name=laiye. Send X-API-KEY on every request; optional accept-language is zh/en (default zh on CN, en on EN). P profiles describe JSON body unless marked multipart; q means query. `*` is unconditionally required; union rules additionally require the stated branches. Declared defaults use `=`, vary by branch where listed, and are not inferred. Advanced optional inputs omitted from this core guide must not be invented.
+
+|operationId|Method/path|Input|HTTP200|Group|
+|---|---|---|---|---|
+|createWorkflowApplicationFromTemplate|POST W/v1/app/applications/create-from-template|P1|E+S1|Application management|
+|extractDocument|POST D/app/doc/extract|P2|E+S2|Document extraction|
+|createDocumentExtractTask|POST D/app/doc/extract/create/task|P2|E+S3|Document extraction|
+|queryDocumentExtractTask|GET D/app/doc/extract/query/task/{task_id}|—|E+S2|Document extraction|
+|recognizeDocument|POST D/app/doc/recognize|P3|E+S4|Document recognition|
+|createDocumentRecognizeTask|POST D/app/doc/recognize/create/task|P3|E+S3|Document recognition|
+|queryDocumentRecognizeTask|GET D/app/doc/recognize/query/task/{task_id}|—|E+S4|Document recognition|
+|convertDocument|POST D/doc/convert|P4|E+S5|Document conversion|
+|createDocumentConvertTask|POST D/doc/convert/create/task|P5|E+S6|Document conversion|
+|queryDocumentConvertTask|GET D/doc/convert/query/task/{task_id}|—|E+S5|Document conversion|
+|listWebhookEvents|GET D/webhook/events|—|E+S7|Webhook|
+|createWebhook|POST D/webhook/create|P6|E+S8|Webhook|
+|listWebhooks|GET D/webhook/list|—;q:app_id:str|E+S9|Webhook|
+|updateWebhook|POST D/webhook/update|P7|E+S8|Webhook|
+|deleteWebhook|POST D/webhook/delete|P8|E+S10|Webhook|
+|queryWebhookLogs|POST D/webhook/logs|P9|E+S11|Webhook|
+|createExtractionApp|POST D/app-manage/create|P10|E+S12|Application management|
+|deleteExtractionApp|POST D/app-manage/delete|P11|E+S13|Application management|
+|updateExtractionApp|POST D/app-manage/update|P12|E+S14|Application management|
+|getExtractionAppConfig|POST D/app-manage/config|P13|E+S15|Application management|
+|listExtractionApps|GET D/app-list|—;q:app_name:str;ai_function:int;app_type:0/1;with_extra:0/1=1;sort[]:[str];offset:int=0;limit:int=20;owner_only:bool=false;published_only:bool=false;with_output_schema:bool=false;active_template_only:bool=false|E+S16|Application management|
+|deleteExtractionAppVersion|POST D/app-manage/version/delete|P14|E+S13|Application management|
+|generateExtractionFieldConfig|POST D/app-manage/field-config/generate|P15|E+S17|Application management|
+|getUserPayment|GET D/user/payment|—|bare+S18|Account|
+|listBusinessWorkflowTemplates|GET W/v1/app/templates|—;q:search:str;offset:int=0;size:int=20|E+S19|Application management|
+|listWorkflowApplications|GET W/v1/app/applications|—;q:search:str;offset:int=0;size:int=20|E+S20|Workflow|
+|getWorkflowApplication|GET W/v1/app/applications/{application_id}|—|E+S21|Workflow|
+|runWorkflowApp|POST W/v1/app/run|P16|E+S22|Workflow|
+|createWorkflowRunTask|POST W/v1/app/run/create/task|P16|E+S22|Workflow|
+|queryWorkflowRunTask|GET W/v1/app/run/query/task/{run_id}|—|E+S22|Workflow|
+|rerunWorkflowRunTask|POST W/v1/app/run/{run_id}/rerun|—|E+S22|Workflow|
+|cancelWorkflowRunTask|POST W/v1/app/run/{run_id}/cancel|P17|E+S22|Workflow|
+|exportWorkflowRuns|POST W/v1/app/runs/export|P18|E+S23|Workflow|
+|uploadWorkflowFile|POST W/files/upload|P19|E+S24|Workflow files|
+|getWorkflowFile|GET W/files/{file_id}|—|E+S25|Workflow files|
+|createCollaborationRule|POST D/collaboration/rules/create|P20|E+S10|Human collaboration|
+|getCollaborationRule|GET D/collaboration/rules/{app_id}|—|E+S26|Human collaboration|
+|updateCollaborationRule|POST D/collaboration/rules/update|P20|E+S10|Human collaboration|
+|deleteCollaborationRule|POST D/collaboration/rules/delete|P11|E+S10|Human collaboration|
+|getCollaborationTask|GET D/collaboration/task/{task_id}|—|E+S27|Human collaboration|
+|updateCollaborationResult|POST D/collaboration/result/update|P21|E+S28|Human collaboration|
+|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S29|Document extraction|
+|createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P22|E+S29|Document extraction|
+|extractRoutedDocument|POST D/app/doc/extract/routed|P22|E+S29|Document extraction|
+|queryClassificationTask|GET D/app/doc/classify/query/task/{task_id}|—|E+S30|Document extraction|
+|createClassificationTask|POST D/app/doc/classify/create/task|P23|E+S30|Document extraction|
+|classifyDocument|POST D/app/doc/classify|P23|E+S30|Document extraction|
+|publishApplicationVersion|POST D/app-manage/version/publish|P24|E+S31|Application management|
+
+### Preset variants
+
+Reuse the target operation's path and input profile with a preset app_id from the catalog above; no private app inventory is needed. Shapes remain preset-specific.
+|operationId|Preset|Target / distinct endpoint|HTTP200|
+|---|---|---|---|
+|extractDomesticBill|domestic|extractDocument;P25|E+S32|
+|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P25|E+S33|
+|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S32|
+|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P26|E+S34|
+|extractCardDocument|cards|extractDocument;P27|E+S35|
+|createCardDocumentExtractTask|cards|createDocumentExtractTask;P27|E+S33|
+|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S35|
+|extractPurchaseOrder|orders|extractDocument;P28|E+S35|
+|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P28|E+S33|
+|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S35|
+|extractOverseasDocuments|overseas|extractDocument;P29|E+S36|
+|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P29|E+S33|
+|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S36|
+
+### Request profiles
+
+- P1: `template_key*:"finance_payable"/"expense_reimbursement"/"financial_report_extraction"`
+- P2: `app_id:str/null;file_url:str/null;file_name:str;with_rec_result:bool=false;model_params:obj/null;enable_cross_page_enhancement:bool/null;enable_highlight:bool/null;enable_field_value_translation:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;enable_multi_ticket:bool/null=true;card_type:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
+- P3: `app_id*:str;file_url:str;file_name:str;model_params:DocumentRecognizeModelParams;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P4: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;result_mode:"url"/"base64"="url";oneOf(file_url \| file_base64)`
+- P5: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;oneOf(file_url \| file_base64)`
+- P6: `webhook_url*:str;event_types*:[WebhookEventType];app_id:[str]/null`
+- P7: `webhook_id*:str;webhook_url:str;event_types:[WebhookEventType];app_id:[str]/null;anyOf(webhook_url \| event_types \| app_id)`
+- P8: `webhook_id*:str`
+- P9: `webhook_id:str/null;start_time:str/null;end_time:str/null;page:int=1;page_size:int=20`
+- P10: `ai_function:1425(default=1425)/1406(default=1406)/1426;app_name*:str;app_label:[str];extract_fields:[HighSpeedExtractionFieldConfig]/[ExtractionFieldConfig];enable_field_value_translation:bool=false;description:str/null="";app_code:str/null;enable_highlight:bool/0/1=false;enable_confidence:bool=false;parse_mode:enum(6);remove_header_footer:bool=false;enable_pdf_parse:bool=false;pdf_pic_second_parsing:bool=false;enable_stamp_recognition:bool=false;enable_long_doc:bool=false;classify_types:[ClassificationCategory];oneOf(ai_function+app_name+extract_fields \| app_name+extract_fields+parse_mode \| ai_function=1426:app_name+classify_types)`
+- P11: `app_id*:str`
+- P12: `app_id*:str;app_name:str;config_version:str="";app_label:[str];extract_fields:[HighSpeedExtractionFieldConfig]/[ExtractionFieldConfig];enable_field_value_translation:bool/null=null/false;description:str/null;app_code:str/null;enable_highlight:bool/null/0/1=null;enable_confidence:bool/null=null;parse_mode:enum(6);remove_header_footer:bool=false;enable_pdf_parse:bool=false;pdf_pic_second_parsing:bool=false;enable_stamp_recognition:bool=false;enable_long_doc:bool=false;ai_function:=1426=1426;classify_types:[ClassificationCategory];anyOf(app_id \| app_id+extract_fields+parse_mode \| ai_function=1426:app_id)`
+- P13: `app_id*:str;config_version:str`
+- P14: `app_id*:str;config_version*:str`
+- P15: `file_base64:str;file_url:str;prompt:str`
+- P16: `application_id*:str;release_version_id:str;session_id:str;files:[WorkflowInputFile];inputs:obj`
+- P17: `reason:str`
+- P18: `application_id*:str;run_ids:[str]/null;node_ids:[str]/null;format:"excel"/"word"/"markdown"/"html"/"json"="excel";report_mode:"merged"/"per_run"/"task_data"/"task_package"="merged";include_failed_runs:bool=false;primary_key_variable:str/null;max_text_length:int/null=10000;locale:"zh-CN"/"en-US"/null;node_types:[str]/null;variable_filters:obj/null`
+- P19: `multipart:chunk*:binary;application_id:str;sharing_scope:"user"/"application"="application"`
+- P20: `app_id*:str;rule_name*:str;rule_status:bool=true;rule*:[CollaborationRuleItem];rule_logic:1/2=1`
+- P21: `file_task_id*:str;collaboration_result*:[CollaborationResultField]`
+- P22: `app_ids*:[str];file_url:str/null=null;file_base64:str/null=null;file_name:str/null=null;model_params:RoutedExtractionModelParams`
+- P23: `app_id*:str;file_url:str/null=null;file_base64:str/null=null;file_name:str="";model_params:ClassificationModelParams`
+- P24: `app_id*:str;config_version:str/null=null`
+- P25: `file_url:str;file_name:str;app_id*:str;enable_invoice_verify:bool;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P26: `fpNumber*:str;fpDate*:str;fpAmount:str;type_key:branch-selector;fpCode:str;fpNoTaxAmount:str;fpCRC:str;oneOf(fpAmount+fpDate+fpNumber \| type_key="vat_special_invoice"/type_key="vat_electronic_special_invoice"/type_key="motor_vehicle_sale_invoice":fpCode+fpDate+fpNoTaxAmount+fpNumber \| type_key="vat_common_invoice"/type_key="vat_electronic_invoice"/type_key="vat_roll_invoice":fpCRC+fpCode+fpDate+fpNumber \| type_key="vat_electronic_special_invoice_new"/type_key="vat_electronic_invoice_new"/type_key="electronic_air_transport"/type_key="electronic_train_ticket":fpAmount+fpDate+fpNumber \| type_key="used_car_purchase_invoice":fpAmount+fpCode+fpDate+fpNumber)`
+- P27: `file_url:str;file_name:str;app_id*:CardAppId;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P28: `file_url:str;file_name:str;app_id*:str;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P29: `file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;app_id:str/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
+
+### Nested inputs
+
+Concrete synthetic minimum examples; replace IDs, URLs, field names and values with actual inputs. Named models in P profiles refer to these definitions, not another page.
+```json
+{
+  "DocumentRecognizeModelParams":{"pages":[1],"recognize_config":{"recognize_mode":"standard","enable_highlight":1}},
+  "HighSpeedExtractionFieldConfig":{"field_key":"items","field_name":"Items","field_type":"table","sub_fields":[{"field_key":"item_name","field_name":"Item","field_type":"string"}]},
+  "ExtractionFieldConfig":{"field_name":"Invoice number","field_type":"string"},
+  "ClassificationCategory":{"category_key":"contract","type_name":"Contract","description":"Signed contract"},
+  "RoutedExtractionModelParams":{"pages":[1],"enable_highlight":false,"enable_field_value_translation":false,"enable_confidence":false},
+  "DocFlowInputFile":{"url":"https://example.com/report.pdf","name":"report.pdf","mime_type":"application/pdf"},
+  "CollaborationRuleItem":{"rule_dimension":"Invoice number","rule_setting":"equals INV-001"},
+  "CollaborationResultField":{"field_name":"Invoice number","field_type":"string","field_values":["INV-001"]},
+  "CollaborationResultField.table":{"field_name":"Items","field_type":"table","table_values":[[{"field_key":"item_name","field_name":"Item","field_values":[{"field_value":"Paper","references":[]}]}]]}
+}
+```
+`DocumentRecognizeConfig` = the `recognize_config` object above. `recognize_mode` defaults to standard; choices: standard/advance/agentic/fast_vlm/agentic_v2/thai_ocr. `enable_highlight` is 0/1, default 1. `remove_header_footer`, `enable_pdf_parse`, `pdf_pic_second_parsing`, `enable_stamp_recognition` are booleans defaulting to false. All sit inside `model_params.recognize_config`, not at the extraction top level.
+Position highlighting: standard/agentic/fast_vlm/agentic_v2 only. Header/footer removal: standard/agentic/agentic_v2 only. `pdf_pic_second_parsing` requires PDF text-first parsing; Thai mode supports neither highlighting nor header/footer removal.
+High-speed fields require field_key/field_name/field_type; types string/number/date/table. Table sub_fields: 1–30 columns, requiring field_key/field_name; field_type defaults to string, accepts string/number/date. extract_fields: 1–50. Keys `[A-Za-z0-9][A-Za-z0-9_]{0,63}` are case-insensitively unique across fields/tables/columns. Standard ai_function=1406 (not 0); ExtractionFieldConfig uses string/date/table, field_key optional. Advanced format/long_doc_config: omit, never guess.
+ClassificationCategory requires category_key/type_name: key starts with a letter and contains letters/digits/underscores (1–64); names are trimmed, 1–100 characters, case-insensitively unique and not UNCLASSIFIED. `ClassificationModelParams` contains only optional pages (1-based); `RoutedExtractionModelParams` adds the three nullable switches shown above, omitted/null inheriting saved settings.
+Standard creation explicitly uses ai_function=1406 (omitted defaults to 1406); app_name/extract_fields/parse_mode are required. parse_mode uses the six recognize_mode choices above, for example standard. ExtractionFieldConfig requires field_name/field_type; its table sub_fields require field_name (type string/date, default string). High-speed/classification creation explicitly uses 1425/1426; defaults in P are branch-specific, never a shared API default.
+DocFlowInputFile (EN: WorkflowInputFile) requires url/name/mime_type. Rule items require rule_dimension/rule_setting: rule_setting is a natural-language review trigger, not a published expression language. Corrections require field_name/field_type (string/date/table, matching the original) plus ordinary field_values or full table_values; use existing names/keys. References are optional locator arrays, possibly empty.
+WebhookEventType: doc_parse_completed/doc_extract_completed/collaboration_start/collaboration_success/collaboration_failed/collaboration_completed/collaboration_timeout. HTTPS only. Update requires webhook_id plus at least one of webhook_url/event_types/app_id; omitted app_id retains scope, null/[] clears it. Conversion URL: HTTPS ≤2048 chars; decoded Base64 ≤50 MiB; scale>0, default 1; first/last pages≥1, last≥first. Export task_data/task_package requires one run_id and no node/variable filters; task_data format excel/json, task_package explicit word/markdown/html.
+Conversion creation returns task_id only. Conversion queries have no numeric task status: null data is not success, and a result object uses img_detail_list or spreadsheet file_type/view_type/spreadsheet_manifest_url. Check HTTP/business errors and impose a client polling deadline; if no usable result arrives, report unresolved, never invent a failed status or resubmit the processing POST.
+
+### Response shapes
+
+Synthetic partial examples, not production captures or lifecycle-state guarantees. E+S means replace E.data with S; bare+S is the entire unwrapped response. Optional fields need not appear together; an array has at most one representative element here. Successful code is commonly success or 200; nullable/error branches can differ. These shapes intentionally show core results, not every optional field.
 
 ```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"template_key":"string","template_version":"string","application_id":"string","application_name":"string","release_version_id":"string","application_status":"string {\"published\"}","can_run":"boolean"},"null"]}}
+{"E":{"code":"success","message":"","tips":null,"data":{}}}
 ```
-
-### Extract document (sync)
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract`
-
-Inputs: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body.app_id: string / null`; `body.file_url: string / null`; `body.file_name: string`; `body.with_rec_result: boolean=false`; `body.model_params: object / null`; `body.enable_cross_page_enhancement: boolean / null`; `body.enable_highlight: boolean / null`; `body.enable_field_value_translation: boolean / null`; `body.enable_confidence: boolean / null`; `body.file_base64: string / null`; `body.app_key: string / null`; `body.app_secret: string / null`; `body.enable_multi_ticket: boolean / null=true`; `body.card_type: string / null`
-
-Response (`application/json`):
-
+Shared item shapes: doc_recognize_result → Page; ordinary extraction_result/output_result → Field; grouped results keep object_values and its extraction_result uses Field. Table cells use the table correction example above. Empty collections below indicate item shape reuse, not a guarantee of empty output.
 ```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","message":"string","status":"integer {0,1,2,4,5,6}","doc_recognize_result":"array[object]","extraction_result":"array[object]","extract_config_version":"string","collaboration_result":"array[object]","output_result":"array[object]","metadata":"object / null","aigc":{"oneOf":["object","null"]},"spreadsheet_manifest_file_id":"string","spreadsheet_manifest_url":"string","spreadsheet_billing":{"anyOf":["object","null"]},"ticket_count":"integer / null","tickets":"array / null","page_labels":"array / null","classify_result":{"anyOf":["object","null"]},"document_classification_detail":"object / null"},"null"]}}
+{"Page":{"page_num":1,"recognition_status":"success","document_content":"INV-001","document_details":[{"text":"INV-001","position":[]}]},"Field":{"field_key":"invoice_number","field_name":"Invoice number","field_values":[{"field_value":"INV-001","references":[]}],"table_values":[]}}
 ```
-
-### Create document extraction task
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task`
-
-Inputs: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body.app_id: string / null`; `body.file_url: string / null`; `body.file_name: string`; `body.with_rec_result: boolean=false`; `body.model_params: object / null`; `body.enable_cross_page_enhancement: boolean / null`; `body.enable_highlight: boolean / null`; `body.enable_field_value_translation: boolean / null`; `body.enable_confidence: boolean / null`; `body.file_base64: string / null`; `body.app_key: string / null`; `body.app_secret: string / null`; `body.enable_multi_ticket: boolean / null=true`; `body.card_type: string / null`
-
-Response (`application/json`):
-
 ```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","metadata":"object"},"null"]}}
+{
+  "S1":{"template_key":"X","template_version":"X","application_id":"id1","application_name":"X","release_version_id":"id1","application_status":"published","can_run":true},
+  "S2":{"task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[],"collaboration_result":[],"output_result":[],"metadata":{"collaboration_task_id":"id1"},"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{"page":1,"ticket_index":1}]},
+  "S3":{"task_id":"id1","metadata":{"collaboration_task_id":"id1"}},
+  "S4":{"task_id":"id1","message":"","status":4,"doc_recognize_result":[],"metadata":{}},
+  "S5":{"task_id":"id1","img_detail_list":[{"page_num":1,"img_base64":"X","img_url":"https://example.com/r"}],"total_num":1,"metadata":{},"document_details":[]},
+  "S6":{"task_id":"id1"},
+  "S7":{"events":[{"event_type":"doc_parse_completed","name":"X","description":"X"}]},
+  "S8":{"webhook_id":"id1"},
+  "S9":{"webhook_list":[{"webhook_id":"id1","webhook_url":"https://example.com/r","event_types":["doc_parse_completed"],"app_id":["id1"],"is_active":0}]},
+  "S10":{},
+  "S11":{"logs":[{"id":"id1","webhook_id":"id1","webhook_url":"https://example.com/r","event_type":"doc_parse_completed","app_id":"id1","app_name":"X","status":"success","retry_count":0}],"total":1,"page":1,"page_size":1},
+  "S12":{"app_id":"id1","app_name":"X","config_version":"v1","description":"X","app_code":"X"},
+  "S13":{"success":true,"message":""},
+  "S14":{"config_version":"v1","description":"X","app_code":"X","app_id":"id1","app_name":"X"},
+  "S15":{"app_id":"id1","app_name":"X","config_version":"v1","extract_fields":[],"enable_long_doc":true,"description":"X","app_code":"X"},
+  "S16":{"range":{"offset":0,"size":0,"total":1},"list":[{"id":"id1","ai_function":1425,"app_name":"X","description":"X","app_code":"X"}]},
+  "S17":{"extract_fields":[]},
+  "S18":{"user_id":"id1","payment_type":"paid","concurrency":0,"total_credits":0,"used_credits":0,"expired_credits":0,"remaining_credits":0},
+  "S19":{"range":{"offset":0,"size":1,"total":1},"list":[{"template_key":"X","name":"X","description":"X","template_version":"X","application_id":"id1","is_added":true,"can_run":true}]},
+  "S20":{"range":{"offset":0,"size":1,"total":1},"list":[{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]}]},
+  "S21":{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]},
+  "S22":{"run_id":"id1","status":"succeeded","output":{},"error":""},
+  "S23":{"file_id":"id1","download_url":"https://example.com/r","filename":"X","file_size":0,"format":"excel","report_mode":"merged"},
+  "S24":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","download_url":"https://example.com/r"},
+  "S25":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","status":"X"},
+  "S26":{"rule_name":"X","app_id":"id1","rule_status":true,"rule":[{"rule_dimension":"X","rule_setting":"X"}],"rule_logic":0},
+  "S27":{"id":"id1","task_number":"X","app_id":"id1","app_name":"X","message":"","task_state":2,"extraction_result":[],"collaboration_result":[],"output_result":[]},
+  "S28":{"file_status":0},
+  "S29":{"task_id":"id1","status":"success","extraction_result":[{"app_id":"id1","app_name":"X","app_code":"X","config_version":"v1","object_values":[{"doc_type":"X","pages":[1],"status":"success","extraction_result":[]}]}],"unclassified_pages":[1]},
+  "S30":{"task_id":"id1","status":"success","app_id":"id1","config_version":"v1","segments":[{"category_key":"invoice_no","category_name":"X","pages":[1]}],"unclassified_pages":[1],"message":""},
+  "S31":{"app_id":"id1","config_version":"v1","published":true},
+  "S32":{"task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
+  "S33":{"task_id":"id1","metadata":{}},
+  "S34":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
+  "S35":{"task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
+  "S36":{"task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
+}
 ```
-
-### Query document extraction result
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}`
-
-Inputs: `path.tenant_name*: string`; `path.task_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","message":"string","status":"integer {0,1,2,4,5,6}","doc_recognize_result":"array[object]","extraction_result":"array[object]","extract_config_version":"string","collaboration_result":"array[object]","output_result":"array[object]","metadata":"object / null","aigc":{"oneOf":["object","null"]},"spreadsheet_manifest_file_id":"string","spreadsheet_manifest_url":"string","spreadsheet_billing":{"anyOf":["object","null"]},"ticket_count":"integer / null","tickets":"array / null","page_labels":"array / null","classify_result":{"anyOf":["object","null"]},"document_classification_detail":"object / null"},"null"]}}
-```
-
-### Recognize document (sync)
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize`
-
-Inputs: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body[1].app_id*: string`; `body[1].file_url*: string`; `body[1].file_name: string`; `body[1].model_params: object`; `body[2].app_id*: string`; `body[2].file_base64*: string`; `body[2].file_name: string`; `body[2].model_params: object`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","message":"string","status":"integer {0,1,2,4,5,6}","doc_recognize_result":"array[object]","metadata":"object","aigc":{"oneOf":["object","null"]},"convert_result":"object","spreadsheet":"object"},"null"]}}
-```
-
-### Create document recognition task
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/create/task`
-
-Inputs: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body[1].app_id*: string`; `body[1].file_url*: string`; `body[1].file_name: string`; `body[1].model_params: object`; `body[2].app_id*: string`; `body[2].file_base64*: string`; `body[2].file_name: string`; `body[2].model_params: object`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","metadata":"object"},"null"]}}
-```
-
-### Query document recognition result
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/query/task/{task_id}`
-
-Inputs: `path.tenant_name*: string`; `path.task_id*: string`; `header.accept-language: string="en" {"zh","en"}`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","message":"string","status":"integer {0,1,2,4,5,6}","doc_recognize_result":"array[object]","metadata":"object","aigc":{"oneOf":["object","null"]},"convert_result":"object","spreadsheet":"object"},"null"]}}
-```
-
-### Convert document (sync)
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/doc/convert`
-
-Inputs: `path.tenant_name*: string`; `body*: any`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"oneOf":[{"task_id":"string","img_detail_list":"array[object]","total_num":"integer","metadata":"object","file_type":"string","source_file_type":"string","spreadsheet_manifest_file_id":"string","spreadsheet_manifest_url":"string","view_type":"string","page_count":"integer","sheet_count":"integer","logical_unit_count":"integer","document_contents":"array[string]","document_details":"array[any]","warnings":"array[object]","billing":"object"},"null"]}}
-```
-
-### Create asynchronous document conversion task
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/doc/convert/create/task`
-
-Inputs: `path.tenant_name*: string`; `body*: any`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"oneOf":[{"task_id":"string"},"null"]}}
-```
-
-### Query asynchronous document conversion task
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/doc/convert/query/task/{task_id}`
-
-Inputs: `path.tenant_name*: string`; `path.task_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"oneOf":[{"task_id":"string","img_detail_list":"array[object]","total_num":"integer","metadata":"object","file_type":"string","source_file_type":"string","spreadsheet_manifest_file_id":"string","spreadsheet_manifest_url":"string","view_type":"string","page_count":"integer","sheet_count":"integer","logical_unit_count":"integer","document_contents":"array[string]","document_details":"array[any]","warnings":"array[object]","billing":"object"},"null"]}}
-```
-
-### List Webhook event catalog
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/webhook/events`
-
-Inputs: `path.tenant_name*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"events":"array[object]"},"null"]}}
-```
-
-### Create Webhook
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/webhook/create`
-
-Inputs: `path.tenant_name*: string`; `body.webhook_url*: string`; `body.event_types*: array[string]`; `body.app_id: array / null`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"oneOf":[{"webhook_id":"string"},"null"]}}
-```
-
-### List Webhook configurations
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/webhook/list`
-
-Inputs: `path.tenant_name*: string`; `query.app_id: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"webhook_list":"array[object]"},"null"]}}
-```
-
-### Update Webhook
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/webhook/update`
-
-Inputs: `path.tenant_name*: string`; `body*: any`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"oneOf":[{"webhook_id":"string"},"null"]}}
-```
-
-### Delete Webhook
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/webhook/delete`
-
-Inputs: `path.tenant_name*: string`; `body.webhook_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":["object","null"]}}
-```
-
-### Query Webhook delivery logs
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/webhook/logs`
-
-Inputs: `path.tenant_name*: string`; `body.webhook_id: string / null`; `body.start_time: string / null`; `body.end_time: string / null`; `body.page: integer=1`; `body.page_size: integer=20`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"logs":"array[object]","total":"integer","page":"integer","page_size":"integer"},"null"]}}
-```
-
-### Create application
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create`
-
-Inputs: `path.tenant_name*: string`; `body[1].ai_function*: integer=1425 {1425}`; `body[1].app_name*: string`; `body[1].app_label: array[string]`; `body[1].extract_fields*: array[object]`; `body[1].enable_field_value_translation: boolean=false`; `body[1].description: string / null`; `body[1].app_code: string / null`; `body[1].enable_highlight: boolean=false`; `body[1].enable_confidence: boolean=false`; `body[2].ai_function: integer=1406 {1406}`; `body[2].app_name*: string`; `body[2].app_label: array[string]`; `body[2].extract_fields*: array[object]`; `body[2].parse_mode*: string {"standard","advance","agentic","fast_vlm","agentic_v2","thai_ocr"}`; `body[2].enable_highlight: boolean / integer`; `body[2].remove_header_footer: boolean=false`; `body[2].enable_pdf_parse: boolean=false`; `body[2].pdf_pic_second_parsing: boolean=false`; `body[2].enable_stamp_recognition: boolean=false`; `body[2].enable_field_value_translation: boolean=false`; `body[2].enable_long_doc: boolean=false`; `body[2].long_doc_config: array[object]`; `body[2].description: string / null`; `body[2].app_code: string / null`; `body[3].ai_function*: integer`; `body[3].app_name*: string`; `body[3].description: string=""`; `body[3].classify_types*: array[object]`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"app_id":"string","app_name":"string","app_label":"array / null","config_version":"string","description":"string / null","app_code":"string / null"},{"app_id":"string","ai_function":"integer","app_name":"string","description":"string","config_version":"string","classify_types":"array[object]"},"null"]}}
-```
-
-### Delete extraction application
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/delete`
-
-Inputs: `path.tenant_name*: string`; `body.app_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"success":"boolean","message":"string"},"null"]}}
-```
-
-### Update application
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/update`
-
-Inputs: `path.tenant_name*: string`; `body[1].app_id*: string`; `body[1].app_name: string`; `body[1].config_version: string=""`; `body[1].app_label: array[string]`; `body[1].extract_fields: array[object]`; `body[1].enable_field_value_translation: boolean / null=null`; `body[1].description: string / null`; `body[1].app_code: string / null`; `body[1].enable_highlight: boolean / null=null`; `body[1].enable_confidence: boolean / null=null`; `body[2].app_id*: string`; `body[2].app_name: string`; `body[2].config_version: string`; `body[2].app_label: array[string]`; `body[2].extract_fields*: array[object]`; `body[2].parse_mode*: string {"standard","advance","agentic","fast_vlm","agentic_v2","thai_ocr"}`; `body[2].enable_highlight: boolean / integer`; `body[2].remove_header_footer: boolean=false`; `body[2].enable_pdf_parse: boolean=false`; `body[2].pdf_pic_second_parsing: boolean=false`; `body[2].enable_stamp_recognition: boolean=false`; `body[2].enable_field_value_translation: boolean=false`; `body[2].enable_long_doc: boolean=false`; `body[2].long_doc_config: array[object]`; `body[2].description: string / null`; `body[2].app_code: string / null`; `body[3].app_id*: string`; `body[3].ai_function: integer=1426`; `body[3].app_name: string`; `body[3].description: string`; `body[3].classify_types: array[object]`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"config_version":"string / null","description":"string / null","app_code":"string / null","app_id":"string","app_name":"string"},{"app_id":"string","ai_function":"integer","app_name":"string","description":"string","config_version":"string","classify_types":"array[object]"},"null"]}}
-```
-
-### Get application configuration
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/config`
-
-Inputs: `path.tenant_name*: string`; `body.app_id*: string`; `body.config_version: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"app_id":"string","app_name":"string","app_label":"array / null","config_version":"string","extract_fields":"array[object]","parse_mode":"string / null","enable_highlight":{"anyOf":["boolean","integer {0,1}","null"]},"remove_header_footer":"boolean / null","enable_pdf_parse":"boolean / null","pdf_pic_second_parsing":"boolean / null","enable_stamp_recognition":"boolean / null","enable_field_value_translation":"boolean / null","enable_long_doc":"boolean","long_doc_config":"array / null","description":"string / null","app_code":"string / null","enable_confidence":"boolean / null"},{"app_id":"string","ai_function":"integer","app_name":"string","description":"string","config_version":"string","classify_types":"array[object]"},"null"]}}
-```
-
-### List applications
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/app-list`
-
-Inputs: `path.tenant_name*: string`; `query.app_name: string`; `query.ai_function: integer`; `query.app_type: integer {0,1}`; `query.with_extra: integer=1 {0,1}`; `query.sort[]: array[string]`; `query.offset: integer=0`; `query.limit: integer=20`; `query.owner_only: boolean=false`; `query.published_only: boolean=false`; `query.with_output_schema: boolean=false`; `query.active_template_only: boolean=false`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"range":{"anyOf":["object","null"]},"list":"array[object]"},"null"]}}
-```
-
-### Delete extraction application configuration
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/delete`
-
-Inputs: `path.tenant_name*: string`; `body.app_id*: string`; `body.config_version*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"success":"boolean","message":"string"},"null"]}}
-```
-
-### Generate extraction field configuration from a sample file
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/field-config/generate`
-
-Inputs: `path.tenant_name*: string`; `body.file_base64: string`; `body.file_url: string`; `body.prompt: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"extract_fields":"array[object]"},"null"]}}
-```
-
-### Get credit usage
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/user/payment`
-
-Inputs: `path.tenant_name*: string`
-
-Response (`application/json`):
-
-```json
-{"user_id":"string","payment_type":"string {\"paid\",\"free\"}","concurrency":"integer","total_credits":"number","used_credits":"number","expired_credits":"number","remaining_credits":"number"}
-```
-
-### List business workflow templates
-
-`GET /open/agentic_engine/laiye/v1/app/templates`
-
-Inputs: `query.search: string`; `query.offset: integer=0`; `query.size: integer=20`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"range":"object / null","list":"array[object]"},"null"]}}
-```
-
-### List runnable workflow applications
-
-`GET /open/agentic_engine/laiye/v1/app/applications`
-
-Inputs: `query.search: string`; `query.offset: integer=0`; `query.size: integer=20`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"range":"object / null","list":"array[object]"},"null"]}}
-```
-
-### Get workflow application details (Limited preview)
-
-`GET /open/agentic_engine/laiye/v1/app/applications/{application_id}`
-
-Inputs: `path.application_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"oneOf":[{"id":"string","name":"string","description":"string / null","status":"string","tags":"array / null"},"null"]}}
-```
-
-### Run workflow application (sync)
-
-`POST /open/agentic_engine/laiye/v1/app/run`
-
-Inputs: `body.application_id*: string`; `body.release_version_id: string`; `body.session_id: string`; `body.files: array[object]`; `body.inputs: object`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"run_id":"string","status":"string {\"pending\",\"running\",\"succeeded\",\"failed\",\"cancelled\",\"paused\",\"timeout\"}","output":"object / null","error":"string / null","started_at":"string / null","ended_at":"string / null"},"null"]}}
-```
-
-### Create workflow run task
-
-`POST /open/agentic_engine/laiye/v1/app/run/create/task`
-
-Inputs: `body.application_id*: string`; `body.release_version_id: string`; `body.session_id: string`; `body.files: array[object]`; `body.inputs: object`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"run_id":"string","status":"string {\"pending\",\"running\",\"succeeded\",\"failed\",\"cancelled\",\"paused\",\"timeout\"}","output":"object / null","error":"string / null","started_at":"string / null","ended_at":"string / null"},"null"]}}
-```
-
-### Query workflow run result
-
-`GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}`
-
-Inputs: `path.run_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"run_id":"string","status":"string {\"pending\",\"running\",\"succeeded\",\"failed\",\"cancelled\",\"paused\",\"timeout\"}","output":"object / null","error":"string / null","started_at":"string / null","ended_at":"string / null"},"null"]}}
-```
-
-### Rerun workflow
-
-`POST /open/agentic_engine/laiye/v1/app/run/{run_id}/rerun`
-
-Inputs: `path.run_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"run_id":"string","status":"string {\"pending\",\"running\",\"succeeded\",\"failed\",\"cancelled\",\"paused\",\"timeout\"}","output":"object / null","error":"string / null","started_at":"string / null","ended_at":"string / null"},"null"]}}
-```
-
-### Cancel workflow run
-
-`POST /open/agentic_engine/laiye/v1/app/run/{run_id}/cancel`
-
-Inputs: `path.run_id*: string`; `body.reason: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"run_id":"string","status":"string {\"pending\",\"running\",\"succeeded\",\"failed\",\"cancelled\",\"paused\",\"timeout\"}","output":"object / null","error":"string / null","started_at":"string / null","ended_at":"string / null"},"null"]}}
-```
-
-### Export workflow runs (Limited preview)
-
-`POST /open/agentic_engine/laiye/v1/app/runs/export`
-
-Inputs: `body.application_id*: string`; `body.run_ids: array / null`; `body.node_ids: array / null`; `body.format: string="excel" {"excel","word","markdown","html","json"}`; `body.report_mode: string="merged" {"merged","per_run","task_data","task_package"}`; `body.include_failed_runs: boolean=false`; `body.primary_key_variable: string / null`; `body.max_text_length: integer / null=10000`; `body.locale: string / null {"zh-CN","en-US",null}`; `body.node_types: array / null`; `body.variable_filters: object / null`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"oneOf":[{"file_id":"string","download_url":"string","filename":"string","file_size":"integer","format":"string {\"excel\",\"word\",\"markdown\",\"html\",\"json\"}","report_mode":"string {\"merged\",\"per_run\",\"task_data\",\"task_package\"}","total_runs":"integer","included_runs":"integer","skipped_runs":"integer","run_summaries":"array[object]","export_time":"string"},"null"]}}
-```
-
-### Upload file
-
-`POST /open/agentic_engine/laiye/files/upload`
-
-Inputs: `body.chunk*: string`; `body.application_id: string`; `body.sharing_scope: string="application" {"user","application"}`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"id":"string","file_name":"string","file_size":"integer","content_type":"string / null","download_url":"string / null"},"null"]}}
-```
-
-### Get file information
-
-`GET /open/agentic_engine/laiye/files/{file_id}`
-
-Inputs: `path.file_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"id":"string","file_name":"string","file_size":"integer","content_type":"string / null","status":"string"},"null"]}}
-```
-
-### Create collaboration rule
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/collaboration/rules/create`
-
-Inputs: `path.tenant_name*: string`; `body.app_id*: string`; `body.rule_name*: string`; `body.rule_status: boolean=true`; `body.rule*: array[object]`; `body.rule_logic: integer=1 {1,2}`
-
-Response (`application/json`):
-
-```json
-{"code":"string","message":"string","tips":"string / null","data":{"anyOf":["object","null"]}}
-```
-
-### Get collaboration rule
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/collaboration/rules/{app_id}`
-
-Inputs: `path.tenant_name*: string`; `path.app_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":"string","message":"string","tips":"string / null","data":{"anyOf":[{"rule_name":"string","app_id":"string","rule_status":"boolean","rule":"array[object]","rule_logic":"integer","created_at":"string / null","updated_at":"string / null"},"null"]}}
-```
-
-### Update collaboration rule
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/collaboration/rules/update`
-
-Inputs: `path.tenant_name*: string`; `body.app_id*: string`; `body.rule_name*: string`; `body.rule_status: boolean=true`; `body.rule*: array[object]`; `body.rule_logic: integer=1 {1,2}`
-
-Response (`application/json`):
-
-```json
-{"code":"string","message":"string","tips":"string / null","data":{"anyOf":["object","null"]}}
-```
-
-### Delete collaboration rule
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/collaboration/rules/delete`
-
-Inputs: `path.tenant_name*: string`; `body.app_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":"string","message":"string","tips":"string / null","data":{"anyOf":["object","null"]}}
-```
-
-### Get collaboration task
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/collaboration/task/{task_id}`
-
-Inputs: `path.tenant_name*: string`; `path.task_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":"string","message":"string","tips":"string / null","data":{"anyOf":[{"id":"string","task_number":"string","app_id":"string","app_name":"string / null","rule_id":"string / null","rule_name":"string / null","rule_logic_operator":"string / null","file_id":"string / null","file_name":"string / null","data_id":"string / null","data_name":"string / null","message":"string / null","task_state":"integer","task_state_name":"string / null","completed_time":"string / null","created_at":"string","updated_at":"string","thumbnail_file_url":"string / null","converted_file_url_result":"array / null","extraction_result":"array[object]","collaboration_result":"array[object]","output_result":"array[object]"},"null"]}}
-```
-
-### Update collaboration result
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/collaboration/result/update`
-
-Inputs: `path.tenant_name*: string`; `body.file_task_id*: string`; `body.collaboration_result*: array[object]`
-
-Response (`application/json`):
-
-```json
-{"code":"string","message":"string","tips":"string / null","data":{"anyOf":[{"file_status":"integer"},"null"]}}
-```
-
-### Query routed extraction task
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/query/task/{task_id}`
-
-Inputs: `path.tenant_name*: string`; `path.task_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","status":"string {\"pending\",\"running\",\"success\",\"partial_success\",\"failed\"}","granularity":"string","extraction_result":"array[object]","unclassified_pages":"array[integer]"},"null"]}}
-```
-
-### Create routed extraction task
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task`
-
-Inputs: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body.app_ids*: array[string]`; `body.file_url: string / null=null`; `body.file_base64: string / null=null`; `body.file_name: string / null=null`; `body.model_params: object`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","status":"string {\"pending\",\"running\",\"success\",\"partial_success\",\"failed\"}","granularity":"string","extraction_result":"array[object]","unclassified_pages":"array[integer]"},"null"]}}
-```
-
-### Classify and route extraction (sync)
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed`
-
-Inputs: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body.app_ids*: array[string]`; `body.file_url: string / null=null`; `body.file_base64: string / null=null`; `body.file_name: string / null=null`; `body.model_params: object`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","status":"string {\"pending\",\"running\",\"success\",\"partial_success\",\"failed\"}","granularity":"string","extraction_result":"array[object]","unclassified_pages":"array[integer]"},"null"]}}
-```
-
-### Query classification task
-
-`GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}`
-
-Inputs: `path.tenant_name*: string`; `path.task_id*: string`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","status":"string {\"pending\",\"running\",\"success\",\"failed\"}","app_id":"string","config_version":"string","granularity":"string","segments":"array[object]","unclassified_pages":"array[integer]","message":"string"},"null"]}}
-```
-
-### Create classification task
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/create/task`
-
-Inputs: `path.tenant_name*: string`; `body.app_id*: string`; `body.file_url: string / null=null`; `body.file_base64: string / null=null`; `body.file_name: string=""`; `body.model_params: object`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","status":"string {\"pending\",\"running\",\"success\",\"failed\"}","app_id":"string","config_version":"string","granularity":"string","segments":"array[object]","unclassified_pages":"array[integer]","message":"string"},"null"]}}
-```
-
-### Classify document (sync)
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify`
-
-Inputs: `path.tenant_name*: string`; `body.app_id*: string`; `body.file_url: string / null=null`; `body.file_base64: string / null=null`; `body.file_name: string=""`; `body.model_params: object`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","status":"string {\"pending\",\"running\",\"success\",\"failed\"}","app_id":"string","config_version":"string","granularity":"string","segments":"array[object]","unclassified_pages":"array[integer]","message":"string"},"null"]}}
-```
-
-### Publish extraction configuration
-
-`POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish`
-
-Inputs: `path.tenant_name*: string`; `body.app_id*: string`; `body.config_version: string / null=null`
-
-Response (`application/json`):
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"app_id":"string","config_version":"string","published":"boolean"},"null"]}}
-```
-
-## Preset extraction contracts
-
-### Domestic general bills
-
-- `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract`: `path.tenant_name*: string`; `body[1].file_url*: string`; `body[1].file_name: string`; `body[1].app_id*: string`; `body[1].enable_invoice_verify: boolean`; `body[2].file_base64*: string`; `body[2].file_name: string`; `body[2].app_id*: string`; `body[2].enable_invoice_verify: boolean`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","message":"string","status":"integer {0,1,2,4,5,6}","doc_recognize_result":"array[object]","extraction_result":"array[object]","extract_config_version":"string","metadata":"object / null","aigc":"object / null","classify_result":{"anyOf":["object","null"]}},"null"]}}
-```
-
-- `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task`: `path.tenant_name*: string`; `body[1].file_url*: string`; `body[1].file_name: string`; `body[1].app_id*: string`; `body[1].enable_invoice_verify: boolean`; `body[2].file_base64*: string`; `body[2].file_name: string`; `body[2].app_id*: string`; `body[2].enable_invoice_verify: boolean`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","metadata":"object"},"null"]}}
-```
-
-- `GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}`: `path.tenant_name*: string`; `path.task_id*: string`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","message":"string","status":"integer {0,1,2,4,5,6}","doc_recognize_result":"array[object]","extraction_result":"array[object]","extract_config_version":"string","metadata":"object / null","aigc":"object / null","classify_result":{"anyOf":["object","null"]}},"null"]}}
-```
-
-- `POST /open/agentic_doc_processor/{tenant_name}/v1/app/invoice/verify`: `path.tenant_name*: string`; `body[1].fpNumber*: string`; `body[1].fpDate*: string`; `body[1].fpAmount*: string`; `body[2].type_key*: string="vat_special_invoice"`; `body[2].fpCode*: string`; `body[2].fpNumber*: string`; `body[2].fpDate*: string`; `body[2].fpNoTaxAmount*: string`; `body[3].type_key*: string="vat_electronic_special_invoice"`; `body[3].fpCode*: string`; `body[3].fpNumber*: string`; `body[3].fpDate*: string`; `body[3].fpNoTaxAmount*: string`; `body[4].type_key*: string="vat_common_invoice"`; `body[4].fpCode*: string`; `body[4].fpNumber*: string`; `body[4].fpDate*: string`; `body[4].fpCRC*: string`; `body[5].type_key*: string="vat_electronic_invoice"`; `body[5].fpCode*: string`; `body[5].fpNumber*: string`; `body[5].fpDate*: string`; `body[5].fpCRC*: string`; `body[6].type_key*: string="vat_roll_invoice"`; `body[6].fpCode*: string`; `body[6].fpNumber*: string`; `body[6].fpDate*: string`; `body[6].fpCRC*: string`; `body[7].type_key*: string="vat_electronic_special_invoice_new"`; `body[7].fpNumber*: string`; `body[7].fpDate*: string`; `body[7].fpAmount*: string`; `body[8].type_key*: string="vat_electronic_invoice_new"`; `body[8].fpNumber*: string`; `body[8].fpDate*: string`; `body[8].fpAmount*: string`; `body[9].type_key*: string="motor_vehicle_sale_invoice"`; `body[9].fpCode*: string`; `body[9].fpNumber*: string`; `body[9].fpDate*: string`; `body[9].fpNoTaxAmount*: string`; `body[10].type_key*: string="used_car_purchase_invoice"`; `body[10].fpCode*: string`; `body[10].fpNumber*: string`; `body[10].fpDate*: string`; `body[10].fpAmount*: string`; `body[11].type_key*: string="electronic_air_transport"`; `body[11].fpNumber*: string`; `body[11].fpDate*: string`; `body[11].fpAmount*: string`; `body[12].type_key*: string="electronic_train_ticket"`; `body[12].fpNumber*: string`; `body[12].fpDate*: string`; `body[12].fpAmount*: string`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"oneOf":[{"result":"object","metadata":"object"},"null"]}}
-```
-
-
-### Cards and certificates
-
-- `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract`: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body[1].file_url*: string`; `body[1].file_name: string`; `body[1].app_id*: string {"ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8","ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c","ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4","ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5","ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7","ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4","ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1","ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b","ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b","ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b","ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c"}`; `body[1].with_rec_result: boolean=false`; `body[2].file_base64*: string`; `body[2].file_name: string`; `body[2].app_id*: string {"ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8","ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c","ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4","ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5","ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7","ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4","ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1","ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b","ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b","ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b","ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c"}`; `body[2].with_rec_result: boolean=false`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","status":"integer {0,1,2,4,5,6}","message":"string","extract_config_version":"string","metadata":"object / null","aigc":"object / null","doc_recognize_result":"array[object]","extraction_result":"array[object]","classify_result":{"anyOf":["object","null"]}},"null"]}}
-```
-
-- `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task`: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body[1].file_url*: string`; `body[1].file_name: string`; `body[1].app_id*: string {"ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8","ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c","ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4","ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5","ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7","ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4","ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1","ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b","ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b","ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b","ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c"}`; `body[1].with_rec_result: boolean=false`; `body[2].file_base64*: string`; `body[2].file_name: string`; `body[2].app_id*: string {"ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8","ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c","ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4","ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5","ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7","ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4","ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1","ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b","ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b","ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b","ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c"}`; `body[2].with_rec_result: boolean=false`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","metadata":"object"},"null"]}}
-```
-
-- `GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}`: `path.tenant_name*: string`; `path.task_id*: string`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","status":"integer {0,1,2,4,5,6}","message":"string","extract_config_version":"string","metadata":"object / null","aigc":"object / null","doc_recognize_result":"array[object]","extraction_result":"array[object]","classify_result":{"anyOf":["object","null"]}},"null"]}}
-```
-
-
-### Purchase orders
-
-- `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract`: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body[1].file_url*: string`; `body[1].file_name: string`; `body[1].app_id*: string`; `body[1].with_rec_result: boolean=false`; `body[2].file_base64*: string`; `body[2].file_name: string`; `body[2].app_id*: string`; `body[2].with_rec_result: boolean=false`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","status":"integer {0,1,2,4,5,6}","message":"string","extract_config_version":"string","metadata":"object / null","aigc":"object / null","doc_recognize_result":"array[object]","extraction_result":"array[object]","classify_result":{"anyOf":["object","null"]}},"null"]}}
-```
-
-- `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task`: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body[1].file_url*: string`; `body[1].file_name: string`; `body[1].app_id*: string`; `body[1].with_rec_result: boolean=false`; `body[2].file_base64*: string`; `body[2].file_name: string`; `body[2].app_id*: string`; `body[2].with_rec_result: boolean=false`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","metadata":"object"},"null"]}}
-```
-
-- `GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}`: `path.tenant_name*: string`; `path.task_id*: string`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","status":"integer {0,1,2,4,5,6}","message":"string","extract_config_version":"string","metadata":"object / null","aigc":"object / null","doc_recognize_result":"array[object]","extraction_result":"array[object]","classify_result":{"anyOf":["object","null"]}},"null"]}}
-```
-
-
-### Global Invoices and receipts
-
-- `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract`: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body.file_url: string / null`; `body.file_name: string`; `body.enable_multi_ticket: boolean=true`; `body.enable_field_value_translation: boolean / null`; `body.app_id: string / null`; `body.enable_highlight: boolean / null`; `body.enable_confidence: boolean / null`; `body.file_base64: string / null`; `body.app_key: string / null`; `body.app_secret: string / null`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","status":"integer {0,1,2,4,5,6}","message":"string","extract_config_version":"string","metadata":"object / null","aigc":"object / null","doc_recognize_result":"array[object]","extraction_result":"array[object]","classify_result":{"anyOf":["object","null"]},"ticket_count":"integer / null","tickets":"array / null","page_labels":"array / null"},"null"]}}
-```
-
-- `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task`: `path.tenant_name*: string`; `header.accept-language: string="en" {"zh","en"}`; `body.file_url: string / null`; `body.file_name: string`; `body.enable_multi_ticket: boolean=true`; `body.enable_field_value_translation: boolean / null`; `body.app_id: string / null`; `body.enable_highlight: boolean / null`; `body.enable_confidence: boolean / null`; `body.file_base64: string / null`; `body.app_key: string / null`; `body.app_secret: string / null`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","metadata":"object"},"null"]}}
-```
-
-- `GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}`: `path.tenant_name*: string`; `path.task_id*: string`
-
-```json
-{"code":{"oneOf":["string","integer"]},"message":"string","tips":"string / null","data":{"anyOf":[{"task_id":"string","file_url":"string","status":"integer {0,1,2,4,5,6}","message":"string","extract_config_version":"string","metadata":"object / null","aigc":"object / null","doc_recognize_result":"array[object]","extraction_result":"array[object]","classify_result":{"anyOf":["object","null"]},"ticket_count":"integer / null","tickets":"array / null","page_labels":"array / null"},"null"]}}
-```
-
-
-## Shared nested parameters
-
-### `DocumentRecognizeModelParams`
-
-`recognize_config: object`
-
-### `DocumentRecognizeConfig`
-
-`recognize_mode: string="standard" {"standard","advance","agentic","fast_vlm","agentic_v2","thai_ocr"}`; `enable_highlight: integer=1 {0,1}`; `remove_header_footer: boolean=false`; `enable_pdf_parse: boolean=false`; `pdf_pic_second_parsing: boolean=false`; `enable_stamp_recognition: boolean=false`
-
-### `RoutedExtractionModelParams`
-
-`pages: array[integer] / null=null`; `enable_highlight: boolean / null=null`; `enable_field_value_translation: boolean / null=null`; `enable_confidence: boolean / null=null`
-
-### `ClassificationModelParams`
-
-`pages: array[integer] / null=null`
-
-### `CollaborationRuleItem`
-
-`rule_dimension*: string`; `rule_setting*: string`
