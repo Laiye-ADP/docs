@@ -85,17 +85,19 @@ The Python samples on the relevant endpoint pages demonstrate this pattern. HTTP
 
 These five API families define separate response models. Do not infer a type from which result field is nonempty. Store the originating API family alongside an asynchronous `task_id` and use its matching query endpoint; task IDs do not provide a universal query interface.
 
-| API family | `data` model | Status and result handling | Matching query endpoint |
-| --- | --- | --- | --- |
-| Single-application extraction | `DocumentExtractData` | Numeric `status`: `4` means success; read `extraction_result` | [Query extraction task](/en/api-reference/adp-api/document-extraction/query-document-extract-task) |
-| Document recognition | `DocumentRecognizeData` | Numeric `status`: `4` means success; read `doc_recognize_result` | [Query recognition task](/en/api-reference/adp-api/document-parsing/query-document-recognize-task) |
-| Standalone classification | `AppDocClassifyResponse` | String `status`: `success` means success; read `segments` and `unclassified_pages` | [Query classification task](/en/api-reference/adp-api/document-classification/query-classification-task) |
-| Routed extraction | `AppDocRoutedResponse` | String `status`: distinguish `success`, `partial_success`, and `failed`; read `extraction_result` by application | [Query routed extraction task](/en/api-reference/adp-api/routed-extraction/query-routed-task) |
-| Document conversion | `DocumentConvertData` | No common `status`; read `img_detail_list` or spreadsheet structure. An empty result does not establish success | [Query conversion task](/en/api-reference/adp-api/document-conversion/query-document-convert-task) |
+| API family | `data` model | `data.response_type` | Status and result handling | Matching query endpoint |
+| --- | --- | --- | --- | --- |
+| Single-application extraction | `DocumentExtractData` | `extract` | Numeric `status`: `4` means success; read `extraction_result` | [Query extraction task](/en/api-reference/adp-api/document-extraction/query-document-extract-task) |
+| Document recognition | `DocumentRecognizeData` | `recognize` | Numeric `status`: `4` means success; read `doc_recognize_result` | [Query recognition task](/en/api-reference/adp-api/document-parsing/query-document-recognize-task) |
+| Standalone classification | `AppDocClassifyResponse` | `classify` | String `status`: `success` means success; read `segments` and `unclassified_pages` | [Query classification task](/en/api-reference/adp-api/document-classification/query-classification-task) |
+| Routed extraction | `AppDocRoutedResponse` | `routed_extract` | String `status`: distinguish `success`, `partial_success`, and `failed`; read `extraction_result` by application | [Query routed extraction task](/en/api-reference/adp-api/routed-extraction/query-routed-task) |
+| Document conversion | `DocumentConvertData` | No common tag yet | No common `status`; read `img_detail_list` or spreadsheet structure. An empty result does not establish success | [Query conversion task](/en/api-reference/adp-api/document-conversion/query-document-convert-task) |
+
+Service versions supporting `response_type` return a fixed capability tag; the tag does not indicate completion. Older responses may omit it, so the schema keeps it optional. If absent, identify the type by the called endpoint without inferring or inserting a tag. Extraction and recognition task acknowledgements use their respective tags but still require querying the task state and final result. Conversion responses are not included in this tag convention.
 
 Extraction and recognition use numeric states `0/1/2/4/5/6` (unknown/ready/running/success/failed/cancelled or rejected); classification and routing use `pending/running` while processing. Do not mix numeric and string states. Neither `data=null` nor an empty result array identifies the API family or proves successful processing.
 
-Responses do not currently contain a common `response_type` field. Extraction results can also contain recognized content and classification summaries: `classify_result` is not the standalone classification endpoint's `segments`, and `extraction_result` is not necessarily the same structure across endpoints. Asynchronous extraction, recognition, and conversion creation responses provide task IDs, not final results; classification and routing creation responses use their respective task models. Use the dedicated schemas on the four preset extraction API pages for preset results.
+Each endpoint retains its dedicated response model rather than a five-family result union. Extraction results can also contain recognized content and classification summaries: `classify_result` is not the standalone classification endpoint's `segments`, and `extraction_result` is not necessarily the same structure across endpoints. Asynchronous extraction, recognition, and conversion creation responses provide task IDs, not final results; classification and routing creation responses use their respective task models. All four preset extraction families use the `extract` tag; use their dedicated API schemas for the detailed results.
 
 ## API Reference
 

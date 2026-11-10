@@ -34,6 +34,18 @@ DOCUMENT_RESULT_MODELS = {
 DOCUMENT_CREATE_OPERATIONS = {
     "createDocumentExtractTask", "createDocumentRecognizeTask", "createDocumentConvertTask",
 }
+DOCUMENT_CREATE_MODELS = {
+    "createDocumentExtractTask": "DocumentExtractTaskCreateData",
+    "createDocumentRecognizeTask": "DocumentRecognizeTaskCreateData",
+}
+RESPONSE_TYPE_MODELS = {
+    "DocumentExtractData": "extract",
+    "DocumentExtractTaskCreateData": "extract",
+    "DocumentRecognizeData": "recognize",
+    "DocumentRecognizeTaskCreateData": "recognize",
+    "AppDocClassifyResponse": "classify",
+    "AppDocRoutedResponse": "routed_extract",
+}
 
 
 def resolve(spec: dict, node: dict) -> dict:
@@ -95,8 +107,7 @@ def document_response_bindings(spec: dict) -> dict[str, str]:
             response = resolve(spec, operation["responses"]["200"])
             data = find_data_schema(spec, response["content"]["application/json"]["schema"])
             assert data is not None, f"{operation_id}: missing data schema"
-            assert not any("discriminator" in node or "response_type" in node.get("properties", {})
-                           or "response_type" in node.get("required", []) for _, node in walk(data)), f"{operation_id}: current response has no type tag"
+            assert not any("discriminator" in node for _, node in walk(data)), f"{operation_id}: select the data model by operation, not an artificial union"
             branches = data.get("anyOf", data.get("oneOf", [data]))
             models = []
             null_branches = 0
@@ -113,15 +124,35 @@ def document_response_bindings(spec: dict) -> dict[str, str]:
     return bindings
 
 
+def check_response_type_tag(schema: dict, expected: str, source: object) -> None:
+    """Tags identify capabilities, while optionality preserves older deployments."""
+    tag = schema.get("properties", {}).get("response_type", {})
+    assert tag.get("type") == "string", f"{source}: response_type must be a non-null string"
+    assert tag.get("const") == expected and tag.get("enum") == [expected], f"{source}: incorrect capability tag"
+    assert tag.get("readOnly") is True, f"{source}: response_type is output-only"
+    assert "default" not in tag, f"{source}: do not fabricate a tag missing from an older response"
+    assert "response_type" not in schema.get("required", []), f"{source}: older responses can omit the tag"
+
+
+def check_preset_response_tags(spec: dict, source: object = "spec") -> None:
+    for name in ("TaskCreateResponse", "DocumentExtractResponse"):
+        data = find_data_schema(spec, spec["components"]["schemas"][name])
+        assert data is not None, f"{source}: missing preset data schema in {name}"
+        branches = data.get("anyOf", [])
+        assert len(branches) == 2 and branches[1] == {"enum": [None]}, f"{source}: preserve nullable preset data"
+        check_response_type_tag(branches[0], "extract", f"{source}: {name}")
+
+
 def check_document_response_routing(spec: dict, source: object = "spec") -> int:
     bindings = document_response_bindings(spec)
     assert bindings == DOCUMENT_RESULT_MODELS, f"{source}: document response model binding drift"
     schemas = spec["components"]["schemas"]
     for model in set(bindings.values()):
         schema = schemas[model]
-        # This guard describes the CURRENT API; revise with evidence if the server adds a tag.
-        assert "response_type" not in schema_fields(spec, schema), f"{source}: undocumented server response_type in {model}"
         assert "discriminator" not in schema, f"{source}: current data models are selected by operation"
+    for model, expected in RESPONSE_TYPE_MODELS.items():
+        check_response_type_tag(schemas[model], expected, f"{source}: {model}")
+    assert "response_type" not in schema_fields(spec, schemas["DocumentConvertData"]), f"{source}: conversion has no capability tag contract"
     numeric = [0, 1, 2, 4, 5, 6]
     for model in ("DocumentExtractData", "DocumentRecognizeData"):
         status = schemas[model]["properties"]["status"]
@@ -141,7 +172,14 @@ def check_document_response_routing(spec: dict, source: object = "spec") -> int:
                 continue
             response = resolve(spec, operation["responses"]["200"])
             data = find_data_schema(spec, response["content"]["application/json"]["schema"])
-            assert data is not None and schema_fields(spec, data) <= {"task_id", "metadata"}, f"{source}: create response must not claim final results"
+            allowed = {"task_id", "metadata"}
+            if operation_id in DOCUMENT_CREATE_MODELS:
+                allowed.add("response_type")
+                assert data is not None and data.get("anyOf") == [
+                    {"$ref": "#/components/schemas/" + DOCUMENT_CREATE_MODELS[operation_id]},
+                    {"enum": [None]},
+                ], f"{source}: creation must select its own capability model and preserve null"
+            assert data is not None and schema_fields(spec, data) <= allowed, f"{source}: create response must not claim final results"
             assert "task_id" in schema_fields(spec, data), f"{source}: missing created task ID"
             created.add(operation_id)
     assert created == DOCUMENT_CREATE_OPERATIONS, f"{source}: missing task creation operation"
@@ -247,6 +285,8 @@ def check_spec(path: Path) -> dict:
     expected_default = "https://adp-global.laiye.com" if path.relative_to(ROOT).as_posix().startswith("en/") else "https://adp.laiye.com"
     regional_servers = check_region_servers(spec, expected_default, path)
     document_responses = check_document_response_routing(spec, path) if path.name == "adp-api.yaml" else 0
+    if path.name.startswith("preset-"):
+        check_preset_response_tags(spec, path)
     count = 0
     for route, item in spec["paths"].items():
         for method, operation in item.items():

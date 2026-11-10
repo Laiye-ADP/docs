@@ -198,7 +198,7 @@ console.log(result.data);
 ## 通用结果、重试与 SDK 规则
 
 依次验HTTP、业务code、任务状态，缺code非成功；抽取/解析0未知/1就绪/2运行/4成功/5失败/6取消，勿套字符串状态。`/user/payment` 无code/data。转换即使HTTP200/code=success也可能data=null。
-按接口识别结果，无统一 `response_type`。POST超时可能已受理，保留ID续查，不自动重发；429/并发/超时不同且不保证排队。错误按实际detail[]/detail/code/message/tips处理；`spreadsheet_billing`非扣费明细。
+支持该字段的服务版本在data返回固定 `response_type`：抽取/四类预制=extract、解析=recognize、独立分类=classify、路由=routed_extract；转换暂无统一标签。旧响应可缺省，仍按调用接口识别；勿补造标签或以标签代替状态。创建回执的标签不表示完成，保留ID续查。POST超时可能已受理，不自动重发；429/并发/超时不同且不保证排队。错误按实际detail[]/detail/code/message/tips处理；`spreadsheet_billing`非扣费明细。
 `operationId`不保证是官方SDK方法；生成后看实际签名，如Python常将 `createDocumentExtractTask` 转为 `create_document_extract_task`。
 
 ## 核心接口速查
@@ -212,68 +212,68 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 |createDocumentExtractTask|POST D/app/doc/extract/create/task|P2|E+S3|文档抽取|
 |queryDocumentExtractTask|GET D/app/doc/extract/query/task/{task_id}|—|E+S2|文档抽取|
 |recognizeDocument|POST D/app/doc/recognize|P3|E+S4|文档解析|
-|createDocumentRecognizeTask|POST D/app/doc/recognize/create/task|P3|E+S3|文档解析|
+|createDocumentRecognizeTask|POST D/app/doc/recognize/create/task|P3|E+S5|文档解析|
 |queryDocumentRecognizeTask|GET D/app/doc/recognize/query/task/{task_id}|—|E+S4|文档解析|
-|convertDocument|POST D/doc/convert|P4|E+S5|文档转换|
-|createDocumentConvertTask|POST D/doc/convert/create/task|P5|E+S6|文档转换|
-|queryDocumentConvertTask|GET D/doc/convert/query/task/{task_id}|—|E+S5|文档转换|
-|listWebhookEvents|GET D/webhook/events|—|E+S7|Webhook|
-|createWebhook|POST D/webhook/create|P6|E+S8|Webhook|
-|listWebhooks|GET D/webhook/list|—;q:app_id:str|E+S9|Webhook|
-|updateWebhook|POST D/webhook/update|P7|E+S8|Webhook|
-|deleteWebhook|POST D/webhook/delete|P8|E+S10|Webhook|
-|queryWebhookLogs|POST D/webhook/logs|P9|E+S11|Webhook|
-|createExtractionApp|POST D/app-manage/create|P10|E+S12|应用管理|
-|deleteExtractionApp|POST D/app-manage/delete|P11|E+S13|应用管理|
-|updateExtractionApp|POST D/app-manage/update|P12|E+S14|应用管理|
-|getExtractionAppConfig|POST D/app-manage/config|P13|E+S15|应用管理|
-|listExtractionApps|GET D/app-list|—;q:app_name:str;ai_function:int;app_type:0/1;with_extra:0/1=1;sort[]:[str];offset:int=0;limit:int=20;owner_only:bool=false;published_only:bool=false;with_output_schema:bool=false;active_template_only:bool=false|E+S16|应用管理|
-|deleteExtractionAppVersion|POST D/app-manage/version/delete|P14|E+S13|应用管理|
-|generateExtractionFieldConfig|POST D/app-manage/field-config/generate|P15|E+S17|应用管理|
-|getUserPayment|GET D/user/payment|—|bare+S18|账户|
-|listBusinessWorkflowTemplates|GET W/v1/app/templates|—;q:search:str;offset:int=0;size:int=20|E+S19|应用管理|
-|listWorkflowApplications|GET W/v1/app/applications|—;q:search:str;offset:int=0;size:int=20|E+S20|工作流|
-|getWorkflowApplication|GET W/v1/app/applications/{application_id}|—|E+S21|工作流|
-|runDocFlowApp|POST W/v1/app/run|P16|E+S22|工作流|
-|createDocFlowRunTask|POST W/v1/app/run/create/task|P16|E+S22|工作流|
-|queryDocFlowRunTask|GET W/v1/app/run/query/task/{run_id}|—|E+S22|工作流|
-|rerunDocFlowRunTask|POST W/v1/app/run/{run_id}/rerun|—|E+S22|工作流|
-|cancelDocFlowRunTask|POST W/v1/app/run/{run_id}/cancel|P17|E+S22|工作流|
-|exportWorkflowRuns|POST W/v1/app/runs/export|P18|E+S23|工作流|
-|uploadDocFlowFile|POST W/files/upload|P19|E+S24|工作流文件|
-|getDocFlowFile|GET W/files/{file_id}|—|E+S25|工作流文件|
-|createCollaborationRule|POST D/collaboration/rules/create|P20|E+S10|人机协同|
-|getCollaborationRule|GET D/collaboration/rules/{app_id}|—|E+S26|人机协同|
-|updateCollaborationRule|POST D/collaboration/rules/update|P20|E+S10|人机协同|
-|deleteCollaborationRule|POST D/collaboration/rules/delete|P11|E+S10|人机协同|
-|getCollaborationTask|GET D/collaboration/task/{task_id}|—|E+S27|人机协同|
-|updateCollaborationResult|POST D/collaboration/result/update|P21|E+S28|人机协同|
-|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S29|文档抽取|
-|createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P22|E+S29|文档抽取|
-|extractRoutedDocument|POST D/app/doc/extract/routed|P22|E+S29|文档抽取|
-|queryClassificationTask|GET D/app/doc/classify/query/task/{task_id}|—|E+S30|文档抽取|
-|createClassificationTask|POST D/app/doc/classify/create/task|P23|E+S30|文档抽取|
-|classifyDocument|POST D/app/doc/classify|P23|E+S30|文档抽取|
-|publishApplicationVersion|POST D/app-manage/version/publish|P24|E+S31|应用管理|
+|convertDocument|POST D/doc/convert|P4|E+S6|文档转换|
+|createDocumentConvertTask|POST D/doc/convert/create/task|P5|E+S7|文档转换|
+|queryDocumentConvertTask|GET D/doc/convert/query/task/{task_id}|—|E+S6|文档转换|
+|listWebhookEvents|GET D/webhook/events|—|E+S8|Webhook|
+|createWebhook|POST D/webhook/create|P6|E+S9|Webhook|
+|listWebhooks|GET D/webhook/list|—;q:app_id:str|E+S10|Webhook|
+|updateWebhook|POST D/webhook/update|P7|E+S9|Webhook|
+|deleteWebhook|POST D/webhook/delete|P8|E+S11|Webhook|
+|queryWebhookLogs|POST D/webhook/logs|P9|E+S12|Webhook|
+|createExtractionApp|POST D/app-manage/create|P10|E+S13|应用管理|
+|deleteExtractionApp|POST D/app-manage/delete|P11|E+S14|应用管理|
+|updateExtractionApp|POST D/app-manage/update|P12|E+S15|应用管理|
+|getExtractionAppConfig|POST D/app-manage/config|P13|E+S16|应用管理|
+|listExtractionApps|GET D/app-list|—;q:app_name:str;ai_function:int;app_type:0/1;with_extra:0/1=1;sort[]:[str];offset:int=0;limit:int=20;owner_only:bool=false;published_only:bool=false;with_output_schema:bool=false;active_template_only:bool=false|E+S17|应用管理|
+|deleteExtractionAppVersion|POST D/app-manage/version/delete|P14|E+S14|应用管理|
+|generateExtractionFieldConfig|POST D/app-manage/field-config/generate|P15|E+S18|应用管理|
+|getUserPayment|GET D/user/payment|—|bare+S19|账户|
+|listBusinessWorkflowTemplates|GET W/v1/app/templates|—;q:search:str;offset:int=0;size:int=20|E+S20|应用管理|
+|listWorkflowApplications|GET W/v1/app/applications|—;q:search:str;offset:int=0;size:int=20|E+S21|工作流|
+|getWorkflowApplication|GET W/v1/app/applications/{application_id}|—|E+S22|工作流|
+|runDocFlowApp|POST W/v1/app/run|P16|E+S23|工作流|
+|createDocFlowRunTask|POST W/v1/app/run/create/task|P16|E+S23|工作流|
+|queryDocFlowRunTask|GET W/v1/app/run/query/task/{run_id}|—|E+S23|工作流|
+|rerunDocFlowRunTask|POST W/v1/app/run/{run_id}/rerun|—|E+S23|工作流|
+|cancelDocFlowRunTask|POST W/v1/app/run/{run_id}/cancel|P17|E+S23|工作流|
+|exportWorkflowRuns|POST W/v1/app/runs/export|P18|E+S24|工作流|
+|uploadDocFlowFile|POST W/files/upload|P19|E+S25|工作流文件|
+|getDocFlowFile|GET W/files/{file_id}|—|E+S26|工作流文件|
+|createCollaborationRule|POST D/collaboration/rules/create|P20|E+S11|人机协同|
+|getCollaborationRule|GET D/collaboration/rules/{app_id}|—|E+S27|人机协同|
+|updateCollaborationRule|POST D/collaboration/rules/update|P20|E+S11|人机协同|
+|deleteCollaborationRule|POST D/collaboration/rules/delete|P11|E+S11|人机协同|
+|getCollaborationTask|GET D/collaboration/task/{task_id}|—|E+S28|人机协同|
+|updateCollaborationResult|POST D/collaboration/result/update|P21|E+S29|人机协同|
+|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S30|文档抽取|
+|createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P22|E+S30|文档抽取|
+|extractRoutedDocument|POST D/app/doc/extract/routed|P22|E+S30|文档抽取|
+|queryClassificationTask|GET D/app/doc/classify/query/task/{task_id}|—|E+S31|文档抽取|
+|createClassificationTask|POST D/app/doc/classify/create/task|P23|E+S31|文档抽取|
+|classifyDocument|POST D/app/doc/classify|P23|E+S31|文档抽取|
+|publishApplicationVersion|POST D/app-manage/version/publish|P24|E+S32|应用管理|
 
 ### 内置操作变体
 
 复用目标操作路径与输入 P，app_id 选择上方内置目录，不查私有应用列表；响应 shape 仍按内置契约区分。
 |operationId|Preset|Target / distinct endpoint|HTTP200|
 |---|---|---|---|
-|extractDomesticBill|domestic|extractDocument;P25|E+S32|
-|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P25|E+S33|
-|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S32|
-|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P26|E+S34|
-|extractCardDocument|cards|extractDocument;P27|E+S35|
-|createCardDocumentExtractTask|cards|createDocumentExtractTask;P27|E+S33|
-|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S35|
-|extractPurchaseOrder|orders|extractDocument;P28|E+S35|
-|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P28|E+S33|
-|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S35|
-|extractOverseasDocuments|overseas|extractDocument;P29|E+S36|
-|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P29|E+S33|
-|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S36|
+|extractDomesticBill|domestic|extractDocument;P25|E+S33|
+|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P25|E+S34|
+|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S33|
+|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P26|E+S35|
+|extractCardDocument|cards|extractDocument;P27|E+S36|
+|createCardDocumentExtractTask|cards|createDocumentExtractTask;P27|E+S34|
+|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S36|
+|extractPurchaseOrder|orders|extractDocument;P28|E+S36|
+|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P28|E+S34|
+|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S36|
+|extractOverseasDocuments|overseas|extractDocument;P29|E+S37|
+|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P29|E+S34|
+|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S37|
 
 ### 请求参数 P
 
@@ -346,40 +346,41 @@ WebhookEventType：doc_parse_completed/doc_extract_completed/collaboration_start
 ```json
 {
   "S1":{"template_key":"X","template_version":"X","application_id":"id1","application_name":"X","release_version_id":"id1","application_status":"published","can_run":true},
-  "S2":{"task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[],"collaboration_result":[],"output_result":[],"metadata":{"collaboration_task_id":"id1"},"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{"page":1,"ticket_index":1}]},
-  "S3":{"task_id":"id1","metadata":{"collaboration_task_id":"id1"}},
-  "S4":{"task_id":"id1","message":"","status":4,"doc_recognize_result":[],"metadata":{}},
-  "S5":{"task_id":"id1","img_detail_list":[{"page_num":1,"img_base64":"X","img_url":"https://example.com/r"}],"total_num":1,"metadata":{},"document_details":[]},
-  "S6":{"task_id":"id1"},
-  "S7":{"events":[{"event_type":"doc_parse_completed","name":"X","description":"X"}]},
-  "S8":{"webhook_id":"id1"},
-  "S9":{"webhook_list":[{"webhook_id":"id1","webhook_url":"https://example.com/r","event_types":["doc_parse_completed"],"app_id":["id1"],"is_active":0}]},
-  "S10":{},
-  "S11":{"logs":[{"id":"id1","webhook_id":"id1","webhook_url":"https://example.com/r","event_type":"doc_parse_completed","app_id":"id1","app_name":"X","status":"success","retry_count":0}],"total":1,"page":1,"page_size":1},
-  "S12":{"app_id":"id1","app_name":"X","config_version":"v1","description":"X","app_code":"X"},
-  "S13":{"success":true,"message":""},
-  "S14":{"config_version":"v1","description":"X","app_code":"X","app_id":"id1","app_name":"X"},
-  "S15":{"app_id":"id1","app_name":"X","config_version":"v1","extract_fields":[],"enable_long_doc":true,"description":"X","app_code":"X"},
-  "S16":{"range":{"offset":0,"size":0,"total":1},"list":[{"id":"id1","ai_function":1425,"app_name":"X","description":"X","app_code":"X"}]},
-  "S17":{"extract_fields":[]},
-  "S18":{"user_id":"id1","payment_type":"paid","concurrency":0,"total_credits":0,"used_credits":0,"expired_credits":0,"remaining_credits":0},
-  "S19":{"range":{"offset":0,"size":1,"total":1},"list":[{"template_key":"X","name":"X","description":"X","template_version":"X","application_id":"id1","is_added":true,"can_run":true}]},
-  "S20":{"range":{"offset":0,"size":1,"total":1},"list":[{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]}]},
-  "S21":{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]},
-  "S22":{"run_id":"id1","status":"succeeded","output":{},"error":""},
-  "S23":{"file_id":"id1","download_url":"https://example.com/r","filename":"X","file_size":0,"format":"excel","report_mode":"merged"},
-  "S24":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","download_url":"https://example.com/r"},
-  "S25":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","status":"X"},
-  "S26":{"rule_name":"X","app_id":"id1","rule_status":true,"rule":[{"rule_dimension":"X","rule_setting":"X"}],"rule_logic":0},
-  "S27":{"id":"id1","task_number":"X","app_id":"id1","app_name":"X","message":"","task_state":2,"extraction_result":[],"collaboration_result":[],"output_result":[]},
-  "S28":{"file_status":0},
-  "S29":{"task_id":"id1","status":"success","extraction_result":[{"app_id":"id1","app_name":"X","app_code":"X","config_version":"v1","object_values":[{"doc_type":"X","pages":[1],"status":"success","extraction_result":[]}]}],"unclassified_pages":[1]},
-  "S30":{"task_id":"id1","status":"success","app_id":"id1","config_version":"v1","segments":[{"category_key":"invoice_no","category_name":"X","pages":[1]}],"unclassified_pages":[1],"message":""},
-  "S31":{"app_id":"id1","config_version":"v1","published":true},
-  "S32":{"task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
-  "S33":{"task_id":"id1","metadata":{}},
-  "S34":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
-  "S35":{"task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
-  "S36":{"task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
+  "S2":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[],"collaboration_result":[],"output_result":[],"metadata":{"collaboration_task_id":"id1"},"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{"page":1,"ticket_index":1}]},
+  "S3":{"task_id":"id1","response_type":"extract","metadata":{"collaboration_task_id":"id1"}},
+  "S4":{"response_type":"recognize","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"metadata":{}},
+  "S5":{"task_id":"id1","response_type":"recognize","metadata":{}},
+  "S6":{"task_id":"id1","img_detail_list":[{"page_num":1,"img_base64":"X","img_url":"https://example.com/r"}],"total_num":1,"metadata":{},"document_details":[]},
+  "S7":{"task_id":"id1"},
+  "S8":{"events":[{"event_type":"doc_parse_completed","name":"X","description":"X"}]},
+  "S9":{"webhook_id":"id1"},
+  "S10":{"webhook_list":[{"webhook_id":"id1","webhook_url":"https://example.com/r","event_types":["doc_parse_completed"],"app_id":["id1"],"is_active":0}]},
+  "S11":{},
+  "S12":{"logs":[{"id":"id1","webhook_id":"id1","webhook_url":"https://example.com/r","event_type":"doc_parse_completed","app_id":"id1","app_name":"X","status":"success","retry_count":0}],"total":1,"page":1,"page_size":1},
+  "S13":{"app_id":"id1","app_name":"X","config_version":"v1","description":"X","app_code":"X"},
+  "S14":{"success":true,"message":""},
+  "S15":{"config_version":"v1","description":"X","app_code":"X","app_id":"id1","app_name":"X"},
+  "S16":{"app_id":"id1","app_name":"X","config_version":"v1","extract_fields":[],"enable_long_doc":true,"description":"X","app_code":"X"},
+  "S17":{"range":{"offset":0,"size":0,"total":1},"list":[{"id":"id1","ai_function":1425,"app_name":"X","description":"X","app_code":"X"}]},
+  "S18":{"extract_fields":[]},
+  "S19":{"user_id":"id1","payment_type":"paid","concurrency":0,"total_credits":0,"used_credits":0,"expired_credits":0,"remaining_credits":0},
+  "S20":{"range":{"offset":0,"size":1,"total":1},"list":[{"template_key":"X","name":"X","description":"X","template_version":"X","application_id":"id1","is_added":true,"can_run":true}]},
+  "S21":{"range":{"offset":0,"size":1,"total":1},"list":[{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]}]},
+  "S22":{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]},
+  "S23":{"run_id":"id1","status":"succeeded","output":{},"error":""},
+  "S24":{"file_id":"id1","download_url":"https://example.com/r","filename":"X","file_size":0,"format":"excel","report_mode":"merged"},
+  "S25":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","download_url":"https://example.com/r"},
+  "S26":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","status":"X"},
+  "S27":{"rule_name":"X","app_id":"id1","rule_status":true,"rule":[{"rule_dimension":"X","rule_setting":"X"}],"rule_logic":0},
+  "S28":{"id":"id1","task_number":"X","app_id":"id1","app_name":"X","message":"","task_state":2,"extraction_result":[],"collaboration_result":[],"output_result":[]},
+  "S29":{"file_status":0},
+  "S30":{"response_type":"routed_extract","task_id":"id1","status":"success","extraction_result":[{"app_id":"id1","app_name":"X","app_code":"X","config_version":"v1","object_values":[{"doc_type":"X","pages":[1],"status":"success","extraction_result":[]}]}],"unclassified_pages":[1]},
+  "S31":{"response_type":"classify","task_id":"id1","status":"success","app_id":"id1","config_version":"v1","segments":[{"category_key":"invoice_no","category_name":"X","pages":[1]}],"unclassified_pages":[1],"message":""},
+  "S32":{"app_id":"id1","config_version":"v1","published":true},
+  "S33":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
+  "S34":{"response_type":"extract","task_id":"id1","metadata":{}},
+  "S35":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
+  "S36":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
+  "S37":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
 }
 ```

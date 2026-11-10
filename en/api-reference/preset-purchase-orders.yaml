@@ -236,6 +236,12 @@ components:
               anyOf:
                 - type: object
                   properties:
+                    response_type:
+                      type: string
+                      const: extract
+                      enum: [extract]
+                      readOnly: true
+                      description: Fixed extraction tag from upgraded services. Optional for older responses; null is not valid.
                     task_id:
                       type: string
                     metadata:
@@ -244,7 +250,7 @@ components:
                       description: Document processing task metadata.
                 - enum: [null]
     DocumentExtractResponse:
-      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. The API does not return response_type.
+      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. Upgraded services return response_type=extract; older responses may omit it. Select the model by the called endpoint when absent.
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - type: object
@@ -254,6 +260,12 @@ components:
                 - type: object
                   additionalProperties: true
                   properties:
+                    response_type:
+                      type: string
+                      const: extract
+                      enum: [extract]
+                      readOnly: true
+                      description: Fixed extraction tag from upgraded services. Optional for older responses; null is not valid.
                     task_id:
                       type: string
                     file_url:

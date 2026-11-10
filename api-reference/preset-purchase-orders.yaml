@@ -231,6 +231,12 @@ components:
               anyOf:
                 - type: object
                   properties:
+                    response_type:
+                      type: string
+                      const: extract
+                      enum: [extract]
+                      readOnly: true
+                      description: 已升级服务返回的固定抽取标识。为兼容旧响应保留可选；null 不是合法标识。
                     task_id:
                       type: string
                     metadata:
@@ -238,7 +244,7 @@ components:
                       additionalProperties: true
                 - enum: [null]
     DocumentExtractResponse:
-      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或路由抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。当前接口不返回 response_type。
+      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或路由抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。已升级服务返回 response_type=extract；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - type: object
@@ -248,6 +254,12 @@ components:
                 - type: object
                   additionalProperties: true
                   properties:
+                    response_type:
+                      type: string
+                      const: extract
+                      enum: [extract]
+                      readOnly: true
+                      description: 已升级服务返回的固定抽取标识。为兼容旧响应保留可选；null 不是合法标识。
                     task_id:
                       type: string
                     file_url:

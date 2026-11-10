@@ -118,7 +118,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
         '200':
-          $ref: '#/components/responses/TaskCreateResponse'
+          $ref: '#/components/responses/DocumentExtractTaskCreateResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}:
@@ -170,7 +170,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentFileRequest'
       responses:
         '200':
-          $ref: '#/components/responses/TaskCreateResponse'
+          $ref: '#/components/responses/DocumentRecognizeTaskCreateResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/query/task/{task_id}:
@@ -2295,8 +2295,8 @@ components:
                 input: 0
                 ctx:
                   gt: 0
-    TaskCreateResponse:
-      description: Task creation result.
+    DocumentExtractTaskCreateResponse:
+      description: Extraction task creation result; not a completed processing result.
       content:
         application/json:
           schema:
@@ -2306,26 +2306,34 @@ components:
                 properties:
                   data:
                     anyOf:
-                      - type: object
-                        properties:
-                          task_id:
-                            type: string
-                          metadata:
-                            type: object
-                            additionalProperties: true
-                            description: Document processing task metadata.
-                            properties:
-                              collaboration_task_id:
-                                type:
-                                - string
-                                - 'null'
-                                description: Collaboration task primary ID when enabled, used for task queries and file_task_id. Distinct from the outer task_id.
+                      - $ref: '#/components/schemas/DocumentExtractTaskCreateData'
                       - enum: [null]
           example:
             code: success
             message: ''
             data:
               task_id: 94fe9b74e0e311f091505e345594c618
+              response_type: extract
+              metadata: {}
+    DocumentRecognizeTaskCreateResponse:
+      description: Recognition task creation result; not a completed processing result.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SimpleResponse'
+              - type: object
+                properties:
+                  data:
+                    anyOf:
+                      - $ref: '#/components/schemas/DocumentRecognizeTaskCreateData'
+                      - enum: [null]
+          example:
+            code: success
+            message: ''
+            data:
+              task_id: 94fe9b74e0e311f091505e345594c618
+              response_type: recognize
               metadata: {}
     DocumentExtractResponse:
       description: Document extraction result.
@@ -3889,6 +3897,42 @@ components:
                   type: object
                   additionalProperties: true
                   description: Document processing task metadata.
+    DocumentExtractTaskCreateData:
+      type: object
+      description: Task acceptance acknowledgement. response_type identifies the capability, not completion. Older deployments may omit the field.
+      properties:
+        task_id:
+          type: string
+        response_type:
+          type: string
+          const: extract
+          enum: [extract]
+          readOnly: true
+          description: Fixed capability tag returned by upgraded services. Optional for compatibility with older responses; null is not a valid tag.
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Document processing task metadata.
+          properties:
+            collaboration_task_id:
+              type: [string, 'null']
+              description: Collaboration task ID when enabled; distinct from the extraction task_id.
+    DocumentRecognizeTaskCreateData:
+      type: object
+      description: Task acceptance acknowledgement. response_type identifies the capability, not completion. Older deployments may omit the field.
+      properties:
+        task_id:
+          type: string
+        response_type:
+          type: string
+          const: recognize
+          enum: [recognize]
+          readOnly: true
+          description: Fixed capability tag returned by upgraded services. Optional for compatibility with older responses; null is not a valid tag.
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Document processing task metadata.
     DocumentExtractResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -3899,10 +3943,16 @@ components:
                 - $ref: '#/components/schemas/DocumentExtractData'
                 - enum: [null]
     DocumentExtractData:
-      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. The API does not return response_type.
+      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. Upgraded services return response_type=extract; older responses may omit it. Select the model by the called endpoint when absent.
       type: object
       additionalProperties: true
       properties:
+        response_type:
+          type: string
+          const: extract
+          enum: [extract]
+          readOnly: true
+          description: Fixed capability tag from upgraded services. Optional for older responses; null is not valid.
         task_id:
           type: string
         file_url:
@@ -4023,9 +4073,15 @@ components:
                 - $ref: '#/components/schemas/DocumentRecognizeData'
                 - enum: [null]
     DocumentRecognizeData:
-      description: Recognition result with numeric status and doc_recognize_result. Separate from extraction, standalone classification, routed extraction and conversion. No response_type is returned.
+      description: Recognition result with numeric status and doc_recognize_result. Separate from extraction, standalone classification, routed extraction and conversion. Upgraded services return response_type=recognize; older responses may omit it. Select the model by the called endpoint when absent.
       type: object
       properties:
+        response_type:
+          type: string
+          const: recognize
+          enum: [recognize]
+          readOnly: true
+          description: Fixed capability tag from upgraded services. Optional for older responses; null is not valid.
         task_id:
           type: string
         file_url:
@@ -6040,8 +6096,14 @@ components:
       title: AppManagePublishRequest
       type: object
     AppDocRoutedResponse:
-      description: Routed-extraction result with string status and extraction_result grouped by application. Read each application object_values and then its document instances, rather than treating it as an ordinary field array. No response_type is returned.
+      description: Routed-extraction result with string status and extraction_result grouped by application. Read each application object_values and then its document instances, rather than treating it as an ordinary field array. Upgraded services return response_type=routed_extract; older responses may omit it. Select the model by the called endpoint when absent.
       properties:
+        response_type:
+          type: string
+          const: routed_extract
+          enum: [routed_extract]
+          readOnly: true
+          description: Fixed capability tag from upgraded services. Optional for older responses; null is not valid.
         task_id:
           description: Task ID. The asynchronous create endpoint returns a queryable task ID; the synchronous endpoint returns an execution ID.
           title: Task Id
@@ -6256,8 +6318,14 @@ components:
       title: RoutedExtractionModelParams
       type: object
     AppDocClassifyResponse:
-      description: Standalone classification result with string status, segments and unclassified_pages. It does not use extraction numeric status or classify_result. No response_type is returned.
+      description: Standalone classification result with string status, segments and unclassified_pages. It does not use extraction numeric status or classify_result. Upgraded services return response_type=classify; older responses may omit it. Select the model by the called endpoint when absent.
       properties:
+        response_type:
+          type: string
+          const: classify
+          enum: [classify]
+          readOnly: true
+          description: Fixed capability tag from upgraded services. Optional for older responses; null is not valid.
         task_id:
           description: Task ID. The asynchronous create endpoint returns a queryable task ID; the synchronous endpoint returns an execution ID.
           title: Task Id

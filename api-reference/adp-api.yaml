@@ -110,7 +110,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
         '200':
-          $ref: '#/components/responses/TaskCreateResponse'
+          $ref: '#/components/responses/DocumentExtractTaskCreateResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}:
@@ -162,7 +162,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentFileRequest'
       responses:
         '200':
-          $ref: '#/components/responses/TaskCreateResponse'
+          $ref: '#/components/responses/DocumentRecognizeTaskCreateResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/query/task/{task_id}:
@@ -2258,8 +2258,8 @@ components:
                 input: 0
                 ctx:
                   gt: 0
-    TaskCreateResponse:
-      description: 任务创建结果。
+    DocumentExtractTaskCreateResponse:
+      description: 抽取任务创建结果，不是处理完成结果。
       content:
         application/json:
           schema:
@@ -2269,26 +2269,34 @@ components:
                 properties:
                   data:
                     anyOf:
-                      - type: object
-                        properties:
-                          task_id:
-                            type: string
-                          metadata:
-                            type: object
-                            additionalProperties: true
-                            description: 文档处理任务元数据。
-                            properties:
-                              collaboration_task_id:
-                                type:
-                                - string
-                                - 'null'
-                                description: 启用协同时返回的协同任务主键 ID，用于查询协同任务及提交 file_task_id。与外层 task_id 不同。
+                      - $ref: '#/components/schemas/DocumentExtractTaskCreateData'
                       - enum: [null]
           example:
             code: success
             message: ''
             data:
               task_id: 94fe9b74e0e311f091505e345594c618
+              response_type: extract
+              metadata: {}
+    DocumentRecognizeTaskCreateResponse:
+      description: 解析任务创建结果，不是处理完成结果。
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SimpleResponse'
+              - type: object
+                properties:
+                  data:
+                    anyOf:
+                      - $ref: '#/components/schemas/DocumentRecognizeTaskCreateData'
+                      - enum: [null]
+          example:
+            code: success
+            message: ''
+            data:
+              task_id: 94fe9b74e0e311f091505e345594c618
+              response_type: recognize
               metadata: {}
     DocumentExtractResponse:
       description: 文档抽取结果。
@@ -3827,6 +3835,42 @@ components:
               minLength: 1
               pattern: \S
       description: 单应用兼容协议：至少一种应用身份及至少一种文件来源。未知顶层字段可能被忽略，不代表启用了新能力。分类/路由仍严格二选一。
+    DocumentExtractTaskCreateData:
+      type: object
+      description: 任务受理回执。response_type 只标识能力，不代表任务已完成；旧版本服务可能不返回该字段。
+      properties:
+        task_id:
+          type: string
+        response_type:
+          type: string
+          const: extract
+          enum: [extract]
+          readOnly: true
+          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
+        metadata:
+          type: object
+          additionalProperties: true
+          description: 文档处理任务元数据。
+          properties:
+            collaboration_task_id:
+              type: [string, 'null']
+              description: 启用协同时返回的协同任务 ID，与抽取任务 task_id 不同。
+    DocumentRecognizeTaskCreateData:
+      type: object
+      description: 任务受理回执。response_type 只标识能力，不代表任务已完成；旧版本服务可能不返回该字段。
+      properties:
+        task_id:
+          type: string
+        response_type:
+          type: string
+          const: recognize
+          enum: [recognize]
+          readOnly: true
+          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
+        metadata:
+          type: object
+          additionalProperties: true
+          description: 文档处理任务元数据。
     DocumentExtractResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -3837,10 +3881,16 @@ components:
                 - $ref: '#/components/schemas/DocumentExtractData'
                 - enum: [null]
     DocumentExtractData:
-      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或路由抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。当前接口不返回 response_type。
+      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或路由抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。已升级服务返回 response_type=extract；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
       type: object
       additionalProperties: true
       properties:
+        response_type:
+          type: string
+          const: extract
+          enum: [extract]
+          readOnly: true
+          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
         task_id:
           type: string
         file_url:
@@ -3959,9 +4009,15 @@ components:
                 - $ref: '#/components/schemas/DocumentRecognizeData'
                 - enum: [null]
     DocumentRecognizeData:
-      description: 解析接口结果，使用数字 status 与 doc_recognize_result。与抽取、独立分类、路由抽取、文档转换分别建模；当前不返回 response_type 字段。
+      description: 解析接口结果，使用数字 status 与 doc_recognize_result。与抽取、独立分类、路由抽取、文档转换分别建模；已升级服务返回 response_type=recognize；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
       type: object
       properties:
+        response_type:
+          type: string
+          const: recognize
+          enum: [recognize]
+          readOnly: true
+          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
         task_id:
           type: string
         file_url:
@@ -5936,8 +5992,14 @@ components:
       title: AppManagePublishRequest
       type: object
     AppDocRoutedResponse:
-      description: 路由抽取接口结果，使用字符串 status 与按应用分组的 extraction_result。与普通字段数组不同，先按应用读取 object_values，再读取文档实例。当前不返回 response_type 字段。
+      description: 路由抽取接口结果，使用字符串 status 与按应用分组的 extraction_result。与普通字段数组不同，先按应用读取 object_values，再读取文档实例。已升级服务返回 response_type=routed_extract；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
       properties:
+        response_type:
+          type: string
+          const: routed_extract
+          enum: [routed_extract]
+          readOnly: true
+          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
         task_id:
           description: 任务 ID。异步创建接口返回的值可用于查询任务；同步接口返回本次执行 ID。
           title: Task Id
@@ -6151,8 +6213,14 @@ components:
       title: RoutedExtractionModelParams
       type: object
     AppDocClassifyResponse:
-      description: 独立分类接口结果，使用字符串 status、segments 和 unclassified_pages；不使用抽取接口的数字状态或 classify_result。当前不返回 response_type 字段。
+      description: 独立分类接口结果，使用字符串 status、segments 和 unclassified_pages；不使用抽取接口的数字状态或 classify_result。已升级服务返回 response_type=classify；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
       properties:
+        response_type:
+          type: string
+          const: classify
+          enum: [classify]
+          readOnly: true
+          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
         task_id:
           description: 任务 ID。异步创建接口返回的值可用于查询任务；同步接口返回本次执行 ID。
           title: Task Id

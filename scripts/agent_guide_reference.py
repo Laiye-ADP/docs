@@ -12,7 +12,7 @@ import json
 
 METHODS = {"get", "post", "put", "patch", "delete", "head", "options"}
 CORE_RESPONSE_FIELDS = {
-    "task_id", "metadata", "collaboration_task_id", "status", "message",
+    "task_id", "response_type", "metadata", "collaboration_task_id", "status", "message",
     "extraction_result", "field_key", "field_name", "field_type", "field_values",
     "field_value", "field_value_translation", "field_confidence", "references",
     "table_values", "object_values", "doc_type", "recognition_status",
