@@ -33,8 +33,12 @@ jobs:
           node-version: '24'
       - run: python -m pip install -r scripts/requirements-docs.txt
       - run: python scripts/validate-docs-contract.py
+      - name: Check generated agent references
+        run: python scripts/generate-agent-guide.py --check
       - name: Run offline contract regression tests
         run: python scripts/test-docs-contract.py -v
+      - name: Check optional SDK probe inputs
+        run: python scripts/test-sdk-probe-inputs.py -v
       - name: Generate and compile Python clients
         run: |
           python -m openapi_python_client generate --path api-reference/adp-api.yaml --output-path temp/sdk-python-cn --meta none --fail-on-warning

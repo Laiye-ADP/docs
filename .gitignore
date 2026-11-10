@@ -2,3 +2,8 @@ temp/
 laiye-adp-mcp-nodejs
 laiye-adp-api-skill
 .vscode
+
+# Python bytecode and private, machine-specific diagnostic probes
+__pycache__/
+*.py[cod]
+internal/

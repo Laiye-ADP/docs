@@ -1,0 +1,64 @@
+# 文档维护与离线校验工具
+
+从仓库根目录执行以下命令。建议使用独立 Python 虚拟环境；下文的 `python` 指向该环境。
+
+```bash
+python -m pip install -r scripts/requirements-docs.txt
+python scripts/validate-docs-contract.py
+python scripts/test-docs-contract.py -v
+python scripts/test-sdk-probe-inputs.py -v
+python scripts/generate-agent-guide.py --check
+```
+
+这些命令检查规范、导航、公开示例和匿名合成数据，不调用 ADP 业务接口，不需要 API Key。通过检查不代表领导清单中的各项已经完成生产验收。
+
+## Agent 指南
+
+`generate-agent-guide.py` 从中英文 OpenAPI 生成对应的 `agent-guide.md`。修改规范后运行生成，再用 `--check` 检查是否同步；不要直接编辑生成区内容。
+
+```bash
+python scripts/generate-agent-guide.py
+python scripts/generate-agent-guide.py --check
+```
+
+生成器不内联过长的默认字符串；完整请求约束仍以 OpenAPI 为准。
+
+## MCP 工具目录
+
+`generate-mcp-tool-catalog.mjs` 只更新两份 MCP 文档的目录标记区，不运行 MCP 服务，不调用业务接口。
+
+可对解包后的官方 npm 包检查目录，或显式指定 MCP 源码目录；两种来源不能同时使用。
+
+```bash
+node scripts/generate-mcp-tool-catalog.mjs --check --package-root /path/to/unpacked/package
+node scripts/generate-mcp-tool-catalog.mjs --check --source-root /path/to/mcp/source
+```
+
+省略 `--check` 会重写中英文目录。发布包检查需要 Node.js 20+；源码检查需要 Node.js 22.13+。默认查找仓库下的 `laiye-adp-mcp-nodejs`，该目录不随文档仓库分发，因此此项不是默认 CI 的必需步骤。可选的 `--backend-root` 用于静态交叉核对托管工具名称，不代表某个账号实际可见的完整工具列表。
+
+## 可选的 SDK 响应验证
+
+`test-openapi-sdk-python.py` 使用 `openapi-python-client` 生成的客户端，通过本地 MockTransport 检查请求序列化与响应解析，不向 ADP 发送请求。
+
+必须显式提供独立取得的响应样例。缺少文件、空样例集或无接口匹配会失败，不会将零用例报告为通过。
+
+```bash
+python scripts/test-openapi-sdk-python.py --generate --fixtures temp/response-fixtures.json --output temp/sdk-runtime-check
+```
+
+样例文件为包含 `cases` 数组的 JSON；每项包含 `name`、`method`、`path`、`response`，并可提供 `status_code`、`request_body`、`path_params`。已有样例中的 `operation_id` 仅作附加信息，接口匹配以方法和路径为准。`path` 使用规范中的路径模板。样例应来自独立的响应捕获或服务端测试，不能用待测文档 Schema 自动生成再自行证明正确；匿名合成数据只能作为本地冒烟测试，不能充当生产证据。
+
+`--require-fixtures` 额外要求覆盖当前主规范的全部操作。首次使用 `--generate` 时，请选择新的输出目录，或确保其中对应的 SDK 子目录尚不存在；省略 `--generate` 可检查已有生成目录。脚本不会自动覆盖或修改生成代码。没有匹配样例的规范会列在 `specs_without_matching_fixtures` 中，不算已验证；全部规范都没有匹配时直接失败。
+
+响应样例及报告可能包含敏感数据，只保存在忽略目录或受控的外部目录，不提交 API Key、业务文件、私有响应或临时下载地址。默认 CI 只检查该工具的输入校验，不依赖本地私有样例，也不宣称生产响应已验证。
+
+## 文档构建
+
+安装 Mintlify CLI 后运行：
+
+```bash
+mint validate
+mint broken-links
+```
+
+仓库内 `internal/`、`temp/` 为本机诊断与生成产物，不属于可分发脚本或公开文档。
