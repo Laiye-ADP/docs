@@ -2,4 +2,7 @@
 title: "Query asynchronous document conversion task"
 sidebarTitle: "Query asynchronous document conversion task"
 openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/doc/convert/query/task/{task_id}"
+description: "Query page images or spreadsheet structure using a conversion task ID."
 ---
+
+Use the `task_id` returned by [create conversion task](/en/api-reference/adp-api/document-conversion/create-document-convert-task), not a recognition or extraction task ID. The `data` model is `DocumentConvertData`; read `img_detail_list` or spreadsheet structure. There is no common `status`: neither `data=null` nor an empty image list proves success or reliably distinguishes processing from failure. See [conversion limits](/en/api-reference/adp-api/document-conversion/convert-document) and [result models](/en/products/adp-api).

@@ -5,3 +5,5 @@ openapi: /en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_
 ---
 
 Use the `task_id` returned by [Create classification task](/en/api-reference/adp-api/document-classification/create-classification-task). When processing completes, the response includes pages by category and any unclassified pages; a `task_id` returned by the synchronous endpoint is not queried here.
+
+The `data` model is `AppDocClassifyResponse`, with string states `pending/running/success/failed`. On success, read `segments` and `unclassified_pages`, not the extraction API's `classify_result` or numeric states. [Result models](/en/products/adp-api) are defined separately for each API family.

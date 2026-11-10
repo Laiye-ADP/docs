@@ -5,3 +5,5 @@ openapi: /api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_nam
 ---
 
 使用[创建路由抽取任务](/api-reference/adp-api/routed-extraction/create-routed-task)返回的 `task_id` 查询。任务完成后，响应包含命中的应用及其分组抽取结果，并单独列出未分类页。
+
+`data` 使用 `AppDocRoutedResponse`，字符串 `status` 为 `pending/running/success/partial_success/failed`。`partial_success` 需逐实例检查失败，不能当作全部成功；`extraction_result` 按应用分组，与单应用抽取的同名字段结构不同。见[各能力结果模型](/products/adp-api)。

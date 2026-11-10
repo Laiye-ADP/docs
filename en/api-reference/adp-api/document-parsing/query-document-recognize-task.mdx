@@ -2,4 +2,7 @@
 title: "Query document recognition result"
 sidebarTitle: "Query document recognition result"
 openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/query/task/{task_id}"
+description: "Query recognition status and results using a recognition task ID."
 ---
+
+Use the `task_id` returned by [create recognition task](/en/api-reference/adp-api/document-parsing/create-document-recognize-task), not an extraction or conversion task ID. The `data` model is `DocumentRecognizeData`: numeric `status=4` means success, and recognized content is in `doc_recognize_result`. An empty array does not identify another API family; [result models and states](/en/products/adp-api) are defined separately for each family.

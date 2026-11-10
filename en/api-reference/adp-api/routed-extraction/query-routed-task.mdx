@@ -5,3 +5,5 @@ openapi: /en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_
 ---
 
 Use the `task_id` returned by [Create routed extraction task](/en/api-reference/adp-api/routed-extraction/create-routed-task). When processing completes, the response includes the matched applications and their grouped extraction results, with unclassified pages listed separately.
+
+The `data` model is `AppDocRoutedResponse`, with string states `pending/running/success/partial_success/failed`. For `partial_success`, check failures per document instance rather than treating the whole task as successful. Here `extraction_result` is grouped by application and differs from the single-application field with the same name. See [result models](/en/products/adp-api).

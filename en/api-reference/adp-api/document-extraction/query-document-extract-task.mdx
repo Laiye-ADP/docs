@@ -10,3 +10,5 @@ Use the `task_id` returned by [Create document extraction task](/en/api-referenc
 [Parameter applicability and native-file examples](/en/api-reference/adp-api/document-extraction/extract-document)
 
 Task status 0/1/2/4/5/6 means unknown/ready/running/success/failed/cancelled-or-rejected. Invoice multi-ticket results can include both tickets and type-grouped extraction_result, representing the same results; do not record them twice.
+
+The `data` model is `DocumentExtractData`. Recognized content, extraction results, and classification summaries can coexist; they are not a mutually exclusive union of API families. Do not switch models based on empty fields or query tasks created by another API family here. [Result models](/en/products/adp-api) follow the originating endpoint.

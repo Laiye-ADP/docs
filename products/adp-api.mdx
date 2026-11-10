@@ -81,6 +81,22 @@ HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功�
 
 各接口页面中的 Python 示例展示了这一判断方式。422 参数校验错误使用 `detail[]` 结构，与 HTTP 200 下的业务错误不是同一种响应。`GET /user/payment` 直接返回账号信息，不包含顶层 `code`。
 
+### 按调用接口选择结果类型
+
+以下五类接口分别定义响应模型，不需要根据某个结果字段是否非空猜测类型。保存异步 `task_id` 时，一并保存创建任务的能力类型，并调用同类查询接口；任务 ID 不是通用查询入口。
+
+| 调用能力 | `data` 模型 | 状态与结果读取 | 对应查询接口 |
+| --- | --- | --- | --- |
+| 单应用抽取 | `DocumentExtractData` | 数字 `status`：`4` 成功；读取 `extraction_result` | [查询抽取任务](/api-reference/adp-api/document-extraction/query-document-extract-task) |
+| 文档解析 | `DocumentRecognizeData` | 数字 `status`：`4` 成功；读取 `doc_recognize_result` | [查询解析任务](/api-reference/adp-api/document-parsing/query-document-recognize-task) |
+| 独立分类 | `AppDocClassifyResponse` | 字符串 `status`：`success` 成功；读取 `segments`、`unclassified_pages` | [查询分类任务](/api-reference/adp-api/document-classification/query-classification-task) |
+| 路由抽取 | `AppDocRoutedResponse` | 字符串 `status`：区分 `success`、`partial_success`、`failed`；按应用读取 `extraction_result` | [查询路由抽取任务](/api-reference/adp-api/routed-extraction/query-routed-task) |
+| 文档转换 | `DocumentConvertData` | 没有统一 `status`；读取 `img_detail_list` 或电子表格结构，不能将空结果直接当作成功 | [查询转换任务](/api-reference/adp-api/document-conversion/query-document-convert-task) |
+
+抽取、解析的数字状态为 `0/1/2/4/5/6`（未知/就绪/运行中/成功/失败/取消或拒绝）；分类、路由的处理中状态为 `pending/running`。不要混用数字和字符串状态。`data=null` 或结果数组为空，也不能用于判别能力类型或证明处理成功。
+
+当前响应没有统一的 `response_type` 字段。抽取结果可以同时包含解析内容和分类摘要；`classify_result` 不等于独立分类接口的 `segments`，不同接口的 `extraction_result` 也不一定同构。抽取、解析、转换的异步创建响应仅用于获取任务 ID，不是最终结果；分类、路由创建响应使用各自任务模型。四类内置抽取请以各自接口页的专用 Schema 为准。
+
 ## 接口参考
 
 你可以在左侧导航的 **ADP API** 下查看所有接口。每个接口页面包含请求参数、响应结构和调用示例。也可以在顶部搜索栏查询需要调用的接口
