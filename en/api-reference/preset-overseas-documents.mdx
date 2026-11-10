@@ -22,7 +22,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `tenant_name` | string | Yes | Tenant name. Default: `laiye`. |
+| `tenant_name` | string | Yes | Explicitly send `laiye` for public cloud, or the tenant name assigned by your administrator for another deployment. Do not omit this path segment. |
 | `accept-language` | string | Optional | Language for returned field names. The default is `en`. Set it to `zh` for Chinese field names. This header also determines the target language for field-value translation. |
 | `app_id` | string | Yes | A system preset app ID or a 1423/1424 app ID returned by create. High-speed (global) remains the default preset. |
 | `file_base64` | string | Optional | Base64 content of the file. Use either `file_base64` or `file_url`. |

@@ -34,7 +34,7 @@ HTTP 200 且 `code=success` 只表示接口已完成处理；请以 `data.result
 
 | 名称 | 类型 | 是否必填 | 描述 |
 | --- | --- | --- | --- |
-| `tenant_name` | string | 是 | 租户名称，默认 `laiye`。 |
+| `tenant_name` | string | 是 | 公有云需显式填写 `laiye`；其他部署使用管理员分配的租户名称，路径段不可省略。 |
 | `app_id` | string | 是 | 国内通用票据预置应用的唯一标识。 |
 | `file_base64` | string | 可选 | 待抽取文件的 Base64，与 `file_url` 二选一。 |
 | `file_url` | string | 可选 | 待抽取文件 URL，与 `file_base64` 二选一。仅支持 HTTP 开头的线上地址。 |

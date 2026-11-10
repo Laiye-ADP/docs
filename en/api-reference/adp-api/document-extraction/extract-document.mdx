@@ -9,7 +9,7 @@ Provide an application identity and one file source. The endpoint completes extr
 
 ## App identity and file input compatibility
 
-New integrations should send `app_id` and one file source (`file_url` or `file_base64`). A legacy `app_key`/`app_secret` pair is also accepted, and still requires the `X-API-Key` header. `app_code` is not a credential. Avoid mixing app identities: a complete key/secret pair takes precedence over app_id.
+New integrations should send `app_id` and one file source (`file_url` or `file_base64`). A legacy `app_key`/`app_secret` pair is also accepted, and still requires the `X-API-KEY` header. `app_code` is not a credential. Avoid mixing app identities: a complete key/secret pair takes precedence over app_id.
 
 Legacy single-app requests with both usable URL and Base64 prioritize Base64; a request with no usable source fails. Send one source in new integrations. This compatibility does not apply to standalone classification or routing, which require exactly one file source. Unknown top-level fields may be ignored and do not activate new features.
 ```json

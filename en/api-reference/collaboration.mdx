@@ -12,7 +12,7 @@ Human collaboration routes documents that match your rules to human review after
 - Use asynchronous extraction. Synchronous extraction disables collaboration by default, and high-speed custom extraction does not support collaboration.
 - Start with a dedicated test application. Use documents that match and do not match the rules to verify review routing and corrections before using the integration for business documents.
 
-The examples use Bash and curl. Replace the API Key, application ID, and document URL. The default `tenant_name` is `laiye`; use the address and tenant name for your deployment.
+The examples use Bash and curl. Replace the API Key, application ID, and document URL. Explicitly send `laiye` as `tenant_name` for public cloud. For another deployment, use the address and tenant name assigned by your administrator. Do not omit this path segment.
 
 ```bash
 export ADP_API_BASE="https://adp-global.laiye.com/open/agentic_doc_processor/laiye"

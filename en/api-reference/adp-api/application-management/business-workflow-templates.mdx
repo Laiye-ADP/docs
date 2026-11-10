@@ -20,7 +20,7 @@ Use [List business workflow templates](/en/api-reference/adp-api/workflows/list-
 
 ```http
 GET /open/agentic_engine/laiye/v1/app/templates?offset=0&size=20
-X-API-Key: <your API key>
+X-API-KEY: <your API key>
 ```
 
 Select a template by `template_key` from `data.list`. The endpoint supports name searches with `search` and pagination with `offset` and `size`.
@@ -43,7 +43,7 @@ Use [Create an application from a workflow template](/en/api-reference/adp-api/a
 
 ```http
 POST /open/agentic_engine/laiye/v1/app/applications/create-from-template
-X-API-Key: <your API key>
+X-API-KEY: <your API key>
 Content-Type: application/json
 ```
 

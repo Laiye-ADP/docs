@@ -20,7 +20,7 @@ ADP 提供财务应付、费用报销和金融财报三个业务工作流模板�
 
 ```http
 GET /open/agentic_engine/laiye/v1/app/templates?offset=0&size=20
-X-API-Key: <你的 API Key>
+X-API-KEY: <你的 API Key>
 ```
 
 从返回的 `data.list` 中按 `template_key` 选择模板。接口支持 `search` 按名称搜索，以及 `offset`、`size` 分页。
@@ -43,7 +43,7 @@ X-API-Key: <你的 API Key>
 
 ```http
 POST /open/agentic_engine/laiye/v1/app/applications/create-from-template
-X-API-Key: <你的 API Key>
+X-API-KEY: <你的 API Key>
 Content-Type: application/json
 ```
 

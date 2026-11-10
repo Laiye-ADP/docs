@@ -22,7 +22,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 
 | 名称 | 类型 | 是否必填 | 描述 |
 | --- | --- | --- | --- |
-| `tenant_name` | string | 是 | 租户名称，默认 `laiye`。 |
+| `tenant_name` | string | 是 | 公有云需显式填写 `laiye`；其他部署使用管理员分配的租户名称，路径段不可省略。 |
 | `accept-language` | string | 可选 | 返回字段名称的语言。默认 `zh`；设置为 `en` 时返回英文字段名，并作为字段值翻译的目标语言。 |
 | `app_id` | string | 是 | 系统预置应用标识，或通过创建接口获得的1423/1424应用ID。高速版（国际通用）为默认预置选项。 |
 | `file_base64` | string | 可选 | 待抽取文件的 Base64，与 `file_url` 二选一。 |

@@ -22,7 +22,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `tenant_name` | string | Yes | Tenant name. Default: `laiye`. |
+| `tenant_name` | string | Yes | Explicitly send `laiye` for public cloud, or the tenant name assigned by your administrator for another deployment. Do not omit this path segment. |
 | `app_id` | string | Yes | Unique ID of the card and certificate preset application. |
 | `file_base64` | string | Optional | Base64 content of the file. Use either `file_base64` or `file_url`. |
 | `file_url` | string | Optional | Online file URL. Use either `file_url` or `file_base64`. Only HTTP URLs are supported. |

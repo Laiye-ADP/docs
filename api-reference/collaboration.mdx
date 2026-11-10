@@ -12,7 +12,7 @@ description: "配置人工审核触发规则，查询待处理任务，并将人
 - 使用异步抽取接口。同步抽取默认不启用协同，高速版自定义抽取不支持协同。
 - 首次接入使用专用测试应用，分别准备会命中和不会命中规则的文档，确认规则判断和修正结果后再用于业务。
 
-以下为 Bash / curl 示例。替换 API Key、应用 ID 和文档 URL；`tenant_name` 默认为 `laiye`，其他部署请使用实际租户名称和地址。
+以下为 Bash / curl 示例。替换 API Key、应用 ID 和文档 URL；公有云的 `tenant_name` 需显式填写 `laiye`，其他部署使用管理员分配的租户名称和地址，路径段不可省略。
 
 ```bash
 export ADP_API_BASE="https://adp.laiye.com/open/agentic_doc_processor/laiye"
