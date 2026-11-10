@@ -2302,6 +2302,7 @@ components:
           schema:
             allOf:
               - $ref: '#/components/schemas/SimpleResponse'
+              - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
               - type: object
                 properties:
                   data:
@@ -2322,6 +2323,7 @@ components:
           schema:
             allOf:
               - $ref: '#/components/schemas/SimpleResponse'
+              - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
               - type: object
                 properties:
                   data:
@@ -2786,6 +2788,31 @@ components:
           schema:
             $ref: '#/components/schemas/WorkflowRunExportResponse'
   schemas:
+    AdpOpenError:
+      type: object
+      description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.
+      properties:
+        code:
+          type: string
+          enum: [FILE_SOURCE_REQUIRED, APPLICATION_NOT_AVAILABLE, TASK_NOT_AVAILABLE]
+        retryable:
+          type: boolean
+          const: false
+          enum: [false]
+          description: Correct the request or resource condition before a new attempt; never automatically replay the unchanged request.
+        fix:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: Localized remediation guidance, not a stable enum or permission to resubmit a chargeable operation.
+      required: [code, retryable, fix]
+    AdpOpenErrorEnvelope:
+      type: object
+      description: Optional details for selected document Open API failures. Supporting service versions preserve the existing HTTP status and outer code/message/tips. Older deployments and unsupported errors may omit error; absence is not success.
+      properties:
+        error:
+          $ref: '#/components/schemas/AdpOpenError'
+          readOnly: true
     CreateWorkflowTemplateApplicationRequest:
       type: object
       additionalProperties: false
@@ -3936,6 +3963,7 @@ components:
     DocumentExtractResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:
@@ -4066,6 +4094,7 @@ components:
     DocumentRecognizeResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:
@@ -5976,6 +6005,7 @@ components:
     RoutedExtractionResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
       - type: object
         properties:
           data:
@@ -5986,6 +6016,7 @@ components:
     ClassificationTaskResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
       - type: object
         properties:
           data:

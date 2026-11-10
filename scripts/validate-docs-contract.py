@@ -46,6 +46,8 @@ RESPONSE_TYPE_MODELS = {
     "AppDocClassifyResponse": "classify",
     "AppDocRoutedResponse": "routed_extract",
 }
+DETAIL_ERROR_CODES = ["FILE_SOURCE_REQUIRED", "APPLICATION_NOT_AVAILABLE", "TASK_NOT_AVAILABLE"]
+DOCUMENT_ERROR_OPERATIONS = (set(DOCUMENT_RESULT_MODELS) - {"convertDocument", "queryDocumentConvertTask"}) | set(DOCUMENT_CREATE_MODELS)
 
 
 def resolve(spec: dict, node: dict) -> dict:
@@ -85,15 +87,59 @@ def schema_fields(spec: dict, schema: dict) -> set[str]:
     return result
 
 
-def find_data_schema(spec: dict, schema: dict) -> dict | None:
+def find_response_property(spec: dict, schema: dict, name: str) -> dict | None:
     schema = resolve(spec, schema)
-    if "data" in schema.get("properties", {}):
-        return schema["properties"]["data"]
+    if name in schema.get("properties", {}):
+        return schema["properties"][name]
     for branch in schema.get("allOf", []):
-        found = find_data_schema(spec, branch)
+        found = find_response_property(spec, branch, name)
         if found is not None:
             return found
     return None
+
+
+def find_data_schema(spec: dict, schema: dict) -> dict | None:
+    return find_response_property(spec, schema, "data")
+
+
+def response_required_fields(spec: dict, schema: dict) -> set[str]:
+    schema = resolve(spec, schema)
+    return set(schema.get("required", [])) | set().union(
+        *(response_required_fields(spec, branch) for branch in schema.get("allOf", [])))
+
+
+def check_document_open_errors(spec: dict, source: object = "spec", *, preset: bool = False) -> int:
+    """Selected Open envelopes gain optional details; no global error rewrite."""
+    expected = DOCUMENT_ERROR_OPERATIONS if not preset else {
+        operation["operationId"]
+        for route, item in spec["paths"].items()
+        for method, operation in item.items()
+        if method in METHODS and "/app/doc/extract" in route
+    }
+    supported = set()
+    for item in spec["paths"].values():
+        for method, operation in item.items():
+            if method not in METHODS:
+                continue
+            response = resolve(spec, operation["responses"]["200"])
+            schema = response["content"]["application/json"]["schema"]
+            error = find_response_property(spec, schema, "error")
+            if error is None:
+                continue
+            assert error.get("$ref") == "#/components/schemas/AdpOpenError", f"{source}: unexpected public error contract"
+            assert "error" not in response_required_fields(spec, schema), f"{source}: preserve older envelopes without error"
+            assert "default" not in error, f"{source}: do not fabricate missing error details"
+            supported.add(operation["operationId"])
+    assert supported == expected, f"{source}: selected error detail scope drift: {supported ^ expected}"
+    error = spec["components"]["schemas"]["AdpOpenError"]
+    assert error.get("type") == "object" and set(error.get("properties", {})) == {"code", "retryable", "fix"}, f"{source}: invalid nested error shape"
+    assert set(error.get("required", [])) == {"code", "retryable", "fix"}, f"{source}: incomplete error details"
+    code, retryable, fix = (error["properties"][name] for name in ("code", "retryable", "fix"))
+    assert code.get("type") == "string" and code.get("enum") == DETAIL_ERROR_CODES, f"{source}: nested wire enum drift"
+    assert retryable.get("type") == "boolean" and retryable.get("const") is False and retryable.get("enum") == [False], f"{source}: selected errors must not be replayed unchanged"
+    assert fix.get("type") == "string" and fix.get("minLength") == 1 and fix.get("pattern") == r"\S", f"{source}: nonblank remediation required"
+    assert not any("default" in field for field in error["properties"].values()), f"{source}: do not fabricate missing detail fields"
+    return len(supported)
 
 
 def document_response_bindings(spec: dict) -> dict[str, str]:
@@ -287,6 +333,7 @@ def check_spec(path: Path) -> dict:
     document_responses = check_document_response_routing(spec, path) if path.name == "adp-api.yaml" else 0
     if path.name.startswith("preset-"):
         check_preset_response_tags(spec, path)
+    document_error_operations = check_document_open_errors(spec, path, preset=path.name != "adp-api.yaml")
     count = 0
     for route, item in spec["paths"].items():
         for method, operation in item.items():
@@ -310,7 +357,7 @@ def check_spec(path: Path) -> dict:
         for example in schema.get("examples", []):
             pointer = name.replace("~", "~0").replace("/", "~1")
             Draft202012Validator({"$ref": "urn:adp-public-spec#/components/schemas/" + pointer}, registry=registry).validate(example)
-    return {"file": str(path.relative_to(ROOT)), "operations": count, "success_schemas": count, "auth_operations": auth_operations, "local_refs": references, "regional_servers": regional_servers, "typed_document_responses": document_responses, **tenant_operations}
+    return {"file": str(path.relative_to(ROOT)), "operations": count, "success_schemas": count, "auth_operations": auth_operations, "local_refs": references, "regional_servers": regional_servers, "typed_document_responses": document_responses, "optional_error_detail_operations": document_error_operations, **tenant_operations}
 
 
 def nav_paths(node: object):

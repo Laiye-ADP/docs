@@ -2265,6 +2265,7 @@ components:
           schema:
             allOf:
               - $ref: '#/components/schemas/SimpleResponse'
+              - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
               - type: object
                 properties:
                   data:
@@ -2285,6 +2286,7 @@ components:
           schema:
             allOf:
               - $ref: '#/components/schemas/SimpleResponse'
+              - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
               - type: object
                 properties:
                   data:
@@ -2749,6 +2751,31 @@ components:
           schema:
             $ref: '#/components/schemas/WorkflowRunExportResponse'
   schemas:
+    AdpOpenError:
+      type: object
+      description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。
+      properties:
+        code:
+          type: string
+          enum: [FILE_SOURCE_REQUIRED, APPLICATION_NOT_AVAILABLE, TASK_NOT_AVAILABLE]
+        retryable:
+          type: boolean
+          const: false
+          enum: [false]
+          description: 须先修正请求或资源条件，再决定是否发起新请求；不要原样自动重试。
+        fix:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: 本地化修复建议，不是稳定枚举，也不是重新提交收费操作的授权。
+      required: [code, retryable, fix]
+    AdpOpenErrorEnvelope:
+      type: object
+      description: 部分文档 Open API 失败的可选明细。支持该字段的服务版本保留既有 HTTP 状态和外层 code/message/tips；旧版本及未覆盖错误可能没有 error，缺失不代表成功。
+      properties:
+        error:
+          $ref: '#/components/schemas/AdpOpenError'
+          readOnly: true
     CreateWorkflowTemplateApplicationRequest:
       type: object
       additionalProperties: false
@@ -3874,6 +3901,7 @@ components:
     DocumentExtractResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:
@@ -4002,6 +4030,7 @@ components:
     DocumentRecognizeResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:
@@ -5874,6 +5903,7 @@ components:
     RoutedExtractionResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
       - type: object
         properties:
           data:
@@ -5884,6 +5914,7 @@ components:
     ClassificationTaskResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
       - type: object
         properties:
           data:

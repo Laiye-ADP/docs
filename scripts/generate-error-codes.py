@@ -17,6 +17,8 @@ from pathlib import Path, PurePosixPath
 import re
 import sys
 
+import yaml
+
 from error_code_examples import examples
 
 
@@ -24,8 +26,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "scripts/data/error-code-catalog.json"
 PAGES = {"zh": ROOT / "api-reference/error-codes.mdx",
          "en": ROOT / "en/api-reference/error-codes.mdx"}
-BLOCKS = ("error-business", "error-http-client", "error-http-server", "error-examples")
+BLOCKS = ("error-business", "error-detail", "error-http-client", "error-http-server", "error-examples")
 FIELDS = ("scope", "meaning", "action")
+CODE_GROUPS = ("business", "detail_errors")
 
 
 class CatalogError(ValueError):
@@ -60,9 +63,11 @@ def validate_selector(source: dict) -> None:
         for name in (selector["callee"], selector["keyword"]):
             if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_]\w*(\.[A-Za-z_]\w*)*", name):
                 raise CatalogError(f"Invalid call selector identifier: {name!r}")
-    elif kind == "symbol":
+    elif kind in {"symbol", "module_assignment"}:
         if set(selector) != {"kind", "symbol"}:
             raise CatalogError(f"Invalid symbol selector: {selector!r}")
+        if kind == "module_assignment" and not re.fullmatch(r"[A-Za-z_]\w*", selector.get("symbol", "")):
+            raise CatalogError("Module assignments require a single top-level name")
     else:
         raise CatalogError(f"Unknown source selector kind: {kind!r}")
     for name in (selector.get("symbol"), selector.get("attribute", "code")):
@@ -73,9 +78,10 @@ def validate_selector(source: dict) -> None:
 def validate_catalog(catalog: dict, *, source_refresh: bool = False) -> None:
     if catalog.get("version") != 1:
         raise CatalogError("Unsupported error catalog version")
-    entries = catalog.get("business", [])
-    if not entries:
-        raise CatalogError("The reviewed business-code catalog is empty")
+    groups = {group: catalog.get(group, []) for group in CODE_GROUPS}
+    if any(not isinstance(entries, list) or not entries for entries in groups.values()):
+        raise CatalogError("The reviewed outer and nested code catalogs must both be nonempty arrays")
+    entries = [entry for rows in groups.values() for entry in rows]
     seen_ids, seen_codes = set(), set()
     for entry in entries:
         identity, code = entry.get("id"), entry.get("code")
@@ -165,7 +171,17 @@ def extract_source(backend_root: Path, source: dict, cache: dict) -> dict:
         except (OSError, SyntaxError) as exc:
             raise CatalogError(f"Cannot parse selected backend source {relative}: {exc}") from exc
     selector = source["selector"]
-    symbol = resolve_symbol(cache[relative], selector["symbol"], relative)
+    if selector["kind"] == "module_assignment":
+        matches = []
+        for statement in cache[relative].body:
+            targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target] if isinstance(statement, ast.AnnAssign) else []
+            if any(isinstance(target, ast.Name) and target.id == selector["symbol"] for target in targets):
+                matches.append(statement)
+        if len(matches) != 1:
+            raise CatalogError(f"Expected one explicit module assignment {selector!r}; found {len(matches)}")
+        symbol = matches[0]
+    else:
+        symbol = resolve_symbol(cache[relative], selector["symbol"], relative)
     selected = symbol
     result = {"source_line": symbol.lineno}
     if selector["kind"] == "class_attribute":
@@ -220,7 +236,7 @@ def read_source_snapshot(catalog: dict, backend_root: Path) -> dict:
     if not backend_root.is_dir():
         raise CatalogError(f"Backend root is not an existing directory: {backend_root}")
     refreshed, cache = deepcopy(catalog), {}
-    for item in refreshed["business"] + refreshed["projection_evidence"]:
+    for item in [item for group in CODE_GROUPS for item in refreshed[group]] + refreshed["projection_evidence"]:
         item.update(extract_source(backend_root, item["source"], cache))
     # Detect source value collisions before modifying any tracked output.
     validate_catalog(refreshed)
@@ -229,7 +245,7 @@ def read_source_snapshot(catalog: dict, backend_root: Path) -> dict:
 
 def source_differences(catalog: dict, refreshed: dict) -> list[str]:
     differences = []
-    for group in ("business", "projection_evidence"):
+    for group in (*CODE_GROUPS, "projection_evidence"):
         for old, new in zip(catalog[group], refreshed[group]):
             changed = [field for field in ("code", "source_digest") if old.get(field) != new.get(field)]
             if changed:
@@ -250,6 +266,12 @@ def render_tables(catalog: dict, language: str) -> dict[str, str]:
         text = entry[language]
         business.append("| `" + entry["code"] + "` | " + " | ".join(cell(text[field]) for field in FIELDS) + " |")
     result = {"error-business": "\n".join(business)}
+    detail = [("| Nested `error.code` | Documented scope | Meaning | Recommended client action |\n| --- | --- | --- | --- |"
+               if en else "| 嵌套 `error.code` | 适用范围 | 含义 | 客户端建议 |\n| --- | --- | --- | --- |")]
+    for entry in catalog["detail_errors"]:
+        text = entry[language]
+        detail.append("| `" + entry["code"] + "` | " + " | ".join(cell(text[field]) for field in FIELDS) + " |")
+    result["error-detail"] = "\n".join(detail)
     for group in ("client", "server"):
         rows = [("| HTTP | HTTP standard name | Meaning | Recommended client action |\n| --- | --- | --- | --- |"
                  if en else "| HTTP | HTTP 标准名称 | 含义 | 客户端建议 |\n| --- | --- | --- | --- |")]
@@ -277,6 +299,13 @@ def replace_blocks(source: str, tables: dict[str, str], page: Path) -> str:
 
 
 def generated_pages(catalog: dict) -> dict[Path, str]:
+    expected_codes = [entry["code"] for entry in catalog["detail_errors"]]
+    for directory in (ROOT / "api-reference", ROOT / "en/api-reference"):
+        for path in directory.glob("*.yaml"):
+            spec = yaml.safe_load(path.read_text(encoding="utf-8"))
+            schema = spec.get("components", {}).get("schemas", {}).get("AdpOpenError", {})
+            if schema.get("properties", {}).get("code", {}).get("enum") != expected_codes:
+                raise CatalogError(f"Nested public error schema differs from the reviewed catalog: {path.relative_to(ROOT)}")
     result = {}
     for language, page in PAGES.items():
         try:
@@ -321,7 +350,7 @@ def main() -> int:
                      if path.read_text(encoding="utf-8") != expected]
             if stale:
                 raise CatalogError("Stale error reference tables: " + ", ".join(stale))
-            print(f"Error reference tables are current: {len(catalog['business'])} reviewed body codes; both languages.")
+            print(f"Error reference tables are current: {len(catalog['business'])} reviewed outer codes and {len(catalog['detail_errors'])} nested codes; both languages.")
         else:
             if args.refresh_source:
                 CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

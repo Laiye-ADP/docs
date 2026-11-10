@@ -3,11 +3,11 @@ title: "Error codes and retries"
 description: "Handle HTTP errors, business codes, and task states separately, with fixes and safe retry boundaries."
 ---
 
-Check **HTTP status → top-level business `code` → the selected capability's task state**, in that order. HTTP 200 need not mean success, and `code=success` need not mean that processing has completed.
+Check **HTTP status → top-level business `code` and optional `error` → the selected capability's task state**, in that order. HTTP 200 need not mean success, and `code=success` need not mean that processing has completed. A non-null `error` stops the success path.
 
 ## Error response formats
 
-The current API has no shared `error.{code,name,message,retryable,fix}` object. Do not depend on absent `name`, `retryable`, or `fix` fields, or treat human-readable `message` as a stable enum. The examples show structure; dynamic wording and additional fields can differ.
+The API has no universal error object across all endpoints. The limited enhancement below adds optional `error.{code,retryable,fix}` only to reviewed failure branches of selected document endpoints. It adds no `name` or `error.message` and does not replace existing HTTP statuses or outer `code/message/tips`. Handle uncovered failures using their existing response shape; human-readable `message` is not a stable enum. The examples show structure; dynamic wording and additional fields can differ.
 
 | Layer | Representative response | Action |
 | --- | --- | --- |
@@ -21,6 +21,41 @@ The current API has no shared `error.{code,name,message,retryable,fix}` object. 
 Wrapped responses normally use `code="success"`; some endpoint contracts also accept numeric `200`. Do not extend this to the string `"200"`. The documented exception `GET /user/payment` returns an account object without `code/data`; do not apply wrapped-response checks to it or make it a per-call credit precheck.
 
 For troubleshooting retain the time, region, method, redacted path, HTTP status, and existing task ID. `detail`, `message`, and `tips` can contain sensitive information: redact them before logging. Never log API Keys, authentication headers, or full business documents.
+
+## Optional document Open API error details
+
+<Note>
+  This enhancement is pending release and requires a supporting service version. Older responses may omit `error`, so the public schema keeps it optional without a default. Absence does not indicate success. When present, `code`, `retryable`, and `fix` must all be supplied; `error=null` is not part of this enhancement's contract.
+</Note>
+
+The scope is reviewed branches in **12 distinct Open endpoints**: synchronous processing, asynchronous creation, and task queries for single-application extraction, recognition, classification, and routed extraction. The four preset extraction families reuse extraction endpoints, not additional routes. Not every failure on those routes is covered. Authentication, HTTP 422, conversion, workflows, other processing endpoints, unknown exceptions, task `status=5`, and insufficient credits are outside this guarantee.
+
+This structural example shows an unavailable extraction task: HTTP remains 200 and the outer `code` remains `http_server_error`. Corresponding classification and routing branches retain outer `server_error`. The nested code is neither an HTTP status nor a replacement for the outer business `code`.
+
+```json
+{
+  "code": "http_server_error",
+  "message": "Task unavailable",
+  "tips": null,
+  "error": {
+    "code": "TASK_NOT_AVAILABLE",
+    "retryable": false,
+    "fix": "Check the task ID, originating endpoint, account, and region; query using the original task ID."
+  }
+}
+```
+
+{/* error-detail:start */}
+
+| Nested `error.code` | Documented scope | Meaning | Recommended client action |
+| --- | --- | --- | --- |
+| `FILE_SOURCE_REQUIRED` | Reviewed missing-source branches after request validation in single-app extraction/recognition sync and task-creation endpoints | No usable file source was provided; this does not cover every download, format, or content failure. | Supply file_url or file_base64 as required by the endpoint; upload a local file for a URL if needed. Correct the input before a new attempt; never replay it unchanged. |
+| `APPLICATION_NOT_AVAILABLE` | Reviewed unavailable-application branches of the four document Open API families | The requested application is unavailable. This does not establish its existence for another account and is not an API key error code. | Check app_id, application type, region, and the current account's access. Obtain the correct application details before trying again; do not enumerate another account's resources. |
+| `TASK_NOT_AVAILABLE` | Reviewed unavailable-task branches in extraction, recognition, classification, and routed-extraction queries | The current request cannot access this task; it does not reveal whether a task belongs to another account or capability. | Use the task_id from the original creation response with the matching query endpoint, account, and region. Keep the original ID; never automatically create another chargeable task. |
+
+{/* error-detail:end */}
+
+All three values have `error.retryable=false`: use `fix` to correct conditions before a new attempt, never replay unchanged requests, and never automatically create a new chargeable task because a query could not access the original. `fix` is localized guidance whose wording can change, not a stable enum. This table is maintained separately from the nine outer business codes below using a reviewed snapshot; it is not exhaustive discovery or automatic synchronization of all backend errors. New codes still require review.
 
 ## HTTP 4xx: correct the request or access conditions
 
@@ -56,7 +91,7 @@ These HTTP statuses are not equivalent to body codes `server_error` or `http_ser
 
 ## Reviewed business codes
 
-The values below are generated from a reviewed snapshot of public response definitions. This is not an exhaustive enum or a promise that every endpoint returns every code. The table does not automatically discover new server errors or establish the deployed service version. There is no shared complete cross-endpoint error enum. Internal classifications, exception names, and log subcodes are not response `code` values. Suggested fixes are client guidance, not returned `fix` or `retryable` fields.
+The **outer** business `code` values below are separate from `error.code` above. They are generated from a reviewed snapshot of public response definitions, not an exhaustive enum or a promise that every endpoint returns every code. The table does not automatically discover new server errors or establish the deployed service version. There is no shared complete cross-endpoint error enum. Internal classifications, exception names, and log subcodes are not response `code` values. Suggested fixes in this table are client guidance; these outer codes do not guarantee accompanying `fix` or `retryable` fields.
 
 {/* error-business:start */}
 
@@ -117,7 +152,7 @@ These are **client recommendations**, not ADP automatic retries or defaults in e
 
 These examples send one read-only `webhook/events` request for initial setup or troubleshooting, not before every business call. They do not query credits or submit a processing task. Set `ADP_BASE_URL` and obtain the API Key from the same region; no example automatically tries another region or follows a redirect.
 
-Bash requires `curl` and `jq`; Python uses only its standard library; JavaScript requires Node.js 20+. Each example stops on an error without retrying. Inspect response details privately in your error handler before exit; the examples do not print them. `APIError` and its `details` property are local helpers, not additional server response fields.
+Bash requires `curl` and `jq`; Python uses only its standard library; JavaScript requires Node.js 20+. Each example stops on an error without retrying, including a non-null top-level `error`. The read-only event endpoint is not included in the new detail scope. To reuse a helper for supported document responses, inspect `error.code/retryable/fix` privately in your handler before exit; the examples do not print them. `APIError` and its `details` property are local helpers, not additional server response fields.
 
 <CodeGroup>
 ```bash cURL
@@ -150,9 +185,9 @@ fi
 jq -e 'type == "object"' "$response_file" >/dev/null 2>&1 || {
   echo 'Expected a JSON object' >&2; exit 1;
 }
-jq -e 'has("code") and (.code == "success" or .code == 200)' \
+jq -e 'has("code") and (.code == "success" or .code == 200) and (.error == null)' \
   "$response_file" >/dev/null 2>&1 || {
-  echo 'Business failure; inspect code/message/tips securely' >&2; exit 1;
+  echo 'Business failure; inspect code/message/tips/error securely' >&2; exit 1;
 }
 jq -e '.data | if type == "object" then .events | type == "array" else false end' \
   "$response_file" >/dev/null 2>&1 || {
@@ -183,8 +218,8 @@ def check_response(status, text):
         raise APIError("Expected a JSON object", text) from None
     if not isinstance(result, dict):
         raise APIError("Expected a JSON object", result)
-    if "code" not in result or result["code"] not in ("success", 200):
-        raise APIError("Business failure; inspect code/message/tips securely", result)
+    if "code" not in result or result["code"] not in ("success", 200) or result.get("error") is not None:
+        raise APIError("Business failure; inspect code/message/tips/error securely", result)
     return result
 
 def check_task(result, kind):
@@ -197,7 +232,8 @@ def check_task(result, kind):
     }
     if not isinstance(kind, str) or kind not in states:
         raise APIError("Choose the endpoint's task kind; conversion is excluded")
-    if not isinstance(result, dict) or result.get("code") not in ("success", 200):
+    if (not isinstance(result, dict) or result.get("code") not in ("success", 200)
+            or result.get("error") is not None):
         raise APIError("Business failure; inspect response securely", result)
     data = result.get("data")
     if not isinstance(data, dict):
@@ -277,8 +313,8 @@ function checkResponse(status, text) {
   if (!result || typeof result !== "object" || Array.isArray(result)) {
     throw new APIError("Expected a JSON object", result);
   }
-  if (!Object.hasOwn(result, "code") || !["success", 200].includes(result.code)) {
-    throw new APIError("Business failure; inspect code/message/tips securely", result);
+  if (!Object.hasOwn(result, "code") || !["success", 200].includes(result.code) || result.error != null) {
+    throw new APIError("Business failure; inspect code/message/tips/error securely", result);
   }
   return result;
 }

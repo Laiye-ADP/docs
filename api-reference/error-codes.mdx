@@ -3,11 +3,11 @@ title: "错误码与重试"
 description: "按 HTTP、业务码与任务状态分层处理错误，查找修复方法与安全重试边界。"
 ---
 
-按顺序判断 **HTTP 状态 → 顶层业务 `code` → 对应能力的任务状态**。HTTP 200 不一定成功，`code=success` 也不一定表示任务已经完成。
+按顺序判断 **HTTP 状态 → 顶层业务 `code` 与可选 `error` → 对应能力的任务状态**。HTTP 200 不一定成功，`code=success` 也不一定表示任务已经完成；存在非空 `error` 时停止成功路径。
 
 ## 错误响应格式
 
-当前 API 没有统一的 `error.{code,name,message,retryable,fix}` 对象。不要依赖未返回的 `name`、`retryable` 或 `fix`，也不要把人读的 `message` 当作稳定枚举。下例展示结构，动态文案和附加字段可能不同。
+API 尚无全接口统一的错误对象。下文的有限增强只为指定文档接口的已审核失败分支增加可选 `error.{code,retryable,fix}`，不新增 `name` 或 `error.message`，也不替换既有 HTTP 状态及外层 `code/message/tips`。未覆盖分支仍按原响应处理，不把人读的 `message` 当作稳定枚举。下例展示结构，动态文案和附加字段可能不同。
 
 | 层级 | 代表响应 | 如何处理 |
 | --- | --- | --- |
@@ -21,6 +21,41 @@ description: "按 HTTP、业务码与任务状态分层处理错误，查找修�
 业务封装通常以 `code="success"` 表示接口处理正常；部分接口契约兼容数字 `200`。不要自行扩展为字符串 `"200"`。`GET /user/payment` 是已说明的例外：成功返回账号对象，没有 `code/data`，不能套用业务封装检测，也不需要每次先查积分。
 
 记录排障信息时保留发生时间、区域、方法、脱敏路径、HTTP 状态和已有任务 ID。`detail`、`message`、`tips` 可能含敏感内容，先脱敏再记录；不要记录 API Key、认证头或完整业务文件。
+
+## 文档 Open 接口的可选错误明细
+
+<Note>
+  以下为待上线增强，需相应服务版本上线后生效。旧版本响应可能没有 `error`，公开 Schema 因此将其保留为可选，不生成默认值；缺失不表示成功。有 `error` 时，其 `code`、`retryable`、`fix` 均应存在，`error=null` 不属于该增强约定。
+</Note>
+
+增强限定在单应用抽取、解析、独立分类、路由抽取的同步、异步创建、任务查询共 **12 条不同 Open 端点**中的已审核分支。四类预制抽取复用抽取端点，不额外增加端点数量，也不表示每个端点的所有失败都已覆盖。鉴权、HTTP 422、转换、工作流及其他处理接口、未知异常、任务 `status=5` 和积分不足等不承诺返回此明细。
+
+以下为抽取任务不可用的结构示例；HTTP 仍为 200，外层 `code` 仍为 `http_server_error`。分类、路由对应分支保持外层 `server_error`，不能将嵌套细码当作 HTTP 状态或替代外层 `code`。
+
+```json
+{
+  "code": "http_server_error",
+  "message": "任务不可用",
+  "tips": null,
+  "error": {
+    "code": "TASK_NOT_AVAILABLE",
+    "retryable": false,
+    "fix": "请核对任务 ID、创建接口、账号及区域，使用原任务 ID 查询。"
+  }
+}
+```
+
+{/* error-detail:start */}
+
+| 嵌套 `error.code` | 适用范围 | 含义 | 客户端建议 |
+| --- | --- | --- | --- |
+| `FILE_SOURCE_REQUIRED` | 单应用抽取、解析的同步及异步创建接口中，已通过请求校验的缺少文件来源分支 | 未提供可用的文件来源；不涵盖全部下载、格式或文件内容错误。 | 按接口要求提供 file_url 或 file_base64；有本地文件时可上传获取 URL。修正后再发起，不原样自动重试。 |
+| `APPLICATION_NOT_AVAILABLE` | 四类文档 Open 接口中，已审核的应用不存在或不可用分支 | 请求所指定的应用当前不可用；不证明其他账号存在该应用，也不是 API Key 错误码。 | 核对 app_id、应用类型、区域和当前账号可访问范围；取得正确应用信息后再试，不枚举其他账号资源。 |
+| `TASK_NOT_AVAILABLE` | 抽取、解析、独立分类和路由抽取的任务查询中，已审核的任务不可用分支 | 当前请求无法取得该任务；不暴露任务是否属于其他账号或其他能力。 | 使用原创建接口返回的 task_id，核对同一区域、账号及对应查询接口；保留原 ID，不因此自动重建收费任务。 |
+
+{/* error-detail:end */}
+
+三项 `error.retryable` 均固定为 `false`：先依据 `fix` 修正条件，不原样自动重试，也不因任务不可用就自动重新创建收费任务。`fix` 是本地化建议，文案可变，不是稳定枚举。该表与下方九项外层业务码分开维护，来自已审核定义快照，不是全量错误自动发现或同步机制；新增错误仍须审核。
 
 ## HTTP 4xx：修复请求或访问条件
 
@@ -56,7 +91,7 @@ description: "按 HTTP、业务码与任务状态分层处理错误，查找修�
 
 ## 已核对的业务码
 
-下面的值依据已审核的公开返回定义快照生成，不是全量枚举，也不承诺所有端点都返回每一项。该表不会自动发现服务端新增错误，也不能据此判断线上部署版本。当前没有跨接口统一的全量错误码枚举；不要把内部错误分类、异常名称或日志子码当作响应 `code`。修复建议是客户端指导，不是响应中的 `fix` 或 `retryable` 字段。
+下面列出**外层**业务 `code`，与上面的 `error.code` 分开。其值依据已审核的公开返回定义快照生成，不是全量枚举，也不承诺所有端点都返回每一项。该表不会自动发现服务端新增错误，也不能据此判断线上部署版本。当前没有跨接口统一的全量错误码枚举；不要把内部错误分类、异常名称或日志子码当作响应 `code`。本表的修复建议是客户端指导，不承诺这些外层码同时返回 `fix` 或 `retryable`。
 
 {/* error-business:start */}
 
@@ -117,7 +152,7 @@ description: "按 HTTP、业务码与任务状态分层处理错误，查找修�
 
 以下示例仅在首次接入或排障时发送一次只读 `webhook/events` 请求，不是每次业务调用的前置步骤。不会查询积分或提交处理任务。`ADP_BASE_URL` 与 API Key 必须来自同一区域；示例不会自动切换区域试探，也不会跟随重定向。
 
-Bash 需安装 `curl` 和 `jq`；Python 仅使用标准库；JavaScript 需 Node.js 20+。遇到错误均停止本次请求，不自动重试；可在自己的错误处理位置、退出前私下检查局部响应详情，示例不直接打印。`APIError` 和 `details` 是本地辅助定义，不是服务端新增字段。
+Bash 需安装 `curl` 和 `jq`；Python 仅使用标准库；JavaScript 需 Node.js 20+。遇到错误均停止本次请求，不自动重试，包括非空的顶层 `error`。只读事件接口不属于新增明细范围；将辅助函数复用于已支持的文档响应时，可在退出前私下检查 `error.code/retryable/fix`，示例不直接打印。`APIError` 和 `details` 是本地辅助定义，不是服务端新增字段。
 
 <CodeGroup>
 ```bash cURL
@@ -150,9 +185,9 @@ fi
 jq -e 'type == "object"' "$response_file" >/dev/null 2>&1 || {
   echo 'Expected a JSON object' >&2; exit 1;
 }
-jq -e 'has("code") and (.code == "success" or .code == 200)' \
+jq -e 'has("code") and (.code == "success" or .code == 200) and (.error == null)' \
   "$response_file" >/dev/null 2>&1 || {
-  echo 'Business failure; inspect code/message/tips securely' >&2; exit 1;
+  echo 'Business failure; inspect code/message/tips/error securely' >&2; exit 1;
 }
 jq -e '.data | if type == "object" then .events | type == "array" else false end' \
   "$response_file" >/dev/null 2>&1 || {
@@ -183,8 +218,8 @@ def check_response(status, text):
         raise APIError("Expected a JSON object", text) from None
     if not isinstance(result, dict):
         raise APIError("Expected a JSON object", result)
-    if "code" not in result or result["code"] not in ("success", 200):
-        raise APIError("Business failure; inspect code/message/tips securely", result)
+    if "code" not in result or result["code"] not in ("success", 200) or result.get("error") is not None:
+        raise APIError("Business failure; inspect code/message/tips/error securely", result)
     return result
 
 def check_task(result, kind):
@@ -197,7 +232,8 @@ def check_task(result, kind):
     }
     if not isinstance(kind, str) or kind not in states:
         raise APIError("Choose the endpoint's task kind; conversion is excluded")
-    if not isinstance(result, dict) or result.get("code") not in ("success", 200):
+    if (not isinstance(result, dict) or result.get("code") not in ("success", 200)
+            or result.get("error") is not None):
         raise APIError("Business failure; inspect response securely", result)
     data = result.get("data")
     if not isinstance(data, dict):
@@ -277,8 +313,8 @@ function checkResponse(status, text) {
   if (!result || typeof result !== "object" || Array.isArray(result)) {
     throw new APIError("Expected a JSON object", result);
   }
-  if (!Object.hasOwn(result, "code") || !["success", 200].includes(result.code)) {
-    throw new APIError("Business failure; inspect code/message/tips securely", result);
+  if (!Object.hasOwn(result, "code") || !["success", 200].includes(result.code) || result.error != null) {
+    throw new APIError("Business failure; inspect code/message/tips/error securely", result);
   }
   return result;
 }

@@ -36,9 +36,9 @@ def example_sources(en: bool = False) -> dict[str, str]:
         jq -e 'type == "object"' "$response_file" >/dev/null 2>&1 || {
           echo 'Expected a JSON object' >&2; exit 1;
         }
-        jq -e 'has("code") and (.code == "success" or .code == 200)' \
+        jq -e 'has("code") and (.code == "success" or .code == 200) and (.error == null)' \
           "$response_file" >/dev/null 2>&1 || {
-          echo 'Business failure; inspect code/message/tips securely' >&2; exit 1;
+          echo 'Business failure; inspect code/message/tips/error securely' >&2; exit 1;
         }
         jq -e '.data | if type == "object" then .events | type == "array" else false end' \
           "$response_file" >/dev/null 2>&1 || {
@@ -68,8 +68,8 @@ def example_sources(en: bool = False) -> dict[str, str]:
                 raise APIError("Expected a JSON object", text) from None
             if not isinstance(result, dict):
                 raise APIError("Expected a JSON object", result)
-            if "code" not in result or result["code"] not in ("success", 200):
-                raise APIError("Business failure; inspect code/message/tips securely", result)
+            if "code" not in result or result["code"] not in ("success", 200) or result.get("error") is not None:
+                raise APIError("Business failure; inspect code/message/tips/error securely", result)
             return result
 
         def check_task(result, kind):
@@ -82,7 +82,8 @@ def example_sources(en: bool = False) -> dict[str, str]:
             }
             if not isinstance(kind, str) or kind not in states:
                 raise APIError("Choose the endpoint's task kind; conversion is excluded")
-            if not isinstance(result, dict) or result.get("code") not in ("success", 200):
+            if (not isinstance(result, dict) or result.get("code") not in ("success", 200)
+                    or result.get("error") is not None):
                 raise APIError("Business failure; inspect response securely", result)
             data = result.get("data")
             if not isinstance(data, dict):
@@ -161,8 +162,8 @@ def example_sources(en: bool = False) -> dict[str, str]:
           if (!result || typeof result !== "object" || Array.isArray(result)) {
             throw new APIError("Expected a JSON object", result);
           }
-          if (!Object.hasOwn(result, "code") || !["success", 200].includes(result.code)) {
-            throw new APIError("Business failure; inspect code/message/tips securely", result);
+          if (!Object.hasOwn(result, "code") || !["success", 200].includes(result.code) || result.error != null) {
+            throw new APIError("Business failure; inspect code/message/tips/error securely", result);
           }
           return result;
         }
@@ -207,14 +208,14 @@ def examples(en: bool) -> list[str]:
         lines = [
             "These examples send one read-only `webhook/events` request for initial setup or troubleshooting, not before every business call. They do not query credits or submit a processing task. Set `ADP_BASE_URL` and obtain the API Key from the same region; no example automatically tries another region or follows a redirect.",
             "",
-            "Bash requires `curl` and `jq`; Python uses only its standard library; JavaScript requires Node.js 20+. Each example stops on an error without retrying. Inspect response details privately in your error handler before exit; the examples do not print them. `APIError` and its `details` property are local helpers, not additional server response fields.",
+            "Bash requires `curl` and `jq`; Python uses only its standard library; JavaScript requires Node.js 20+. Each example stops on an error without retrying, including a non-null top-level `error`. The read-only event endpoint is not included in the new detail scope. To reuse a helper for supported document responses, inspect `error.code/retryable/fix` privately in your handler before exit; the examples do not print them. `APIError` and its `details` property are local helpers, not additional server response fields.",
             "",
         ]
     else:
         lines = [
             "以下示例仅在首次接入或排障时发送一次只读 `webhook/events` 请求，不是每次业务调用的前置步骤。不会查询积分或提交处理任务。`ADP_BASE_URL` 与 API Key 必须来自同一区域；示例不会自动切换区域试探，也不会跟随重定向。",
             "",
-            "Bash 需安装 `curl` 和 `jq`；Python 仅使用标准库；JavaScript 需 Node.js 20+。遇到错误均停止本次请求，不自动重试；可在自己的错误处理位置、退出前私下检查局部响应详情，示例不直接打印。`APIError` 和 `details` 是本地辅助定义，不是服务端新增字段。",
+            "Bash 需安装 `curl` 和 `jq`；Python 仅使用标准库；JavaScript 需 Node.js 20+。遇到错误均停止本次请求，不自动重试，包括非空的顶层 `error`。只读事件接口不属于新增明细范围；将辅助函数复用于已支持的文档响应时，可在退出前私下检查 `error.code/retryable/fix`，示例不直接打印。`APIError` 和 `details` 是本地辅助定义，不是服务端新增字段。",
             "",
         ]
     lines.extend(["<CodeGroup>"])

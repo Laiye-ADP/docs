@@ -482,6 +482,31 @@ components:
             type: string
           example: Internal server error
   schemas:
+    AdpOpenError:
+      type: object
+      description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.
+      properties:
+        code:
+          type: string
+          enum: [FILE_SOURCE_REQUIRED, APPLICATION_NOT_AVAILABLE, TASK_NOT_AVAILABLE]
+        retryable:
+          type: boolean
+          const: false
+          enum: [false]
+          description: Correct the request or resource condition before a new attempt; never automatically replay the unchanged request.
+        fix:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: Localized remediation guidance, not a stable enum or permission to resubmit a chargeable operation.
+      required: [code, retryable, fix]
+    AdpOpenErrorEnvelope:
+      type: object
+      description: Optional details for selected document Open API failures. Supporting service versions preserve the existing HTTP status and outer code/message/tips. Older deployments and unsupported errors may omit error; absence is not success.
+      properties:
+        error:
+          $ref: '#/components/schemas/AdpOpenError'
+          readOnly: true
     DocumentExtractRequest:
       oneOf:
         - title: Use file URL
@@ -579,6 +604,7 @@ components:
     TaskCreateResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:
@@ -822,6 +848,7 @@ components:
       description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. Upgraded services return response_type=extract; older responses may omit it. Select the model by the called endpoint when absent.
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:

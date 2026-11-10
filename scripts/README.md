@@ -26,7 +26,7 @@ python scripts/generate-agent-guide.py --check
 
 ## 错误码参考页
 
-使用与 CI 一致的 Python 3.13 维护。`generate-error-codes.py` 从已审核的 `data/error-code-catalog.json` 生成中英文 HTTP 参考表、业务码表，并从 `error_code_examples.py` 同步三语言示例。HTTP 标准名称来自标准库 `HTTPStatus`，不是服务端业务 `name` 字段。
+使用与 CI 一致的 Python 3.13 维护。`generate-error-codes.py` 从已审核的 `data/error-code-catalog.json` 分别生成中英文 HTTP 参考表、外层业务码表和嵌套 `error.code` 表，并核对公开规范的嵌套枚举；从 `error_code_examples.py` 同步三语言示例。两层码不混为一个枚举。HTTP 标准名称来自标准库 `HTTPStatus`，不是服务端业务 `name` 字段。
 
 ```bash
 python scripts/generate-error-codes.py
@@ -35,6 +35,8 @@ python scripts/generate-error-codes.py --check-source --backend-root /path/to/ba
 ```
 
 默认生成和 `--check` 不需要后端仓库或 API Key，只检查审核快照与页面同步，不代表已经核对最新服务端。显式 `--check-source` 通过 AST 比对已登记源码常量和公开返回映射的摘要，不导入或运行后端模块；仅当选定节点的值或语义发生变化时失败，注释和格式变化不影响摘要。它不监控整个后端，也不自动发现新增错误码或确认线上部署版本。
+
+嵌套细码登记三项公开字符串常量，以及已审核的映射、响应投影、专用处理器注册与 DTO 定义。`module_assignment` 选择器只读取指定的顶层赋值节点，用于验证映射字典摘要，不执行字典或表达式。新增分支仍需人工确认适用端点与实际返回；登记常量或通过 AST 校验本身不能证明线上已支持。旧服务缺少 `error` 的兼容性、未覆盖分支的原始行为和客户端停止自动重提，需另外验收。
 
 确认公开返回语义后，用 `--refresh-source --backend-root /path/to/backend` 刷新审核快照并生成页面。代码值来自实际定义，中英文解释与处理建议由维护者审核；当前没有全接口统一枚举，不把内部分类或未验证的值扩成公共清单。维护元数据中的源码路径和符号不得渲染到公开文档。
 

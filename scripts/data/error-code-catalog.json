@@ -285,7 +285,156 @@
       "source_line": 43
     }
   ],
+  "detail_errors": [
+    {
+      "id": "document_file_source_required",
+      "code": "FILE_SOURCE_REQUIRED",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/exceptions/open_error.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "AdpOpenErrorCode",
+          "attribute": "FILE_SOURCE_REQUIRED"
+        }
+      },
+      "evidence": [
+        "document_open_error_projection",
+        "document_open_error_response",
+        "document_open_error_registration"
+      ],
+      "zh": {
+        "scope": "单应用抽取、解析的同步及异步创建接口中，已通过请求校验的缺少文件来源分支",
+        "meaning": "未提供可用的文件来源；不涵盖全部下载、格式或文件内容错误。",
+        "action": "按接口要求提供 file_url 或 file_base64；有本地文件时可上传获取 URL。修正后再发起，不原样自动重试。"
+      },
+      "en": {
+        "scope": "Reviewed missing-source branches after request validation in single-app extraction/recognition sync and task-creation endpoints",
+        "meaning": "No usable file source was provided; this does not cover every download, format, or content failure.",
+        "action": "Supply file_url or file_base64 as required by the endpoint; upload a local file for a URL if needed. Correct the input before a new attempt; never replay it unchanged."
+      },
+      "source_line": 10,
+      "source_digest": "187b2a39c5d48905a814dcc4a24cf6415059ad1421f1c1e217ea979bc61c15b5"
+    },
+    {
+      "id": "document_application_not_available",
+      "code": "APPLICATION_NOT_AVAILABLE",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/exceptions/open_error.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "AdpOpenErrorCode",
+          "attribute": "APPLICATION_NOT_AVAILABLE"
+        }
+      },
+      "evidence": [
+        "document_open_error_projection",
+        "document_open_error_response",
+        "document_open_error_registration"
+      ],
+      "zh": {
+        "scope": "四类文档 Open 接口中，已审核的应用不存在或不可用分支",
+        "meaning": "请求所指定的应用当前不可用；不证明其他账号存在该应用，也不是 API Key 错误码。",
+        "action": "核对 app_id、应用类型、区域和当前账号可访问范围；取得正确应用信息后再试，不枚举其他账号资源。"
+      },
+      "en": {
+        "scope": "Reviewed unavailable-application branches of the four document Open API families",
+        "meaning": "The requested application is unavailable. This does not establish its existence for another account and is not an API key error code.",
+        "action": "Check app_id, application type, region, and the current account's access. Obtain the correct application details before trying again; do not enumerate another account's resources."
+      },
+      "source_line": 11,
+      "source_digest": "1b80bd6c9e38ff257ac440f75591c66406f4711a115323cdd0c7fd1546373a04"
+    },
+    {
+      "id": "document_task_not_available",
+      "code": "TASK_NOT_AVAILABLE",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/exceptions/open_error.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "AdpOpenErrorCode",
+          "attribute": "TASK_NOT_AVAILABLE"
+        }
+      },
+      "evidence": [
+        "document_open_error_projection",
+        "document_open_error_response",
+        "document_open_error_registration"
+      ],
+      "zh": {
+        "scope": "抽取、解析、独立分类和路由抽取的任务查询中，已审核的任务不可用分支",
+        "meaning": "当前请求无法取得该任务；不暴露任务是否属于其他账号或其他能力。",
+        "action": "使用原创建接口返回的 task_id，核对同一区域、账号及对应查询接口；保留原 ID，不因此自动重建收费任务。"
+      },
+      "en": {
+        "scope": "Reviewed unavailable-task branches in extraction, recognition, classification, and routed-extraction queries",
+        "meaning": "The current request cannot access this task; it does not reveal whether a task belongs to another account or capability.",
+        "action": "Use the task_id from the original creation response with the matching query endpoint, account, and region. Keep the original ID; never automatically create another chargeable task."
+      },
+      "source_line": 12,
+      "source_digest": "6ecce9e0734f4a50c4095e344555b561f5b980dcaba7209a6994aa2f81b6302f"
+    }
+  ],
   "projection_evidence": [
+    {
+      "id": "document_open_error_projection",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open_error.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "enrich_open_error"
+        }
+      },
+      "source_line": 36,
+      "source_digest": "6df1d1d515f4087415298dc02f9f0b8d601759ca4c2f138cd51a761b0cf2f8aa"
+    },
+    {
+      "id": "document_open_error_response",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open_error.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "handle_open_error"
+        }
+      },
+      "source_line": 52,
+      "source_digest": "786d98825ed35013dd5ead76848b4121341c49c588ee6926de71c07c7d2a8c45"
+    },
+    {
+      "id": "document_open_error_registration",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open_error.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "register_open_error_handler"
+        }
+      },
+      "source_line": 66,
+      "source_digest": "9d624174c36c08f4a5f97601a9cac7a2ab0bfce76266c24300abd69efd7a7ac9"
+    },
+    {
+      "id": "document_open_error_subcode_mapping",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open_error.py",
+        "selector": {
+          "kind": "module_assignment",
+          "symbol": "_APP_ERROR_DETAILS"
+        }
+      },
+      "source_line": 26,
+      "source_digest": "38eee984da01584d8d96b2cf22104f0e5a97d50a65e2f62da60a75caa469ce90"
+    },
+    {
+      "id": "document_open_error_dto",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open_error.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "AdpOpenError"
+        }
+      },
+      "source_line": 16,
+      "source_digest": "831d1e3b7a2f37944d965340d295b6fa676b83696741837277493741699759ec"
+    },
     {
       "id": "general_error_response",
       "source": {
@@ -307,8 +456,8 @@
           "symbol": "api_record.decorator.async_wrapper"
         }
       },
-      "source_digest": "3026fc7eaaf7c85568703bd0d7f36e06c23e0d5a39661300480d34ac105d8605",
-      "source_line": 67
+      "source_digest": "490b2399b9f52965d9160ae1a8e889cc9f488079b6417cc7de59630bc2d5a295",
+      "source_line": 70
     },
     {
       "id": "workflow_upload_failure",
