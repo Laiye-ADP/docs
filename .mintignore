@@ -5,3 +5,11 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# Local tooling, generated validation artifacts, and non-public review notes
+temp/
+tmp/
+output/
+internal/
+laiye-adp-mcp-nodejs/
+laiye-adp-api-skill/

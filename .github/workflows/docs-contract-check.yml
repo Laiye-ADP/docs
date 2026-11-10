@@ -1,0 +1,47 @@
+name: Docs contract checks
+
+on:
+  pull_request:
+    paths:
+      - 'api-reference/**'
+      - 'en/**'
+      - 'products/**'
+      - 'scripts/**'
+      - 'docs.json'
+      - '.github/workflows/docs-contract-check.yml'
+  push:
+    paths:
+      - 'api-reference/**'
+      - 'en/**'
+      - 'products/**'
+      - 'scripts/**'
+      - 'docs.json'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install -r scripts/requirements-docs.txt
+      - run: python scripts/validate-docs-contract.py
+      - name: Run offline contract regression tests
+        run: python scripts/test-docs-contract.py -v
+      - name: Generate and compile Python clients
+        run: |
+          python -m openapi_python_client generate --path api-reference/adp-api.yaml --output-path temp/sdk-python-cn --meta none --fail-on-warning
+          python -m openapi_python_client generate --path en/api-reference/adp-api.yaml --output-path temp/sdk-python-en --meta none --fail-on-warning
+          python -m compileall -q temp/sdk-python-cn temp/sdk-python-en
+      - name: Generate and typecheck TypeScript clients
+        run: |
+          npx --yes --package=@hey-api/openapi-ts@0.99.0 --package=typescript@5.9.3 openapi-ts -i ./api-reference/adp-api.yaml -o ./temp/sdk-ts-cn --no-log-file
+          npx --yes --package=@hey-api/openapi-ts@0.99.0 --package=typescript@5.9.3 openapi-ts -i ./en/api-reference/adp-api.yaml -o ./temp/sdk-ts-en --no-log-file
+          npx --yes --package=typescript@5.9.3 tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --lib ES2022,DOM,DOM.Iterable temp/sdk-ts-cn/index.ts temp/sdk-ts-en/index.ts
