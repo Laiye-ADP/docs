@@ -52,7 +52,13 @@ curl --silent --show-error --include --max-time 30 \
   'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
 ```
 
-A successful response is HTTP 200 with `code=success`. A missing Key can return HTTP 401 with `detail="Access key is required"`; an unrecognized Key can return HTTP 404 with `detail="Accessor not found"`. Do not treat every authentication failure as HTTP 401. There is no unified machine-readable authentication error code; do not treat `detail` text as a stable enum. See [errors and retries](/en/api-reference/error-codes).
+A successful response is HTTP 200 with `code=success`. A missing Key can return HTTP 401 with `detail="Access key is required"`; an unrecognized Key can return HTTP 404 with `detail="Accessor not found"`. Do not treat every authentication failure as HTTP 401.
+
+<Note>
+  New API Key authentication identifiers are pending deployment: `error.name=API_KEY_REQUIRED` means a Key is missing; `API_KEY_REJECTED` means the selected environment did not accept the Key. Responses retain `detail`. Older deployments may omit `error`, so clients must remain compatible. Rejection because the associated account is unavailable will change from HTTP 200 to HTTP 401. This does not make `error` a universal API error format.
+</Note>
+
+When `error` is present, branch on `error.name` rather than treating `detail` text as a stable enum. `API_KEY_REJECTED` does not distinguish invalid, expired, disabled, or region-mismatched credentials. Do not classify every 404 as a Key error. See [API Key error identifiers](/en/api-reference/troubleshooting#api-key-error-identifiers) for fields and compatibility rules, and [errors and retries](/en/api-reference/error-codes) for other failures.
 
 ## Base URL
 

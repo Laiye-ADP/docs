@@ -29,6 +29,10 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
+        '401':
+          $ref: '#/components/responses/ApiKeyUnauthorizedError'
+        '404':
+          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentExtractResponse'
         '422':
@@ -47,6 +51,10 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
+        '401':
+          $ref: '#/components/responses/ApiKeyUnauthorizedError'
+        '404':
+          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/TaskCreateResponse'
         '422':
@@ -63,6 +71,10 @@ paths:
         - $ref: '#/components/parameters/TenantName'
         - $ref: '#/components/parameters/TaskId'
       responses:
+        '401':
+          $ref: '#/components/responses/ApiKeyUnauthorizedError'
+        '404':
+          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentExtractResponse'
         '422':
@@ -125,6 +137,18 @@ components:
             fileBase64:
               $ref: '#/components/examples/PurchaseOrderFileBase64'
   responses:
+    ApiKeyUnauthorizedError:
+      description: 缺少或未接受 API Key。新增 API_KEY_REQUIRED/API_KEY_REJECTED 标识待部署，旧响应可能没有 error。关联账号不可用的拒绝响应由 HTTP 200 改为 401；无法识别的 Key 也可能返回 HTTP 404。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPError'
+    ApiKeyOrResourceNotFoundError:
+      description: 资源或租户不存在，或当前环境未接受 API Key。新增 API_KEY_REJECTED 标识待部署，旧响应及普通资源不存在错误可以没有 error。不能把所有 404 归为鉴权失败。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPError'
     DocumentExtractResponse:
       description: 抽取结果。
       content:
@@ -144,6 +168,37 @@ components:
           schema:
             $ref: '#/components/schemas/HTTPValidationError'
   schemas:
+    HTTPError:
+      type: object
+      additionalProperties: true
+      description: HTTP 错误响应。可选 error 对象仅用于 API Key 鉴权拒绝；旧部署及普通 404 可以没有该对象。
+      required: [detail]
+      properties:
+        detail:
+          type: string
+        error:
+          $ref: '#/components/schemas/ApiKeyAuthenticationError'
+    ApiKeyAuthenticationError:
+      type: object
+      description: 待部署的 API Key 鉴权机器标识，不区分精确过期、停用或错区原因。这不是所有 API 错误的统一对象。
+      required: [code, name, message, field, retryable, fix]
+      properties:
+        code:
+          type: integer
+          enum: [401, 404]
+        name:
+          type: string
+          enum: [API_KEY_REQUIRED, API_KEY_REJECTED]
+        message:
+          type: string
+        field:
+          type: string
+          const: X-API-KEY
+        retryable:
+          type: boolean
+          const: false
+        fix:
+          type: string
     DocumentExtractRequest:
       oneOf:
         - title: 使用文件 URL

@@ -30,6 +30,10 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
+        '401':
+          $ref: '#/components/responses/ApiKeyUnauthorizedError'
+        '404':
+          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentExtractResponse'
         '422':
@@ -47,6 +51,10 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
+        '401':
+          $ref: '#/components/responses/ApiKeyUnauthorizedError'
+        '404':
+          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/TaskCreateResponse'
         '422':
@@ -63,6 +71,10 @@ paths:
         - $ref: '#/components/parameters/TenantName'
         - $ref: '#/components/parameters/TaskId'
       responses:
+        '401':
+          $ref: '#/components/responses/ApiKeyUnauthorizedError'
+        '404':
+          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentExtractResponse'
         '422':
@@ -368,6 +380,18 @@ components:
             electronicTrainTicket:
               $ref: '#/components/examples/ElectronicTrainTicketRequest'
   responses:
+    ApiKeyUnauthorizedError:
+      description: 缺少或未接受 API Key。新增 API_KEY_REQUIRED/API_KEY_REJECTED 标识待部署，旧响应可能没有 error。关联账号不可用的拒绝响应由 HTTP 200 改为 401；无法识别的 Key 也可能返回 HTTP 404。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPError'
+    ApiKeyOrResourceNotFoundError:
+      description: 资源或租户不存在，或当前环境未接受 API Key。新增 API_KEY_REJECTED 标识待部署，旧响应及普通资源不存在错误可以没有 error。不能把所有 404 归为鉴权失败。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPError'
     DocumentExtractResponse:
       description: 抽取结果。
       content:
@@ -455,7 +479,7 @@ components:
                   fpDate: '2026-08-25'
                   fpAmount: '100.00'
     UnauthorizedError:
-      description: 未发送 API Key。无法识别的 Key 也可能返回 HTTP 404，不应只判断 401；detail 是说明文本，不是稳定的错误码枚举。
+      description: 缺少 API Key 或当前环境未接受凭据。新增 error.name 为 API_KEY_REQUIRED 或 API_KEY_REJECTED，变更待部署，旧部署可能只有 detail。无法识别的 Key 也可能返回 HTTP 404，不应只判断 401；detail 不是稳定枚举。关联账号不可用的拒绝响应由 HTTP 200 改为 401。
       headers:
         X-Process-Time:
           $ref: '#/components/headers/ProcessTime'
@@ -465,8 +489,15 @@ components:
             $ref: '#/components/schemas/HTTPError'
           example:
             detail: Access key is required
+            error:
+              code: 401
+              name: API_KEY_REQUIRED
+              message: Access key is required
+              field: X-API-KEY
+              retryable: false
+              fix: Provide an API key issued for the selected environment.
     TenantNotFoundError:
-      description: 路径中的租户不存在。
+      description: 资源或租户不存在，或当前环境未接受 API Key。新增 API_KEY_REJECTED 标识待部署，旧响应及普通资源不存在错误可以没有 error。不能把所有 404 归为鉴权失败。
       headers:
         X-Process-Time:
           $ref: '#/components/headers/ProcessTime'
@@ -958,6 +989,33 @@ components:
         detail:
           type: string
           description: HTTP 错误说明。
+        error:
+          $ref: '#/components/schemas/ApiKeyAuthenticationError'
+    ApiKeyAuthenticationError:
+      type: object
+      description: 待部署的 API Key 鉴权错误对象。旧部署及非鉴权 HTTP 错误可以没有该对象；不能将任意 404 判为 Key 错误，也不能据此判断精确过期、停用或错区原因。
+      required: [code, name, message, field, retryable, fix]
+      properties:
+        code:
+          type: integer
+          enum: [401, 404]
+          description: 本次响应的 HTTP 状态。
+        name:
+          type: string
+          enum: [API_KEY_REQUIRED, API_KEY_REJECTED]
+          description: 缺少 Key，或当前环境未接受该 Key。
+        message:
+          type: string
+          description: 人读说明，不作为稳定枚举。
+        field:
+          type: string
+          const: X-API-KEY
+        retryable:
+          type: boolean
+          const: false
+        fix:
+          type: string
+          description: 通用修复建议；修正凭据或环境后再请求。
     LegacyInvoiceVerifyRequest:
       title: 兼容模式：省略 type_key
       type: object

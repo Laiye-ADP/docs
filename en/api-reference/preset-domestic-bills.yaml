@@ -30,6 +30,10 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
+        '401':
+          $ref: '#/components/responses/ApiKeyUnauthorizedError'
+        '404':
+          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentExtractResponse'
         '422':
@@ -47,6 +51,10 @@ paths:
       requestBody:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
+        '401':
+          $ref: '#/components/responses/ApiKeyUnauthorizedError'
+        '404':
+          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/TaskCreateResponse'
         '422':
@@ -63,6 +71,10 @@ paths:
         - $ref: '#/components/parameters/TenantName'
         - $ref: '#/components/parameters/TaskId'
       responses:
+        '401':
+          $ref: '#/components/responses/ApiKeyUnauthorizedError'
+        '404':
+          $ref: '#/components/responses/ApiKeyOrResourceNotFoundError'
         '200':
           $ref: '#/components/responses/DocumentExtractResponse'
         '422':
@@ -364,6 +376,18 @@ components:
             electronicTrainTicket:
               $ref: '#/components/examples/ElectronicTrainTicketRequest'
   responses:
+    ApiKeyUnauthorizedError:
+      description: The API Key is missing or rejected. New API_KEY_REQUIRED/API_KEY_REJECTED identifiers are pending deployment; older responses may omit error. Rejection because the associated account is unavailable changes from HTTP 200 to 401. Unrecognized Keys can also return HTTP 404.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPError'
+    ApiKeyOrResourceNotFoundError:
+      description: A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPError'
     DocumentExtractResponse:
       description: Extraction result.
       content:
@@ -450,7 +474,7 @@ components:
                   fpDate: '2026-08-25'
                   fpAmount: '100.00'
     UnauthorizedError:
-      description: No API Key was sent. An unrecognized Key can instead return HTTP 404; do not check only for 401. The detail text is explanatory, not a stable error-code enum.
+      description: The API Key is missing or was not accepted in the selected environment. New error.name identifiers are API_KEY_REQUIRED and API_KEY_REJECTED; this change is pending deployment, and older deployments may return only detail. Unrecognized Keys can return HTTP 404, so do not check only for 401. The detail text is not a stable enum. Rejection because the associated account is unavailable changes from HTTP 200 to 401.
       headers:
         X-Process-Time:
           $ref: '#/components/headers/ProcessTime'
@@ -460,8 +484,15 @@ components:
             $ref: '#/components/schemas/HTTPError'
           example:
             detail: Access key is required
+            error:
+              code: 401
+              name: API_KEY_REQUIRED
+              message: Access key is required
+              field: X-API-KEY
+              retryable: false
+              fix: Provide an API key issued for the selected environment.
     TenantNotFoundError:
-      description: The tenant in the request path does not exist.
+      description: A resource or tenant was not found, or the selected environment did not accept the API Key. New API_KEY_REJECTED identifiers are pending deployment; older responses and ordinary missing resources may omit error. Not every 404 is an authentication error.
       headers:
         X-Process-Time:
           $ref: '#/components/headers/ProcessTime'
@@ -954,7 +985,34 @@ components:
         detail:
           type: string
           description: HTTP error details.
+        error:
+          $ref: '#/components/schemas/ApiKeyAuthenticationError'
       description: HTTP error response.
+    ApiKeyAuthenticationError:
+      type: object
+      description: API Key authentication error object, pending deployment. Older deployments and non-authentication HTTP errors may omit it. Do not classify every 404 as a Key error or infer an exact expiration, disabling, or region-mismatch cause.
+      required: [code, name, message, field, retryable, fix]
+      properties:
+        code:
+          type: integer
+          enum: [401, 404]
+          description: HTTP status of this response.
+        name:
+          type: string
+          enum: [API_KEY_REQUIRED, API_KEY_REJECTED]
+          description: A Key is missing, or the selected environment did not accept it.
+        message:
+          type: string
+          description: Human-readable guidance, not a stable enum.
+        field:
+          type: string
+          const: X-API-KEY
+        retryable:
+          type: boolean
+          const: false
+        fix:
+          type: string
+          description: General guidance; correct the credential or environment before sending another request.
     LegacyInvoiceVerifyRequest:
       title: 'Compatibility mode: omit type_key'
       type: object

@@ -51,10 +51,43 @@ Success returns HTTP 200 with `code=success` and the event catalog in `data`. HT
 
 Use this check only during initial configuration or troubleshooting, not before every business request. It confirms read-only authentication on the selected host, not permission to access every application or successful document processing.
 
+## API Key error identifiers
+
+<Note>
+  The following authentication response change is pending deployment. Older deployments may return only `detail`, without `error`. Clients must accept both formats. This is not a universal format for all API errors.
+</Note>
+
+New responses retain `detail` and identify API Key authentication rejection through `error.name`. Example for a missing Key:
+
+```json
+{
+  "detail": "Access key is required",
+  "error": {
+    "code": 401,
+    "name": "API_KEY_REQUIRED",
+    "message": "Access key is required",
+    "field": "X-API-KEY",
+    "retryable": false,
+    "fix": "Provide an API key issued for the selected environment."
+  }
+}
+```
+
+| `error.name` | HTTP status | Meaning and action |
+| --- | --- | --- |
+| `API_KEY_REQUIRED` | 401 | A Key is missing. Check that the environment variable is nonempty and send `X-API-KEY`. |
+| `API_KEY_REJECTED` | 401 or 404 | The selected environment did not accept the Key. Check the copied Key, validity, and issuing region; obtain a new Key in that region if necessary. Rejection because the associated account is unavailable changes from HTTP 200 to 401. |
+
+`error.code` matches the HTTP status. `field` is always `X-API-KEY`, and `retryable` is always `false`. `message` and `fix` are human-readable guidance, not machine identifiers. Correct the credential or configuration before sending another request. Do not automatically retry unchanged credentials or probe another region.
+
+`API_KEY_REJECTED` does not establish that the Key is globally invalid or distinguish expiration, disabling, and region mismatches. Ordinary missing resources, invalid tenants, business permission failures, and service faults are not reclassified under this identifier. For older responses without `error`, inspect the HTTP status and context; neither every 401/404 nor a `detail` string is a stable machine code.
+
 ## Troubleshoot by result
 
 | Result | Checks and next action |
 | --- | --- |
+| `error.name=API_KEY_REQUIRED` | A Key is missing. Check the environment variable and the actual `X-API-KEY` header. |
+| `error.name=API_KEY_REJECTED` | Check the Key and account in the selected region. Correct them before retrying; do not automatically switch regions or retry unchanged credentials. |
 | 401, `Access key is required` | Check that the environment variable is nonempty, the header was sent, and a proxy did not remove it. |
 | 401, `Invalid API Key` | Check that the Key is correct, valid, and from the selected environment. |
 | 404, `Accessor not found` | No usable credential was found in the selected environment. Check the copied Key, validity, and issuing region. Do not classify every 404 as a credential error. |

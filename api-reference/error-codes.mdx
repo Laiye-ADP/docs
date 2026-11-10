@@ -7,6 +7,10 @@ ADP REST API 的错误需要分三层判断：HTTP 状态、顶层业务 `code`�
 
 ## 错误响应格式
 
+<Note>
+  API Key 鉴权新增 `error.name=API_KEY_REQUIRED/API_KEY_REJECTED`，当前待部署；旧部署可能只有 `detail`。该对象仅适用于明确的 Key 鉴权拒绝，不表示所有错误都已统一。兼容规则见[鉴权机器错误标识](/api-reference/troubleshooting#api-key-机器错误标识)。
+</Note>
+
 当前接口没有统一的 `error.name`、`retryable`、`fix` 字段。不要依赖这些字段，也不要把 `message` 当作稳定枚举；它可能随错误原因和响应语言变化。保留 HTTP 状态、返回体、任务 ID 和发生时间以便排查，日志中移除 API Key 和文档敏感内容。
 
 | 层级 | 已有返回格式 | 判断方式 |
