@@ -58,6 +58,7 @@ Node.js MCP（Node.js 20+；宿主启动时注入 env）：
 请求前拒绝空/纯空白 `ADP_API_KEY`，引导上表获取并保存到宿主凭据/env。勿打印/提交/追踪Key。REST用 `X-API-KEY` 非Bearer；公共云显式 `tenant_name=laiye`，专属用分配值。
 语言/tenant不切换REST/托管区域。Node `ADP_ACCEPT_LANGUAGE`/`accept_language`同时选语言/区域（zh中国/en全球），不换Key。勿跨区试探；404不等于无效Key。
 不每次预查积分或验证 Key。诊断可选只读 `GET /open/agentic_doc_processor/laiye/v1/webhook/events`；实际返回积分不足才停止重提并引导同区域平台补充。
+首次接入或排障可查看[连通性与鉴权自检](/api-reference/troubleshooting)。
 
 ## 一次可选的文档连通性样本
 

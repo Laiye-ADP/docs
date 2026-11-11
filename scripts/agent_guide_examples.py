@@ -99,6 +99,8 @@ def intro(en: bool, sample: str, smoke: dict, catalog: list[dict]) -> list[str]:
            "Language/tenant do not switch REST/hosted regions. Node `ADP_ACCEPT_LANGUAGE`/`accept_language` selects language/region (zh China/en global), not Key. No cross-region probing; 404 alone is inconclusive."),
         tr("不每次预查积分或验证 Key。诊断可选只读 `GET /open/agentic_doc_processor/laiye/v1/webhook/events`；实际返回积分不足才停止重提并引导同区域平台补充。",
            "No per-call credit/auth precheck. Optional diagnostics: read-only `GET /open/agentic_doc_processor/laiye/v1/webhook/events`. On an actual insufficient-credit error, stop resubmitting and use the matching platform."),
+        tr("首次接入或排障可查看[连通性与鉴权自检](/api-reference/troubleshooting)。",
+           "For initial setup or troubleshooting, see [connectivity and authentication checks](/en/api-reference/troubleshooting)."),
         "",
         tr("## 一次可选的文档连通性样本", "## Optional paid smoke test"), "",
         tr(f"固定样本：`{sample}`，一页纯文字 PDF，非票据评测。处理可能扣积分，只在用户同意后选一种语言运行一次，不自动试跑。官方解析 app_id 已填写，无需创建自定义应用。",

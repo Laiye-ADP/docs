@@ -58,6 +58,7 @@ Version/account/filters vary; inspect paginated `tools/list` or installed `adp s
 Reject absent/blank `ADP_API_KEY` before requests; obtain above, save in host credentials/env. Never print/commit/trace Keys. REST: `X-API-KEY`, not Bearer; public `tenant_name=laiye`, dedicated assigned values.
 Language/tenant do not switch REST/hosted regions. Node `ADP_ACCEPT_LANGUAGE`/`accept_language` selects language/region (zh China/en global), not Key. No cross-region probing; 404 alone is inconclusive.
 No per-call credit/auth precheck. Optional diagnostics: read-only `GET /open/agentic_doc_processor/laiye/v1/webhook/events`. On an actual insufficient-credit error, stop resubmitting and use the matching platform.
+For initial setup or troubleshooting, see [connectivity and authentication checks](/en/api-reference/troubleshooting).
 
 ## Optional paid smoke test
 

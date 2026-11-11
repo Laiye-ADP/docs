@@ -3,7 +3,7 @@ title: "连通性与鉴权自检"
 description: "使用现有只读接口检查 ADP 服务地址、API Key 和租户配置，无需提交收费处理任务。"
 ---
 
-首次接入时，先确认 API Key 的获取区域，再对同一区域执行只读请求。当前公开 REST API 未提供通用的 `/version` 或 `/whoami` 合同；使用下述现有接口，不要猜测健康检查路径。
+首次接入或排障时，使用同一区域的 Webhook 事件目录检查网络可达性和 API Key。自检只查询事件目录，无需上传文件、创建处理任务或查询积分。
 
 ## 1. 确认地址与凭证
 
@@ -12,56 +12,64 @@ description: "使用现有只读接口检查 ADP 服务地址、API Key 和租�
 | 中国区 | [中国区平台](https://adp.laiye.com?from=getkey) | `https://adp.laiye.com` |
 | 全球区 | [全球区平台](https://adp-global.laiye.com?from=getkey) | `https://adp-global.laiye.com` |
 
-填写请求头 `X-API-KEY`，不要使用 `Authorization: Bearer` 替代。公有云路径中的 `tenant_name` 填 `laiye`；专有部署使用管理员提供的值。文档语言和 `Accept-Language` 不会切换 REST API 的区域。
+鉴权使用 `X-API-KEY` 请求头。公有云路径中的 `tenant_name` 填 `laiye`，专有部署使用管理员提供的值。API Key 的区域以获取它的平台为准，文档语言和 `Accept-Language` 不会切换 REST API 的区域。
 
-以获取 Key 的平台域名确认所属区域，不能仅凭 Key 字符串或某一次 401/404 可靠判断。当前没有可依赖的 `wrong_region` 错误码；区域不匹配和无效 Key 可能得到相同提示。以下示例配对中国区 Key 和 host，全球区需同时使用全球区 host 和该区域获取的 Key，不要自动把凭证发送到其他区域试探。
+以下示例使用中国区地址。全球区请同时换成 `adp-global.laiye.com` 和全球区获取的 Key。Key 无效或区域不匹配可能返回同样的提示，请核对获取平台，避免跨区发送凭证试探。
 
 ## 2. 检查网络与 HTTP 可达性
 
-下面使用只读事件目录，不带凭证，不会上传文件、创建任务或查询积分：
+向事件目录发送一次不带 Key 的 GET。PowerShell 可将 `curl` 换为 `curl.exe`，并将命令写在同一行。
 
 ```bash
-curl --silent --show-error --include --max-time 15 \
+curl --disable --silent --show-error --include --connect-timeout 5 --max-time 15 \
   'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
 ```
 
-全球区请将域名换成 `adp-global.laiye.com`。收到 JSON 鉴权错误（例如 HTTP 401 和 `{"detail":"Access key is required"}`）说明已通过网络访问到该接口，但不表示鉴权成功，也不验证文档处理能力。
-
-若出现 DNS、TLS、连接或代理错误，先排查本机网络和代理；如果收到 HTML、重定向或非预期路径的 404，检查完整 URL 和响应的 Content-Type。不要将任意 403/HTML 响应直接解释成 Key 错误。
+- 没有 HTTP 响应时，按 cURL 的错误检查 DNS、TLS、连接超时和代理。
+- 收到 HTTP 401 和 JSON `{"detail":"Access key is required"}` 时，说明请求已到达 API 的鉴权入口，可以继续验证 Key。
+- 收到重定向或 HTML 时，说明已有 HTTP 响应。检查 `Location`、`Content-Type`、完整 URL 和代理设置，确认响应来自预期的 API 地址后再带 Key 请求。
 
 ## 3. 检查 API Key
 
-配置 `ADP_API_KEY` 后发起同一只读 GET。以下 cURL 示例使用 Bash 环境变量语法：
+将同区域的 Key 配置在 `ADP_API_KEY` 环境变量中。示例需要 curl 7.55 或更高版本，且只请求所列地址。选择当前终端的命令，查看 HTTP 状态和响应内容。
+
+Bash 示例
 
 ```bash
-curl --silent --show-error --include --max-time 30 \
-  --header "X-API-KEY: $ADP_API_KEY" \
-  'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
+if [[ ${ADP_API_KEY:-} =~ [^[:space:]] ]]; then
+  printf 'X-API-KEY: %s\n' "$ADP_API_KEY" |
+    curl --disable --silent --show-error --include --connect-timeout 5 --max-time 15 \
+      --header @- 'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
+else
+  printf '%s\n' '请先设置 ADP_API_KEY。' >&2
+fi
 ```
 
-PowerShell 使用 `$env:ADP_API_KEY`，并调用 `curl.exe`：
+PowerShell 示例
 
 ```powershell
-curl.exe --silent --show-error --include --max-time 30 `
-  --header "X-API-KEY: $env:ADP_API_KEY" `
-  'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
+if ([string]::IsNullOrWhiteSpace($env:ADP_API_KEY)) {
+  Write-Error '请先设置 ADP_API_KEY。'
+} else {
+  "X-API-KEY: $env:ADP_API_KEY" |
+    curl.exe --disable --silent --show-error --include --connect-timeout 5 --max-time 15 `
+      --header '@-' 'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
+}
 ```
 
-成功应返回 HTTP 200 和 `code=success`，事件目录位于 `data` 中。HTTP 200 下的错误 `code` 仍表示失败。
-
-这个请求仅用于首次配置和排障，普通抽取或工作流调用不需要每次先执行自检。它验证当前 host 的只读接口鉴权可用，不等同于某个应用的访问权限或文档处理成功。
+成功时返回 HTTP 200、`code=success` 和 `data.events` 列表，表示当前区域的这个只读接口已通过鉴权。应用权限和处理结果请按各业务接口判断。仅在首次配置或排障时执行自检。
 
 ## 按结果排查
 
 | 结果 | 排查与下一步 |
 | --- | --- |
-| 401，`Access key is required` | 检查环境变量非空、请求头是否发出，以及代理是否移除了该头。 |
-| 401，`Invalid API Key` | 检查 Key 是否正确、有效，并来自当前区域。 |
-| 404，`Accessor not found` | 当前环境未找到可用凭证；检查 Key 的复制、有效性和获取区域。不要把所有 404 都当作凭证错误。 |
-| 404，提示租户或路径不存在 | 检查域名和完整路径；公有云租户使用 `laiye`。 |
-| 403 或 HTML | 检查响应来源、权限和网络访问策略，不仅检查 Key。 |
+| 401，`Access key is required` | 若已尝试带 Key 请求，检查环境变量、`X-API-KEY` 请求头及代理是否转发该头。 |
+| 其他 401（如 `Invalid API Key`） | 鉴权失败。根据响应详情检查凭证内容、有效性和获取区域。 |
+| 403，JSON 响应 | 访问被拒绝。根据响应详情核对访问策略和相关权限。 |
+| 403，HTML 响应 | 访问被拒绝。先定位响应来自 API 地址、代理、访问控制页还是登录页。这个响应无法判断 Key 是否有效或是否缺少请求头。 |
+| 404，`Accessor not found` | 当前区域未找到可用凭证。检查 Key 是否复制完整、是否有效，以及其获取平台。 |
+| 其他 404 | 核对域名、完整路径和租户。公有云路径中的租户为 `laiye`。业务接口还需核对资源 ID。 |
 | 429 | 降低请求频率并退避；不要反复运行自检。 |
-| HTTP 200，错误 `code` | 按 `message` / `tips` 排查。HTTP 200 本身不表示成功。 |
-| HTTP 200，`code=success` | 当前区域的只读接口鉴权通过；再按目标接口文档接入业务。 |
+| HTTP 200，错误 `code` | 根据 `message` 或 `tips` 排查。 |
 
-错误详情见[错误与重试](/api-reference/error-codes)，批量调用策略见[速率、并发与超时](/api-reference/rate-limits)。需要支持协助时，提供发生时间、区域、方法、去掉敏感信息的路径、HTTP 状态、响应内容及任务 ID；不要发送 API Key。
+需要支持协助时，提供发生时间、区域、方法、脱敏后的路径和响应内容、HTTP 状态，以及已有的任务 ID。请保留 API Key 在本地。[错误与重试](/api-reference/error-codes) · [速率、并发与超时](/api-reference/rate-limits)
