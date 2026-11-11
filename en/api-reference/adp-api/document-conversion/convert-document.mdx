@@ -3,3 +3,5 @@ title: "Convert document (sync)"
 sidebarTitle: "Convert document (sync)"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/doc/convert"
 ---
+
+For Excel conversion, `data.billing` contains equivalent-page processing metrics, not credits consumed. Results for ordinary PDFs and other files can contain an empty object; that does not establish zero cost. There is no unified per-call `usage`; see [credits and usage limits](/en/api-reference/adp-api/account/get-user-payment).

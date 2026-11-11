@@ -7,6 +7,8 @@ description: 使用一个指定应用同步抽取文档字段。
 
 提交应用身份和一个文件来源，接口会在当前请求中完成抽取并返回应用配置的字段，适合已明确目标应用且需要立即获取结果的场景。同步与异步抽取使用相同的请求结构，下面说明兼容输入及按应用能力生效的参数。
 
+Excel 结果中的 `data.spreadsheet_billing` 是等价页处理指标，不是实际扣除积分；字段缺失或为 `null` 不代表费用为 0。当前没有统一的单次调用 `usage`，详见[积分与用量边界](/api-reference/adp-api/account/get-user-payment)。
+
 ## 身份与文件输入兼容
 
 新集成推荐`app_id`加一个文件来源（`file_url`或`file_base64`）。历史调用也接受成对`app_key`/`app_secret`，仍必须发送`X-API-KEY`请求头；`app_code`不是鉴权凭证。不要混用两套应用身份：同时给出完整key/secret和app_id时，完整key/secret优先。

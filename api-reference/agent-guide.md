@@ -198,7 +198,7 @@ console.log(result.data);
 ## 通用结果、重试与 SDK 规则
 
 依次验HTTP、业务code、任务状态，缺code非成功；抽取/解析0未知/1就绪/2运行/4成功/5失败/6取消，勿套字符串状态。`/user/payment` 无code/data。转换即使HTTP200/code=success也可能data=null。
-支持该字段的服务版本在data返回固定 `response_type`：抽取/四类预制=extract、解析=recognize、独立分类=classify、路由=routed_extract；转换暂无统一标签。旧响应可缺省，仍按调用接口识别；勿补造标签或以标签代替状态。创建回执的标签不表示完成，保留ID续查。POST超时可能已受理，不自动重发；429/并发/超时不同且不保证排队。错误按实际detail[]/detail/code/message/tips处理；`spreadsheet_billing`非扣费明细。
+支持该字段的服务版本在data返回固定 `response_type`：抽取/四类预制=extract、解析=recognize、独立分类=classify、路由=routed_extract；转换暂无统一标签。旧响应可缺省，仍按调用接口识别；勿补造标签或以标签代替状态。创建回执的标签不表示完成，保留ID续查。POST超时可能已受理，不自动重发；429/并发/超时不同且不保证排队。错误按实际detail[]/detail/code/message/tips处理。`spreadsheet_billing`及`billing`仅为处理单位，缺失/null/{}不代表0积分；无统一usage，不用账号余额差算单次费用，也不每次预查积分。
 待上线的文档Open错误增强仅覆盖抽取/解析/分类/路由12条端点中的已审核分支（预制抽取复用原端点），可选顶层 `error={code,retryable:false,fix}`，不替换原业务code。细码FILE_SOURCE_REQUIRED修正文件来源、APPLICATION_NOT_AVAILABLE核对应用/账号/区域、TASK_NOT_AVAILABLE核对原任务/对应查询；按本地化fix处理，不原样重试或重建收费任务。旧部署/其他失败可缺error，缺失不证明成功；非空error停止成功路径。鉴权/422、转换/工作流、未知异常、任务终态及积分不足不保证返回该对象；无新增SDK自动重试。
 `operationId`不保证是官方SDK方法；生成后看实际签名，如Python常将 `createDocumentExtractTask` 转为 `create_document_extract_task`。
 

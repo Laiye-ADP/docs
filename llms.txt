@@ -83,7 +83,7 @@
 - [导出工作流运行记录（受限预览）](https://adp-doc.laiye.com/api-reference/adp-api/workflows/export-workflow-runs.md): 导出当前账号在当前租户内触发、且属于指定应用的运行结果。接口仍为受限预览。
 - [文件上传](https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/upload-doc-flow-file.md)
 - [获取文件信息](https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/get-doc-flow-file.md)
-- [查看用户积分使用情况](https://adp-doc.laiye.com/api-reference/adp-api/account/get-user-payment.md)
+- [查看用户积分使用情况](https://adp-doc.laiye.com/api-reference/adp-api/account/get-user-payment.md): 查询账号积分汇总，区分处理单位与单次实际扣费。
 - [ADP CLI](https://adp-doc.laiye.com/products/adp-cli.md): Laiye ADP 官方开源命令行工具，一句命令完成文档解析与关键字段抽取
 - [ADP MCP Server](https://adp-doc.laiye.com/products/adp-mcp.md): 通过 Model Context Protocol 让 AI 客户端无需编写代码即可调用 Laiye ADP 文档解析与抽取能力
 - [ADP Skills](https://adp-doc.laiye.com/products/adp-skills.md): Laiye ADP 智能体文档处理 Skill 集合，跨平台接入企业级文档处理能力
@@ -163,7 +163,7 @@
 - [Update collaboration result](https://adp-doc.laiye.com/en/api-reference/adp-api/collaboration/update-collaboration-result.md): Submit corrections for a pending collaboration task and complete review.
 - [Upload file](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/upload-doc-flow-file.md)
 - [Get file information](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/get-doc-flow-file.md)
-- [Get credit usage](https://adp-doc.laiye.com/en/api-reference/adp-api/account/get-user-payment.md)
+- [Get credit usage](https://adp-doc.laiye.com/en/api-reference/adp-api/account/get-user-payment.md): Query account credit totals and distinguish processing units from per-call charges.
 - [ADP CLI](https://adp-doc.laiye.com/en/products/adp-cli.md): Laiye ADP official open-source CLI for document parsing and key field extraction with a single command.
 - [ADP MCP Server](https://adp-doc.laiye.com/en/products/adp-mcp.md): Use Model Context Protocol to let AI clients call Laiye ADP document parsing and extraction without writing code.
 - [ADP Skills](https://adp-doc.laiye.com/en/products/adp-skills.md): Laiye ADP Skill collection for connecting enterprise-grade document processing across agent platforms.

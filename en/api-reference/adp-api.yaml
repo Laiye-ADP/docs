@@ -659,7 +659,7 @@ paths:
     get:
       tags: [Account]
       summary: Get credit usage
-      description: Get current user credit usage by X-API-KEY.
+      description: Get account-level credit totals using X-API-KEY, without a request body. This is not a per-task charge breakdown. Success returns the account object directly, without a code/data wrapper. Do not query credits before every business call or treat a before/after balance difference as the cost of one call.
       operationId: getUserPayment
       security:
         - ApiKeyAuth: []
@@ -2603,7 +2603,7 @@ components:
                   updated_at: '2026-04-30T10:10:00Z'
                   engine_type: extract
     UserPaymentResponse:
-      description: Credit usage.
+      description: Account-level credit totals, not a per-call charge breakdown.
       content:
         application/json:
           schema:
@@ -2974,6 +2974,7 @@ components:
         total_num:
           type: integer
           minimum: 0
+          description: Number of page images produced by conversion. Native Excel structure results can return 0; this is not a universal document page count or charge count.
         metadata:
           type: object
           additionalProperties: true
@@ -2994,6 +2995,7 @@ components:
         page_count:
           type: integer
           minimum: 0
+          description: Compatibility page-count field that can remain 0 after successful conversion. Do not use it as a physical page count or credits consumed. Excel equivalent-page processing units are in billing and are not credits.
         sheet_count:
           type: integer
           minimum: 0
@@ -3014,6 +3016,7 @@ components:
             additionalProperties: true
         billing:
           $ref: '#/components/schemas/SpreadsheetBilling'
+          description: Excel equivalent-page processing metrics, not credits consumed. A missing field or empty object does not mean zero cost.
       required: [task_id, img_detail_list, total_num, metadata, file_type, source_file_type, spreadsheet_manifest_file_id, spreadsheet_manifest_url, view_type, page_count, sheet_count, logical_unit_count, document_contents, document_details, warnings, billing]
     DocumentConvertImage:
       type: object
@@ -4053,6 +4056,7 @@ components:
           anyOf:
           - $ref: '#/components/schemas/SpreadsheetBilling'
           - enum: [null]
+          description: Excel equivalent-page processing metrics, not credits consumed. A missing or null field does not mean zero cost.
         ticket_count:
           type:
           - integer
@@ -4141,7 +4145,8 @@ components:
           properties:
             billing:
               $ref: '#/components/schemas/SpreadsheetBilling'
-          description: Document conversion result. For Excel files, this includes the native preview manifest and billing details.
+              description: Excel equivalent-page processing metrics, not credits consumed. A missing field or empty object does not mean zero cost.
+          description: Document conversion result. Excel files can include a native preview manifest and equivalent-page processing metrics, not a per-call credit breakdown.
         spreadsheet:
           type: object
           additionalProperties: true
@@ -5369,6 +5374,7 @@ components:
       required: [field_key, field_name, field_type, format]
     UserPaymentResponse:
       type: object
+      description: Credit totals for the current account, without actual charges attributed to a task_id or request. Concurrent processing, feature packages, and credit adjustments affect account totals; the difference between two queries is not the cost of one call.
       properties:
         user_id:
           type: string
@@ -5385,7 +5391,7 @@ components:
           description: Total credits.
         used_credits:
           type: number
-          description: Used credits.
+          description: Account-level used credits, not credits consumed by this call.
         expired_credits:
           type: number
           description: Expired credits.
@@ -6769,7 +6775,7 @@ components:
           type: string
     SpreadsheetBilling:
       type: object
-      description: Available Excel equivalent-page metrics. These units are not credits consumed or a complete per-call charge breakdown. Non-spreadsheet results can return an empty object; extraction can return null. No unified usage.credits_consumed or usage.billing_breakdown is currently returned.
+      description: Available Excel equivalent-page metrics. These units are not credits consumed or a complete per-call charge breakdown. Non-spreadsheet results can return an empty object; extraction can return null. A missing field, null, or an empty object does not establish zero cost. No unified usage.credits_consumed or usage.billing_breakdown is currently returned.
       additionalProperties: true
       properties:
         unit_type:

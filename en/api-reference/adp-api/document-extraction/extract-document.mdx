@@ -7,6 +7,8 @@ description: Extract document fields synchronously with one specified applicatio
 
 Provide an application identity and one file source. The endpoint completes extraction in the current request and returns the fields configured for that application; use it when the target application is known and an immediate result is required. Synchronous and asynchronous extraction share the same request structure, including the compatibility and capability-specific options below.
 
+For Excel results, `data.spreadsheet_billing` contains equivalent-page processing metrics, not credits consumed. A missing or null field does not mean zero cost. There is no unified per-call `usage`; see [credits and usage limits](/en/api-reference/adp-api/account/get-user-payment).
+
 ## App identity and file input compatibility
 
 New integrations should send `app_id` and one file source (`file_url` or `file_base64`). A legacy `app_key`/`app_secret` pair is also accepted, and still requires the `X-API-KEY` header. `app_code` is not a credential. Avoid mixing app identities: a complete key/secret pair takes precedence over app_id.

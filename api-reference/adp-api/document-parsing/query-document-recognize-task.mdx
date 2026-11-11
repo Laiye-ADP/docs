@@ -6,3 +6,5 @@ description: "使用解析任务 ID 查询状态与解析结果。"
 ---
 
 使用[创建文档解析异步任务](/api-reference/adp-api/document-parsing/create-document-recognize-task)返回的 `task_id` 查询，不要混用抽取或转换任务 ID。`data` 使用 `DocumentRecognizeData`，数字 `status=4` 表示成功，解析内容位于 `doc_recognize_result`。空数组不代表其他能力类型；[各能力的结果模型与状态](/products/adp-api)分别定义。
+
+Excel 结果中的 `data.convert_result.billing` 是等价页处理指标，不是单次扣费；字段缺失不表示消耗为 0。详见[积分与用量边界](/api-reference/adp-api/account/get-user-payment)。

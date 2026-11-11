@@ -3,3 +3,5 @@ title: "文档转换（同步）"
 sidebarTitle: "文档转换（同步）"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/doc/convert"
 ---
+
+Excel 转换结果中的 `data.billing` 是等价页处理指标，不是实际扣除积分；普通 PDF 等结果可返回空对象，不能因此认定费用为 0。当前没有统一的单次调用 `usage`，详见[积分与用量边界](/api-reference/adp-api/account/get-user-payment)。

@@ -643,7 +643,7 @@ paths:
     get:
       tags: [账户]
       summary: 查看用户积分使用情况
-      description: 无需请求体，根据 X-API-KEY 获取当前用户积分信息。
+      description: 无需请求体，根据 X-API-KEY 获取当前账号的积分汇总，不返回单次任务的扣费明细。成功响应直接返回账号对象，没有 code/data 封装；无需在每次业务调用前查询积分，也不要用前后余额差作为单次调用费用。
       operationId: getUserPayment
       security:
         - ApiKeyAuth: []
@@ -2566,7 +2566,7 @@ components:
                   updated_at: '2026-04-30T10:10:00Z'
                   engine_type: extract
     UserPaymentResponse:
-      description: 用户积分信息。
+      description: 账号级积分汇总，不是单次调用费用明细。
       content:
         application/json:
           schema:
@@ -2938,6 +2938,7 @@ components:
         total_num:
           type: integer
           minimum: 0
+          description: 转换输出的页面图片数量；原生 Excel 结构结果可为 0，不是统一文档页数或扣费数。
         metadata:
           type: object
           additionalProperties: true
@@ -2958,6 +2959,7 @@ components:
         page_count:
           type: integer
           minimum: 0
+          description: 兼容页数字段，成功转换时仍可能为 0；不要据此判断物理页数或积分消耗。Excel 等价处理单位见 billing，单位数不等于积分。
         sheet_count:
           type: integer
           minimum: 0
@@ -2978,6 +2980,7 @@ components:
             additionalProperties: true
         billing:
           $ref: '#/components/schemas/SpreadsheetBilling'
+          description: Excel 等价页处理指标，不是实际扣除积分；缺失或空对象不代表费用为 0。
       required: [task_id, img_detail_list, total_num, metadata, file_type, source_file_type, spreadsheet_manifest_file_id, spreadsheet_manifest_url, view_type, page_count, sheet_count, logical_unit_count, document_contents, document_details, warnings, billing]
     DocumentConvertImage:
       type: object
@@ -3989,6 +3992,7 @@ components:
           anyOf:
           - $ref: '#/components/schemas/SpreadsheetBilling'
           - enum: [null]
+          description: Excel 等价页处理指标，不是实际扣除积分；缺失或 null 不代表费用为 0。
         ticket_count:
           type:
           - integer
@@ -4077,7 +4081,8 @@ components:
           properties:
             billing:
               $ref: '#/components/schemas/SpreadsheetBilling'
-          description: 文档转换结果；Excel 文件会携带原生预览 Manifest 与计费信息。
+              description: Excel 等价页处理指标，不是实际扣除积分；缺失或空对象不代表费用为 0。
+          description: 文档转换结果；Excel 文件可携带原生预览 Manifest 与等价页处理指标，不是单次调用的积分明细。
         spreadsheet:
           type: object
           additionalProperties: true
@@ -5271,6 +5276,7 @@ components:
       required: [field_key, field_name, field_type, format]
     UserPaymentResponse:
       type: object
+      description: 当前账号的积分汇总。没有按 task_id 或请求归因的实际扣费明细；并发处理、功能包和积分变动会影响汇总，不能将两次查询的差额视为单次调用费用。
       properties:
         user_id:
           type: string
@@ -5287,7 +5293,7 @@ components:
           description: 总积分。
         used_credits:
           type: number
-          description: 已使用积分。
+          description: 账号级已使用积分，不是本次调用消耗。
         expired_credits:
           type: number
           description: 已过期积分。
@@ -6664,7 +6670,7 @@ components:
           type: string
     SpreadsheetBilling:
       type: object
-      description: 当前可返回的 Excel 等价页指标。处理单位不是实际扣除积分，也不是本次调用完整的费用明细。非电子表格转换可返回空对象，抽取可返回 null。当前没有统一返回 usage.credits_consumed 或 usage.billing_breakdown。
+      description: 当前可返回的 Excel 等价页指标。处理单位不是实际扣除积分，也不是本次调用完整的费用明细。非电子表格转换可返回空对象，抽取可返回 null；缺失、null 或空对象均不能认定消耗为 0。当前没有统一返回 usage.credits_consumed 或 usage.billing_breakdown。
       additionalProperties: true
       properties:
         unit_type:

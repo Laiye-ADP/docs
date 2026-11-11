@@ -3,3 +3,5 @@ title: "Recognize document (sync)"
 sidebarTitle: "Recognize document (sync)"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize"
 ---
+
+Excel parsing results can include equivalent-page processing metrics at `data.convert_result.billing`, not credits consumed. A missing field, `null`, or an empty object does not establish zero cost. There is no unified per-call `usage`; see [credits and usage limits](/en/api-reference/adp-api/account/get-user-payment).
