@@ -2,6 +2,9 @@
 title: "文档解析（同步接口）"
 sidebarTitle: "文档解析（同步接口）"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize"
+description: "同步解析文档，并按可用性返回用量详情。"
 ---
 
-Excel 解析结果可在 `data.convert_result.billing` 中返回等价页处理指标，不是实际扣除积分；字段缺失、`null` 或空对象不能认定消耗为 0。当前没有统一的单次调用 `usage`，详见[积分与用量边界](/api-reference/adp-api/account/get-user-payment)。
+Excel 解析结果可在 `data.convert_result.billing` 中返回等价页处理指标，不是实际扣除积分；字段缺失、`null` 或空对象不能认定消耗为 0。
+
+支持这些字段的服务版本可在成功响应（`data.status=4`）中返回顶层可选字段 `usage`，包含可用的处理范围页数及响应发出时已有的积分分项。不等待补齐记录，也不估算费用。用量缺失不等于 0，已记录分项不是最终扣费。详见[文档处理用量与已记录积分](/api-reference/adp-api/account/get-user-payment)。

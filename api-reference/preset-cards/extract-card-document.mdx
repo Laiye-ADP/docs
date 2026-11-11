@@ -2,4 +2,7 @@
 title: "卡证抽取（同步接口）"
 sidebarTitle: "卡证抽取（同步接口）"
 openapi: "/api-reference/preset-cards.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract"
+description: "使用预制应用同步抽取，并按可用性返回用量详情。"
 ---
+
+本预制应用复用[同步抽取接口](/api-reference/adp-api/document-extraction/extract-document)。支持这些字段的服务版本可在成功响应中返回顶层 `usage`，只包含响应发出时已有的用量详情。缺失不等于 0，已记录积分分项不是最终扣费。

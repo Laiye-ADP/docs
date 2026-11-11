@@ -2,6 +2,9 @@
 title: "Recognize document (sync)"
 sidebarTitle: "Recognize document (sync)"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize"
+description: "Recognize a document synchronously and return available usage details."
 ---
 
-Excel parsing results can include equivalent-page processing metrics at `data.convert_result.billing`, not credits consumed. A missing field, `null`, or an empty object does not establish zero cost. There is no unified per-call `usage`; see [credits and usage limits](/en/api-reference/adp-api/account/get-user-payment).
+Excel parsing results can include equivalent-page processing metrics at `data.convert_result.billing`, not credits consumed. A missing field, `null`, or an empty object does not establish zero cost.
+
+On supporting deployments, a successful response (`data.status=4`) may include top-level `usage`. It contains the processing-range page count when reliable and any credit subtotals already recorded at response time. The response does not wait for additional records or estimate charges. Missing usage is not zero cost, and the recorded subtotals are not a final deduction. See [document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).

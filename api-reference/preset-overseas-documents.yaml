@@ -30,7 +30,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractSyncResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task:
@@ -212,6 +212,13 @@ components:
                     type: receipt
                     ticket_index: 2
                   doc_recognize_result: []
+    DocumentExtractSyncResponse:
+      description: 文档抽取同步结果。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncResponse'
+          examples: *documentExtractResponseExamples
     DocumentExtractTaskQueryResponse:
       description: 文档抽取异步任务查询结果。
       content:
@@ -232,6 +239,13 @@ components:
           schema:
             $ref: '#/components/schemas/HTTPValidationError'
   schemas:
+    DocumentExtractSyncResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
     DocumentExtractTaskQueryResponse:
       allOf:
         - $ref: '#/components/schemas/DocumentExtractResponse'
@@ -263,7 +277,7 @@ components:
           additionalProperties:
             type: number
             minimum: 0
-          description: 当前租户和账号下与该任务直接关联的已记录积分分项，不包含单独记录的子调用费用。返回时分项合计与 recorded_credits 一致。缺失分项不等于 0，明确记录的 0 有效。后续查询可能补充，不是费率、预估费用或最终扣费。
+          description: 当前租户和账号下，与本结果直接关联且可用的已记录积分分项，不包含单独记录的子调用费用。响应同时返回 recorded_credits 时，分项合计与其一致。缺失分项不等于 0，明确记录的 0 有效。记录可能不完整，异步任务的后续查询可能补充。分项不是费率、预估费用或最终扣费。
     AdpOpenError:
       type: object
       description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。

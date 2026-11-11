@@ -199,7 +199,7 @@ console.log(result.data);
 
 依次验HTTP、业务code、任务状态，缺code非成功；抽取/解析0未知/1就绪/2运行/4成功/5失败/6取消，勿套字符串状态。`/user/payment` 无code/data。转换即使HTTP200/code=success也可能data=null。
 支持该字段的服务版本在data返回固定 `response_type`：抽取/四类预制=extract、解析=recognize、独立分类=classify、路由=routed_extract；转换暂无统一标签。旧响应可缺省，仍按调用接口识别；勿补造标签或以标签代替状态。创建回执的标签不表示完成，保留ID续查。POST超时可能已受理，不自动重发；429/并发/超时不同且不保证排队。错误按实际detail[]/detail/code/message/tips处理。`spreadsheet_billing`及`billing`仅为处理单位，缺失/null/{}不代表0积分；无统一usage，不用账号余额差算单次费用，也不每次预查积分。
-支持这些字段的部署仅在抽取（含预制）或解析的异步 GET 成功结果中，可能返回顶层 `recorded_credits` 和 `usage`。`usage.num_pages` 是可靠的处理范围页数，不是计费数量；`usage.billing_breakdown` 是直接关联记录的分项，合计与 `recorded_credits` 一致，不是最终扣费。两项独立可缺，均不可用时省略 `usage`。缺失不等于0，不重提或增加轮询。
+支持版本的应用抽取（含预制）和文档解析，在普通同步 POST 或对应异步 GET 的成功结果中可返回顶层 `usage`。`usage.num_pages` 是可靠的处理范围页数，不是计费数量；`usage.billing_breakdown` 是已记录分项，不是最终扣费。同步只返回响应发出时可用的信息，不等待记录或估算。顶层 `recorded_credits` 仅用于异步 GET；同时返回时与分项合计一致。用量缺失不等于0，不重提任务或为此加轮询。
 待上线的文档Open错误增强仅覆盖抽取/解析/分类/路由12条端点中的已审核分支（预制抽取复用原端点），可选顶层 `error={code,retryable:false,fix}`，不替换原业务code。细码FILE_SOURCE_REQUIRED修正文件来源、APPLICATION_NOT_AVAILABLE核对应用/账号/区域、TASK_NOT_AVAILABLE核对原任务/对应查询；按本地化fix处理，不原样重试或重建收费任务。旧部署/其他失败可缺error，缺失不证明成功；非空error停止成功路径。鉴权/422、转换/工作流、未知异常、任务终态及积分不足不保证返回该对象；无新增SDK自动重试。
 `operationId`不保证是官方SDK方法；生成后看实际签名，如Python常将 `createDocumentExtractTask` 转为 `create_document_extract_task`。
 
@@ -210,10 +210,10 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 |operationId|Method/path|Input|HTTP200|Group|
 |---|---|---|---|---|
 |createWorkflowApplicationFromTemplate|POST W/v1/app/applications/create-from-template|P1|E+S1|应用管理|
-|extractDocument|POST D/app/doc/extract|P2|E+S2|文档抽取|
+|extractDocument|POST D/app/doc/extract|P2|E+S2+usage?|文档抽取|
 |createDocumentExtractTask|POST D/app/doc/extract/create/task|P2|E+S3|文档抽取|
 |queryDocumentExtractTask|GET D/app/doc/extract/query/task/{task_id}|—|E+S2+recorded_credits?+usage?|文档抽取|
-|recognizeDocument|POST D/app/doc/recognize|P3|E+S4|文档解析|
+|recognizeDocument|POST D/app/doc/recognize|P3|E+S4+usage?|文档解析|
 |createDocumentRecognizeTask|POST D/app/doc/recognize/create/task|P3|E+S5|文档解析|
 |queryDocumentRecognizeTask|GET D/app/doc/recognize/query/task/{task_id}|—|E+S4+recorded_credits?+usage?|文档解析|
 |convertDocument|POST D/doc/convert|P4|E+S6|文档转换|
@@ -263,17 +263,17 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 复用目标操作路径与输入 P，app_id 选择上方内置目录，不查私有应用列表；响应 shape 仍按内置契约区分。
 |operationId|Preset|Target / distinct endpoint|HTTP200|
 |---|---|---|---|
-|extractDomesticBill|domestic|extractDocument;P25|E+S33|
+|extractDomesticBill|domestic|extractDocument;P25|E+S33+usage?|
 |createDomesticBillExtractTask|domestic|createDocumentExtractTask;P25|E+S34|
 |queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S33+recorded_credits?+usage?|
 |verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P26|E+S35|
-|extractCardDocument|cards|extractDocument;P27|E+S36|
+|extractCardDocument|cards|extractDocument;P27|E+S36+usage?|
 |createCardDocumentExtractTask|cards|createDocumentExtractTask;P27|E+S34|
 |queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S36+recorded_credits?+usage?|
-|extractPurchaseOrder|orders|extractDocument;P28|E+S36|
+|extractPurchaseOrder|orders|extractDocument;P28|E+S36+usage?|
 |createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P28|E+S34|
 |queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S36+recorded_credits?+usage?|
-|extractOverseasDocuments|overseas|extractDocument;P29|E+S37|
+|extractOverseasDocuments|overseas|extractDocument;P29|E+S37+usage?|
 |createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P29|E+S34|
 |queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S37+recorded_credits?+usage?|
 

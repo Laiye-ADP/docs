@@ -31,7 +31,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractSyncResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task:
@@ -420,6 +420,13 @@ components:
               $ref: '#/components/examples/MissingRequiredElementResponse'
             frameworkBusinessError:
               $ref: '#/components/examples/FrameworkBusinessErrorResponse'
+    DocumentExtractSyncResponse:
+      description: Synchronous document extraction result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncResponse'
+          examples: *documentExtractResponseExamples
     DocumentExtractTaskQueryResponse:
       description: Document extraction task query result.
       content:
@@ -489,6 +496,13 @@ components:
             type: string
           example: Internal server error
   schemas:
+    DocumentExtractSyncResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
     DocumentExtractTaskQueryResponse:
       allOf:
         - $ref: '#/components/schemas/DocumentExtractResponse'
@@ -520,7 +534,7 @@ components:
           additionalProperties:
             type: number
             minimum: 0
-          description: Credits by category from records directly associated with this task in the current tenant and account. Excludes separately recorded child charges. When present, the subtotal sum agrees with recorded_credits; missing categories are not zero, while an explicit 0 is valid. This can be partial and change on later queries; it is not a rate, estimate, or final deduction.
+          description: Credits by category from available records directly associated with this result in the current tenant and account. Excludes separately recorded child charges. If the response also includes recorded_credits, the subtotal sum agrees with it. Missing categories are not zero; an explicit 0 is valid. Records may be partial, and later async task queries may show more. These are not rates, estimates, or final deductions.
     AdpOpenError:
       type: object
       description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.

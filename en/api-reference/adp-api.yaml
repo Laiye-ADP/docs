@@ -94,7 +94,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractSyncResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task:
@@ -152,7 +152,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentFileRequest'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentRecognizeResponse'
+          $ref: '#/components/responses/DocumentRecognizeSyncResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/create/task:
@@ -2373,6 +2373,20 @@ components:
               doc_recognize_result: []
               metadata: {}
               aigc: null
+    DocumentExtractSyncResponse:
+      description: Synchronous document extraction result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncResponse'
+          example: *documentExtractResponseExample
+    DocumentRecognizeSyncResponse:
+      description: Synchronous document recognition result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentRecognizeSyncResponse'
+          example: *documentRecognizeResponseExample
     DocumentExtractTaskQueryResponse:
       description: Document extraction task query result.
       content:
@@ -2802,6 +2816,20 @@ components:
           schema:
             $ref: '#/components/schemas/WorkflowRunExportResponse'
   schemas:
+    DocumentExtractSyncResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentRecognizeSyncResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentRecognizeResponse'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
     DocumentExtractTaskQueryResponse:
       allOf:
         - $ref: '#/components/schemas/DocumentExtractResponse'
@@ -2845,7 +2873,7 @@ components:
           additionalProperties:
             type: number
             minimum: 0
-          description: Credits by category from records directly associated with this task in the current tenant and account. Excludes separately recorded child charges. When present, the subtotal sum agrees with recorded_credits; missing categories are not zero, while an explicit 0 is valid. This can be partial and change on later queries; it is not a rate, estimate, or final deduction.
+          description: Credits by category from available records directly associated with this result in the current tenant and account. Excludes separately recorded child charges. If the response also includes recorded_credits, the subtotal sum agrees with it. Missing categories are not zero; an explicit 0 is valid. Records may be partial, and later async task queries may show more. These are not rates, estimates, or final deductions.
     AdpOpenError:
       type: object
       description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.
@@ -6833,7 +6861,7 @@ components:
           type: string
     SpreadsheetBilling:
       type: object
-      description: Available Excel equivalent-page metrics. These processing units are not the recorded credits reported by async task queries or the final deduction. Non-spreadsheet results can return an empty object; extraction can return null. A missing field, null, or an empty object does not establish zero cost.
+      description: Available Excel equivalent-page metrics. These processing units are not recorded credits or the final deduction. Non-spreadsheet results can return an empty object; extraction can return null. A missing field, null, or an empty object does not establish zero cost.
       additionalProperties: true
       properties:
         unit_type:

@@ -2,24 +2,28 @@
 title: "查看用户积分使用情况"
 sidebarTitle: "查看用户积分使用情况"
 openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/user/payment"
-description: "查询账号积分汇总，了解异步任务用量与已记录积分。"
+description: "查询账号积分汇总，了解文档处理用量与已记录积分。"
 ---
 
 此接口返回当前 API Key 所属账号的总积分、已使用、已过期和剩余积分。成功响应直接是账号对象，没有 `code/data` 封装；这些汇总值不是按任务或请求归因的单次费用。
 
-## 异步任务用量与已记录积分
+## 文档处理用量与已记录积分
 
-支持这些字段的服务版本，仅在 [抽取任务查询](/api-reference/adp-api/document-extraction/query-document-extract-task)（含预制应用）或 [解析任务查询](/api-reference/adp-api/document-parsing/query-document-recognize-task) 成功（`data.status=4`）时，才可能返回顶层可选字段 `recorded_credits` 和 `usage`。
+支持这些字段的服务版本，以下 Open API 的成功结果（`data.status=4`）可按可用性返回顶层 `usage`：
 
-- `recorded_credits`：查询时当前租户和账号下，与该任务直接关联的已记录积分合计。
+- [同步抽取](/api-reference/adp-api/document-extraction/extract-document)（含预制应用）和[同步解析](/api-reference/adp-api/document-parsing/recognize-document)：只返回响应发出时已有的用量。同步抽取的部分或全部积分记录可能尚不可用；响应不会等待这些记录，也不会估算费用。
+- [抽取任务查询](/api-reference/adp-api/document-extraction/query-document-extract-task)（含预制应用）和[解析任务查询](/api-reference/adp-api/document-parsing/query-document-recognize-task)：还可能返回顶层 `recorded_credits`，即当前租户和账号下与该任务直接关联的已记录积分合计。后续查询可能补充记录。
+
+用量字段含义：
+
 - `usage.num_pages`：任务处理范围内有可靠记录的页数，不是成功解析页数、整份文档页数或计费数量。无可靠页数时省略，例如没有物理页数的原生 Excel 结果。
-- `usage.billing_breakdown`：该任务已记录积分的分项，键仅限 `recognition`（解析）、`extraction`（抽取）、`split_classification`（拆分分类）、`collaboration`（人机协同）和 `invoice_verification`（发票验真）。返回时分项合计与 `recorded_credits` 一致，不包含单独记录的子调用费用。记录可能不完整，后续查询可能补充；分项与合计都不是费率、预估费用或最终扣费。
+- `usage.billing_breakdown`：当前租户和账号下与本结果直接关联且可用的已记录积分分项，键仅限 `recognition`（解析）、`extraction`（抽取）、`split_classification`（拆分分类）、`collaboration`（人机协同）和 `invoice_verification`（发票验真）。两者同时返回时，分项合计与 `recorded_credits` 一致；不包含单独记录的子调用费用。分项与合计都不是费率、预估费用或最终扣费。
 
-`usage` 的两项可独立返回，均不可用时省略整个对象，不返回空对象。字段或分项缺失不等于 0，明确返回的 `0` 有效。同步响应、任务创建回执和非成功任务不返回这两个顶层字段。旧服务版本可能只返回 `recorded_credits` 或两者均不返回。不要为补齐缺失值重新提交处理任务，也不要用余额变化代替。
+`usage` 的两项可独立返回，均不可用时省略整个对象。字段或分项缺失不等于 0，明确返回的 `0` 有效。任务创建回执和非成功结果不返回这些字段。旧服务版本可能省略 `usage`，有些异步查询响应可能只有 `recorded_credits`。不要为补齐缺失值重新提交处理任务、用同步结果发起异步轮询，或用余额变化代替。
 
 ## 处理指标不等于积分扣费
 
-Excel 可返回以下等价页处理指标，具体是否返回取决于文件和所调用能力。它们与上述异步任务用量详情是不同指标：
+Excel 可返回以下等价页处理指标，具体是否返回取决于文件和所调用能力。它们与上述文档用量详情是不同指标：
 
 | 能力 | 响应中的指标位置 |
 | --- | --- |
