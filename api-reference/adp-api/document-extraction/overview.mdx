@@ -12,3 +12,11 @@ description: "创建并调用自定义抽取应用，将文档内容转换为业
 3. **按需发布配置。** 创建或修改高速自定义抽取应用后，可调用[发布抽取配置版本](/api-reference/adp-api/application-management/publish-application-version)发布指定版本；发布不是必需步骤。
 4. **提交文档。** 已知目标应用时，调用[文档抽取（同步接口）](/api-reference/adp-api/document-extraction/extract-document)或[创建文档抽取异步任务](/api-reference/adp-api/document-extraction/create-document-extract-task)。需要从多个候选应用中自动选择时，调用[自动路由抽取（同步）](/api-reference/adp-api/routed-extraction/extract-routed-document)或[创建路由抽取任务](/api-reference/adp-api/routed-extraction/create-routed-task)。
 5. **查询异步结果。** 单应用任务使用[查询文档抽取任务结果](/api-reference/adp-api/document-extraction/query-document-extract-task)，路由任务使用[查询路由抽取任务](/api-reference/adp-api/routed-extraction/query-routed-task)。
+
+## 复用文档解析结果
+
+支持此功能的服务版本可在标准版自定义抽取的同步接口和异步创建接口复用解析结果。先查询异步解析任务，确认 `data.status=4`，再将该任务的 `task_id` 填入 `file_url`，格式为 `jobid://<parse_task_id>`。同时提供目标抽取应用的 `app_id`，省略 `file_id` 和 `file_base64`。[查询文档解析任务](/api-reference/adp-api/document-parsing/query-document-recognize-task)
+
+解析和抽取须使用同一区域、同一租户和同一 API 账号。源任务结果须包含完整、仍可读取的逐页解析内容。Markdown、Excel、部分解析结果以及仅在任务结果之外保存的页面内容暂不可复用。初版暂不支持人机协同、印章重识别或长文档分类拆分。
+
+抽取沿用原任务的解析模式和页范围，省去重新上传和解析的步骤。抽取仍按正常规则计费。任务引用无效时，请核对 `file_url` 格式。源任务不存在、无法访问或结果不可复用时，`error.code` 为 `TASK_NOT_AVAILABLE`。复用失败时，服务不会重新解析原文件。

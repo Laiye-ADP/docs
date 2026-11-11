@@ -111,9 +111,9 @@ All APIs are available under the ADP API section in the left navigation bar. Eac
 
 ## File Upload Methods
 
-ADP provides two mutually exclusive file upload methods. Use either `file_url` or `file_base64`.
+Follow the endpoint's file input requirements. Most document endpoints take either `file_url` or `file_base64`.
 
-- `file_url`: Public online file URL, only addresses starting with HTTP are supported.
+- `file_url`: A downloadable HTTP(S) file URL. Standard custom extraction can also reference an existing parsing result with `jobid://<parse_task_id>`. [Reuse a document parsing result](/en/api-reference/adp-api/document-extraction/overview#reuse-a-document-parsing-result)
 - `file_base64`: Base64 encoded content of local files.
 
 ADP provides users with a free [File URL Acquisition API](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/upload-file), which can upload local files to the ADP server.

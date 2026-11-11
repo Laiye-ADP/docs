@@ -1799,6 +1799,11 @@ components:
                 app_id: app_abc123
                 file_base64: JVBERi0xLjQKJcfs...
                 with_rec_result: true
+            reuseParseResult:
+              summary: 标准版自定义抽取复用异步解析结果
+              value:
+                app_id: app_abc123
+                file_url: jobid://11111111111141118111111111111111
             highSpeedCrossPage:
               summary: 高速版 PDF 表格跨页增强
               value:
@@ -3817,7 +3822,10 @@ components:
           - string
           - 'null'
           format: uri
-          description: 推荐只传一个文件来源；历史单应用接口同时传有效URL与Base64时优先使用Base64。
+          description: |
+            文档 URL。推荐只传一个文件来源，历史单应用接口同时传有效文件 URL 与 Base64 时优先使用 Base64。
+
+            支持此功能的服务版本可通过 `jobid://<parse_task_id>` 为标准版自定义抽取复用成功的异步解析结果。此用法只传 `file_url`，请省略 `file_id` 和 `file_base64`。适用条件和计费见[复用文档解析结果](/api-reference/adp-api/document-extraction/overview#复用文档解析结果)。
           examples:
           - https://files.example.com/materials.pdf
         file_name:

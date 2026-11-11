@@ -118,9 +118,9 @@ HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功�
 
 ## 文件传入方式
 
-ADP支持两种文件传入方式，`file_url` 和 `file_base64` 二选一即可
+按具体接口的说明选择文件来源，通常在 `file_url` 和 `file_base64` 中选择一种。
 
-- `file_url`：线上文件 URL。仅支持 HTTP 开头的地址。
+- `file_url`：可下载的 HTTP(S) 文件 URL。标准版自定义抽取还可通过 `jobid://<parse_task_id>` 引用已有解析结果。[复用文档解析结果](/api-reference/adp-api/document-extraction/overview#复用文档解析结果)
 - `file_base64`：本地文件的 Base64 内容。
 
 ADP 为用户免费提供 [获取文件URL接口](https://adp-doc.laiye.com/api-reference/adp-api/%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%96%87%E4%BB%B6/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0) ，可上传本地文件至 ADP 服务器。

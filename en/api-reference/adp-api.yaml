@@ -1836,6 +1836,11 @@ components:
                 app_id: app_abc123
                 file_base64: JVBERi0xLjQKJcfs...
                 with_rec_result: true
+            reuseParseResult:
+              summary: Reuse an async parsing result with standard custom extraction
+              value:
+                app_id: app_abc123
+                file_url: jobid://11111111111141118111111111111111
             highSpeedCrossPage:
               summary: Cross-page PDF table enhancement (high-speed)
               value:
@@ -3857,7 +3862,10 @@ components:
           - string
           - 'null'
           format: uri
-          description: Send one file source. For legacy single-app requests with both valid sources, Base64 takes precedence.
+          description: |
+            Document URL. Send one file source. For legacy single-app requests with both a valid file URL and Base64, Base64 takes precedence.
+
+            On supporting deployments, standard custom extraction accepts `jobid://<parse_task_id>` to reuse a successful asynchronous parsing result. For this use, send `file_url` and omit `file_id` and `file_base64`. See [Reuse a document parsing result](/en/api-reference/adp-api/document-extraction/overview#reuse-a-document-parsing-result) for eligibility and billing.
           examples:
           - https://files.example.com/materials.pdf
         file_name:
