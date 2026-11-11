@@ -59,6 +59,7 @@
                   "api-reference/rate-limits",
                   "api-reference/troubleshooting",
                   "api-reference/versioning",
+                  "api-reference/data-and-telemetry",
                   {
                     "group": "海外发票和收据",
                     "root": "api-reference/preset-overseas-documents",
@@ -267,6 +268,7 @@
                   "en/api-reference/rate-limits",
                   "en/api-reference/troubleshooting",
                   "en/api-reference/versioning",
+                  "en/api-reference/data-and-telemetry",
                   {
                     "group": "Global Invoices and receipts",
                     "root": "en/api-reference/preset-overseas-documents",

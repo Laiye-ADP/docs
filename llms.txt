@@ -14,6 +14,7 @@
 - [速率、并发与超时](https://adp-doc.laiye.com/api-reference/rate-limits.md): 区分请求速率、在途处理并发和同步连接等待，选择安全的批量提交与轮询方式。
 - [连通性与鉴权自检](https://adp-doc.laiye.com/api-reference/troubleshooting.md): 使用现有只读接口检查 ADP 服务地址、API Key 和租户配置，无需提交收费处理任务。
 - [API 版本策略与灰度窗口](https://adp-doc.laiye.com/api-reference/versioning.md): 了解 ADP 公有云 OpenAPI 的兼容规则、灰度与弃用窗口，以及如何核对区域发布。
+- [OpenAPI 调用记录与遥测](https://adp-doc.laiye.com/api-reference/data-and-telemetry.md): 了解直接调用 ADP 公有云 OpenAPI 时的文档处理、调用记录和诊断数据。
 - [海外发票和收据](https://adp-doc.laiye.com/api-reference/preset-overseas-documents.md): 使用 ADP 预置应用抽取海外发票和收据字段。
 - [海外发票和收据抽取（同步接口）](https://adp-doc.laiye.com/api-reference/preset-overseas-documents/extract-overseas-documents.md): 使用预制应用同步抽取，并按可用性返回用量详情。
 - [创建海外发票和收据抽取异步任务](https://adp-doc.laiye.com/api-reference/preset-overseas-documents/create-overseas-document-extract-task.md)
@@ -95,6 +96,7 @@
 - [Rate limits, concurrency, and timeouts](https://adp-doc.laiye.com/en/api-reference/rate-limits.md): Separate request rate, in-flight processing, and synchronous connection waits when submitting and polling tasks.
 - [Connectivity and authentication checks](https://adp-doc.laiye.com/en/api-reference/troubleshooting.md): Use existing read-only APIs to check the ADP host, API Key, and tenant without submitting chargeable processing tasks.
 - [API versioning and rollout windows](https://adp-doc.laiye.com/en/api-reference/versioning.md): Understand ADP public-cloud OpenAPI compatibility, rollout and deprecation windows, and regional release information.
+- [OpenAPI call records and telemetry](https://adp-doc.laiye.com/en/api-reference/data-and-telemetry.md): Understand document processing, call records, and diagnostic data when calling ADP public-cloud OpenAPI directly.
 - [Global Invoices and receipts](https://adp-doc.laiye.com/en/api-reference/preset-overseas-documents.md): Use ADP preset applications to extract fields from Global Invoices and receipts.
 - [Extract Global Invoices and receipts (sync)](https://adp-doc.laiye.com/en/api-reference/preset-overseas-documents/extract-overseas-documents.md): Extract with this preset and return available usage details.
 - [Create Global Invoices and receipts extraction task](https://adp-doc.laiye.com/en/api-reference/preset-overseas-documents/create-overseas-document-extract-task.md)
