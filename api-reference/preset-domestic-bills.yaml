@@ -64,7 +64,7 @@ paths:
         - $ref: '#/components/parameters/TaskId'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/invoice/verify:
@@ -374,7 +374,7 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractResponse'
-          examples:
+          examples: &documentExtractResponseExamples
             invoiceVerification:
               summary: 包含发票验真字段的抽取结果
               value:
@@ -425,6 +425,13 @@ components:
               $ref: '#/components/examples/MissingRequiredElementResponse'
             frameworkBusinessError:
               $ref: '#/components/examples/FrameworkBusinessErrorResponse'
+    DocumentExtractTaskQueryResponse:
+      description: 文档抽取异步任务查询结果。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractTaskQueryResponse'
+          examples: *documentExtractResponseExamples
     TaskCreateResponse:
       description: 任务创建结果。
       content:
@@ -487,6 +494,16 @@ components:
             type: string
           example: Internal server error
   schemas:
+    DocumentExtractTaskQueryResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            recorded_credits:
+              type: number
+              minimum: 0
+              readOnly: true
+              description: 支持该字段的服务版本仅在成功任务（data.status=4）且记录可用时返回。数值是当前租户和账号下与任务直接关联的已记录积分合计，不含另行记录在该任务之外的费用。后续查询可能增加，不是最终扣除积分。字段省略不等于 0；0 仅表示当前关联记录合计为 0。
     AdpOpenError:
       type: object
       description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。

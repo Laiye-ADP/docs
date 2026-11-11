@@ -64,7 +64,7 @@ paths:
         - $ref: '#/components/parameters/TaskId'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/invoice/verify:
@@ -370,7 +370,7 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractResponse'
-          examples:
+          examples: &documentExtractResponseExamples
             invoiceVerification:
               summary: Extraction result containing invoice verification fields
               value:
@@ -420,6 +420,13 @@ components:
               $ref: '#/components/examples/MissingRequiredElementResponse'
             frameworkBusinessError:
               $ref: '#/components/examples/FrameworkBusinessErrorResponse'
+    DocumentExtractTaskQueryResponse:
+      description: Document extraction task query result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractTaskQueryResponse'
+          examples: *documentExtractResponseExamples
     TaskCreateResponse:
       description: Task creation result.
       content:
@@ -482,6 +489,16 @@ components:
             type: string
           example: Internal server error
   schemas:
+    DocumentExtractTaskQueryResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            recorded_credits:
+              type: number
+              minimum: 0
+              readOnly: true
+              description: Supporting deployments return this only for a successful task (data.status=4) when records are available. It is the sum of credits recorded directly for the task in the current tenant and account, excluding charges recorded separately from the task. It can increase on later queries and is not the final deduction. An omitted field does not mean zero; 0 means the available records sum to zero.
     AdpOpenError:
       type: object
       description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.

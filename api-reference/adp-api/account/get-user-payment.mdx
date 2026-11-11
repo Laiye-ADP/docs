@@ -2,10 +2,16 @@
 title: "查看用户积分使用情况"
 sidebarTitle: "查看用户积分使用情况"
 openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/user/payment"
-description: "查询账号积分汇总，区分处理单位与单次实际扣费。"
+description: "查询账号积分汇总，区分任务已记录积分与最终扣费。"
 ---
 
 此接口返回当前 API Key 所属账号的总积分、已使用、已过期和剩余积分。成功响应直接是账号对象，没有 `code/data` 封装；这些汇总值不是按任务或请求归因的单次费用。
+
+## 任务已记录积分
+
+支持该字段的服务版本，仅在 [抽取任务查询](/api-reference/adp-api/document-extraction/query-document-extract-task)（含预制应用）和 [解析任务查询](/api-reference/adp-api/document-parsing/query-document-recognize-task) 成功（`data.status=4`）时，可能返回顶层可选字段 `recorded_credits`。它是查询时当前租户和账号下直接关联该任务的已记录积分合计，不含另行记录在该任务之外的费用。后续查询可能增加，既不是最终扣除积分，也不是完整的费用明细。
+
+字段省略表示没有可用值，不等于 0。`0` 表示当前关联记录合计为 0。同步响应、创建回执、运行中或失败任务、旧部署均省略此字段。不要为补齐缺失值重新提交处理任务，也不要用余额变化代替。
 
 ## 处理指标不等于积分扣费
 
@@ -18,7 +24,5 @@ description: "查询账号积分汇总，区分处理单位与单次实际扣费
 | 文档转换 | `data.billing` |
 
 `unit_type=excel_equivalent_page`、`units` 及 Sheet/图片计数描述处理单位，不是实际扣除积分。`total_num`、`page_count` 等页数也不是统一扣费指标。字段缺失、`null` 或 `{}` 不表示消耗为 0。独立[国内发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice)一次只验一张，`actual_consume_page_count` 为 `0/1`，`billable_pages` 为 `[]/[1]`；这些计费条件命中统计不是积分数，功能包可能覆盖实际积分。
-
-上述区别同样适用于异步任务的最终查询。创建回执、运行中响应或用量字段缺失，均不能证明消耗为 0；不要为取得费用重新提交同一处理任务。
 
 不要用调用前后两次余额查询的差额计算某个任务的费用：并发处理、功能包和积分变动都可能影响账号汇总。也不需要每次业务调用前预查余额；实际响应明确提示积分不足时，停止重复提交，到同一区域的 ADP 平台补充积分后再发起。

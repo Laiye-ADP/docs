@@ -2,4 +2,7 @@
 title: "查询采购订单抽取任务结果"
 sidebarTitle: "查询采购订单抽取任务结果"
 openapi: "/api-reference/preset-purchase-orders.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}"
+description: "查询预制抽取任务结果及可用的已记录积分。"
 ---
+
+本预制应用复用[文档抽取任务查询](/api-reference/adp-api/document-extraction/query-document-extract-task)。支持该字段的服务版本可在成功结果中返回顶层可选字段 `recorded_credits`；它是已记录金额，不是最终扣费，缺失不等于 0。

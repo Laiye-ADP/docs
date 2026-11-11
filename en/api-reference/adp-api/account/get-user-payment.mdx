@@ -2,10 +2,16 @@
 title: "Get credit usage"
 sidebarTitle: "Get credit usage"
 openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/user/payment"
-description: "Query account credit totals and distinguish processing units from per-call charges."
+description: "Query account credit totals and distinguish recorded task credits from final deductions."
 ---
 
 This endpoint returns total, used, expired, and remaining credits for the account associated with the current API Key. Success returns the account object directly, without a `code/data` wrapper. These totals are not charges attributed to one task or request.
+
+## Recorded task credits
+
+Supporting deployments can return the optional top-level `recorded_credits` for successful (`data.status=4`) Open API queries for [extraction tasks](/en/api-reference/adp-api/document-extraction/query-document-extract-task) (including presets) and [recognition tasks](/en/api-reference/adp-api/document-parsing/query-document-recognize-task). It is the sum of credits recorded directly for the task in the current tenant and account as of the query. It excludes charges recorded separately from the task and can increase on later queries. It is neither the final deduction nor a complete breakdown.
+
+An omitted field means no value is available, not zero. `0` means the available records sum to zero. Synchronous responses, task creation receipts, running or failed tasks, and older deployments omit it. Do not resubmit a processing task or use changes in account balance to fill in a missing value.
 
 ## Processing metrics are not credits consumed
 
@@ -18,7 +24,5 @@ Extraction, parsing, and conversion currently have no unified `usage.credits_con
 | Document conversion | `data.billing` |
 
 `unit_type=excel_equivalent_page`, `units`, and sheet/image counts describe processing units, not credits consumed. Page counts such as `total_num` and `page_count` are not universal billing metrics either. A missing field, `null`, or `{}` does not mean zero cost. Standalone [domestic invoice verification](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) accepts one invoice at a time: `actual_consume_page_count` is `0/1` and `billable_pages` is `[]/[1]`. These billable-condition metrics are not credit amounts; a feature package can cover the actual credits.
-
-The same distinction applies to final asynchronous task queries. A creation receipt, a running response, or missing usage fields does not establish zero cost. Do not resubmit the same processing task to obtain its charge.
 
 Do not subtract account balances before and after a call to calculate one task's charge: concurrent processing, feature packages, and credit adjustments can affect account totals. Do not preflight the balance before every business request. If the actual response confirms insufficient credits, stop resubmitting and add credits on the same regional ADP platform before another request.
