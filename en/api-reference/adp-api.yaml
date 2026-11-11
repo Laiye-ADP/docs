@@ -5475,7 +5475,7 @@ components:
           description: User payment type.
         concurrency:
           type: integer
-          description: Number of concurrent requests supported by the current plan.
+          description: The API Key account's processing concurrency setting, not requests per second or the number of open HTTP connections.
         total_credits:
           type: number
           description: Total credits.

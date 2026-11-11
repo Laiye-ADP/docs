@@ -5377,7 +5377,7 @@ components:
           description: 用户付费类型。
         concurrency:
           type: integer
-          description: 当前套餐支持的并发数。
+          description: API Key 所属账号的处理并发配置，不是每秒请求数或同时打开的 HTTP 连接数。
         total_credits:
           type: number
           description: 总积分。

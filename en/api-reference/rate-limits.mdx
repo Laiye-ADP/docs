@@ -9,11 +9,11 @@ Request rate, processing concurrency, and HTTP connection timeouts are different
 
 | Mechanism | What it limits | Current behavior to consider | Client action |
 | --- | --- | --- | --- |
-| Request rate | Requests within a time window, including queries and polling. | Enabled rate limits can return HTTP 429. | Reduce submission/polling frequency and back off. |
-| Processing concurrency | Work processed simultaneously for an account; measurement can differ by capability. | Do not assume excess work is always queued. Some current extraction/parsing checks fail immediately, potentially as business or task failures with HTTP 200. | Bound in-flight tasks and inspect business codes and task status. |
-| Synchronous connection wait | The time a client, proxy, or service will keep a connection open. | A timeout at any layer can close the connection while processing continues. There is no universal connection-count or wait-time guarantee across endpoints. | Prefer asynchronous processing for long tasks; check existing tasks after a timeout. |
+| Request rate | Requests within a time window, including submissions, queries, and polling. | You may receive HTTP 429; the actual response depends on the deployment. | Reduce submission and polling frequency and use bounded backoff. |
+| Processing concurrency | Tasks processed at the same time for the same processing account and operation. App-backed extraction and recognition count tasks separately. | At the limit, requests or tasks can fail without queuing, including business failures or async task failures returned with HTTP 200. | Bound in-flight tasks and inspect business codes and task status. |
+| Synchronous connection wait | How long the client, proxy, or service waits for a synchronous HTTP response. | A timeout at any layer can close the connection while processing continues. There is no universal connection-count or wait-time guarantee across endpoints. | Prefer asynchronous processing for long tasks; check existing tasks after a timeout. |
 
-Do not automatically interpret account `concurrency` as requests per second or simultaneously processed pages. Batch capacity also depends on page count, document type, capability, and processing time.
+Successful async creation means the service accepted the task, not that a processing slot is available. Use the returned task ID to check execution status. For example, at the app-backed extraction or recognition concurrency limit, a response can return HTTP 200 and `code: success` while `data.status` is `5` (failed). Check the task status to determine the outcome. Page count, document type, and capability affect processing time, but concurrency does not count pages.
 
 ## Query account concurrency and quota
 
@@ -24,38 +24,29 @@ GET /open/agentic_doc_processor/laiye/v1/user/payment
 X-API-KEY: <your API Key>
 ```
 
-Success returns `concurrency`, `payment_type`, `remaining_credits`, and related fields directly, without a top-level `code` / `data` wrapper. `concurrency` is the account configuration returned by this endpoint, not a QPS value shared by all APIs. See [query user credits](/en/api-reference/adp-api/account/get-user-payment) for fields.
+Success returns `concurrency`, `payment_type`, `remaining_credits`, and related fields directly, without a top-level `code` / `data` wrapper. `concurrency` is the processing concurrency setting for the API Key's account, not requests per second or the number of open HTTP connections. Work for another account's shared app can count against that app owner's account. See [query user credits](/en/api-reference/adp-api/account/get-user-payment) for fields.
 
 There is no published QPS/concurrency plan table that applies uniformly to both regions, every account, and all endpoints. Follow account information, endpoint limits, and your service agreement. Contact support if you need a committed capacity. Ordinary document calls do not require a quota precheck on every request.
 
 ## HTTP 429
 
-One existing request-rate-limit response is:
+Reduce request frequency if you receive HTTP 429. This response is illustrative only. Its body and headers are not guaranteed; handle the actual status and error returned by your deployment.
 
 ```http
 HTTP/1.1 429 Too Many Requests
 Content-Type: application/json
 
-{"detail":"too many request"}
+{"detail":"Too many requests"}
 ```
 
-Some responses also provide the following headers. They are not a universal contract guaranteed for every limit or environment:
-
-| Header | Meaning |
-| --- | --- |
-| `X-RateLimit-Limit` | Allowed request count in the current window. |
-| `X-RateLimit-Window` | Window duration in seconds. |
-| `X-RateLimit-Remaining` | Remaining requests in the current window. |
-| `X-RateLimit-Reset` | Seconds remaining until the window resets, not a Unix timestamp. |
-
-For safe GET queries, a suggested client policy is at most three retries using 1, 2, and 4 seconds plus random jitter. Honor `Retry-After` when present. This is a client recommendation, not server-side automatic retry behavior. Avoid fixed high-frequency loops.
+Automatically retry only safely repeatable, read-only GET requests, at most three times (four attempts including the first). If the response includes a valid `Retry-After`, wait for the specified number of seconds or until the HTTP date. Otherwise, pick a random delay within 0–1, 0–2, and 0–4 seconds for the three retries. Set an overall deadline and stop if the next wait would exceed it. Do not automatically resubmit processing tasks. [RFC 9110 §10.2.3](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3)
 
 ## Choose synchronous or asynchronous processing
 
 - Use synchronous APIs for short documents and interactive requests with predictable processing times.
 - Prefer create task → save ID → query results or receive a Webhook for multi-page documents, batches, human collaboration, or unpredictable processing times.
-- There is no universal rule requiring asynchronous processing above 50 pages. Follow endpoint-specific size/page limits and measured processing times.
-- The current synchronous document-conversion endpoint can reach a service timeout at approximately 120 seconds. This is not a shared timeout for extraction, parsing, or workflows, and is not an SLA. Prefer asynchronous APIs for production conversion integrations.
+- Follow endpoint-specific size and page limits and measured processing times. Prefer async processing when the expected processing time approaches the shortest timeout among the client, proxy, and service.
+- For conversion limits, see [convert a document synchronously](/en/api-reference/adp-api/document-conversion/convert-document).
 
 Persist `task_id` or `run_id` immediately after creation succeeds. Poll from a 2-second interval, gradually increasing to 10 seconds, with an overall deadline. Keep the ID for later queries rather than creating another task when that deadline expires.
 
