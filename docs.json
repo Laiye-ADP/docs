@@ -54,12 +54,19 @@
                 "root": "products/adp-api",
                 "icon": "astroid",
                 "pages": [
-                  "api-reference/agent-guide",
-                  "api-reference/error-codes",
-                  "api-reference/rate-limits",
-                  "api-reference/troubleshooting",
-                  "api-reference/versioning",
-                  "api-reference/data-and-telemetry",
+                  {
+                    "group": "接入指南",
+                    "icon": "asterisk",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/agent-guide",
+                      "api-reference/error-codes",
+                      "api-reference/rate-limits",
+                      "api-reference/troubleshooting",
+                      "api-reference/versioning",
+                      "api-reference/data-and-telemetry"
+                    ]
+                  },
                   {
                     "group": "海外发票和收据",
                     "root": "api-reference/preset-overseas-documents",
@@ -263,12 +270,19 @@
                 "root": "en/products/adp-api",
                 "icon": "astroid",
                 "pages": [
-                  "en/api-reference/agent-guide",
-                  "en/api-reference/error-codes",
-                  "en/api-reference/rate-limits",
-                  "en/api-reference/troubleshooting",
-                  "en/api-reference/versioning",
-                  "en/api-reference/data-and-telemetry",
+                  {
+                    "group": "Integration guides",
+                    "icon": "asterisk",
+                    "expanded": false,
+                    "pages": [
+                      "en/api-reference/agent-guide",
+                      "en/api-reference/error-codes",
+                      "en/api-reference/rate-limits",
+                      "en/api-reference/troubleshooting",
+                      "en/api-reference/versioning",
+                      "en/api-reference/data-and-telemetry"
+                    ]
+                  },
                   {
                     "group": "Global Invoices and receipts",
                     "root": "en/api-reference/preset-overseas-documents",
