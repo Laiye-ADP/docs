@@ -1,0 +1,35 @@
+---
+title: "API versioning and rollout windows"
+description: "Understand ADP public-cloud OpenAPI compatibility, rollout and deprecation windows, and regional release information."
+---
+
+## Identify the version
+
+| Identifier | Purpose |
+| --- | --- |
+| `/v1` in the request path | Identifies the endpoint's major version. Some file endpoints use the unversioned paths shown in their references. |
+| OpenAPI `openapi` | Identifies the specification format, such as `3.1.0`. |
+| OpenAPI `info.version` | Identifies the downloaded API contract. Use the release announcement for deployment status in China and Global. |
+
+Keep the host, request path, and OpenAPI contract version used by your integration. A major version can gain optional parameters or response fields. Clients should accept new response fields. For changes to existing request requirements or response semantics, follow the replacement version and migration window in the release announcement. [ADP OpenAPI contract](/en/api-reference/adp-api.yaml)
+
+## Rollout and deprecation
+
+These windows apply to public-cloud OpenAPI changes whose release announcement expressly adopts this policy. Each region measures the windows using its own opt-in, default activation, and removal dates.
+
+| Stage | How to call the API | Minimum window |
+| --- | --- | --- |
+| Alpha | Opt in and follow the announcement's instructions to try the change. Requests outside the rollout continue to use the existing default behavior. | At least 14 calendar days from the start of regional opt-in to default activation. |
+| Default | Eligible requests in the announced region use the new behavior automatically. | See the release announcement. |
+| Deprecated | During the transition, use the path or version option specified in the announcement to call the older contract. The reference marks it deprecated and lists the replacement and removal date. | At least 28 calendar days from the later of the announcement date and the effective deprecation date. |
+| Removed | Support for the older contract ends on the announced date. Follow the migration instructions to use the replacement. | See the release announcement. |
+
+Workflow application details and run export are marked Limited preview and follow the scope in their endpoint references. See the corresponding release announcement for any Alpha window. [Workflow application details](/en/api-reference/adp-api/workflows/get-workflow-application) · [Export workflow runs](/en/api-reference/adp-api/workflows/export-workflow-runs)
+
+## Verify a release or migration
+
+Release announcements identify the affected endpoints and regions, how to opt in, start and end dates, the replacement version, and migration steps. For asynchronous endpoints, they also explain how to query tasks that have already been submitted.
+
+When an endpoint's announcement lists deprecation headers, `Deprecation` gives the deprecation date and `Sunset` gives the expected date when the endpoint will stop serving requests. [RFC 9745](https://www.rfc-editor.org/info/rfc9745) · [RFC 8594](https://www.rfc-editor.org/info/rfc8594)
+
+When a regional release includes a verifiable build identifier, the announcement associates it with the regional OpenAPI contract. A contract version can include a build suffix, for example `1.2.3+build.a1b2c3d`. Use the suffix to trace the build. Version ordering still uses `1.2.3`. When reporting a discrepancy, include the region, endpoint path, and published version identifier. [Semantic Versioning](https://semver.org/)
