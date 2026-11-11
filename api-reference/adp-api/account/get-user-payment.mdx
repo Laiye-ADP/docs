@@ -11,7 +11,8 @@ description: "查询账号积分汇总，了解文档处理用量与已记录积
 
 支持这些字段的服务版本，以下 Open API 的成功结果（`data.status=4`）可按可用性返回顶层 `usage`：
 
-- [同步抽取](/api-reference/adp-api/document-extraction/extract-document)（含预制应用）和[同步解析](/api-reference/adp-api/document-parsing/recognize-document)：只返回响应发出时已有的用量。同步抽取的部分或全部积分记录可能尚不可用；响应不会等待这些记录，也不会估算费用。
+- [同步抽取](/api-reference/adp-api/document-extraction/extract-document)（含预制应用）：支持此行为的版本会限时等待本次调用直接关联的积分记录保存，不等待最终扣费确认。等待超时或保存失败时，抽取仍可成功，积分合计和分项可能省略。
+- [同步解析](/api-reference/adp-api/document-parsing/recognize-document)：只返回响应发出时已有的用量，不额外等待补齐积分记录，也不估算费用。
 - [抽取任务查询](/api-reference/adp-api/document-extraction/query-document-extract-task)（含预制应用）和[解析任务查询](/api-reference/adp-api/document-parsing/query-document-recognize-task)：还可能返回顶层 `recorded_credits`，即当前租户和账号下与该任务直接关联的已记录积分合计。后续查询可能补充记录。
 
 用量字段含义：

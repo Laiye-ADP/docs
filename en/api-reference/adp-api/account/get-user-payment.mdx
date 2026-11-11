@@ -11,7 +11,8 @@ This endpoint returns total, used, expired, and remaining credits for the accoun
 
 On supporting deployments, the following Open API operations may return top-level `usage` with a successful result (`data.status=4`):
 
-- [Synchronous extraction](/en/api-reference/adp-api/document-extraction/extract-document) (including presets) and [synchronous recognition](/en/api-reference/adp-api/document-parsing/recognize-document): return only information available when the response is sent. Some or all extraction credit records may not yet be available. The response does not wait for them or estimate charges.
+- [Synchronous extraction](/en/api-reference/adp-api/document-extraction/extract-document) (including presets): supporting deployments wait a limited time for credit records directly linked to this request to be saved, not for confirmation of the final deduction. Extraction can still succeed if the wait times out or saving fails, but the credit total and subtotals may be omitted.
+- [Synchronous recognition](/en/api-reference/adp-api/document-parsing/recognize-document): returns usage available when the response is sent, without an additional wait for more records or a charge estimate.
 - [Extraction task query](/en/api-reference/adp-api/document-extraction/query-document-extract-task) (including presets) and [recognition task query](/en/api-reference/adp-api/document-parsing/query-document-recognize-task): may also return top-level `recorded_credits`, the sum of credits recorded directly for this task in the current tenant and account. Later queries may show additional records.
 
 Usage fields:
