@@ -242,6 +242,28 @@ components:
               minimum: 0
               readOnly: true
               description: 支持该字段的服务版本仅在成功任务（data.status=4）且记录可用时返回。数值是当前租户和账号下与任务直接关联的已记录积分合计，不含另行记录在该任务之外的费用。后续查询可能增加，不是最终扣除积分。字段省略不等于 0；0 仅表示当前关联记录合计为 0。
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentTaskUsage:
+      type: object
+      minProperties: 1
+      readOnly: true
+      additionalProperties: false
+      description: 支持该字段的服务版本仅在成功任务（data.status=4）中可能返回的用量详情。成员按各自的可用性独立返回；两项均不可用时省略 usage。
+      properties:
+        num_pages:
+          type: integer
+          minimum: 0
+          description: 任务处理范围内有可靠记录的页数，不是成功解析页数、整份文档页数或计费单位数。无可靠页数时省略，例如没有物理页数的原生 Excel 结果。
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          propertyNames:
+            enum: [recognition, extraction, split_classification, collaboration, invoice_verification]
+          additionalProperties:
+            type: number
+            minimum: 0
+          description: 当前租户和账号下与该任务直接关联的已记录积分分项，不包含单独记录的子调用费用。返回时分项合计与 recorded_credits 一致。缺失分项不等于 0，明确记录的 0 有效。后续查询可能补充，不是费率、预估费用或最终扣费。
     AdpOpenError:
       type: object
       description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。

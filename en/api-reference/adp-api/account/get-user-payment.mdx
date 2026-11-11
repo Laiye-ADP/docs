@@ -2,20 +2,24 @@
 title: "Get credit usage"
 sidebarTitle: "Get credit usage"
 openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/user/payment"
-description: "Query account credit totals and distinguish recorded task credits from final deductions."
+description: "Query account credit totals and understand async task usage and recorded credits."
 ---
 
 This endpoint returns total, used, expired, and remaining credits for the account associated with the current API Key. Success returns the account object directly, without a `code/data` wrapper. These totals are not charges attributed to one task or request.
 
-## Recorded task credits
+## Async task usage and recorded credits
 
-Supporting deployments can return the optional top-level `recorded_credits` for successful (`data.status=4`) Open API queries for [extraction tasks](/en/api-reference/adp-api/document-extraction/query-document-extract-task) (including presets) and [recognition tasks](/en/api-reference/adp-api/document-parsing/query-document-recognize-task). It is the sum of credits recorded directly for the task in the current tenant and account as of the query. It excludes charges recorded separately from the task and can increase on later queries. It is neither the final deduction nor a complete breakdown.
+Supporting deployments may return the optional top-level fields `recorded_credits` and `usage` only for a successful (`data.status=4`) Open API [extraction task query](/en/api-reference/adp-api/document-extraction/query-document-extract-task) (including presets) or [recognition task query](/en/api-reference/adp-api/document-parsing/query-document-recognize-task).
 
-An omitted field means no value is available, not zero. `0` means the available records sum to zero. Synchronous responses, task creation receipts, running or failed tasks, and older deployments omit it. Do not resubmit a processing task or use changes in account balance to fill in a missing value.
+- `recorded_credits`: sum of credits recorded directly for this task in the current tenant and account as of the query.
+- `usage.num_pages`: reliable page count for the task's processing range. It is not the count of successfully parsed pages, the full document page count, or the billed quantity. It is omitted when no reliable page count is available, for example for native Excel results without a physical page count.
+- `usage.billing_breakdown`: recorded credits by category for the same task. The only possible keys are `recognition` (parsing), `extraction`, `split_classification` (document splitting and classification), `collaboration` (human review), and `invoice_verification`. When present, the sum agrees with `recorded_credits`. It excludes separately recorded child charges. It may be partial or change on later queries; neither it nor `recorded_credits` is a rate, estimate, or final deduction.
+
+The two members of `usage` can appear independently. If neither is available, `usage` is omitted rather than returned as an empty object. A missing field or category does not mean zero; an explicit `0` is valid. Synchronous responses, task creation receipts, and unsuccessful tasks do not return either top-level field. Older deployments may return only `recorded_credits` or neither field. Do not resubmit a processing task or use balance changes to fill in a missing value.
 
 ## Processing metrics are not credits consumed
 
-Extraction, parsing, and conversion currently have no unified `usage.credits_consumed` or `usage.billing_breakdown`. Excel results can include the following equivalent-page processing metrics, depending on the file and capability:
+Excel results can include the following equivalent-page processing metrics, depending on the file and capability. These are separate from the async task usage details above:
 
 | Capability | Metric location in the response |
 | --- | --- |

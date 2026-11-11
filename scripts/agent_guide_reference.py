@@ -353,8 +353,8 @@ def compact_reference(en: bool, specs: dict) -> list[str]:
                 if shape_key not in shapes:
                     shapes[shape_key] = f"S{len(shapes) + 1}"
                 shape = ("E+" if wrapped else "bare+") + shapes[shape_key]
-                if wrapped and "recorded_credits" in sample:
-                    shape += "+recorded_credits?"
+                if wrapped:
+                    shape += "".join(f"+{field}?" for field in ("recorded_credits", "usage") if field in sample)
                 if namespace != "main" and (method, path) in main_routes:
                     target = main_routes[(method, path)]
                     aliases.append("|" + "|".join(_cell(value) for value in (operation["operationId"], namespace, target + ";" + profiles.get(body, "—"), shape)) + "|")
@@ -385,8 +385,8 @@ def compact_reference(en: bool, specs: dict) -> list[str]:
     lines += ["- " + label + ": `" + _cell(body) + "`" for body, label in profiles.items()]
     lines += _nested_inputs(en, specs)
     lines += ["", "### Response shapes" if en else "### 响应 shape", "",
-              ("Synthetic partial examples, not production captures or lifecycle-state guarantees. E+S means replace E.data with S; bare+S is the entire unwrapped response. +recorded_credits? adds an optional nonnegative number at the top level, not in E.data. Optional fields need not appear together; an array has at most one representative element here. Successful code is commonly success or 200; nullable/error branches can differ. These shapes intentionally show core results, not every optional field."
-               if en else "合成局部示例，非生产抓包或生命周期状态保证。E+S 即用 S 替换 E.data；bare+S 为整个未包装响应。+recorded_credits? 表示可选顶层非负数值，不在 E.data 内。可选字段不保证同时出现，数组只展示一个代表元素。成功 code 常为 success/200；null、失败分支可能不同。仅列核心结果，非全部可选字段。"), "",
+              ("Synthetic partial examples, not production captures or lifecycle-state guarantees. E+S means replace E.data with S; bare+S is the entire unwrapped response. +recorded_credits? and +usage? denote an optional top-level nonnegative number and usage object, not fields in E.data. Optional fields need not appear together; an array has at most one representative element here. Successful code is commonly success or 200; nullable/error branches can differ. These shapes intentionally show core results, not every optional field."
+               if en else "合成局部示例，非生产抓包或生命周期状态保证。E+S 即用 S 替换 E.data；bare+S 为整个未包装响应。+recorded_credits?、+usage? 分别表示顶层可选非负数值和用量对象，不在 E.data 内。可选字段不保证同时出现，数组只展示一个代表元素。成功 code 常为 success/200；null、失败分支可能不同。仅列核心结果，非全部可选字段。"), "",
               "```json", '{"E":{"code":"success","message":"","tips":null,"data":{}}}', "```",
               ("Shared item shapes: doc_recognize_result → Page; ordinary extraction_result/output_result → Field; grouped results keep object_values and its extraction_result uses Field. Table cells use the table correction example above. Empty collections below indicate item shape reuse, not a guarantee of empty output."
                if en else "共用元素：doc_recognize_result→Page；普通extraction_result/output_result→Field；分组结果保留object_values，其extraction_result也用Field。表格单元格见上方修正例。下方空集合表示复用元素结构，并非保证没有结果。"),

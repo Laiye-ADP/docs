@@ -13,4 +13,4 @@ description: 查询单应用文档抽取异步任务的状态与结果。
 
 `data` 使用 `DocumentExtractData`，可同时包含解析内容、抽取结果和分类摘要，不是五类能力的互斥联合。不要根据空字段切换模型，也不要用本接口查询其他能力创建的任务；[结果模型对应关系](/products/adp-api)以调用来源为准。
 
-支持该字段的服务版本可在成功结果（`data.status=4`）中返回顶层可选字段 `recorded_credits`。它表示查询时直接关联该任务的已记录积分，可能尚不完整，不是最终扣除积分；缺失不表示消耗为 0。详见[任务已记录积分](/api-reference/adp-api/account/get-user-payment)。
+支持这些字段的服务版本可在成功结果（`data.status=4`）中返回顶层可选字段 `recorded_credits` 和 `usage`。`usage.num_pages` 是处理范围页数；`usage.billing_breakdown` 是已记录积分分项，不是最终扣费。两项均可能缺失。详见[异步任务用量与已记录积分](/api-reference/adp-api/account/get-user-payment)。

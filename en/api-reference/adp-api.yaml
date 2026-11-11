@@ -2812,6 +2812,8 @@ components:
               minimum: 0
               readOnly: true
               description: Supporting deployments return this only for a successful task (data.status=4) when records are available. It is the sum of credits recorded directly for the task in the current tenant and account, excluding charges recorded separately from the task. It can increase on later queries and is not the final deduction. An omitted field does not mean zero; 0 means the available records sum to zero.
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
     DocumentRecognizeTaskQueryResponse:
       allOf:
         - $ref: '#/components/schemas/DocumentRecognizeResponse'
@@ -2822,6 +2824,28 @@ components:
               minimum: 0
               readOnly: true
               description: Supporting deployments return this only for a successful task (data.status=4) when records are available. It is the sum of credits recorded directly for the task in the current tenant and account, excluding charges recorded separately from the task. It can increase on later queries and is not the final deduction. An omitted field does not mean zero; 0 means the available records sum to zero.
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentTaskUsage:
+      type: object
+      minProperties: 1
+      readOnly: true
+      additionalProperties: false
+      description: Optional usage details for a successful task (data.status=4) on supporting deployments. Each member is returned independently when available; usage is omitted if neither is available.
+      properties:
+        num_pages:
+          type: integer
+          minimum: 0
+          description: Number of pages in the task's processing range when reliable page coverage is available. This is not the number of pages successfully parsed, the full document page count, or a billing unit count. Omitted when a reliable page count is unavailable, for example for native Excel results without a physical page count.
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          propertyNames:
+            enum: [recognition, extraction, split_classification, collaboration, invoice_verification]
+          additionalProperties:
+            type: number
+            minimum: 0
+          description: Credits by category from records directly associated with this task in the current tenant and account. Excludes separately recorded child charges. When present, the subtotal sum agrees with recorded_credits; missing categories are not zero, while an explicit 0 is valid. This can be partial and change on later queries; it is not a rate, estimate, or final deduction.
     AdpOpenError:
       type: object
       description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.
@@ -6809,7 +6833,7 @@ components:
           type: string
     SpreadsheetBilling:
       type: object
-      description: Available Excel equivalent-page metrics. These units are not credits consumed or a complete per-call charge breakdown. Non-spreadsheet results can return an empty object; extraction can return null. A missing field, null, or an empty object does not establish zero cost. No unified usage.credits_consumed or usage.billing_breakdown is currently returned.
+      description: Available Excel equivalent-page metrics. These processing units are not the recorded credits reported by async task queries or the final deduction. Non-spreadsheet results can return an empty object; extraction can return null. A missing field, null, or an empty object does not establish zero cost.
       additionalProperties: true
       properties:
         unit_type:

@@ -199,7 +199,7 @@ Both: PDF/PNG/JPEG, ≤100 MB/260 original pages; exactly one file source, pages
 
 Check HTTP→business code→task state; missing code is not success. Extract/parse:0 unknown/1 ready/2 running/4 success/5 failed/6 cancelled, not string states. `/user/payment` has no code/data. Conversion may return HTTP200/code=success/data=null.
 Supporting service versions return fixed data.response_type tags: extraction/four presets=extract, recognition=recognize, classification=classify, routing=routed_extract; conversion has no common tag. Older responses may omit it: identify by operation, never insert a tag or treat it as task success. A creation tag is not completion; keep IDs/query. Timed-out POSTs may be accepted: never auto-resubmit. Rate/concurrency/timeouts differ; no queue guarantee. Inspect actual detail[]/detail/code/message/tips. `spreadsheet_billing`/`billing` measure processing units; missing/null/{} does not establish zero credits. No unified usage: do not infer per-call cost from balance differences or preflight credits on every call.
-Supporting deployments may return top-level `recorded_credits` only in successful async GET results for extraction (including presets) or recognition. It is the directly associated recorded amount, potentially partial or increasing, not the final deduction. Missing is not zero; do not resubmit or add polling for this field.
+Supporting deployments may return top-level `recorded_credits` and `usage` only in successful async GET results for extraction (including presets) or recognition. `usage.num_pages` is the reliable processing-range page count, not billed quantity; `usage.billing_breakdown` contains directly associated recorded subtotals that sum to `recorded_credits`, not the final deduction. Members can be omitted independently; `usage` is absent if neither is available. Missing is not zero; do not resubmit or add polling.
 Pending document Open error enhancement covers reviewed branches on 12 extraction/recognition/classification/routing endpoints (presets reuse extraction routes). Optional top-level `error={code,retryable:false,fix}` does not replace the outer code. FILE_SOURCE_REQUIRED: correct file input; APPLICATION_NOT_AVAILABLE: check app/account/region; TASK_NOT_AVAILABLE: verify the original task and matching query. Follow localized fix, never replay unchanged or recreate chargeable tasks. Older deployments/uncovered failures may omit error; absence is not success and non-null error stops success handling. Auth/422, conversion/workflows, unknown errors, terminal task failures and credits have no guarantee of this object. No SDK automatic retry is added.
 `operationId` is not a promised official SDK method; inspect generated signatures, e.g. Python may map `createDocumentExtractTask` to `create_document_extract_task`.
 
@@ -212,10 +212,10 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`; W=`/open/agentic_engine/laiye`
 |createWorkflowApplicationFromTemplate|POST W/v1/app/applications/create-from-template|P1|E+S1|Application management|
 |extractDocument|POST D/app/doc/extract|P2|E+S2|Document extraction|
 |createDocumentExtractTask|POST D/app/doc/extract/create/task|P2|E+S3|Document extraction|
-|queryDocumentExtractTask|GET D/app/doc/extract/query/task/{task_id}|—|E+S2+recorded_credits?|Document extraction|
+|queryDocumentExtractTask|GET D/app/doc/extract/query/task/{task_id}|—|E+S2+recorded_credits?+usage?|Document extraction|
 |recognizeDocument|POST D/app/doc/recognize|P3|E+S4|Document recognition|
 |createDocumentRecognizeTask|POST D/app/doc/recognize/create/task|P3|E+S5|Document recognition|
-|queryDocumentRecognizeTask|GET D/app/doc/recognize/query/task/{task_id}|—|E+S4+recorded_credits?|Document recognition|
+|queryDocumentRecognizeTask|GET D/app/doc/recognize/query/task/{task_id}|—|E+S4+recorded_credits?+usage?|Document recognition|
 |convertDocument|POST D/doc/convert|P4|E+S6|Document conversion|
 |createDocumentConvertTask|POST D/doc/convert/create/task|P5|E+S7|Document conversion|
 |queryDocumentConvertTask|GET D/doc/convert/query/task/{task_id}|—|E+S6|Document conversion|
@@ -265,17 +265,17 @@ Reuse the target operation's path and input profile with a preset app_id from th
 |---|---|---|---|
 |extractDomesticBill|domestic|extractDocument;P25|E+S33|
 |createDomesticBillExtractTask|domestic|createDocumentExtractTask;P25|E+S34|
-|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S33+recorded_credits?|
+|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S33+recorded_credits?+usage?|
 |verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P26|E+S35|
 |extractCardDocument|cards|extractDocument;P27|E+S36|
 |createCardDocumentExtractTask|cards|createDocumentExtractTask;P27|E+S34|
-|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S36+recorded_credits?|
+|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S36+recorded_credits?+usage?|
 |extractPurchaseOrder|orders|extractDocument;P28|E+S36|
 |createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P28|E+S34|
-|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S36+recorded_credits?|
+|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S36+recorded_credits?+usage?|
 |extractOverseasDocuments|overseas|extractDocument;P29|E+S37|
 |createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P29|E+S34|
-|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S37+recorded_credits?|
+|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S37+recorded_credits?+usage?|
 
 ### Request profiles
 
@@ -336,7 +336,7 @@ Conversion creation returns task_id only. Conversion queries have no numeric tas
 
 ### Response shapes
 
-Synthetic partial examples, not production captures or lifecycle-state guarantees. E+S means replace E.data with S; bare+S is the entire unwrapped response. +recorded_credits? adds an optional nonnegative number at the top level, not in E.data. Optional fields need not appear together; an array has at most one representative element here. Successful code is commonly success or 200; nullable/error branches can differ. These shapes intentionally show core results, not every optional field.
+Synthetic partial examples, not production captures or lifecycle-state guarantees. E+S means replace E.data with S; bare+S is the entire unwrapped response. +recorded_credits? and +usage? denote an optional top-level nonnegative number and usage object, not fields in E.data. Optional fields need not appear together; an array has at most one representative element here. Successful code is commonly success or 200; nullable/error branches can differ. These shapes intentionally show core results, not every optional field.
 
 ```json
 {"E":{"code":"success","message":"","tips":null,"data":{}}}

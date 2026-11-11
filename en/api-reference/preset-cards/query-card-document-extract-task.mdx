@@ -5,4 +5,4 @@ openapi: "/en/api-reference/preset-cards.yaml GET /open/agentic_doc_processor/{t
 description: "Query a preset extraction task result and any recorded task credits."
 ---
 
-This preset reuses the [document extraction task query](/en/api-reference/adp-api/document-extraction/query-document-extract-task). On supporting deployments, a successful result can include the optional top-level `recorded_credits`. This is a recorded amount, not the final deduction; an omitted field does not mean zero.
+This preset reuses the [document extraction task query](/en/api-reference/adp-api/document-extraction/query-document-extract-task). On supporting deployments, a successful result can include optional top-level `recorded_credits` and `usage`. The recorded amounts are not the final deduction; an omitted field does not mean zero.

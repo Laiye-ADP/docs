@@ -2,20 +2,24 @@
 title: "查看用户积分使用情况"
 sidebarTitle: "查看用户积分使用情况"
 openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/user/payment"
-description: "查询账号积分汇总，区分任务已记录积分与最终扣费。"
+description: "查询账号积分汇总，了解异步任务用量与已记录积分。"
 ---
 
 此接口返回当前 API Key 所属账号的总积分、已使用、已过期和剩余积分。成功响应直接是账号对象，没有 `code/data` 封装；这些汇总值不是按任务或请求归因的单次费用。
 
-## 任务已记录积分
+## 异步任务用量与已记录积分
 
-支持该字段的服务版本，仅在 [抽取任务查询](/api-reference/adp-api/document-extraction/query-document-extract-task)（含预制应用）和 [解析任务查询](/api-reference/adp-api/document-parsing/query-document-recognize-task) 成功（`data.status=4`）时，可能返回顶层可选字段 `recorded_credits`。它是查询时当前租户和账号下直接关联该任务的已记录积分合计，不含另行记录在该任务之外的费用。后续查询可能增加，既不是最终扣除积分，也不是完整的费用明细。
+支持这些字段的服务版本，仅在 [抽取任务查询](/api-reference/adp-api/document-extraction/query-document-extract-task)（含预制应用）或 [解析任务查询](/api-reference/adp-api/document-parsing/query-document-recognize-task) 成功（`data.status=4`）时，才可能返回顶层可选字段 `recorded_credits` 和 `usage`。
 
-字段省略表示没有可用值，不等于 0。`0` 表示当前关联记录合计为 0。同步响应、创建回执、运行中或失败任务、旧部署均省略此字段。不要为补齐缺失值重新提交处理任务，也不要用余额变化代替。
+- `recorded_credits`：查询时当前租户和账号下，与该任务直接关联的已记录积分合计。
+- `usage.num_pages`：任务处理范围内有可靠记录的页数，不是成功解析页数、整份文档页数或计费数量。无可靠页数时省略，例如没有物理页数的原生 Excel 结果。
+- `usage.billing_breakdown`：该任务已记录积分的分项，键仅限 `recognition`（解析）、`extraction`（抽取）、`split_classification`（拆分分类）、`collaboration`（人机协同）和 `invoice_verification`（发票验真）。返回时分项合计与 `recorded_credits` 一致，不包含单独记录的子调用费用。记录可能不完整，后续查询可能补充；分项与合计都不是费率、预估费用或最终扣费。
+
+`usage` 的两项可独立返回，均不可用时省略整个对象，不返回空对象。字段或分项缺失不等于 0，明确返回的 `0` 有效。同步响应、任务创建回执和非成功任务不返回这两个顶层字段。旧服务版本可能只返回 `recorded_credits` 或两者均不返回。不要为补齐缺失值重新提交处理任务，也不要用余额变化代替。
 
 ## 处理指标不等于积分扣费
 
-抽取、解析和转换响应当前没有统一的 `usage.credits_consumed` 或 `usage.billing_breakdown`。Excel 可返回以下等价页处理指标，具体是否返回取决于文件和所调用能力：
+Excel 可返回以下等价页处理指标，具体是否返回取决于文件和所调用能力。它们与上述异步任务用量详情是不同指标：
 
 | 能力 | 响应中的指标位置 |
 | --- | --- |
