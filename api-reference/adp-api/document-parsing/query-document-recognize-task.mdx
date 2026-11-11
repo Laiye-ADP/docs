@@ -9,4 +9,4 @@ description: "使用解析任务 ID 查询状态与解析结果。"
 
 Excel 结果中的 `data.convert_result.billing` 是等价页处理指标，不是单次扣费；字段缺失不表示消耗为 0。详见[积分与用量边界](/api-reference/adp-api/account/get-user-payment)。
 
-支持这些字段的服务版本可在成功结果（`data.status=4`）中返回顶层可选字段 `recorded_credits` 和 `usage`。`usage.num_pages` 是处理范围页数；`usage.billing_breakdown` 是已记录积分分项，不是最终扣费。两项均可能缺失。详见[异步任务用量与已记录积分](/api-reference/adp-api/account/get-user-payment)。
+支持这些字段的服务版本可在成功结果（`data.status=4`）中返回顶层可选字段 `recorded_credits` 和 `usage`。用量可包含处理范围页数、已记录积分合计或分项。`usage.credits_consumed` 与 `recorded_credits` 同时返回时，两者一致，都不是最终扣费。详见[文档处理用量与已记录积分](/api-reference/adp-api/account/get-user-payment)。

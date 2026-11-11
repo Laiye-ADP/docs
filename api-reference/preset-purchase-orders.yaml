@@ -180,8 +180,12 @@ components:
       minProperties: 1
       readOnly: true
       additionalProperties: false
-      description: 支持该字段的服务版本仅在成功任务（data.status=4）中可能返回的用量详情。成员按各自的可用性独立返回；两项均不可用时省略 usage。
+      description: 支持该字段的服务版本仅在成功任务（data.status=4）中可能返回的用量详情。各成员均为可选，不可用时省略；无可用成员时省略 usage。
       properties:
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: 当前租户和账号下，与本结果直接关联且可用的已记录积分合计。记录可能不完整，也可能在后续异步查询中出现。分项不可用时仍可返回合计；这不是预估费用或最终扣费。异步响应同时返回 recorded_credits 时，两个合计一致。缺失不等于 0。
         num_pages:
           type: integer
           minimum: 0
@@ -194,7 +198,7 @@ components:
           additionalProperties:
             type: number
             minimum: 0
-          description: 当前租户和账号下，与本结果直接关联且可用的已记录积分分项，不包含单独记录的子调用费用。响应同时返回 recorded_credits 时，分项合计与其一致。缺失分项不等于 0，明确记录的 0 有效。记录可能不完整，异步任务的后续查询可能补充。分项不是费率、预估费用或最终扣费。
+          description: 当前租户和账号下，与本结果直接关联且可用的已记录积分分项，不包含单独记录的子调用费用。响应返回 usage.credits_consumed 或 recorded_credits 时，分项之和与返回的合计一致。缺失分项不等于 0，明确记录的 0 有效。记录可能不完整，异步任务的后续查询可能补充。分项不是费率、预估费用或最终扣费。
     AdpOpenError:
       type: object
       description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。

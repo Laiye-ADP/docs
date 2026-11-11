@@ -9,7 +9,7 @@ Provide an application identity and one file source. The endpoint completes extr
 
 For Excel results, `data.spreadsheet_billing` contains equivalent-page processing metrics, not credits consumed. A missing or null field does not mean zero cost.
 
-On supporting deployments, a successful response (`data.status=4`) may include top-level `usage`. It contains the processing-range page count when reliable and any credit subtotals already recorded at response time. The response does not wait for additional records or estimate charges. Missing usage is not zero cost, and the recorded subtotals are not a final deduction. See [document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).
+On supporting deployments, a successful response (`data.status=4`) may include top-level `usage`. It can contain a reliable processing-range page count, a recorded credit total (`usage.credits_consumed`), or subtotals, as available at response time. The response does not wait for additional records or estimate charges. Missing usage is not zero cost, and recorded amounts are not the final deduction. See [document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).
 
 ## App identity and file input compatibility
 

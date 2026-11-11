@@ -180,8 +180,12 @@ components:
       minProperties: 1
       readOnly: true
       additionalProperties: false
-      description: Optional usage details for a successful task (data.status=4) on supporting deployments. Each member is returned independently when available; usage is omitted if neither is available.
+      description: Optional usage details for a successful task (data.status=4) on supporting deployments. Each member is optional and omitted when unavailable. The response omits usage if no members are available.
       properties:
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: Sum of currently available recorded credits for this result in the current tenant and account. It may be partial or appear on a later async query. It can be returned without a billing breakdown and is neither an estimate nor the final deduction. If the async response also returns recorded_credits, the two totals agree. An omitted field does not mean zero.
         num_pages:
           type: integer
           minimum: 0
@@ -194,7 +198,7 @@ components:
           additionalProperties:
             type: number
             minimum: 0
-          description: Credits by category from available records directly associated with this result in the current tenant and account. Excludes separately recorded child charges. If the response also includes recorded_credits, the subtotal sum agrees with it. Missing categories are not zero; an explicit 0 is valid. Records may be partial, and later async task queries may show more. These are not rates, estimates, or final deductions.
+          description: Credits by category from available records directly associated with this result in the current tenant and account. Excludes separately recorded child charges. The subtotal sum agrees with usage.credits_consumed or recorded_credits when those totals are present. Missing categories are not zero; an explicit 0 is valid. Records may be partial, and later async task queries may show more. These are not rates, estimates, or final deductions.
     AdpOpenError:
       type: object
       description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.

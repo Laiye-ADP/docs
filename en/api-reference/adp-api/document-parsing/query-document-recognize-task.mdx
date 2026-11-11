@@ -9,4 +9,4 @@ Use the `task_id` returned by [create recognition task](/en/api-reference/adp-ap
 
 For Excel results, `data.convert_result.billing` measures equivalent-page processing units, not per-call charges. A missing field does not mean zero cost. See [credit and usage boundaries](/en/api-reference/adp-api/account/get-user-payment).
 
-On supporting deployments, a successful result (`data.status=4`) can include the optional top-level `recorded_credits` and `usage`. `usage.num_pages` counts the task's processing-range pages; `usage.billing_breakdown` reports recorded credits by category, not the final deduction. Neither member is guaranteed. See [async task usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).
+On supporting deployments, a successful result (`data.status=4`) can include optional top-level `recorded_credits` and `usage`. Usage can include the processing-range page count, a recorded credit total, or subtotals. `usage.credits_consumed` and `recorded_credits` agree when both are present; neither is the final deduction. See [document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).

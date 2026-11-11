@@ -16,10 +16,11 @@ On supporting deployments, the following Open API operations may return top-leve
 
 Usage fields:
 
+- `usage.credits_consumed`: sum of currently available recorded credits for this result. It may be partial or appear on a later async query. It can be returned without a breakdown and agrees with the top-level `recorded_credits` when both are present. It is not an estimate or the final deduction.
 - `usage.num_pages`: reliable page count for the task's processing range. It is not the count of successfully parsed pages, the full document page count, or the billed quantity. It is omitted when no reliable page count is available, for example for native Excel results without a physical page count.
-- `usage.billing_breakdown`: available recorded credits by category for the same result in the current tenant and account. Keys are limited to `recognition` (parsing), `extraction`, `split_classification` (document splitting and classification), `collaboration` (human review), and `invoice_verification`. The sum agrees with `recorded_credits` if both are present. It excludes separately recorded child charges. Neither recorded subtotals nor their total is a rate, estimate, or final deduction.
+- `usage.billing_breakdown`: available recorded credits by category for the same result in the current tenant and account. Keys are limited to `recognition` (parsing), `extraction`, `split_classification` (document splitting and classification), `collaboration` (human review), and `invoice_verification`. The subtotals sum to the recorded total when it is present. They exclude separately recorded child charges and do not represent rates or final deductions.
 
-The two members of `usage` can appear independently. If neither is available, `usage` is omitted. A missing field or category does not mean zero; an explicit `0` is valid. Task creation receipts and unsuccessful results do not return these fields. Older deployments may omit `usage`; some async query responses can contain only `recorded_credits`. Do not resubmit a processing task, start polling a synchronous result, or use balance changes to fill in a missing value.
+All members of `usage` are optional. If none are available, the response omits `usage`. A missing field or category does not mean zero; an explicit `0` is valid. Task creation receipts and unsuccessful results do not return these fields. Older deployments may omit `usage` or `usage.credits_consumed`; some async query responses can contain only `recorded_credits`. Do not resubmit a processing task, start polling a synchronous result, or use balance changes to fill in a missing value.
 
 ## Processing metrics are not credits consumed
 

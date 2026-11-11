@@ -16,10 +16,11 @@ description: "查询账号积分汇总，了解文档处理用量与已记录积
 
 用量字段含义：
 
+- `usage.credits_consumed`：当前可用的已记录积分合计，可能不完整，也可能在后续异步查询中出现。分项不可用时也可返回；与顶层 `recorded_credits` 同时返回时，两者一致。它不是预估费用或最终扣费。
 - `usage.num_pages`：任务处理范围内有可靠记录的页数，不是成功解析页数、整份文档页数或计费数量。无可靠页数时省略，例如没有物理页数的原生 Excel 结果。
-- `usage.billing_breakdown`：当前租户和账号下与本结果直接关联且可用的已记录积分分项，键仅限 `recognition`（解析）、`extraction`（抽取）、`split_classification`（拆分分类）、`collaboration`（人机协同）和 `invoice_verification`（发票验真）。两者同时返回时，分项合计与 `recorded_credits` 一致；不包含单独记录的子调用费用。分项与合计都不是费率、预估费用或最终扣费。
+- `usage.billing_breakdown`：当前租户和账号下与本结果直接关联且可用的已记录积分分项，键仅限 `recognition`（解析）、`extraction`（抽取）、`split_classification`（拆分分类）、`collaboration`（人机协同）和 `invoice_verification`（发票验真）。同时返回合计时，分项之和与合计一致。分项不包含单独记录的子调用费用，也不是费率或最终扣费。
 
-`usage` 的两项可独立返回，均不可用时省略整个对象。字段或分项缺失不等于 0，明确返回的 `0` 有效。任务创建回执和非成功结果不返回这些字段。旧服务版本可能省略 `usage`，有些异步查询响应可能只有 `recorded_credits`。不要为补齐缺失值重新提交处理任务、用同步结果发起异步轮询，或用余额变化代替。
+`usage` 中的成员均为可选，没有可用成员时省略整个对象。字段或分项缺失不等于 0，明确返回的 `0` 有效。任务创建回执和非成功结果不返回这些字段。旧服务版本可能省略 `usage` 或 `usage.credits_consumed`，有些异步查询响应可能只有 `recorded_credits`。不要为补齐缺失值重新提交处理任务、用同步结果发起异步轮询，或用余额变化代替。
 
 ## 处理指标不等于积分扣费
 
