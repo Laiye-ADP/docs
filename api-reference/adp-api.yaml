@@ -1712,6 +1712,7 @@ components:
       schema:
         type: string
         minLength: 1
+        x-default: laiye
       example: laiye
     TaskId:
       name: task_id

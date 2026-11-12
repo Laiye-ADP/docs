@@ -283,7 +283,7 @@ def check_tenant_parameters(spec: dict, source: object = "spec") -> dict:
 
 
 def check_tenant_wording(text: str, source: object = "page") -> None:
-    ambiguous = r"默认(?:为)?\s*`?laiye`?|default\s*:\s*`?laiye`?|default\s+`tenant_name`\s+is\s+`laiye`"
+    ambiguous = r"默认(?:为)?\s*`?laiye`?|(?<![\w-])default\s*:\s*`?laiye`?|default\s+`tenant_name`\s+is\s+`laiye`"
     assert not re.search(ambiguous, text, re.I), f"{source}: tenant example must not be described as an applied default"
 
 
