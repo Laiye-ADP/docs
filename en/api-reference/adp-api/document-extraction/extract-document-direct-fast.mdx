@@ -7,7 +7,8 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 ## Submit a file and fields
 
 - **`file`** Use `file.url` for a downloadable file URL or `file.base64` for Base64-encoded content. Choose one source. Each request accepts one file up to 100 MiB, with up to 260 pages per PDF. [Supported file formats](/en/api-reference/file-limits)
-- **`fields`** Specify 1–20 top-level fields. Each field requires a `name` and accepts an optional `prompt` to describe where to find the value, how to select it, or how to format it. Names must be unique after trimming whitespace and ignoring case. If you omit the prompt, the service creates instructions based on the field name. For table extraction, describe the desired columns in `prompt`.
+- **`fields`** Specify 1–20 top-level fields. Each field requires a `name` and accepts an optional `prompt` to describe where to find the value, how to select it, or how to format it. Names must be unique after trimming whitespace and ignoring case. If you omit the prompt, the service creates instructions based on the field name. Set `field_type` to `string`, `number`, `date`, or `table` to specify a type. Omit it to keep automatic type inference.
+- **`sub_fields`** optionally specifies 1–30 table columns in order. Each column requires a `name` and accepts a `prompt` and a `field_type` of `string` (default), `number`, or `date`. Providing columns implies `table`. For a table without explicit columns, describe the desired columns in `prompt` so the service can infer them.
 
 ## Read the result
 

@@ -4600,6 +4600,36 @@ components:
         prompt:
           type: [string, 'null']
           description: Instructions for extracting this field. If omitted or blank, the service derives instructions from the field name.
+        field_type:
+          enum: [string, number, date, table, null]
+          description: Optional field type. Omit to infer the type from the name and prompt.
+        sub_fields:
+          type: [array, 'null']
+          minItems: 1
+          maxItems: 30
+          description: Ordered table columns. Providing columns implies table. Omit to infer columns.
+          items:
+            type: object
+            additionalProperties: false
+            required: [name]
+            properties:
+              name:
+                type: string
+                pattern: '\S'
+                description: Column names must be unique within the table after trimming and ignoring case.
+              field_type:
+                type: string
+                enum: [string, number, date]
+                default: string
+              prompt:
+                type: [string, 'null']
+      if:
+        required: [sub_fields]
+        properties:
+          sub_fields: {type: array}
+      then:
+        properties:
+          field_type: {enum: [table, null]}
     DirectDocumentExtractResponse:
       type: object
       required: [code, message]

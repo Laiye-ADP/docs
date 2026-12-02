@@ -4540,6 +4540,36 @@ components:
         prompt:
           type: [string, 'null']
           description: 该字段的抽取说明。省略或传入空白时，服务会根据字段名称生成说明。
+        field_type:
+          enum: [string, number, date, table, null]
+          description: 可选字段类型。省略时根据名称和提示词推断。
+        sub_fields:
+          type: [array, 'null']
+          minItems: 1
+          maxItems: 30
+          description: 按顺序填写的表格列。提供列即表示 table；省略时自动推断列。
+          items:
+            type: object
+            additionalProperties: false
+            required: [name]
+            properties:
+              name:
+                type: string
+                pattern: '\S'
+                description: 列名去除首尾空白后，在同一个表内不区分大小写且须唯一。
+              field_type:
+                type: string
+                enum: [string, number, date]
+                default: string
+              prompt:
+                type: [string, 'null']
+      if:
+        required: [sub_fields]
+        properties:
+          sub_fields: {type: array}
+      then:
+        properties:
+          field_type: {enum: [table, null]}
     DirectDocumentExtractResponse:
       type: object
       required: [code, message]
