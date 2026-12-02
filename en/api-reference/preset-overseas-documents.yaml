@@ -27,7 +27,7 @@ paths:
         - $ref: '#/components/parameters/TenantName'
         - $ref: '#/components/parameters/AcceptLanguage'
       requestBody:
-        $ref: '#/components/requestBodies/DocumentExtractRequest'
+        $ref: '#/components/requestBodies/DocumentExtractSyncRequest'
       responses:
         '200':
           $ref: '#/components/responses/DocumentExtractSyncResponse'
@@ -122,11 +122,18 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractRequest'
-          examples:
+          examples: &documentExtractRequestExamples
             fileUrl:
               $ref: '#/components/examples/OverseasDocumentsFileUrl'
             fileBase64:
               $ref: '#/components/examples/OverseasDocumentsFileBase64'
+    DocumentExtractSyncRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncRequest'
+          examples: *documentExtractRequestExamples
   responses:
     DocumentExtractResponse:
       description: Extraction result.
@@ -308,7 +315,7 @@ components:
         error:
           $ref: '#/components/schemas/AdpOpenError'
           readOnly: true
-    DocumentExtractRequest:
+    DocumentExtractFileInput:
       type: object
       additionalProperties: true
       properties:
@@ -336,27 +343,16 @@ components:
           description: Whether to enable field-value translation for the current request. If omitted or null, the saved application
             setting is used. This option does not modify the application configuration. The accept-language header determines
             the target language.
-        app_id:
-          type:
-          - string
-          - 'null'
-          description: Recommended application ID; legacy callers may use app_key and app_secret instead.
-          examples:
-          - ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2
-          - ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8
-          - ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1
-          - a169e8d06df811f19b5e0242ac120002
         enable_highlight:
           type:
           - boolean
           - 'null'
-          description: Source locations; for 1423/1424 high-speed apps only. Omitted/null inherits the app; does not save config.
+          description: High-speed (global) and Southeast Asia support source locations. Omit this option or pass null to use the saved app setting.
         enable_confidence:
           type:
           - boolean
           - 'null'
-          description: Field confidence evaluation; for 1423/1424 high-speed apps only. Omitted/null inherits the app; does not
-            save config.
+          description: High-speed (global) and Southeast Asia support field confidence scores. Omit this option or pass null to use the saved app setting.
         file_base64:
           type:
           - string
@@ -364,6 +360,46 @@ components:
           description: Send one file source. For legacy single-app requests with both valid sources, Base64 takes precedence.
           examples:
           - JVBERi0xLjQK...
+      anyOf:
+        - required:
+          - file_url
+          properties:
+            file_url:
+              type: string
+              minLength: 1
+              pattern: \S
+        - required:
+          - file_base64
+          properties:
+            file_base64:
+              type: string
+              minLength: 1
+              pattern: \S
+    DocumentExtractSyncRequest:
+      type: object
+      required: [app_id]
+      properties:
+        app_id:
+          type: string
+          minLength: 1
+          pattern: \S
+          description: Preset application ID.
+          examples: &presetAppIdExamples
+          - ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2
+          - ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8
+          - ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1
+          - a169e8d06df811f19b5e0242ac120002
+      allOf:
+      - $ref: '#/components/schemas/DocumentExtractFileInput'
+    DocumentExtractRequest:
+      type: object
+      properties:
+        app_id:
+          type:
+          - string
+          - 'null'
+          description: Recommended application ID; legacy callers may use app_key and app_secret instead.
+          examples: *presetAppIdExamples
         app_key:
           type:
           - string
@@ -396,21 +432,7 @@ components:
               type: string
               minLength: 1
               pattern: \S
-      - anyOf:
-        - required:
-          - file_url
-          properties:
-            file_url:
-              type: string
-              minLength: 1
-              pattern: \S
-        - required:
-          - file_base64
-          properties:
-            file_base64:
-              type: string
-              minLength: 1
-              pattern: \S
+      - $ref: '#/components/schemas/DocumentExtractFileInput'
       description: 'Single-app compatibility: at least one app identity and file source. Unknown top-level fields may be ignored,
         not interpreted as new options. Classification/routing still enforce exactly one file source.'
     SimpleResponse:
@@ -624,7 +646,7 @@ components:
             additionalProperties: true
             properties:
               field_value:
-                description: 1425/1423/1424 return string values, including an empty string when missing.
+                description: High-speed custom extraction and the High-speed (global) and Southeast Asia invoice presets return strings, with an empty string for missing values.
               field_value_translation:
                 type: string
                 description: Translation separate from field_value.
@@ -650,7 +672,7 @@ components:
             items:
               type: object
               additionalProperties: true
-      description: 1425 missing scalar values/cells in existing rows return field_value=""; absent tables return table_values=[]
+      description: High-speed custom extraction returns field_value="" for missing scalar values and empty cells in existing rows; absent tables return table_values=[]
         without fabricated rows. Zero and valid multiple values are preserved.
     ExtractionClassificationSummary:
       type: object

@@ -5,6 +5,8 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Recognize a document synchronously and return available usage details."
 ---
 
+See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+
 Excel parsing results can include equivalent-page processing metrics at `data.convert_result.billing`, not credits consumed. A missing field, `null`, or an empty object does not establish zero cost.
 
 On supporting deployments, a successful response (`data.status=4`) may include top-level `usage`. It can contain a reliable processing-range page count, a recorded credit total (`usage.credits_consumed`), or subtotals, as available at response time. The response does not wait for additional records or estimate charges. Missing usage is not zero cost, and recorded amounts are not the final deduction. See [document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).

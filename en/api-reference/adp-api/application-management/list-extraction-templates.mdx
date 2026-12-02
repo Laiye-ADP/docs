@@ -1,0 +1,12 @@
+---
+title: "List extraction application templates"
+sidebarTitle: "List extraction application templates"
+description: "List extraction templates for creating applications and inspect their output fields when needed."
+openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates"
+---
+
+Use this endpoint to find an extraction template for your business scenario. The response includes the template name, description, `template_key`, and `ai_function` capability code. Pass `with_output_schema=true` to inspect the template's output fields.
+
+If you already know which preset application to use, take its `app_id` from the corresponding capability page and call the extraction API. See [global invoices and receipts](/en/api-reference/preset-overseas-documents), [purchase orders](/en/api-reference/preset-purchase-orders), [domestic general bills](/en/api-reference/preset-domestic-bills), and [cards and certificates](/en/api-reference/preset-cards).
+
+To look up runnable preset application IDs through the API, [list applications](/en/api-reference/adp-api/application-management/list-applications) with `active_template_only=true`, leave `with_extra` at its default, and read `id` from each item.

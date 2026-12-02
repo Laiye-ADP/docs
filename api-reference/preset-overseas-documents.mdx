@@ -3,6 +3,8 @@ title: "海外发票和收据"
 description: "使用 ADP 预置应用抽取海外发票和收据字段。"
 ---
 
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+
 ## 概述
 
 海外发票和收据使用文档抽取接口。
@@ -11,7 +13,7 @@ description: "使用 ADP 预置应用抽取海外发票和收据字段。"
 POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract
 ```
 
-异步任务使用相同的请求体：
+使用 `app_id` 提交异步任务时，传入相同的抽取参数。保存返回的 `task_id` 查询结果。
 
 ```http
 POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task
@@ -24,7 +26,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 | --- | --- | --- | --- |
 | `tenant_name` | string | 是 | 公有云需显式填写 `laiye`；其他部署使用管理员分配的租户名称，路径段不可省略。 |
 | `accept-language` | string | 可选 | 返回字段名称的语言。默认 `zh`；设置为 `en` 时返回英文字段名，并作为字段值翻译的目标语言。 |
-| `app_id` | string | 是 | 系统预置应用标识，或通过创建接口获得的1423/1424应用ID。高速版（国际通用）为默认预置选项。 |
+| `app_id` | string | 是 | 从[版本选择](#版本选择)复制所需的预置应用 ID。高速版（国际通用）和东南亚版也可使用创建应用后返回的 ID。 |
 | `file_base64` | string | 可选 | 待抽取文件的 Base64，与 `file_url` 二选一。 |
 | `file_url` | string | 可选 | 待抽取文件 URL，与 `file_base64` 二选一。仅支持 HTTP 开头的线上地址。 |
 | `file_name` | string | 可选 | 文件名（含扩展名）。使用 Base64，或无法从 URL 判断文件名时传入。 |
@@ -51,70 +53,76 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 
 ## 版本选择
 
-三个版本共用同一组同步和异步接口，仅通过 `app_id` 选择。
+使用 `app_id` 选择海外发票和收据的预置版本。`ai_function` 是查询应用时返回的功能编号，可用来识别应用类型。
 
-| 版本 | `app_id` | 说明 |
-| --- | --- | --- |
-| 高速版（国际通用） | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | 默认选项，适用于国际通用的海外发票和收据。 |
-| 东南亚版 | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | 面向东南亚发票和收据，额外提供付款方国家、预扣税及行级预扣税字段。 |
-| 标准版 | `ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1` | 使用标准抽取方式处理海外发票和收据。 |
+| 应用或版本 | `app_id` | 功能编号 | 说明 |
+| --- | --- | --- | --- |
+| 高速版（国际通用） | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | `1423` | 推荐选项，适用于国际通用的海外发票和收据。 |
+| 东南亚版 | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | `1424` | 面向东南亚发票和收据，额外提供付款方国家、预扣税及行级预扣税字段。 |
+| 标准版 | `ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1` | `1408` | 使用标准抽取方式处理海外发票和收据。 |
+| [高速版自定义抽取](/api-reference/adp-api/document-extraction/overview) | 创建应用后获取 | `1425` | 可用于分类后抽取，按自定义字段生成结果。 |
+
 ## 返回字段
 
-以下为1423/1424默认字段。以field_key读取值；field_name受语言和保存配置影响。收据号码/日期属于普通字段，不是商品表格列。标准版及历史自定义配置以对应配置为准。
+下表列出高速版（国际通用）和东南亚版的默认字段。东南亚版专有字段已单独标注。通过 `field_key` 读取值，`field_name` 取决于语言和应用配置。收据号码和日期作为普通字段返回。标准版及历史自定义应用以各自配置为准。
 
 | field_key | 字段说明 | 适用范围 |
 | --- | --- | --- |
-| `country_code` | 国家 | 1423/1424 invoice/receipt |
-| `invoice_number` | 发票号码 | 1423/1424 invoice |
-| `invoice_date` | 发票日期 | 1423/1424 invoice |
-| `supplier_name` | 供应商名称 | 1423/1424 invoice/receipt |
-| `supplier_vat_address` | 供应商地址 | 1423/1424 invoice/receipt |
-| `supplier_vat_number` | 供应商增值税号 | 1423/1424 invoice/receipt |
-| `supplier_phone` | 供应商电话 | 1423/1424 invoice/receipt |
-| `customer_name` | 客户名称 | 1423/1424 invoice/receipt |
-| `customer_address` | 客户地址 | 1423/1424 invoice/receipt |
-| `customer_vat_number` | 客户增值税号 | 1423/1424 invoice/receipt |
-| `customer_phone` | 客户电话 | 1423/1424 invoice/receipt |
-| `currency` | 币种 | 1423/1424 invoice/receipt |
-| `total_without_tax` | 总额（未税） | 1423/1424 invoice/receipt |
-| `vat_rate` | 增值税税率 | 1423/1424 invoice/receipt |
-| `vat_amount` | 增值税金额 | 1423/1424 invoice/receipt |
-| `total_tax` | 总税额 | 1423/1424 invoice/receipt |
-| `total_amount` | 总金额（含税） | 1423/1424 invoice |
-| `amount_due` | 应付金额 | 1423/1424 invoice/receipt |
-| `supplier_bank_name` | 供应商开户行 | 1423/1424 invoice/receipt |
-| `supplier_account_number` | 供应商账号 | 1423/1424 invoice/receipt |
-| `line_items` | 商品/服务明细表格（表格，行数据在table_values） | 1423/1424 invoice/receipt |
-| `receipt_number` | 收据号码 | 1423/1424 receipt |
-| `receipt_date` | 收据日期 | 1423/1424 receipt |
-| `total_amount_inc_tax` | 总金额（含税） | 1423/1424 receipt |
-| `payer_country` | 付款方国家 | 1424 invoice/receipt |
-| `wht_type` | 预扣税类型 | 1424 invoice/receipt |
-| `wht_rate` | 预扣税税率 | 1424 invoice/receipt |
-| `wht_amount` | 预扣税金额 | 1424 invoice/receipt |
+| `country_code` | 国家 | 发票和收据 |
+| `invoice_number` | 发票号码 | 发票 |
+| `invoice_date` | 发票日期 | 发票 |
+| `supplier_name` | 供应商名称 | 发票和收据 |
+| `supplier_vat_address` | 供应商地址 | 发票和收据 |
+| `supplier_vat_number` | 供应商增值税号 | 发票和收据 |
+| `supplier_phone` | 供应商电话 | 发票和收据 |
+| `customer_name` | 客户名称 | 发票和收据 |
+| `customer_address` | 客户地址 | 发票和收据 |
+| `customer_vat_number` | 客户增值税号 | 发票和收据 |
+| `customer_phone` | 客户电话 | 发票和收据 |
+| `currency` | 币种 | 发票和收据 |
+| `total_without_tax` | 总额（未税） | 发票和收据 |
+| `vat_rate` | 增值税税率 | 发票和收据 |
+| `vat_amount` | 增值税金额 | 发票和收据 |
+| `total_tax` | 总税额 | 发票和收据 |
+| `total_amount` | 总金额（含税） | 发票 |
+| `amount_due` | 应付金额 | 发票和收据 |
+| `supplier_bank_name` | 供应商开户行 | 发票和收据 |
+| `supplier_account_number` | 供应商账号 | 发票和收据 |
+| `line_items` | 商品/服务明细表格（表格，行数据在table_values） | 发票和收据 |
+| `receipt_number` | 收据号码 | 收据 |
+| `receipt_date` | 收据日期 | 收据 |
+| `total_amount_inc_tax` | 总金额（含税） | 收据 |
+| `payer_country` | 付款方国家 | 发票和收据（仅东南亚版） |
+| `wht_type` | 预扣税类型 | 发票和收据（仅东南亚版） |
+| `wht_rate` | 预扣税税率 | 发票和收据（仅东南亚版） |
+| `wht_amount` | 预扣税金额 | 发票和收据（仅东南亚版） |
 
-### line_items表格列
+### line_items 表格列
 
-| 列field_key | 字段说明 | 适用版本 |
+高速版（国际通用）和东南亚版均支持商品明细。预扣税列仅东南亚版提供。
+
+| 列 field_key | 字段说明 | 适用版本 |
 | --- | --- | --- |
-| `line_items_item_code` | 项目代码 | 1423/1424 |
-| `line_items_description` | 描述 | 1423/1424 |
-| `line_items_quantity` | 数量 | 1423/1424 |
-| `line_items_unit_price` | 单价 | 1423/1424 |
-| `line_items_rate` | 税率 | 1423/1424 |
-| `line_items_tax` | 税金 | 1423/1424 |
-| `line_items_total_amount` | 总金额 | 1423/1424 |
-| `line_items_wht_rate` | 行预扣税税率 | 1424 |
-| `line_items_wht_tax` | 行预扣税税金 | 1424 |
+| `line_items_item_code` | 项目代码 | 两版均支持 |
+| `line_items_description` | 描述 | 两版均支持 |
+| `line_items_quantity` | 数量 | 两版均支持 |
+| `line_items_unit_price` | 单价 | 两版均支持 |
+| `line_items_rate` | 税率 | 两版均支持 |
+| `line_items_tax` | 税金 | 两版均支持 |
+| `line_items_total_amount` | 总金额 | 两版均支持 |
+| `line_items_wht_rate` | 行预扣税税率 | 东南亚版 |
+| `line_items_wht_tax` | 行预扣税税金 | 东南亚版 |
 
 
-## 按次覆盖与自动路由
+## 按次覆盖与分类后抽取
 
-三个临时开关enable_highlight、enable_field_value_translation、enable_confidence均放在单应用请求顶层。true/false只影响本次调用，不保存应用配置；省略/null沿用应用设置。自动路由新接口中三个开关改放model_params，与pages同级，可同时处理1425、1423、1424应用。
+单应用抽取时，将 `enable_highlight`、`enable_field_value_translation` 和 `enable_confidence` 放在请求顶层。传入 `true` 或 `false` 仅对本次调用生效，省略或传入 `null` 时沿用应用配置。
+
+使用[分类后抽取](/api-reference/adp-api/routed-extraction/extract-routed-document)时，将这三个开关与 `pages` 一起放入 `model_params`。候选应用可混用高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。填写这些应用的 `app_id`。
 
 ## 旧单应用多票结果
 
-启用enable_multi_ticket后，extraction_result按invoice_tickets/receipt_tickets分组，每组object_values是对应票据。tickets提供同一批票据的平铺形式；两者是兼容投影，选择一份消费即可，不是抽取或计费两次。ticket_count是票据数，page_labels说明每页所属票据；非多票结果中这些属性可为null。新自动路由接口的结果不重复返回tickets，不能把旧结构和新结构混用。
+启用enable_multi_ticket后，extraction_result按invoice_tickets/receipt_tickets分组，每组object_values是对应票据。tickets提供同一批票据的平铺形式；两者是兼容投影，选择一份消费即可，不是抽取或计费两次。ticket_count是票据数，page_labels说明每页所属票据；非多票结果中这些属性可为null。分类后抽取的结果按应用分组，读取 `extraction_result`。
 ```json
 {
   "code": "success",

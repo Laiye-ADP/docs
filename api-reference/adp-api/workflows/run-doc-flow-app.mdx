@@ -1,8 +1,10 @@
 ---
-title: "运行应用（同步接口）"
-sidebarTitle: "运行应用（同步接口）"
+title: "运行应用（同步）"
+sidebarTitle: "运行应用（同步）"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/run"
 ---
+
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
 
 `application_id` 推荐使用已创建并发布的账号应用 ID。备选方式是传入工作流模板固定 ID：当前账号没有对应的可运行应用时，服务会自动创建并发布后运行，已有可运行应用时复用。
 

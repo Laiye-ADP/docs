@@ -51,7 +51,7 @@ This structural example shows an unavailable extraction task: HTTP remains 200 a
 | --- | --- | --- | --- |
 | `FILE_SOURCE_REQUIRED` | Reviewed missing-source branches after request validation in single-app extraction/recognition sync and task-creation endpoints | No usable file source was provided; this does not cover every download, format, or content failure. | Supply file_url or file_base64 as required by the endpoint; upload a local file for a URL if needed. Correct the input before a new attempt; never replay it unchanged. |
 | `APPLICATION_NOT_AVAILABLE` | Reviewed unavailable-application branches of the four document Open API families | The requested application is unavailable. This does not establish its existence for another account and is not an API key error code. | Check app_id, application type, region, and the current account's access. Obtain the correct application details before trying again; do not enumerate another account's resources. |
-| `TASK_NOT_AVAILABLE` | Reviewed unavailable-task branches in extraction, recognition, classification, and routed-extraction queries | The current request cannot access this task; it does not reveal whether a task belongs to another account or capability. | Use the task_id from the original creation response with the matching query endpoint, account, and region. Keep the original ID; never automatically create another chargeable task. |
+| `TASK_NOT_AVAILABLE` | Reviewed unavailable-task branches in extraction, recognition, classification, and classify-and-extract queries | The current request cannot access this task; it does not reveal whether a task belongs to another account or capability. | Use the task_id from the original creation response with the matching query endpoint, account, and region. Keep the original ID; never automatically create another chargeable task. |
 
 {/* error-detail:end */}
 
@@ -122,8 +122,8 @@ Query the capability that created the task. Do not infer the result type solely 
 | Document extraction and parsing | `data.status=4` | Continue querying `1/2`; `0` is unknown and requires a deadline. Stop on `5` failed or `6` cancelled/rejected and inspect `data.message`. |
 | Workflow | `data.status="succeeded"` | Query `pending/running`; stop on `failed/cancelled/timeout` and inspect `data.error`. Handle `paused` according to the workflow, not as success. |
 | Classification | `data.status="success"` | Query `pending/running`; inspect errors and task messages on `failed`. |
-| Routed extraction | `data.status="success"` | `partial_success` is not complete success: inspect individual document instances. Stop on `failed`; query in-flight states within a deadline. |
-| Document conversion | A usable conversion result object | There is no corresponding numeric task `status`. Read page-image or spreadsheet results. Null data is not success: use a query deadline and report unresolved if no result arrives. |
+| Classify and extract | `data.status="success"` | `partial_success` is not complete success: inspect individual document instances. Stop on `failed`; query in-flight states within a deadline. |
+| Document to images | A usable conversion result object | There is no corresponding numeric task `status`. Read page-image or spreadsheet results. Null data is not success: use a query deadline and report unresolved if no result arrives. |
 | Invoice verification | Also inspect `data.result.fpVerification` | Top-level success means that request handling completed, not that verification passed. |
 
 A missing task does not uniformly produce HTTP 404:

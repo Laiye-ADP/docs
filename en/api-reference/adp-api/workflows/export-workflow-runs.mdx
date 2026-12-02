@@ -1,16 +1,20 @@
 ---
-title: Export workflow runs (Limited preview)
-sidebarTitle: Export workflow runs (Limited preview)
+title: Export workflow runs
+sidebarTitle: Export workflow runs
 openapi: /en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/runs/export
-description: Export runs triggered by the current account in the current tenant for
-  the specified application. This endpoint remains restricted preview.
 ---
 
-Export runs triggered by the current account in the current tenant for the specified application. This endpoint remains restricted preview.
+<Note>
+  This endpoint is in preview and is intended for integration testing.
+</Note>
 
 <Warning>
-A valid API Key is required. No administrator role is required, but knowing application_id or run_id does not grant access to another user's runs. Protect downloaded business data at its original sensitivity level.
+  Exported files may contain business data. Protect the downloaded files at the same sensitivity level as the source data.
 </Warning>
+
+## Export modes
+
+Use `application_id` to select the workflow application and `run_ids` to select the runs to export.
 
 | report_mode | Formats | Result |
 | --- | --- | --- |
@@ -21,13 +25,15 @@ A valid API Key is required. No administrator role is required, but knowing appl
 
 ## Run selection and filtering
 
-For merged/per_run, omitted/null/empty run_ids selects eligible current-user runs for this app, successful runs by default. Explicit IDs are recommended to bound scope. More than 200 selected runs fails instead of silently truncating. include_failed_runs=true includes non-success runs; entries without exportable content can still be skipped. Generic exports are limited to 500000 rows.
+In `merged` and `per_run` modes, omit `run_ids` or pass `null` or an empty array to select eligible runs started by the current account for this application. By default, the export selects successful runs. Set `include_failed_runs=true` to include other runs. The export writes runs with exportable content to the file.
+
+Both modes accept up to 200 selected runs per export and return an error above that limit. A `merged` export can include up to 500,000 extraction result rows.
 
 node_ids, node_types and variable_filters are generic-mode filters; variable_filters matches run inputs and supports dotted paths. primary_key_variable selects an input variable as export key; max_text_length defaults to 10000 with a range of 1–30000.
 
 ## Single-task export
 
-task_data/task_package requires exactly one nonblank run ID and disallows nonempty node, node-type or input-variable filters. The task must be terminal with saved exportable business results; failed/cancelled tasks qualify only when those results were retained. Optional locale is zh-CN or en-US and defaults to the saved run display locale; it does not rerun extraction or retranslate values. task_package must explicitly select word/markdown/html.
+Use `task_data` and `task_package` with an application the current account can access. Pass exactly one nonblank run ID in `run_ids` and omit node and input-variable filters. The task must have ended and have saved exportable business results. Failed or cancelled tasks can qualify if they have those results. Set `locale` to `zh-CN` or `en-US` to change how the export is displayed. It defaults to the display language saved with the task. For `task_package`, explicitly select `word`, `markdown`, or `html`.
 ```json
 {
   "application_id": "app_workflow",

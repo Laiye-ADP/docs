@@ -3,6 +3,8 @@ title: "Global Invoices and receipts"
 description: "Use ADP preset applications to extract fields from Global Invoices and receipts."
 ---
 
+See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+
 ## Overview
 
 Global Invoices and receipts use the document extraction API.
@@ -11,7 +13,7 @@ Global Invoices and receipts use the document extraction API.
 POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract
 ```
 
-Async tasks use the same request body:
+When you submit an async task with `app_id`, send the same extraction parameters. Save the returned `task_id` to query the result.
 
 ```http
 POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task
@@ -24,7 +26,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 | --- | --- | --- | --- |
 | `tenant_name` | string | Yes | Explicitly send `laiye` for public cloud, or the tenant name assigned by your administrator for another deployment. Do not omit this path segment. |
 | `accept-language` | string | Optional | Language for returned field names. The default is `en`. Set it to `zh` for Chinese field names. This header also determines the target language for field-value translation. |
-| `app_id` | string | Yes | A system preset app ID or a 1423/1424 app ID returned by create. High-speed (global) remains the default preset. |
+| `app_id` | string | Yes | Copy a preset app ID from [Version selection](#version-selection). For High-speed (global) or Southeast Asia, you can also use the ID returned when you create the application. |
 | `file_base64` | string | Optional | Base64 content of the file. Use either `file_base64` or `file_url`. |
 | `file_url` | string | Optional | Online file URL. Use either `file_url` or `file_base64`. Only HTTP URLs are supported. |
 | `file_name` | string | Optional | File name. Provide it for Base64 input or when the name cannot be determined from the URL. |
@@ -50,68 +52,72 @@ The high-speed (global) and Southeast Asia versions support the following result
 </Note>
 ## Version selection
 
-All three versions use the same synchronous and asynchronous endpoints. Select a version with `app_id`.
+Use `app_id` to select a preset version for global invoices and receipts. Application queries return the function code `ai_function` to identify the application type.
 
-| Version | `app_id` | Description |
-| --- | --- | --- |
-| High-speed (global) | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | Default. Designed for global invoices and receipts. |
-| Southeast Asia | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | Designed for Southeast Asian invoices and receipts, with additional payer-country, withholding-tax, and line-level withholding-tax fields. |
-| Standard | `ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1` | Uses standard extraction for global invoices and receipts. |
-
+| Application or version | `app_id` | Function code | Description |
+| --- | --- | --- | --- |
+| High-speed (global) | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | `1423` | Recommended. Designed for global invoices and receipts. |
+| Southeast Asia | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | `1424` | Designed for Southeast Asian invoices and receipts, with additional payer-country, withholding-tax, and line-level withholding-tax fields. |
+| Standard | `ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1` | `1408` | Uses standard extraction for global invoices and receipts. |
+| [High-speed custom extraction](/en/api-reference/adp-api/document-extraction/overview) | Returned when you create the application | `1425` | Use as a routing candidate to extract custom fields. |
 
 ## Returned fields
 
-The following are default 1423/1424 fields. Read values by field_key; field_name depends on language and saved configuration. Receipt number/date are scalar fields, not line-item columns. Classic and historical custom configurations may differ.
+This table lists the default fields for High-speed (global) and Southeast Asia. It marks fields that only Southeast Asia returns. Read values by `field_key`. The display name `field_name` depends on the language and saved application settings. Receipt numbers and dates are scalar fields. For Standard and older custom apps, use the app's own field configuration.
 
 | field_key | Meaning | Applies to |
 | --- | --- | --- |
-| `country_code` | Country | 1423/1424 invoice/receipt |
-| `invoice_number` | Invoice number | 1423/1424 invoice |
-| `invoice_date` | Invoice date | 1423/1424 invoice |
-| `supplier_name` | Supplier Name | 1423/1424 invoice/receipt |
-| `supplier_vat_address` | Supplier address | 1423/1424 invoice/receipt |
-| `supplier_vat_number` | Supplier VAT number | 1423/1424 invoice/receipt |
-| `supplier_phone` | Supplier Phone | 1423/1424 invoice/receipt |
-| `customer_name` | Customer Name | 1423/1424 invoice/receipt |
-| `customer_address` | Customer Address | 1423/1424 invoice/receipt |
-| `customer_vat_number` | Customer VAT number | 1423/1424 invoice/receipt |
-| `customer_phone` | Customer Phone | 1423/1424 invoice/receipt |
-| `currency` | Currency | 1423/1424 invoice/receipt |
-| `total_without_tax` | Total before tax | 1423/1424 invoice/receipt |
-| `vat_rate` | VAT rate | 1423/1424 invoice/receipt |
-| `vat_amount` | VAT amount | 1423/1424 invoice/receipt |
-| `total_tax` | Total tax | 1423/1424 invoice/receipt |
-| `total_amount` | Total amount (incl. tax) | 1423/1424 invoice |
-| `amount_due` | Amount due | 1423/1424 invoice/receipt |
-| `supplier_bank_name` | Supplier Bank Name | 1423/1424 invoice/receipt |
-| `supplier_account_number` | Supplier Account Number | 1423/1424 invoice/receipt |
-| `line_items` | Line items (table; rows in table_values) | 1423/1424 invoice/receipt |
-| `receipt_number` | Receipt number | 1423/1424 receipt |
-| `receipt_date` | Receipt date | 1423/1424 receipt |
-| `total_amount_inc_tax` | Total amount (incl. tax) | 1423/1424 receipt |
-| `payer_country` | Payer Country | 1424 invoice/receipt |
-| `wht_type` | Withholding tax type | 1424 invoice/receipt |
-| `wht_rate` | Withholding tax rate | 1424 invoice/receipt |
-| `wht_amount` | Withholding tax amount | 1424 invoice/receipt |
+| `country_code` | Country | Invoices and receipts |
+| `invoice_number` | Invoice number | Invoices |
+| `invoice_date` | Invoice date | Invoices |
+| `supplier_name` | Supplier Name | Invoices and receipts |
+| `supplier_vat_address` | Supplier address | Invoices and receipts |
+| `supplier_vat_number` | Supplier VAT number | Invoices and receipts |
+| `supplier_phone` | Supplier Phone | Invoices and receipts |
+| `customer_name` | Customer Name | Invoices and receipts |
+| `customer_address` | Customer Address | Invoices and receipts |
+| `customer_vat_number` | Customer VAT number | Invoices and receipts |
+| `customer_phone` | Customer Phone | Invoices and receipts |
+| `currency` | Currency | Invoices and receipts |
+| `total_without_tax` | Total before tax | Invoices and receipts |
+| `vat_rate` | VAT rate | Invoices and receipts |
+| `vat_amount` | VAT amount | Invoices and receipts |
+| `total_tax` | Total tax | Invoices and receipts |
+| `total_amount` | Total amount (incl. tax) | Invoices |
+| `amount_due` | Amount due | Invoices and receipts |
+| `supplier_bank_name` | Supplier Bank Name | Invoices and receipts |
+| `supplier_account_number` | Supplier Account Number | Invoices and receipts |
+| `line_items` | Line items (table; rows in table_values) | Invoices and receipts |
+| `receipt_number` | Receipt number | Receipts |
+| `receipt_date` | Receipt date | Receipts |
+| `total_amount_inc_tax` | Total amount (incl. tax) | Receipts |
+| `payer_country` | Payer Country | Invoices and receipts (Southeast Asia only) |
+| `wht_type` | Withholding tax type | Invoices and receipts (Southeast Asia only) |
+| `wht_rate` | Withholding tax rate | Invoices and receipts (Southeast Asia only) |
+| `wht_amount` | Withholding tax amount | Invoices and receipts (Southeast Asia only) |
 
 ### line_items columns
 
+High-speed (global) and Southeast Asia both support line items. Only Southeast Asia supports withholding-tax columns.
+
 | Column field_key | Meaning | Versions |
 | --- | --- | --- |
-| `line_items_item_code` | Item Code | 1423/1424 |
-| `line_items_description` | Description | 1423/1424 |
-| `line_items_quantity` | Quantity | 1423/1424 |
-| `line_items_unit_price` | Unit Price | 1423/1424 |
-| `line_items_rate` | Rate | 1423/1424 |
-| `line_items_tax` | Tax | 1423/1424 |
-| `line_items_total_amount` | Total Amount | 1423/1424 |
-| `line_items_wht_rate` | Wht Rate | 1424 |
-| `line_items_wht_tax` | Wht Tax | 1424 |
+| `line_items_item_code` | Item Code | Both versions |
+| `line_items_description` | Description | Both versions |
+| `line_items_quantity` | Quantity | Both versions |
+| `line_items_unit_price` | Unit Price | Both versions |
+| `line_items_rate` | Rate | Both versions |
+| `line_items_tax` | Tax | Both versions |
+| `line_items_total_amount` | Total Amount | Both versions |
+| `line_items_wht_rate` | Wht Rate | Southeast Asia |
+| `line_items_wht_tax` | Wht Tax | Southeast Asia |
 
 
-## Per-call overrides and routing
+## Per-call overrides and classify-and-extract
 
-For a single-app request, enable_highlight, enable_field_value_translation and enable_confidence are top-level. true/false applies only to this call without saving config; omitted/null inherits the app. The new routed endpoint instead places these switches inside model_params beside pages and supports 1425/1423/1424 apps.
+For single-app extraction, put `enable_highlight`, `enable_field_value_translation`, and `enable_confidence` at the top level. Passing `true` or `false` applies to this request only. Omit a switch or pass `null` to use the saved application setting.
+
+For [classify and extract](/en/api-reference/adp-api/routed-extraction/extract-routed-document), put these three switches in `model_params` alongside `pages`. You can combine High-speed custom extraction with High-speed (global) and Southeast Asia apps for global invoices and receipts. Pass the `app_id` of each candidate.
 
 ## Legacy single-app multi-ticket results
 

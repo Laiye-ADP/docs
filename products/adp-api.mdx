@@ -6,6 +6,10 @@ icon: "circle-user-round"
 
 ## OpenAPI 使用指南
 
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+
+首次接入可先按场景查看[抽取应用模板](/api-reference/adp-api/application-management/list-extraction-templates)或[业务工作流模板](/api-reference/adp-api/workflows/list-business-workflow-templates)。已有应用 ID 时可直接调用对应接口。
+
 ### 第一步：获取 API Key 与 APP ID
 
 `API Key` 是调用 ADP OpenAPI 时**所选区域账号的身份凭证**，用于校验调用方企业 / 账号访问权限，所有接口发起请求时都必须携带该凭证鉴权，无合法 API Key 的请求会被拒绝。请在账号所属区域的平台获取 Key，不要将“账号级凭证”理解为跨区域通用。
@@ -90,12 +94,12 @@ HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功�
 | 单应用抽取 | `DocumentExtractData` | `extract` | 数字 `status`：`4` 成功；读取 `extraction_result` | [查询抽取任务](/api-reference/adp-api/document-extraction/query-document-extract-task) |
 | 文档解析 | `DocumentRecognizeData` | `recognize` | 数字 `status`：`4` 成功；读取 `doc_recognize_result` | [查询解析任务](/api-reference/adp-api/document-parsing/query-document-recognize-task) |
 | 独立分类 | `AppDocClassifyResponse` | `classify` | 字符串 `status`：`success` 成功；读取 `segments`、`unclassified_pages` | [查询分类任务](/api-reference/adp-api/document-classification/query-classification-task) |
-| 路由抽取 | `AppDocRoutedResponse` | `routed_extract` | 字符串 `status`：区分 `success`、`partial_success`、`failed`；按应用读取 `extraction_result` | [查询路由抽取任务](/api-reference/adp-api/routed-extraction/query-routed-task) |
-| 文档转换 | `DocumentConvertData` | 暂无统一标签 | 没有统一 `status`；读取 `img_detail_list` 或电子表格结构，不能将空结果直接当作成功 | [查询转换任务](/api-reference/adp-api/document-conversion/query-document-convert-task) |
+| 分类后抽取 | `AppDocRoutedResponse` | `routed_extract` | 字符串 `status`：区分 `success`、`partial_success`、`failed`；按应用读取 `extraction_result` | [查询分类后抽取任务](/api-reference/adp-api/routed-extraction/query-routed-task) |
+| 文档转图片 | `DocumentConvertData` | 暂无统一标签 | 没有统一 `status`；读取 `img_detail_list` 或电子表格结构，不能将空结果直接当作成功 | [查询文档转图片任务](/api-reference/adp-api/document-conversion/query-document-convert-task) |
 
 `response_type` 由支持该字段的服务版本返回，固定标识所调用能力，不表示任务完成。旧版本响应可能缺少该字段；为兼容这些响应，Schema 将其保留为可选，缺失时仍按调用接口识别类型，不推断或补造标签。抽取、解析的创建回执也使用对应标签，但仍须查询状态与最终结果。转换响应暂不纳入此标签约定。
 
-抽取、解析的数字状态为 `0/1/2/4/5/6`（未知/就绪/运行中/成功/失败/取消或拒绝）；分类、路由的处理中状态为 `pending/running`。不要混用数字和字符串状态。`data=null` 或结果数组为空，也不能用于判别能力类型或证明处理成功。
+抽取、解析的数字状态为 `0/1/2/4/5/6`（未知/就绪/运行中/成功/失败/取消或拒绝）；分类、路由的处理中状态为 `pending/running`，独立分类取消后为 `cancelled`。不要混用数字和字符串状态。`data=null` 或结果数组为空，也不能用于判别能力类型或证明处理成功。
 
 各接口继续使用专用响应模型，而不是五类结果的统一联合类型。抽取结果可以同时包含解析内容和分类摘要；`classify_result` 不等于独立分类接口的 `segments`，不同接口的 `extraction_result` 也不一定同构。抽取、解析、转换的异步创建响应仅用于获取任务 ID，不是最终结果；分类、路由创建响应使用各自任务模型。四类内置抽取的标签同为 `extract`，具体结果仍以各自接口页的专用 Schema 为准。
 
@@ -107,18 +111,18 @@ HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功�
 
 了解文件处理、调用记录和诊断数据，请查阅 [OpenAPI 调用记录与遥测](/api-reference/data-and-telemetry)。
 
-### 受限预览能力
+### 预览接口
 
 <Warning>
-  当前仅工作流应用详情和运行记录导出标记为“受限预览”，用于评估与受控集成。两者的接口合同、权限边界和可用性仍可能调整，不应作为生产 SLA 或关键业务链路依赖。
+  [查询工作流应用详情](/api-reference/adp-api/workflows/get-workflow-application)和[导出工作流运行记录](/api-reference/adp-api/workflows/export-workflow-runs)目前处于预览阶段，适合验证接入。
 </Warning>
 
 | 产品模块 | 接口文档目录 |
 | :-: | :-- |
-| 开箱即用应用 | [海外发票和收据](https://adp-doc.laiye.com/api-reference/preset-overseas-documents/%E6%B5%B7%E5%A4%96%E5%8F%91%E7%A5%A8%E5%92%8C%E6%94%B6%E6%8D%AE%E6%8A%BD%E5%8F%96/%E6%B5%B7%E5%A4%96%E5%8F%91%E7%A5%A8%E5%92%8C%E6%94%B6%E6%8D%AE%E6%8A%BD%E5%8F%96%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89)<br />[采购订单抽取](https://adp-doc.laiye.com/api-reference/preset-purchase-orders/%E9%87%87%E8%B4%AD%E8%AE%A2%E5%8D%95%E6%8A%BD%E5%8F%96/%E9%87%87%E8%B4%AD%E8%AE%A2%E5%8D%95%E6%8A%BD%E5%8F%96%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89)<br />[国内通用票据抽取](https://adp-doc.laiye.com/api-reference/preset-domestic-bills/%E5%9B%BD%E5%86%85%E9%80%9A%E7%94%A8%E7%A5%A8%E6%8D%AE%E6%8A%BD%E5%8F%96/%E5%9B%BD%E5%86%85%E9%80%9A%E7%94%A8%E7%A5%A8%E6%8D%AE%E6%8A%BD%E5%8F%96%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89)<br />[卡证抽取](https://adp-doc.laiye.com/api-reference/preset-cards/%E5%8D%A1%E8%AF%81%E6%8A%BD%E5%8F%96/%E5%8D%A1%E8%AF%81%E6%8A%BD%E5%8F%96%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89)<br />[文档解析](https://adp-doc.laiye.com/api-reference/adp-api/%E6%96%87%E6%A1%A3%E8%A7%A3%E6%9E%90/%E6%96%87%E6%A1%A3%E8%A7%A3%E6%9E%90%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89) |
-| 自定义抽取应用 | [自定义抽取应用](https://adp-doc.laiye.com/api-reference/adp-api/%E6%96%87%E6%A1%A3%E6%8A%BD%E5%8F%96/%E6%96%87%E6%A1%A3%E6%8A%BD%E5%8F%96%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89)<br />[自定义抽取应用-高速版](https://adp-doc.laiye.com/create) |
-| 工作流 | [工作流](https://adp-doc.laiye.com/api-reference/adp-api/%E5%B7%A5%E4%BD%9C%E6%B5%81/%E8%BF%90%E8%A1%8C%E5%BA%94%E7%94%A8%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89) |
-| 通用与其他 | [获取文件URL](https://adp-doc.laiye.com/api-reference/adp-api/%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%96%87%E4%BB%B6/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0)<br />[查询我的积分](https://adp-doc.laiye.com/api-reference/adp-api/%E8%B4%A6%E6%88%B7/%E6%9F%A5%E7%9C%8B%E7%94%A8%E6%88%B7%E7%A7%AF%E5%88%86%E4%BD%BF%E7%94%A8%E6%83%85%E5%86%B5) |
+| 开箱即用应用 | [海外发票和收据](/api-reference/preset-overseas-documents)<br />[采购订单抽取](/api-reference/preset-purchase-orders)<br />[国内通用票据抽取](/api-reference/preset-domestic-bills)<br />[卡证抽取](/api-reference/preset-cards)<br />[文档解析](/api-reference/adp-api/document-parsing/recognize-document) |
+| 自定义抽取应用 | [自定义抽取应用](/api-reference/adp-api/document-extraction/overview)<br />[自定义抽取应用-高速版](/api-reference/adp-api/application-management/create-extraction-application) |
+| 工作流 | [工作流](/api-reference/workflows) |
+| 通用与其他 | [文件上传](/api-reference/adp-api/workflow-files/upload-doc-flow-file)<br />[查询我的积分](https://adp-doc.laiye.com/api-reference/adp-api/%E8%B4%A6%E6%88%B7/%E6%9F%A5%E7%9C%8B%E7%94%A8%E6%88%B7%E7%A7%AF%E5%88%86%E4%BD%BF%E7%94%A8%E6%83%85%E5%86%B5) |
 
 ## 文件传入方式
 
@@ -127,4 +131,4 @@ HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功�
 - `file_url`：可下载的 HTTP(S) 文件 URL。标准版自定义抽取还可通过 `jobid://<parse_task_id>` 引用已有解析结果。[复用文档解析结果](/api-reference/adp-api/document-extraction/overview#复用文档解析结果)
 - `file_base64`：本地文件的 Base64 内容。
 
-ADP 为用户免费提供 [获取文件URL接口](https://adp-doc.laiye.com/api-reference/adp-api/%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%96%87%E4%BB%B6/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0) ，可上传本地文件至 ADP 服务器。
+本地文件可通过[文件上传](/api-reference/adp-api/workflow-files/upload-doc-flow-file)取得下载地址。

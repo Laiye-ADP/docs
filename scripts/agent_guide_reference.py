@@ -12,7 +12,7 @@ import json
 
 METHODS = {"get", "post", "put", "patch", "delete", "head", "options"}
 CORE_RESPONSE_FIELDS = {
-    "task_id", "response_type", "metadata", "collaboration_task_id", "status", "message",
+    "task_id", "response_type", "metadata", "collaboration_task_id", "status", "message", "cancelled", "already_cancelled",
     "extraction_result", "field_key", "field_name", "field_type", "field_values",
     "field_value", "field_value_translation", "field_confidence", "references",
     "table_values", "object_values", "doc_type", "recognition_status",
@@ -164,6 +164,8 @@ def _merge(spec: dict, node: dict) -> dict:
 def _sample(spec: dict, schema: dict, field: str = "", depth: int = 0) -> object:
     """Make a representative *partial* shape with JSON values, not type strings."""
     node = _merge(spec, schema)
+    if node.get("examples"):
+        return deepcopy(node["examples"][0])
     if "const" in node:
         return node["const"]
     for union in ("oneOf", "anyOf"):
@@ -312,7 +314,7 @@ def _nested_inputs(en: bool, specs: dict) -> list[str]:
             "ClassificationCategory requires category_key/type_name: key starts with a letter and contains letters/digits/underscores (1–64); names are trimmed, 1–100 characters, case-insensitively unique and not UNCLASSIFIED. `ClassificationModelParams` contains only optional pages (1-based); `RoutedExtractionModelParams` adds the three nullable switches shown above, omitted/null inheriting saved settings.",
             "Standard creation explicitly uses ai_function=1406 (omitted defaults to 1406); app_name/extract_fields/parse_mode are required. parse_mode uses the six recognize_mode choices above, for example standard. ExtractionFieldConfig requires field_name/field_type; its table sub_fields require field_name (type string/date, default string). High-speed/classification creation explicitly uses 1425/1426; defaults in P are branch-specific, never a shared API default.",
             "DocFlowInputFile (EN: WorkflowInputFile) requires url/name/mime_type. Rule items require rule_dimension/rule_setting: rule_setting is a natural-language review trigger, not a published expression language. Corrections require field_name/field_type (string/date/table, matching the original) plus ordinary field_values or full table_values; use existing names/keys. References are optional locator arrays, possibly empty.",
-            "WebhookEventType: " + "/".join(events) + ". HTTPS only. Update requires webhook_id plus at least one of webhook_url/event_types/app_id; omitted app_id retains scope, null/[] clears it. Conversion URL: HTTPS ≤2048 chars; decoded Base64 ≤50 MiB; scale>0, default 1; first/last pages≥1, last≥first. Export task_data/task_package requires one run_id and no node/variable filters; task_data format excel/json, task_package explicit word/markdown/html.",
+            "WebhookEventType: " + "/".join(events) + ". HTTPS only. Update requires webhook_id plus at least one of webhook_url/event_types/app_id; omitted app_id retains scope, null/[] clears it. Conversion URL: HTTPS ≤2048 chars; file limits apply to decoded Base64 bytes; scale>0, default 1; first/last pages≥1, last≥first. Export task_data/task_package requires one run_id and no node/variable filters; task_data format excel/json, task_package explicit word/markdown/html.",
             "Conversion creation returns task_id only. Conversion queries have no numeric task status: null data is not success, and a result object uses img_detail_list or spreadsheet file_type/view_type/spreadsheet_manifest_url. Check HTTP/business errors and impose a client polling deadline; if no usable result arrives, report unresolved, never invent a failed status or resubmit the processing POST.",
         ]
     else:
@@ -323,7 +325,7 @@ def _nested_inputs(en: bool, specs: dict) -> list[str]:
             "ClassificationCategory 必填 category_key/type_name：key 字母开头、字母数字下划线共 1～64 字符；名称去空白后 1～100 字符，应用内不区分大小写唯一且不能为 UNCLASSIFIED。ClassificationModelParams 仅可选 pages（从1开始）；RoutedExtractionModelParams 另含上例三个 nullable 开关，省略/null 继承。",
             "标准创建显式ai_function=1406（省略默认1406），必填app_name/extract_fields/parse_mode；parse_mode使用上方recognize_mode的六个值，例如standard。ExtractionFieldConfig必填field_name/field_type；表格sub_fields必填field_name，列类型string/date、默认string。高速/分类创建显式1425/1426，P里的默认值分支内生效，不是接口统一默认。",
             "DocFlowInputFile（EN名WorkflowInputFile）必填url/name/mime_type；规则项必填rule_dimension/rule_setting，rule_setting是触发复核的自然语言条件，不是已发布表达式语言。修正项必填field_name/field_type（string/date/table，与原字段一致），加普通field_values或完整table_values；用已有字段名/key。references为可选定位数组，可为空。",
-            "WebhookEventType：" + "/".join(events) + "；仅公网HTTPS。更新必填webhook_id，且webhook_url/event_types/app_id至少一个；app_id省略保留、null/[]清空。转换URL须HTTPS且≤2048字符，Base64解码≤50MiB；scale>0默认1；起止页≥1且末页≥起始页。导出task_data/task_package恰好一个run_id，无节点/变量筛选；task_data格式excel/json，task_package显式word/markdown/html。",
+            "WebhookEventType：" + "/".join(events) + "；仅公网HTTPS。更新必填webhook_id，且webhook_url/event_types/app_id至少一个；app_id省略保留、null/[]清空。转换URL须HTTPS且≤2048字符，文件上限按Base64解码后的字节数校验；scale>0默认1；起止页≥1且末页≥起始页。导出task_data/task_package恰好一个run_id，无节点/变量筛选；task_data格式excel/json，task_package显式word/markdown/html。",
             "转换创建只返回task_id；转换查询没有数字任务status：data=null不能当成功，结果对象按img_detail_list或电子表格file_type/view_type/spreadsheet_manifest_url读取。检查HTTP/业务错误，并设客户端轮询截止时间；始终无可用结果则报告未确认，不编造失败状态、不重提处理POST。",
         ]
     return lines

@@ -5,6 +5,8 @@ openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant
 description: Extract document fields synchronously with one specified application.
 ---
 
+See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+
 Provide an application identity and one file source. The endpoint completes extraction in the current request and returns the fields configured for that application; use it when the target application is known and an immediate result is required. Synchronous and asynchronous extraction share the same request structure, including the compatibility and capability-specific options below.
 
 For Excel results, `data.spreadsheet_billing` contains equivalent-page processing metrics, not credits consumed. A missing or null field does not mean zero cost.

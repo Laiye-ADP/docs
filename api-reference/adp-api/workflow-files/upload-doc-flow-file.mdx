@@ -3,3 +3,7 @@ title: "文件上传"
 sidebarTitle: "文件上传"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/files/upload"
 ---
+
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+
+上传原文件后，从 `data.download_url` 取得下载地址，用于支持文件 URL 的接口。已有文件 ID 时，可以[获取文件信息](/api-reference/adp-api/workflow-files/get-doc-flow-file)查看文件地址和元数据。

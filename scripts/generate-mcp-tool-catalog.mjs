@@ -9,11 +9,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const check = args.includes('--check');
-const backendArg = args.indexOf('--backend-root');
 const packageArg = args.indexOf('--package-root');
 const sourceArg = args.indexOf('--source-root');
 if (packageArg >= 0 && sourceArg >= 0) throw new Error('Select --package-root or --source-root, not both');
-const allowed = new Set(['--check', '--backend-root', '--package-root', '--source-root']);
+const allowed = new Set(['--check', '--package-root', '--source-root']);
 for (let i = 0; i < args.length; i++) {
   if (!allowed.has(args[i])) throw new Error(`Unknown argument: ${args[i]}`);
   if (args[i] !== '--check') {
@@ -22,39 +21,98 @@ for (let i = 0; i < args.length; i++) {
   }
 }
 
-// Load authoritative .ts definitions into memory, including composed operations.
-// Importing dist alone could silently use a stale build. No build files are written.
-const modules = new Map();
-async function sourceModule(file) {
-  if (modules.has(file)) return modules.get(file);
-  if (!nodeModule.stripTypeScriptTypes) throw new Error('Source checks require Node.js 22.13+, or use --package-root with an unpacked npm package');
-  let source = nodeModule.stripTypeScriptTypes(await readFile(file, 'utf8'));
-  const imports = [...source.matchAll(/\bfrom\s+(["'])(\.\/[^"']+\.js)\1/g)];
-  for (const item of imports) {
-    const target = resolve(dirname(file), item[2].replace(/\.js$/, '.ts'));
-    source = source.replace(item[0], `from ${JSON.stringify(await sourceModule(target))}`);
-  }
-  const url = `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
-  modules.set(file, url);
-  return url;
-}
 const definitionRoot = packageArg >= 0 ? resolve(args[packageArg + 1])
-  : sourceArg >= 0 ? resolve(args[sourceArg + 1]) : resolve(root, 'laiye-adp-mcp-nodejs');
+  : sourceArg >= 0 ? resolve(args[sourceArg + 1]) : resolve(root, 'laiye-adp-mcp-nodejs-v2');
 const metadata = JSON.parse(await readFile(resolve(definitionRoot, 'package.json'), 'utf8'));
 if (metadata.name !== '@laiye-adp/mcp') throw new Error(`Unexpected MCP package: ${metadata.name}`);
-const entry = packageArg >= 0 ? pathToFileURL(resolve(definitionRoot, 'dist/operations.js')).href
-  : await sourceModule(resolve(definitionRoot, 'src/operations.ts'));
-const { operations } = await import(entry);
-const names = operations.map(tool => tool.name);
-if (new Set(names).size !== names.length) throw new Error('Duplicate Node MCP tool names');
+const entry = resolve(definitionRoot, packageArg >= 0 ? 'dist/tools.js' : 'src/tools.ts');
 
-function requiredInput(schema, lang) {
-  const required = [...(schema.required ?? [])].map(value => `\`${value}\``);
-  if (schema.oneOf?.every(option => Array.isArray(option.required))) {
-    required.push(schema.oneOf.map(option => option.required.map(value => `\`${value}\``).join(' + '))
-      .join(lang === 'zh' ? ' 或 ' : ' or '));
+// The package loads the shared JSON catalog and applies its regional filters before exporting tools.
+// Evaluate only those declarations so an unpacked npm package needs no runtime dependencies.
+const source = await readFile(entry, 'utf8');
+const start = source.search(/^const cnCatalog\b/m);
+const exported = /^export const tools\s*=\s*\{[^}]*\};/m.exec(source);
+if (start < 0 || !exported || exported.index < start) {
+  throw new Error(`No v2 JSON catalog export in ${entry}`);
+}
+let declarations = source.slice(start, exported.index + exported[0].length);
+if (packageArg < 0) {
+  if (!nodeModule.stripTypeScriptTypes) throw new Error('Source checks require Node.js 22.13+, or use --package-root with an unpacked npm package');
+  declarations = nodeModule.stripTypeScriptTypes(declarations);
+}
+const moduleSource = "import { readFileSync } from 'node:fs';\n"
+  + declarations.replaceAll('import.meta.url', JSON.stringify(pathToFileURL(entry).href));
+const { tools } = await import(`data:text/javascript;base64,${Buffer.from(moduleSource).toString('base64')}`);
+const rules = JSON.parse(await readFile(resolve(definitionRoot, 'catalog/input-rules.json'), 'utf8'));
+const descriptions = {
+  get_adp_guide: ['当前对话首次使用 ADP 时，查阅指南选择全文解析、字段抽取、文档分类或复用应用。还可了解支持的文件格式、批量任务的同步与异步处理、并发与限流、积分使用和反馈提交方式。', 'Consult the guide when first using ADP in a conversation to choose full-text parsing, field extraction, classification, or a reusable app. It also covers supported formats, synchronous and asynchronous processing, concurrency and rate limits, credits, and feedback.'],
+  upload_file: ['将多份本地文件放入一次调用的 files 数组并行上传，逐项返回上传结果和成功项的下载地址。', 'Upload multiple local files concurrently in one files array and return a download URL for each successful file.'],
+  parse_document: ['读取一份文件的正文、表格和页面结构。', 'Read the text, tables, and page structure of one file.'],
+  extract_document: ['按已有抽取应用的规则或本次指定的字段，从一份文件提取业务数据。', 'Extract business data from one file using a saved application or fields specified for this request.'],
+  classify_document: ['识别一份文件中包含哪些材料，以及每份材料在原文件中的页码。', 'Identify the documents within one file and the original page numbers of each.'],
+  create_app: ['通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别，返回应用 ID。', 'Save reusable extraction fields with `engine_type=extract` (default), or classification categories with `engine_type=classify`, and return the application ID.'],
+  update_app: ['修改自定义抽取应用的名称、说明或字段配置。', 'Update the name, description, or fields of a custom extraction application.'],
+  delete_app: ['删除自定义抽取应用及其关联配置和抽取数据。', 'Delete a custom extraction application and its associated configuration and extracted data.'],
+  list_apps: ['获取当前账号可用的应用列表，可按应用类型或来源筛选。', 'Get a list of applications available to the current account and filter by type or source.'],
+  get_app: ['查询抽取应用的详细配置和字段定义。', 'Get the configuration and field definitions of an extraction application.'],
+  get_task: ['查询文档任务的状态和可用结果。', 'Get the status and available results of a document task.'],
+  cancel_task: ['取消仍在排队且尚未被领取的文档任务。', 'Cancel a queued document task that has not yet been claimed.'],
+  get_credits: ['查询当前授权账号的积分汇总，返回总积分、已用积分、已过期积分和剩余积分。适合回答“账号还剩多少积分”。要查某次文档处理的用量，读取任务结果中的 `usage`，异步任务可用 `get_task` 续查。', 'Query total, used, expired, and remaining credits for the currently authorized account. Use it to answer how many credits remain. For the usage of a specific document request, read `usage` in the task result. Use `get_task` to check an asynchronous task again.'],
+  submit_user_feedback: ['当用户明确要求或同意向 ADP 提交使用问题、功能需求或改进建议时调用。提交反馈类型、问题摘要和相关业务背景，返回提交状态及接口提供的反馈编号。托管版接收文字反馈。Node.js 版仅在用户明确授权后附带指定的运行日志、抽取配置或运行文件，并可在摘要中写入用于跟进的联系方式。', 'Submit an ADP issue, feature request, or improvement suggestion when the user explicitly asks or agrees to do so. Include the feedback type, summary, and relevant business context. Returns the submission status and any feedback ID provided by the service. The hosted tool accepts text. The Node.js tool attaches specified run logs, extraction configuration, or files only with explicit user authorization. Follow-up contact details can be included in the summary.'],
+};
+
+function requiredInput(schema, lang, name) {
+  const properties = schema.properties ?? {};
+  const required = schema.required ?? [];
+  const alternatives = rules[name]?.oneOf ?? rules[name]?.anyOf ?? [];
+  const groups = alternatives.map(option => option.required);
+  const joinFields = (fields, constraints = {}) => fields.map(key => {
+    if (!Object.hasOwn(properties, key)) throw new Error(`Unknown advertised input: ${name}.${key}`);
+    if (constraints[key]?.const !== undefined) return `\`${key}=${constraints[key].const}\``;
+    return `\`${key}\``;
+  }).join(' + ');
+  const or = lang === 'zh' ? ' 或 ' : ' or ';
+  const choose = groups => groups.map(fields => joinFields(fields)).join(or);
+  if (['parse_document', 'extract_document', 'classify_document'].includes(name)
+      && (!Object.hasOwn(properties, 'file_url') || Object.hasOwn(properties, 'file_base64') || Object.hasOwn(properties, 'files')
+          || (name !== 'extract_document' && !required.includes('file_url')))) {
+    throw new Error(`Document tools require one file_url: ${name}`);
   }
-  return required.join(', ') || (lang === 'zh' ? '无' : 'None');
+  if (name === 'extract_document') {
+    return `(${choose([['app_id'], ['fields']])}) + ${joinFields(['file_url'])}`;
+  }
+  if (name === 'classify_document' && !required.includes('app_id')) {
+    throw new Error('Classification requires app_id and file_url');
+  }
+  const parts = required.map(key => joinFields([key]));
+  if (groups.length) {
+    const choice = alternatives.map(option => joinFields(option.required, option.properties)).join(or);
+    parts.push(parts.length ? `(${choice})` : choice);
+  }
+  return parts.join(' + ') || (lang === 'zh' ? '无' : 'None');
+}
+
+// Regional definitions remain fully checked; public pages list common tools only.
+const commonNames = new Set(Object.keys(descriptions));
+const regionalOnly = { cn: ['verify_invoice'], global: [] };
+for (const region of ['cn', 'global']) {
+  const expected = new Set([...commonNames, ...regionalOnly[region]]);
+  const names = tools[region].map(({ name }) => name);
+  if (names.length !== expected.size || new Set(names).size !== names.length
+      || names.some(name => !expected.has(name))) {
+    throw new Error(`Unexpected ${region} tool definitions: expected ${expected.size} unique tools`);
+  }
+  const extract = tools[region].find(tool => tool.name === 'extract_document');
+  if (Object.hasOwn(extract.inputSchema.properties, 'enable_invoice_verify') !== (region === 'cn')) {
+    throw new Error(`Unexpected regional extraction parameters: ${region}`);
+  }
+}
+const operations = tools.cn.filter(({ name }) => commonNames.has(name));
+const globalInputs = new Map(tools.global.map(({ name, inputSchema }) => [name, requiredInput(inputSchema, 'en', name)]));
+for (const { name, inputSchema } of operations) {
+  if (!Object.hasOwn(descriptions, name) || globalInputs.get(name) !== requiredInput(inputSchema, 'en', name)) {
+    throw new Error(`Missing public description or inconsistent required inputs: ${name}`);
+  }
 }
 
 const markerStart = '{/* mcp-tool-catalog:start */}';
@@ -65,13 +123,16 @@ for (const [lang, page] of [['zh', 'products/adp-mcp.mdx'], ['en', 'en/products/
   const content = await readFile(path, 'utf8');
   const begin = content.indexOf(markerStart);
   const end = content.indexOf(markerEnd);
-  if (begin < 0 || end < begin) throw new Error(`Missing catalog markers: ${page}`);
+  if (begin < 0 || end < begin || content.lastIndexOf(markerStart) !== begin || content.lastIndexOf(markerEnd) !== end) {
+    throw new Error(`Expected one ordered pair of catalog markers: ${page}`);
+  }
   const header = lang === 'zh'
-    ? `Node.js（\`${metadata.name}@${metadata.version}\`）工具数：**${operations.length}**。必填项为工具定义中的顶层要求；条件约束和可选参数请以客户端工具 Schema 为准。\n\n| 工具名 | 必填输入 |\n| --- | --- |`
-    : `Node.js (\`${metadata.name}@${metadata.version}\`) tool count: **${operations.length}**. Required inputs below are top-level requirements; use the client's tool schema for conditional constraints and optional parameters.\n\n| Tool | Required input |\n| --- | --- |`;
-  const rows = [...operations].sort((a, b) => a.name.localeCompare(b.name, 'en'))
-    .map(tool => `| \`${tool.name}\` | ${requiredInput(tool.inputSchema, lang)} |`).join('\n');
-  const updated = content.slice(0, begin) + markerStart + '\n\n' + header + '\n' + rows + '\n\n' + content.slice(end);
+    ? '| 工具 | 必填参数 | 用途 |'
+    : '| Tool | Required inputs | Use |';
+  const rows = operations.map(({ name, inputSchema }) =>
+    `| \`${name}\` | ${requiredInput(inputSchema, lang, name)} | ${descriptions[name][lang === 'zh' ? 0 : 1]} |`);
+  const updated = content.slice(0, begin) + [markerStart, '', header, '| --- | --- | --- |', ...rows, '', '']
+    .join('\n') + content.slice(end);
   if (updated !== content) {
     stale = true;
     if (!check) await writeFile(path, updated);
@@ -79,37 +140,5 @@ for (const [lang, page] of [['zh', 'products/adp-mcp.mdx'], ['en', 'en/products/
   }
 }
 
-if (backendArg >= 0) {
-  // Optional cross-check against a sibling backend checkout. These are static
-  // advertised names, not a guarantee of an account's dynamic tools/list.
-  const services = resolve(args[backendArg + 1], 'server/agentic_doc_processor/modules/mcp/services');
-  const api = resolve(services, '../api/mcp_endpoint.py');
-  const registry = await readFile(resolve(services, 'tool_registry_service.py'), 'utf8');
-  const map = registry.match(/OOTB_TOOL_NAME_MAP\s*=\s*\{([\s\S]*?)\n\}/)?.[1];
-  if (!map) throw new Error('Cannot locate backend OOTB tool map');
-  const hosted = new Set([...map.matchAll(/:\s*"([a-z_]+)"/g)].map(item => item[1]));
-  for (const item of (await readFile(api, 'utf8')).matchAll(/\bname="([a-z_]+)"/g)) hosted.add(item[1]);
-  const document = await readFile(resolve(services, 'document_task_tools.py'), 'utf8');
-  const descriptions = document.match(/\n    descriptions = \{([\s\S]*?)\n    \}/)?.[1];
-  if (!descriptions) throw new Error('Cannot locate backend document tool definitions');
-  for (const item of descriptions.matchAll(/"([a-z_]+)":\s*\(/g)) hosted.add(item[1]);
-  const workflow = await readFile(resolve(services, 'workflow_tool_service.py'), 'utf8');
-  const workflowNames = workflow.match(/WORKFLOW_TOOL_NAMES\s*=\s*frozenset\(\{([\s\S]*?)\}\)/)?.[1];
-  if (!workflowNames) throw new Error('Cannot locate backend workflow tool names');
-  for (const item of workflowNames.matchAll(/"([a-z_]+)"/g)) hosted.add(item[1]);
-  const application = await readFile(resolve(services, 'application_tools.py'), 'utf8');
-  const createName = application.match(/CREATE_HIGH_SPEED_EXTRACT_APP\s*=\s*"([a-z_]+)"/)?.[1];
-  if (!createName) throw new Error('Cannot locate backend application creation tool');
-  hosted.add(createName);
-  const documented = new Set(names.filter(name => name !== 'upload_temporary_file'));
-  documented.add('prepare_file_upload');
-  documented.add('create_high_speed_extract_app');
-  const missing = [...hosted].filter(name => !documented.has(name));
-  const removed = [...documented].filter(name => !hosted.has(name));
-  if (missing.length || removed.length) {
-    throw new Error(`Hosted catalog mismatch: undocumented=${missing.join(',')} not-advertised=${removed.join(',')}`);
-  }
-  console.log(`Hosted static catalog verified: ${hosted.size} names; account-discovered application tools are dynamic.`);
-}
 if (check && stale) process.exitCode = 1;
-else console.log(`Node.js catalog ${check ? 'verified' : 'generated'}: ${metadata.name}@${metadata.version}, ${operations.length} tools in both languages (${packageArg >= 0 ? 'published package dist' : 'source definitions'}).`);
+else console.log(`Node.js catalog ${check ? 'verified' : 'generated'}: ${metadata.name}@${metadata.version}, ${operations.length} common tools in both languages; regional definitions CN=${tools.cn.length}, Global=${tools.global.length} (${packageArg >= 0 ? 'published package dist' : 'source definitions'}).`);

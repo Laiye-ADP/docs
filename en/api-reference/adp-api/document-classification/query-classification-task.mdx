@@ -6,4 +6,10 @@ openapi: /en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_
 
 Use the `task_id` returned by [Create classification task](/en/api-reference/adp-api/document-classification/create-classification-task). When processing completes, the response includes pages by category and any unclassified pages; a `task_id` returned by the synchronous endpoint is not queried here.
 
-The `data` model is `AppDocClassifyResponse`, with string states `pending/running/success/failed`. On success, read `segments` and `unclassified_pages`, not the extraction API's `classify_result` or numeric states. [Result models](/en/products/adp-api) are defined separately for each API family.
+The `data` model is `AppDocClassifyResponse`, with string states `pending/running/success/failed/cancelled`. On success, read `segments` and `unclassified_pages`, not the extraction API's `classify_result` or numeric states. [Result models](/en/products/adp-api) are defined separately for each API family.
+
+## Cancel an unclaimed pending task
+
+For unclaimed pending tasks, send `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/cancel/task/{task_id}` with the same `X-API-KEY`. No request body is required. This applies to asynchronous tasks only.
+
+Check `data.cancelled`; HTTP 200 alone does not prove cancellation. Claimed, running, or completed tasks are not cancelled, and `data.status` reports their current state. Repeating cancellation of an already cancelled task returns `true` for both `cancelled` and `already_cancelled`. After cancellation, this query returns `data.status=cancelled`. Cancellation does not establish a refund, and recorded credits are not the final deduction.

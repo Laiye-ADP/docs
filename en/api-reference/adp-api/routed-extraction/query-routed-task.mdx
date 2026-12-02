@@ -1,9 +1,9 @@
 ---
-title: Query routed extraction task
-description: Query the status and result of a routed extraction task.
+title: Query classify-and-extract task
+description: Query task status and grouped extraction results.
 openapi: /en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/query/task/{task_id}
 ---
 
-Use the `task_id` returned by [Create routed extraction task](/en/api-reference/adp-api/routed-extraction/create-routed-task). When processing completes, the response includes the matched applications and their grouped extraction results, with unclassified pages listed separately.
+Use the `task_id` returned by [Create classify-and-extract task](/en/api-reference/adp-api/routed-extraction/create-routed-task). When processing completes, the response includes the matched applications and their grouped extraction results, with unclassified pages listed separately.
 
 The `data` model is `AppDocRoutedResponse`, with string states `pending/running/success/partial_success/failed`. For `partial_success`, check failures per document instance rather than treating the whole task as successful. Here `extraction_result` is grouped by application and differs from the single-application field with the same name. See [result models](/en/products/adp-api).

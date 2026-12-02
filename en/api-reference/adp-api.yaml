@@ -137,6 +137,24 @@ paths:
           $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}:
+    post:
+      tags: [Document Extraction]
+      summary: Cancel document extraction task
+      description: Request cancellation of unclaimed pending tasks owned by the current account, for asynchronous extraction only. Claimed, running, or completed tasks are not cancelled. HTTP 200 does not prove cancellation; check data.cancelled and data.status. Repeating cancellation of an already cancelled task returns cancelled=true and already_cancelled=true. Synchronous calls are not supported.
+      operationId: cancelDocumentExtractTask
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          $ref: '#/components/responses/DocumentTaskCancelResponse'
+        '404':
+          description: The task does not exist or is not owned by the current tenant and account.
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize:
     post:
       tags: [Document recognition]
@@ -190,14 +208,75 @@ paths:
           $ref: '#/components/responses/DocumentRecognizeTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/cancel/task/{task_id}:
+    post:
+      tags: [Document Parsing]
+      summary: Cancel document parsing task
+      description: Request cancellation of unclaimed pending tasks owned by the current account, for asynchronous parsing only. Claimed, running, or completed tasks are not cancelled. HTTP 200 does not prove cancellation; check data.cancelled and data.status. Repeating cancellation of an already cancelled task returns cancelled=true and already_cancelled=true. Synchronous calls are not supported.
+      operationId: cancelDocumentRecognizeTask
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          $ref: '#/components/responses/DocumentTaskCancelResponse'
+        '404':
+          description: The task does not exist or is not owned by the current tenant and account.
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/direct-fast:
+    post:
+      tags: [Document extraction]
+      summary: Extract document
+      description: Submit one file and the fields to extract. The API returns results synchronously without requiring an existing application ID.
+      operationId: extractDocumentDirectFast
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DirectDocumentExtractRequest'
+            example:
+              file:
+                url: https://files.example.com/contract.pdf
+              fields:
+              - name: Contract number
+                prompt: Read the contract number on the first page.
+      responses:
+        '200':
+          description: Extraction result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DirectDocumentExtractResponse'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  extraction_result:
+                  - field_key: direct_field_1
+                    field_name: Contract number
+                    field_prompt: Read the contract number on the first page.
+                    field_values:
+                    - field_value: C-2026-001
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/doc/convert:
     post:
       tags: [Document conversion]
-      summary: Convert document (sync)
+      summary: Convert document to images (sync)
       description: |
         Convert a PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, OFD file, or common image into page images. XLSX input may instead return a native spreadsheet structure. Provide exactly one of `file_url` and `file_base64`.
 
-        The current implementation accepts at most 50 MiB and 260 pages. A synchronous request may reach the service timeout at approximately 120 seconds, so production integrations should prefer the asynchronous create and query endpoints. A failure branch may return HTTP 200 with `code=success` and `data=null`. Confirm that `data` exists, then inspect `task_id`, `img_detail_list`, or the spreadsheet structure fields. Returned URLs are currently valid for approximately one hour, but this is not a stable SLA; download them promptly.
+        See [File formats and processing limits](/en/api-reference/file-limits) for file size and page limits. A synchronous request may reach the service timeout at approximately 120 seconds, so production integrations should prefer the asynchronous create and query endpoints. A failure branch may return HTTP 200 with `code=success` and `data=null`. Confirm that `data` exists, then inspect `task_id`, `img_detail_list`, or the spreadsheet structure fields. Returned URLs are currently valid for approximately one hour, but this is not a stable SLA; download them promptly.
       operationId: convertDocument
       security:
         - ApiKeyAuth: []
@@ -213,7 +292,7 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/doc/convert/create/task:
     post:
       tags: [Document conversion]
-      summary: Create asynchronous document conversion task
+      summary: Create document-to-images task
       description: |
         Create a document conversion task and return its `task_id` immediately. Queue messages are currently retained for approximately one hour, a task consumer times out after approximately 180 seconds, and result files are generally valid for approximately one hour. These durations are not stable SLAs.
 
@@ -233,7 +312,7 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/doc/convert/query/task/{task_id}:
     get:
       tags: [Document conversion]
-      summary: Query asynchronous document conversion task
+      summary: Query document-to-images task
       description: |
         Query a conversion result by `task_id`. The current response has no separate task-status field. While processing is still in progress, the service may return `code=success` with an empty `img_detail_list` and zero `total_num`. Poll with backoff and stop only after page results or a spreadsheet structure is available.
 
@@ -373,6 +452,44 @@ paths:
           $ref: '#/components/responses/WebhookLogResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates:
+    get:
+      tags: [app-manage]
+      summary: List extraction application templates
+      description: List the extraction templates available for creating applications in this environment. Use with_output_schema to inspect available output fields.
+      operationId: listExtractionTemplates
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - name: with_output_schema
+        in: query
+        description: Include the output JSON Schema when available.
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Extraction template list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtractionTemplateListResponse'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  range: null
+                  list:
+                  - template_key: invoice-fast
+                    title: Invoice/Receipt
+                    description: Extract fields from global invoices and receipts.
+                    ai_function: 1423
+                    output_schema: null
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create:
     post:
       tags:
@@ -493,8 +610,8 @@ paths:
       tags:
       - Application management
       summary: List applications
-      description: List apps within the authenticated account access scope. ai_function has no default 1425 filter; explicitly
-        send 1426 for classification apps. Public sites generally scope by current user; private deployments additionally follow
+      description: List apps within the authenticated account access scope. Select standalone classification to list classification
+        applications. Public sites generally scope by current user; private deployments additionally follow
         data-permission policy. owner_only=true explicitly restricts the creator.
       operationId: listExtractionApps
       security:
@@ -510,8 +627,8 @@ paths:
       - name: ai_function
         in: query
         required: false
-        description: Optional capability filter; no default 1425 filter. Omission does not select a capability, but classification
-          apps are listed only with explicit ai_function=1426.
+        description: Filter by capability code. 1425 selects high-speed custom extraction and 1426 selects standalone classification.
+          Omit the filter to list accessible applications other than standalone classification applications.
         schema:
           type: integer
           examples:
@@ -752,11 +869,11 @@ paths:
   /open/agentic_engine/laiye/v1/app/applications/{application_id}:
     get:
       tags: [Workflow]
-      summary: Get workflow application details (Limited preview)
+      summary: Get workflow application details
       description: |
-        Get an application's name, description, status, and tags by application ID.
+        Get the name, description, status, and tags for a workflow application.
 
-        Limited preview: the detail route's visibility check is not fully aligned with the list route. Query only an `application_id` obtained from the list endpoint that is owned by the current account or explicitly shared with the current tenant. Do not pass an arbitrary external ID to this endpoint.
+        Find the application in [List runnable workflow applications](/en/api-reference/adp-api/workflows/list-workflow-applications) and pass its `id` as `application_id`.
       operationId: getWorkflowApplication
       security:
         - ApiKeyAuth: []
@@ -764,7 +881,7 @@ paths:
         - name: application_id
           in: path
           required: true
-          description: Application ID obtained from the workflow application list.
+          description: The application's `data.list[].id` from the workflow application list.
           schema:
             type: string
             minLength: 1
@@ -813,7 +930,7 @@ paths:
     get:
       tags: [Workflow]
       summary: Query workflow run result
-      description: Query workflow run status and result by run_id.
+      description: Query workflow run status and result by run_id. Completed runs with available billing records can include recorded credits and a breakdown by billing category.
       operationId: queryWorkflowRunTask
       security:
         - ApiKeyAuth: []
@@ -821,7 +938,7 @@ paths:
         - $ref: '#/components/parameters/RunId'
       responses:
         '200':
-          $ref: '#/components/responses/WorkflowRunResponse'
+          $ref: '#/components/responses/WorkflowRunQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_engine/laiye/v1/app/run/{run_id}/rerun:
@@ -860,12 +977,8 @@ paths:
     post:
       tags:
       - Workflow
-      summary: Export workflow runs (Limited preview)
-      description: 'Export runs triggered by the API Key user in the current tenant for the specified app. No administrator
-        role is required; other users'' runs are not authorized. merged/per_run allow omitted/null/empty run_ids to select eligible
-        current-user runs; explicit IDs are recommended to bound scope. task_data/task_package require one task plus accessible
-        app, matching run ownership and saved exportable results. Generic export limits: 200 runs/500000 rows. Temporary URL
-        lifetime depends on deployment configuration. Remains restricted preview.'
+      summary: Export workflow runs
+      description: Export runs started by the current account for the specified workflow application in the current tenant. Returns file details and a temporary download URL.
       operationId: exportWorkflowRuns
       security:
       - ApiKeyAuth: []
@@ -1217,7 +1330,7 @@ paths:
     get:
       tags:
       - Document extraction
-      summary: Query routed extraction task
+      summary: Query classify-and-extract task
       operationId: queryRoutedExtractionTask
       security:
       - ApiKeyAuth: []
@@ -1325,15 +1438,15 @@ paths:
                       - 5
         '422':
           $ref: '#/components/responses/ValidationError'
-      description: 'Use 1–10 apps of types 1425/1423/1424 with distinct trimmed, case-insensitive names. Classify by app name/description,
-        then extract each instance. One PDF/PNG/JPEG, 100 MB and 260 original pages. Three model_params overrides affect all
+      description: 'Select 1–10 apps from High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
+        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 100 MiB and 260 original pages. Three model_params overrides affect all
         children; omitted/null inherits each app setting. Returns extraction_result without duplicate tickets. Async states:
         pending/running/success/partial_success/failed. All-unclassified input still succeeds.'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task:
     post:
       tags:
       - Document extraction
-      summary: Create routed extraction task
+      summary: Create classify-and-extract task
       operationId: createRoutedExtractionTask
       security:
       - ApiKeyAuth: []
@@ -1383,15 +1496,15 @@ paths:
                 enable_highlight: true
                 enable_field_value_translation: false
                 enable_confidence: true
-      description: 'Use 1–10 apps of types 1425/1423/1424 with distinct trimmed, case-insensitive names. Classify by app name/description,
-        then extract each instance. One PDF/PNG/JPEG, 100 MB and 260 original pages. Three model_params overrides affect all
+      description: 'Select 1–10 apps from High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
+        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 100 MiB and 260 original pages. Three model_params overrides affect all
         children; omitted/null inherits each app setting. Returns extraction_result without duplicate tickets. Async states:
         pending/running/success/partial_success/failed. All-unclassified input still succeeds.'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed:
     post:
       tags:
       - Document extraction
-      summary: Classify and route extraction (sync)
+      summary: Classify and extract (sync)
       operationId: extractRoutedDocument
       security:
       - ApiKeyAuth: []
@@ -1515,8 +1628,8 @@ paths:
                 enable_highlight: true
                 enable_field_value_translation: false
                 enable_confidence: true
-      description: 'Use 1–10 apps of types 1425/1423/1424 with distinct trimmed, case-insensitive names. Classify by app name/description,
-        then extract each instance. One PDF/PNG/JPEG, 100 MB and 260 original pages. Three model_params overrides affect all
+      description: 'Select 1–10 apps from High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
+        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 100 MiB and 260 original pages. Three model_params overrides affect all
         children; omitted/null inherits each app setting. Returns extraction_result without duplicate tickets. Async states:
         pending/running/success/partial_success/failed. All-unclassified input still succeeds.'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}:
@@ -1573,9 +1686,27 @@ paths:
                       message: ''
         '422':
           $ref: '#/components/responses/ValidationError'
-      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MB and 260 original pages. Returns categories and original
+      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MiB and 260 original pages. Returns categories and original
         page numbers per document instance, including overlapping categories. Unmatched pages are separate; no split files.
-        Async states: pending/running/success/failed. A sync task_id does not automatically create a queryable async task.'
+        Async states: pending/running/success/failed/cancelled. A sync task_id does not automatically create a queryable async task.'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/cancel/task/{task_id}:
+    post:
+      tags: [Document Extraction]
+      summary: Cancel document classification task
+      description: Request cancellation of unclaimed pending tasks owned by the current account, for asynchronous classification only. Claimed, running, or completed tasks are not cancelled. HTTP 200 does not prove cancellation; check data.cancelled and data.status. Repeating cancellation of an already cancelled task returns cancelled=true and already_cancelled=true. Synchronous calls are not supported.
+      operationId: cancelDocumentClassifyTask
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          $ref: '#/components/responses/DocumentTaskCancelResponse'
+        '404':
+          description: The task does not exist or is not owned by the current tenant and account.
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/create/task:
     post:
       tags:
@@ -1624,9 +1755,9 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MB and 260 original pages. Returns categories and original
+      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MiB and 260 original pages. Returns categories and original
         page numbers per document instance, including overlapping categories. Unmatched pages are separate; no split files.
-        Async states: pending/running/success/failed. A sync task_id does not automatically create a queryable async task.'
+        Async states: pending/running/success/failed/cancelled. A sync task_id does not automatically create a queryable async task.'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify:
     post:
       tags:
@@ -1691,9 +1822,9 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MB and 260 original pages. Returns categories and original
+      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MiB and 260 original pages. Returns categories and original
         page numbers per document instance, including overlapping categories. Unmatched pages are separate; no split files.
-        Async states: pending/running/success/failed. A sync task_id does not automatically create a queryable async task.'
+        Async states: pending/running/success/failed/cancelled. A sync task_id does not automatically create a queryable async task.'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
@@ -1739,7 +1870,7 @@ components:
       type: apiKey
       in: header
       name: X-API-KEY
-      description: Obtain the account API Key from My API in the ADP platform for the selected region. Workflow and document-processing APIs use the same header; no separate workflow Key is required. Send X-API-KEY, not Authorization Bearer. See the [integration guide](/en/products/adp-api) for authentication errors and troubleshooting.
+      description: Obtain the account API Key from My API in the ADP platform for the selected region. Workflow and document-processing APIs use the same header; no separate workflow Key is required. Send X-API-KEY, not Authorization Bearer. See [Connectivity and authentication checks](/en/api-reference/troubleshooting) for authentication errors and troubleshooting.
   parameters:
     TenantName:
       name: tenant_name
@@ -2287,6 +2418,20 @@ components:
           example:
             code: success
             message: success
+    DocumentTaskCancelResponse:
+      description: Cancellation request outcome. Check data.cancelled instead of relying on HTTP 200 alone.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentTaskCancelResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              task_id: b2140f5fc6434e428caf35df0abf7862
+              status: cancelled
+              cancelled: true
+              already_cancelled: false
     ValidationError:
       description: Validation error.
       content:
@@ -2815,6 +2960,17 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/WorkflowApplicationResponse'
+    WorkflowRunQueryResponse:
+      description: Result of querying an asynchronous workflow run.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/WorkflowRunResponse'
+              - type: object
+                properties:
+                  usage:
+                    $ref: '#/components/schemas/WorkflowRunUsage'
     WorkflowRunExportResponse:
       description: Workflow-run export result. Treat the download URL as a temporary sensitive link.
       content:
@@ -2822,6 +2978,31 @@ components:
           schema:
             $ref: '#/components/schemas/WorkflowRunExportResponse'
   schemas:
+    WorkflowRunUsage:
+      type: object
+      description: Recorded workflow credits. Settlement determines the final deduction.
+      required: [credits_consumed]
+      properties:
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: Total credits in the available billing records.
+          example: 18.2
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          description: Recorded credits by billing category. Categories without records are omitted. Recorded zero amounts are included.
+          propertyNames:
+            enum: [recognition, extraction, split_classification, invoice_verification, model_usage]
+          additionalProperties:
+            type: number
+            minimum: 0
+          example:
+            recognition: 0.8
+            extraction: 3.5
+            split_classification: 4.0
+            invoice_verification: 0.0
+            model_usage: 9.9
     DocumentExtractSyncResponse:
       allOf:
         - $ref: '#/components/schemas/DocumentExtractResponse'
@@ -2987,7 +3168,7 @@ components:
         file_base64:
           type: string
           format: byte
-          description: Base64 content of the file to convert. The decoded file can be at most 50 MiB.
+          description: Base64 content of the file to convert. Limits apply to the decoded bytes. See [File formats and processing limits](/en/api-reference/file-limits).
         scale:
           type: number
           exclusiveMinimum: 0
@@ -3023,7 +3204,7 @@ components:
         file_base64:
           type: string
           format: byte
-          description: Base64 content of the file to convert. The decoded file can be at most 50 MiB.
+          description: Base64 content of the file to convert. Limits apply to the decoded bytes. See [File formats and processing limits](/en/api-reference/file-limits).
         scale:
           type: number
           exclusiveMinimum: 0
@@ -3708,6 +3889,36 @@ components:
         included_nodes: {type: integer, minimum: 0}
         skipped_nodes: {type: integer, minimum: 0}
       required: [run_id, status, started_at, ended_at, included_nodes, skipped_nodes]
+    DocumentTaskCancelResponse:
+      allOf:
+        - $ref: '#/components/schemas/SimpleResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/DocumentTaskCancelData'
+          required: [data]
+    DocumentTaskCancelData:
+      type: object
+      examples:
+        - task_id: b2140f5fc6434e428caf35df0abf7862
+          status: cancelled
+          cancelled: true
+          already_cancelled: false
+      properties:
+        task_id:
+          type: string
+          description: ID of the asynchronous task in the cancellation request.
+        status:
+          type: string
+          enum: [cancelled, running, succeeded, failed]
+          description: Task state after handling the request. running, succeeded, or failed means this request did not cancel the task.
+        cancelled:
+          type: boolean
+          description: True when the task is cancelled, including an earlier cancellation.
+        already_cancelled:
+          type: boolean
+          description: True when the task was already cancelled before this request.
+      required: [task_id, status, cancelled, already_cancelled]
     SimpleResponse:
       type: object
       properties:
@@ -3806,6 +4017,14 @@ components:
       description: |
         Model parameters for this document recognition call. If omitted, the saved application parsing configuration is used. To temporarily override parsing options for this call, pass them in recognize_config.
       properties:
+        pages:
+          type: array
+          description: Original page numbers to parse, starting at 1. Omit this field or pass an empty array to parse all pages. For PDF page selection, set recognize_config.enable_pdf_parse to false because PDF text-first mode can return additional pages.
+          items:
+            type: integer
+            minimum: 1
+          examples:
+          - [2, 4]
         recognize_config:
           $ref: '#/components/schemas/DocumentRecognizeConfig'
     DocumentRecognizeConfig:
@@ -4335,6 +4554,101 @@ components:
           type: number
         y:
           type: number
+    DirectDocumentExtractRequest:
+      type: object
+      additionalProperties: false
+      required: [file, fields]
+      properties:
+        file:
+          $ref: '#/components/schemas/DirectDocumentExtractFile'
+        fields:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: Fields to extract, in the desired result order. Names must be unique after trimming whitespace and ignoring case.
+          items:
+            $ref: '#/components/schemas/DirectDocumentExtractField'
+    DirectDocumentExtractFile:
+      description: File input. Choose a downloadable HTTP(S) URL or Base64 content.
+      oneOf:
+      - type: object
+        additionalProperties: false
+        required: [url]
+        properties:
+          url:
+            type: string
+            format: uri
+            pattern: '^https?://'
+            description: Downloadable HTTP(S) file URL.
+      - type: object
+        additionalProperties: false
+        required: [base64]
+        properties:
+          base64:
+            type: string
+            pattern: '\S'
+            description: Base64-encoded file content.
+    DirectDocumentExtractField:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          pattern: '\S'
+          description: Field name. Provide at least one non-whitespace character.
+        prompt:
+          type: [string, 'null']
+          description: Instructions for extracting this field. If omitted or blank, the service derives instructions from the field name.
+    DirectDocumentExtractResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        tips:
+          type: [string, 'null']
+        data:
+          type: [object, 'null']
+          required: [extraction_result]
+          properties:
+            extraction_result:
+              type: array
+              description: Results in the field order of the request.
+              items:
+                $ref: '#/components/schemas/DirectDocumentExtractFieldResult'
+    DirectDocumentExtractFieldResult:
+      type: object
+      additionalProperties: true
+      required: [field_key, field_name, field_prompt]
+      properties:
+        field_key:
+          type: string
+        field_name:
+          type: string
+          description: Field name from the request.
+        field_prompt:
+          type: string
+          description: The extraction instructions used for this field.
+        field_values:
+          type: array
+          description: Values for an ordinary field.
+          items:
+            type: object
+            additionalProperties: true
+            properties:
+              field_value:
+                type: string
+        table_values:
+          type: array
+          description: Rows for a table field. Each row contains the results for its columns.
+          items:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
     ExtractionField:
       type: object
       additionalProperties: true
@@ -5086,6 +5400,44 @@ components:
                       type: string
                       description: Operation message.
                 - enum: [null]
+    ExtractionTemplateListResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        tips:
+          type: [string, 'null']
+        data:
+          type: object
+          required: [range, list]
+          properties:
+            range:
+              type: 'null'
+              description: This catalog returns the complete list in one response. This field is null.
+            list:
+              type: array
+              items:
+                type: object
+                required: [template_key, title, description, ai_function]
+                properties:
+                  template_key:
+                    type: string
+                    description: Template key.
+                  title:
+                    type: string
+                    description: Localized template name.
+                  description:
+                    type: string
+                    description: Localized template description.
+                  ai_function:
+                    type: integer
+                    description: Application function code.
+                  output_schema:
+                    type: [object, 'null']
+                    description: Output field JSON Schema when requested and available.
     AppListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -6371,8 +6723,8 @@ components:
       description: Routed extraction request. Provide exactly one of file_url and file_base64.
       properties:
         app_ids:
-          description: 1–10 distinct candidate application IDs. Only 1425, 1423, and 1424 applications are supported; their
-            application names must also be unique after trimming and case folding.
+          description: 1–10 distinct candidate application IDs. Select High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
+            Application names must be unique after trimming whitespace and ignoring case.
           items:
             type: string
             minLength: 1
@@ -6454,7 +6806,7 @@ components:
       title: RoutedExtractionModelParams
       type: object
     AppDocClassifyResponse:
-      description: Standalone classification result with string status, segments and unclassified_pages. It does not use extraction numeric status or classify_result. Upgraded services return response_type=classify; older responses may omit it. Select the model by the called endpoint when absent.
+      description: Standalone classification result with string status, segments and unclassified_pages. It does not use extraction numeric status or classify_result. Cancelled asynchronous tasks return status=cancelled. Upgraded services return response_type=classify; older responses may omit it. Select the model by the called endpoint when absent.
       properties:
         response_type:
           type: string
@@ -6473,6 +6825,7 @@ components:
           - running
           - success
           - failed
+          - cancelled
           title: Status
           type: string
         app_id:
@@ -6675,6 +7028,9 @@ components:
         ai_function:
           description: Application type. Use 1426 to create a standalone classification application.
           const: 1426
+          enum:
+          - 1426
+          default: 1426
           title: Ai Function
           type: integer
         app_name:

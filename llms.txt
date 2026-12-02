@@ -10,45 +10,50 @@
 ## Documentation
 
 - [ADP API](https://adp-doc.laiye.com/products/adp-api.md): 本文档为来也 ADP 平台官方标准化 OpenAPI 接口规范。支持将文档解析、文档结构化抽取、智能工作流调度等核心智能能力通过标准 API 对外开放，支持企业各类业务系统快速对接集成。 
+- [文件格式与处理限制](https://adp-doc.laiye.com/api-reference/file-limits.md): 按能力查看 ADP OpenAPI 和 MCP 的支持格式、单文件大小、页数与单次文件数。
 - [错误码与重试](https://adp-doc.laiye.com/api-reference/error-codes.md): 按 HTTP、业务码与任务状态分层处理错误，查找修复方法与安全重试边界。
 - [速率、并发与超时](https://adp-doc.laiye.com/api-reference/rate-limits.md): 区分请求速率、在途处理并发和同步连接等待，选择安全的批量提交与轮询方式。
 - [连通性与鉴权自检](https://adp-doc.laiye.com/api-reference/troubleshooting.md): 使用现有只读接口检查 ADP 服务地址、API Key 和租户配置，无需提交收费处理任务。
 - [API 版本策略与灰度窗口](https://adp-doc.laiye.com/api-reference/versioning.md): 了解 ADP 公有云 OpenAPI 的兼容规则、灰度与弃用窗口，以及如何核对区域发布。
 - [OpenAPI 调用记录与遥测](https://adp-doc.laiye.com/api-reference/data-and-telemetry.md): 了解直接调用 ADP 公有云 OpenAPI 时的文档处理、调用记录和诊断数据。
+- [查询抽取应用模板](https://adp-doc.laiye.com/api-reference/adp-api/application-management/list-extraction-templates.md): 查询可用于创建账号应用的抽取模板，并按需查看模板的输出字段。
+- [查询业务工作流模板](https://adp-doc.laiye.com/api-reference/adp-api/workflows/list-business-workflow-templates.md): 查询财务应付、费用报销和金融财报模板，支持先创建应用再运行，或使用模板固定 ID 直接运行。
+- [业务工作流模板接入](https://adp-doc.laiye.com/api-reference/adp-api/application-management/business-workflow-templates.md): 查询财务应付、费用报销和金融财报模板，推荐先创建并发布应用再运行，也可直接使用模板固定 ID 运行。
 - [海外发票和收据](https://adp-doc.laiye.com/api-reference/preset-overseas-documents.md): 使用 ADP 预置应用抽取海外发票和收据字段。
-- [海外发票和收据抽取（同步接口）](https://adp-doc.laiye.com/api-reference/preset-overseas-documents/extract-overseas-documents.md): 使用预制应用同步抽取，并按可用性返回用量详情。
+- [海外发票和收据抽取（同步）](https://adp-doc.laiye.com/api-reference/preset-overseas-documents/extract-overseas-documents.md): 使用预制应用同步抽取，并按可用性返回用量详情。
 - [创建海外发票和收据抽取异步任务](https://adp-doc.laiye.com/api-reference/preset-overseas-documents/create-overseas-document-extract-task.md)
 - [查询海外发票和收据抽取任务结果](https://adp-doc.laiye.com/api-reference/preset-overseas-documents/query-overseas-document-extract-task.md): 查询预制抽取任务结果及可用的已记录积分。
 - [采购订单](https://adp-doc.laiye.com/api-reference/preset-purchase-orders.md): 使用 ADP 预置应用抽取采购订单字段。
-- [采购订单抽取（同步接口）](https://adp-doc.laiye.com/api-reference/preset-purchase-orders/extract-purchase-order.md): 使用预制应用同步抽取，并按可用性返回用量详情。
+- [采购订单抽取（同步）](https://adp-doc.laiye.com/api-reference/preset-purchase-orders/extract-purchase-order.md): 使用预制应用同步抽取，并按可用性返回用量详情。
 - [创建采购订单抽取异步任务](https://adp-doc.laiye.com/api-reference/preset-purchase-orders/create-purchase-order-extract-task.md)
 - [查询采购订单抽取任务结果](https://adp-doc.laiye.com/api-reference/preset-purchase-orders/query-purchase-order-extract-task.md): 查询预制抽取任务结果及可用的已记录积分。
 - [国内通用票据](https://adp-doc.laiye.com/api-reference/preset-domestic-bills.md): 使用 ADP 预置应用抽取国内通用票据字段。
-- [国内通用票据抽取（同步接口）](https://adp-doc.laiye.com/api-reference/preset-domestic-bills/extract-domestic-bill.md): 使用预制应用同步抽取，并按可用性返回用量详情。
+- [国内通用票据抽取（同步）](https://adp-doc.laiye.com/api-reference/preset-domestic-bills/extract-domestic-bill.md): 使用预制应用同步抽取，并按可用性返回用量详情。
 - [创建国内通用票据抽取异步任务](https://adp-doc.laiye.com/api-reference/preset-domestic-bills/create-domestic-bill-extract-task.md)
 - [查询国内通用票据抽取任务结果](https://adp-doc.laiye.com/api-reference/preset-domestic-bills/query-domestic-bill-extract-task.md): 查询预制抽取任务结果及可用的已记录积分。
 - [国内发票验真](https://adp-doc.laiye.com/api-reference/preset-domestic-bills/verify-domestic-invoice.md)
 - [卡证](https://adp-doc.laiye.com/api-reference/preset-cards.md): 使用 ADP 预置应用抽取卡证类文档字段。
-- [卡证抽取（同步接口）](https://adp-doc.laiye.com/api-reference/preset-cards/extract-card-document.md): 使用预制应用同步抽取，并按可用性返回用量详情。
+- [卡证抽取（同步）](https://adp-doc.laiye.com/api-reference/preset-cards/extract-card-document.md): 使用预制应用同步抽取，并按可用性返回用量详情。
 - [创建卡证抽取异步任务](https://adp-doc.laiye.com/api-reference/preset-cards/create-card-document-extract-task.md)
 - [查询卡证抽取任务结果](https://adp-doc.laiye.com/api-reference/preset-cards/query-card-document-extract-task.md): 查询预制抽取任务结果及可用的已记录积分。
-- [自定义抽取应用](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/overview.md): 创建并调用自定义抽取应用，将文档内容转换为业务字段，也可在多个候选应用之间自动路由。
-- [文档抽取（同步接口）](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/extract-document.md): 使用一个指定应用同步抽取文档字段。
+- [文档抽取](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/extract-document-direct-fast.md)
+- [自定义抽取应用](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/overview.md): 创建自定义抽取应用并抽取业务字段，或提供多个候选应用执行分类后抽取。
+- [文档抽取（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/extract-document.md): 使用一个指定应用同步抽取文档字段。
 - [创建文档抽取异步任务](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/create-document-extract-task.md): 使用一个指定应用创建文档抽取异步任务。
 - [查询文档抽取任务结果](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/query-document-extract-task.md): 查询单应用文档抽取异步任务的状态与结果。
-- [自动路由抽取（同步）](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/extract-routed-document.md): 在候选抽取应用之间自动匹配，并同步返回字段抽取结果。
-- [创建路由抽取任务](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/create-routed-task.md): 创建自动路由抽取异步任务。
-- [查询路由抽取任务](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/query-routed-task.md): 查询自动路由抽取任务的状态与结果。
+- [分类后抽取（同步）](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/extract-routed-document.md): 在一次请求中按候选应用分类，再使用匹配的应用抽取字段。
+- [创建分类后抽取异步任务](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/create-routed-task.md): 创建分类后抽取异步任务。
+- [查询分类后抽取任务](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/query-routed-task.md): 查询分类后抽取任务的状态与结果。
 - [文档分类](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/overview.md): 创建独立分类应用，将文档页面映射到预设类别并返回对应页码。
 - [文档分类（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/classify-document.md): 使用独立分类应用同步识别文档各页所属类别。
 - [创建分类任务](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/create-classification-task.md): 创建独立文档分类异步任务。
 - [查询分类任务](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/query-classification-task.md): 查询异步文档分类任务的状态与结果。
-- [文档解析（同步接口）](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/recognize-document.md): 同步解析文档，并按可用性返回用量详情。
+- [文档解析（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/recognize-document.md): 同步解析文档，并按可用性返回用量详情。
 - [创建文档解析异步任务](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/create-document-recognize-task.md)
 - [查询文档解析任务结果](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/query-document-recognize-task.md): 使用解析任务 ID 查询状态与解析结果。
-- [文档转换（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/convert-document.md)
-- [创建文档转换异步任务](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/create-document-convert-task.md)
-- [查询文档转换异步任务](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/query-document-convert-task.md): 使用转换任务 ID 查询页面图片或电子表格结构。
+- [文档转图片（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/convert-document.md)
+- [创建文档转图片异步任务](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/create-document-convert-task.md)
+- [查询文档转图片任务](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/query-document-convert-task.md): 使用转换任务 ID 查询页面图片或电子表格结构。
 - [查询 Webhook 事件目录](https://adp-doc.laiye.com/api-reference/adp-api/webhooks/list-webhook-events.md)
 - [创建 Webhook](https://adp-doc.laiye.com/api-reference/adp-api/webhooks/create-webhook.md)
 - [查询 Webhook 配置](https://adp-doc.laiye.com/api-reference/adp-api/webhooks/list-webhooks.md)
@@ -56,8 +61,6 @@
 - [删除 Webhook](https://adp-doc.laiye.com/api-reference/adp-api/webhooks/delete-webhook.md)
 - [查询 Webhook 投递日志](https://adp-doc.laiye.com/api-reference/adp-api/webhooks/query-webhook-logs.md)
 - [应用管理](https://adp-doc.laiye.com/api-reference/application-management.md): 了解 ADP 的应用类型、抽取类模板和业务工作流模板，以及模板查询与运行方式。
-- [业务工作流模板接入](https://adp-doc.laiye.com/api-reference/adp-api/application-management/business-workflow-templates.md): 查询财务应付、费用报销和金融财报模板，推荐先创建并发布应用再运行，也可直接使用模板固定 ID 运行。
-- [查询业务工作流模板](https://adp-doc.laiye.com/api-reference/adp-api/workflows/list-business-workflow-templates.md): 查询财务应付、费用报销和金融财报模板，支持先创建应用再运行，或使用模板固定 ID 直接运行。
 - [从工作流模板创建应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-workflow-application-from-template.md): 从财务应付、费用报销或金融财报模板创建并发布当前账号的工作流应用，返回可直接运行的应用 ID。
 - [创建应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-extraction-application.md): 创建经典抽取、高速自定义抽取或独立分类应用，并返回后续调用所需的应用 ID。
 - [删除抽取应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-extraction-application.md)
@@ -76,27 +79,31 @@
 - [更新协同结果](https://adp-doc.laiye.com/api-reference/adp-api/collaboration/update-collaboration-result.md): 提交待处理协同任务的人工修正并完成审核。
 - [工作流](https://adp-doc.laiye.com/api-reference/workflows.md): 了解 ADP 工作流应用的适用场景、创建方式和 OpenAPI 调用流程。
 - [查询可运行的工作流应用](https://adp-doc.laiye.com/api-reference/adp-api/workflows/list-workflow-applications.md)
-- [查询工作流应用详情（受限预览）](https://adp-doc.laiye.com/api-reference/adp-api/workflows/get-workflow-application.md)
-- [运行应用（同步接口）](https://adp-doc.laiye.com/api-reference/adp-api/workflows/run-doc-flow-app.md)
+- [查询工作流应用详情](https://adp-doc.laiye.com/api-reference/adp-api/workflows/get-workflow-application.md)
+- [运行应用（同步）](https://adp-doc.laiye.com/api-reference/adp-api/workflows/run-doc-flow-app.md)
 - [创建运行应用异步任务](https://adp-doc.laiye.com/api-reference/adp-api/workflows/create-doc-flow-run-task.md)
 - [查询运行结果](https://adp-doc.laiye.com/api-reference/adp-api/workflows/query-doc-flow-run-task.md)
 - [重新运行工作流](https://adp-doc.laiye.com/api-reference/adp-api/workflows/rerun-doc-flow-run-task.md)
 - [取消工作流运行](https://adp-doc.laiye.com/api-reference/adp-api/workflows/cancel-doc-flow-run-task.md)
-- [导出工作流运行记录（受限预览）](https://adp-doc.laiye.com/api-reference/adp-api/workflows/export-workflow-runs.md): 导出当前账号在当前租户内触发、且属于指定应用的运行结果。接口仍为受限预览。
+- [导出工作流运行记录](https://adp-doc.laiye.com/api-reference/adp-api/workflows/export-workflow-runs.md)
 - [文件上传](https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/upload-doc-flow-file.md)
 - [获取文件信息](https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/get-doc-flow-file.md)
 - [查看用户积分使用情况](https://adp-doc.laiye.com/api-reference/adp-api/account/get-user-payment.md): 查询账号积分汇总，了解文档处理用量与已记录积分。
-- [ADP CLI](https://adp-doc.laiye.com/products/adp-cli.md): Laiye ADP 官方开源命令行工具，一句命令完成文档解析与关键字段抽取
-- [ADP MCP Server](https://adp-doc.laiye.com/products/adp-mcp.md): 通过 Model Context Protocol 让 AI 客户端无需编写代码即可调用 Laiye ADP 文档解析与抽取能力
+- [ADP CLI](https://adp-doc.laiye.com/products/adp-cli.md): 在终端或 Agent 中解析文档、抽取字段并运行工作流。
+- [ADP MCP Server](https://adp-doc.laiye.com/products/adp-mcp.md): 通过 Node.js 或托管 HTTP 接入 ADP，在 MCP 客户端处理文档并查询任务。
 - [ADP Skills](https://adp-doc.laiye.com/products/adp-skills.md): Laiye ADP 智能体文档处理 Skill 集合，跨平台接入企业级文档处理能力
 - [n8n-nodes-adp](https://adp-doc.laiye.com/products/n8n-nodes-adp.md): 在 n8n 中使用 Laiye ADP 节点，构建端到端的发票与文档自动化工作流
 - [飞书插件文档](https://adp-doc.laiye.com/products/feishu-plugin-documentation.md): ADP 飞书字段捷径插件说明文档
 - [ADP API](https://adp-doc.laiye.com/en/products/adp-api.md): This document serves as the official standardized OpenAPI specification for Laiye ADP Platform. It exposes core intelligent capabilities including document parsing, structured document extraction, and intelligent workflow orchestration via standard APIs, enabling rapid integration with various enterprise business systems.
+- [File formats and processing limits](https://adp-doc.laiye.com/en/api-reference/file-limits.md): Check supported formats, file size, page count, and files per call by capability in ADP OpenAPI and MCP.
 - [Error codes and retries](https://adp-doc.laiye.com/en/api-reference/error-codes.md): Handle HTTP errors, business codes, and task states separately, with fixes and safe retry boundaries.
 - [Rate limits, concurrency, and timeouts](https://adp-doc.laiye.com/en/api-reference/rate-limits.md): Separate request rate, in-flight processing, and synchronous connection waits when submitting and polling tasks.
 - [Connectivity and authentication checks](https://adp-doc.laiye.com/en/api-reference/troubleshooting.md): Use existing read-only APIs to check the ADP host, API Key, and tenant without submitting chargeable processing tasks.
 - [API versioning and rollout windows](https://adp-doc.laiye.com/en/api-reference/versioning.md): Understand ADP public-cloud OpenAPI compatibility, rollout and deprecation windows, and regional release information.
 - [OpenAPI call records and telemetry](https://adp-doc.laiye.com/en/api-reference/data-and-telemetry.md): Understand document processing, call records, and diagnostic data when calling ADP public-cloud OpenAPI directly.
+- [List extraction application templates](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/list-extraction-templates.md): List extraction templates for creating applications and inspect their output fields when needed.
+- [List business workflow templates](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/list-business-workflow-templates.md): List accounts payable, expense reimbursement, and financial reporting templates. Create an application before running, or run directly with a fixed template ID.
+- [Integrate business workflow templates](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/business-workflow-templates.md): Discover accounts payable, expense reimbursement, and financial reporting templates. Create and publish an application before running, or use a fixed template ID as an alternative.
 - [Global Invoices and receipts](https://adp-doc.laiye.com/en/api-reference/preset-overseas-documents.md): Use ADP preset applications to extract fields from Global Invoices and receipts.
 - [Extract Global Invoices and receipts (sync)](https://adp-doc.laiye.com/en/api-reference/preset-overseas-documents/extract-overseas-documents.md): Extract with this preset and return available usage details.
 - [Create Global Invoices and receipts extraction task](https://adp-doc.laiye.com/en/api-reference/preset-overseas-documents/create-overseas-document-extract-task.md)
@@ -114,13 +121,14 @@
 - [Extract card or certificate (sync)](https://adp-doc.laiye.com/en/api-reference/preset-cards/extract-card-document.md): Extract with this preset and return available usage details.
 - [Create card extraction task](https://adp-doc.laiye.com/en/api-reference/preset-cards/create-card-document-extract-task.md)
 - [Query card extraction result](https://adp-doc.laiye.com/en/api-reference/preset-cards/query-card-document-extract-task.md): Query a preset extraction task result and any recorded task credits.
+- [Extract document](https://adp-doc.laiye.com/en/api-reference/adp-api/document-extraction/extract-document-direct-fast.md)
 - [Custom extraction applications](https://adp-doc.laiye.com/en/api-reference/adp-api/document-extraction/overview.md): Create and call custom extraction applications to turn documents into business fields, with optional routing across candidate applications.
 - [Extract document (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-extraction/extract-document.md): Extract document fields synchronously with one specified application.
 - [Create document extraction task](https://adp-doc.laiye.com/en/api-reference/adp-api/document-extraction/create-document-extract-task.md): Create an asynchronous document extraction task with one specified application.
 - [Query document extraction result](https://adp-doc.laiye.com/en/api-reference/adp-api/document-extraction/query-document-extract-task.md): Query the status and result of a single-application extraction task.
-- [Routed extraction (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/extract-routed-document.md): Match documents to candidate extraction applications and return extraction results synchronously.
-- [Create routed extraction task](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/create-routed-task.md): Create an asynchronous routed extraction task.
-- [Query routed extraction task](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/query-routed-task.md): Query the status and result of a routed extraction task.
+- [Classify and extract (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/extract-routed-document.md): Classify documents and extract fields with the matching applications in one request.
+- [Create classify-and-extract task](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/create-routed-task.md): Create an asynchronous task to classify documents and extract fields with the matching apps.
+- [Query classify-and-extract task](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/query-routed-task.md): Query task status and grouped extraction results.
 - [Document classification](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/overview.md): Create a standalone classification application that maps document pages to configured categories and returns their page numbers.
 - [Classify document (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/classify-document.md): Classify document pages synchronously with a standalone classification application.
 - [Create classification task](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/create-classification-task.md): Create an asynchronous standalone document classification task.
@@ -128,9 +136,9 @@
 - [Recognize document (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-parsing/recognize-document.md): Recognize a document synchronously and return available usage details.
 - [Create document recognition task](https://adp-doc.laiye.com/en/api-reference/adp-api/document-parsing/create-document-recognize-task.md)
 - [Query document recognition result](https://adp-doc.laiye.com/en/api-reference/adp-api/document-parsing/query-document-recognize-task.md): Query recognition status and results using a recognition task ID.
-- [Convert document (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-conversion/convert-document.md)
-- [Create asynchronous document conversion task](https://adp-doc.laiye.com/en/api-reference/adp-api/document-conversion/create-document-convert-task.md)
-- [Query asynchronous document conversion task](https://adp-doc.laiye.com/en/api-reference/adp-api/document-conversion/query-document-convert-task.md): Query page images or spreadsheet structure using a conversion task ID.
+- [Convert document to images (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-conversion/convert-document.md)
+- [Create document-to-images task](https://adp-doc.laiye.com/en/api-reference/adp-api/document-conversion/create-document-convert-task.md)
+- [Query document-to-images task](https://adp-doc.laiye.com/en/api-reference/adp-api/document-conversion/query-document-convert-task.md): Query page images or spreadsheet structure using a conversion task ID.
 - [List Webhook event catalog](https://adp-doc.laiye.com/en/api-reference/adp-api/webhooks/list-webhook-events.md)
 - [Create Webhook](https://adp-doc.laiye.com/en/api-reference/adp-api/webhooks/create-webhook.md)
 - [List Webhook configurations](https://adp-doc.laiye.com/en/api-reference/adp-api/webhooks/list-webhooks.md)
@@ -139,16 +147,14 @@
 - [Query Webhook delivery logs](https://adp-doc.laiye.com/en/api-reference/adp-api/webhooks/query-webhook-logs.md)
 - [Workflow](https://adp-doc.laiye.com/en/api-reference/workflows.md): Learn when to use ADP workflow applications, how to create them, and how to call them through OpenAPI.
 - [List runnable workflow applications](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/list-workflow-applications.md)
-- [Get workflow application details (Limited preview)](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/get-workflow-application.md)
+- [Get workflow application details](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/get-workflow-application.md)
 - [Run workflow application (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/run-doc-flow-app.md)
 - [Create workflow run task](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/create-doc-flow-run-task.md)
 - [Query workflow run result](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/query-doc-flow-run-task.md)
 - [Rerun workflow](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/rerun-doc-flow-run-task.md)
 - [Cancel workflow run](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/cancel-doc-flow-run-task.md)
-- [Export workflow runs (Limited preview)](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/export-workflow-runs.md): Export runs triggered by the current account in the current tenant for the specified application. This endpoint remains restricted preview.
+- [Export workflow runs](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/export-workflow-runs.md)
 - [Application management](https://adp-doc.laiye.com/en/api-reference/application-management.md): Learn about ADP application types, extraction and business workflow templates, and how to discover and run templates.
-- [Integrate business workflow templates](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/business-workflow-templates.md): Discover accounts payable, expense reimbursement, and financial reporting templates. Create and publish an application before running, or use a fixed template ID as an alternative.
-- [List business workflow templates](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/list-business-workflow-templates.md): List accounts payable, expense reimbursement, and financial reporting templates. Create an application before running, or run directly with a fixed template ID.
 - [Create an application from a workflow template](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/create-workflow-application-from-template.md): Create and publish an accounts payable, expense reimbursement, or financial reporting workflow application for the current account and return its runnable application ID.
 - [Create application](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/create-extraction-application.md): Create a classic extraction, high-speed custom extraction, or standalone classification application and return its application ID.
 - [Delete extraction application](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-extraction-application.md)
@@ -168,7 +174,7 @@
 - [Upload file](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/upload-doc-flow-file.md)
 - [Get file information](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/get-doc-flow-file.md)
 - [Get credit usage](https://adp-doc.laiye.com/en/api-reference/adp-api/account/get-user-payment.md): Query account credit totals and understand document usage and recorded credits.
-- [ADP CLI](https://adp-doc.laiye.com/en/products/adp-cli.md): Laiye ADP official open-source CLI for document parsing and key field extraction with a single command.
-- [ADP MCP Server](https://adp-doc.laiye.com/en/products/adp-mcp.md): Use Model Context Protocol to let AI clients call Laiye ADP document parsing and extraction without writing code.
+- [ADP CLI](https://adp-doc.laiye.com/en/products/adp-cli.md): Parse documents, extract fields, and run workflows from a terminal or agent.
+- [ADP MCP Server](https://adp-doc.laiye.com/en/products/adp-mcp.md): Connect ADP to your MCP client using Node.js or hosted HTTP to process documents and query tasks.
 - [ADP Skills](https://adp-doc.laiye.com/en/products/adp-skills.md): Laiye ADP Skill collection for connecting enterprise-grade document processing across agent platforms.
 - [n8n-nodes-adp](https://adp-doc.laiye.com/en/products/n8n-nodes-adp.md): Use Laiye ADP nodes in n8n to build end-to-end invoice and document automation workflows.

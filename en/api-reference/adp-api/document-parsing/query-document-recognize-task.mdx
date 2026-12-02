@@ -10,3 +10,9 @@ Use the `task_id` returned by [create recognition task](/en/api-reference/adp-ap
 For Excel results, `data.convert_result.billing` measures equivalent-page processing units, not per-call charges. A missing field does not mean zero cost. See [credit and usage boundaries](/en/api-reference/adp-api/account/get-user-payment).
 
 On supporting deployments, a successful result (`data.status=4`) can include optional top-level `recorded_credits` and `usage`. Usage can include the processing-range page count, a recorded credit total, or subtotals. `usage.credits_consumed` and `recorded_credits` agree when both are present; neither is the final deduction. See [document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).
+
+## Cancel an unclaimed pending task
+
+For unclaimed pending tasks, send `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/cancel/task/{task_id}` with the same `X-API-KEY`. No request body is required. This applies to asynchronous tasks only.
+
+Check `data.cancelled`; HTTP 200 alone does not prove cancellation. Claimed, running, or completed tasks are not cancelled, and `data.status` reports their current state. Repeating cancellation of an already cancelled task returns `true` for both `cancelled` and `already_cancelled`. After cancellation, this query returns `data.status=6`. Cancellation does not establish a refund, and recorded credits are not the final deduction.

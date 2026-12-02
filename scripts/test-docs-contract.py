@@ -153,6 +153,18 @@ class DocsContractTests(unittest.TestCase):
                 self.assertEqual(contract.document_response_bindings(spec), EXPECTED)
                 self.assertEqual(contract.check_document_response_routing(spec), 15)
 
+    def test_mcp_public_catalog_keeps_regional_tools_in_discovery(self):
+        for name in ("products/adp-mcp.mdx", "en/products/adp-mcp.mdx"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            with self.subTest(page=name):
+                contract.check_mcp_public_catalog(text, name)
+                for changed in (
+                    text.replace("| `get_task` |", "| `verify_invoice` |"),
+                    text + "\nUse verify_invoice for regional processing.\n",
+                ):
+                    with self.assertRaises(AssertionError):
+                        contract.check_mcp_public_catalog(changed, name)
+
     def test_twelve_result_guard_mutations_are_rejected(self):
         self.assertEqual(len(result_mutations()), 12)
         for language, spec in self.specs.items():
@@ -221,7 +233,7 @@ class DocsContractTests(unittest.TestCase):
     def test_authentication_guard_controls(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
-                self.assertEqual(contract.check_api_key_auth(spec), 48)
+                self.assertEqual(contract.check_api_key_auth(spec), 53)
             for name, mutate in (
                 ("noncanonical_header", lambda candidate:
                  candidate["components"]["securitySchemes"]["ApiKeyAuth"].__setitem__("name", "X-API-Key")),
@@ -241,7 +253,7 @@ class DocsContractTests(unittest.TestCase):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
                 self.assertEqual(contract.check_tenant_parameters(spec), {
-                    "parameterized_tenant_operations": 36, "literal_tenant_operations": 12,
+                    "parameterized_tenant_operations": 41, "literal_tenant_operations": 12,
                 })
             for field, value in (("default", "laiye"), ("const", "laiye"), ("minLength", 0)):
                 with self.subTest(language=language, mutation=field):

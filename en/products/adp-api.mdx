@@ -6,6 +6,10 @@ icon: "circle-user-round"
 
 ## OpenAPI Usage Guide
 
+See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+
+For a new integration, start with the [extraction application templates](/en/api-reference/adp-api/application-management/list-extraction-templates) or [business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates). If you already have an application ID, call the corresponding API directly.
+
 ### Step 1: Obtain API Key and APP ID
 
 The `API Key` is the identity credential for your account in the selected region when invoking ADP OpenAPIs. It verifies the permissions of the calling enterprise or account and is required for every API request. Requests without a valid Key are rejected. Obtain the Key from your account's regional platform; an account-level credential is not a cross-region credential.
@@ -90,12 +94,12 @@ These five API families define separate response models. Do not infer a type fro
 | Single-application extraction | `DocumentExtractData` | `extract` | Numeric `status`: `4` means success; read `extraction_result` | [Query extraction task](/en/api-reference/adp-api/document-extraction/query-document-extract-task) |
 | Document recognition | `DocumentRecognizeData` | `recognize` | Numeric `status`: `4` means success; read `doc_recognize_result` | [Query recognition task](/en/api-reference/adp-api/document-parsing/query-document-recognize-task) |
 | Standalone classification | `AppDocClassifyResponse` | `classify` | String `status`: `success` means success; read `segments` and `unclassified_pages` | [Query classification task](/en/api-reference/adp-api/document-classification/query-classification-task) |
-| Routed extraction | `AppDocRoutedResponse` | `routed_extract` | String `status`: distinguish `success`, `partial_success`, and `failed`; read `extraction_result` by application | [Query routed extraction task](/en/api-reference/adp-api/routed-extraction/query-routed-task) |
-| Document conversion | `DocumentConvertData` | No common tag yet | No common `status`; read `img_detail_list` or spreadsheet structure. An empty result does not establish success | [Query conversion task](/en/api-reference/adp-api/document-conversion/query-document-convert-task) |
+| Classify and extract | `AppDocRoutedResponse` | `routed_extract` | String `status`: distinguish `success`, `partial_success`, and `failed`; read `extraction_result` by application | [Query classify-and-extract task](/en/api-reference/adp-api/routed-extraction/query-routed-task) |
+| Document to images | `DocumentConvertData` | No common tag yet | No common `status`; read `img_detail_list` or spreadsheet structure. An empty result does not establish success | [Query document-to-images task](/en/api-reference/adp-api/document-conversion/query-document-convert-task) |
 
 Service versions supporting `response_type` return a fixed capability tag; the tag does not indicate completion. Older responses may omit it, so the schema keeps it optional. If absent, identify the type by the called endpoint without inferring or inserting a tag. Extraction and recognition task acknowledgements use their respective tags but still require querying the task state and final result. Conversion responses are not included in this tag convention.
 
-Extraction and recognition use numeric states `0/1/2/4/5/6` (unknown/ready/running/success/failed/cancelled or rejected); classification and routing use `pending/running` while processing. Do not mix numeric and string states. Neither `data=null` nor an empty result array identifies the API family or proves successful processing.
+Extraction and recognition use numeric states `0/1/2/4/5/6` (unknown/ready/running/success/failed/cancelled or rejected); classification and routing use `pending/running` while processing. Standalone classification uses `cancelled` after cancellation. Do not mix numeric and string states. Neither `data=null` nor an empty result array identifies the API family or proves successful processing.
 
 Each endpoint retains its dedicated response model rather than a five-family result union. Extraction results can also contain recognized content and classification summaries: `classify_result` is not the standalone classification endpoint's `segments`, and `extraction_result` is not necessarily the same structure across endpoints. Asynchronous extraction, recognition, and conversion creation responses provide task IDs, not final results; classification and routing creation responses use their respective task models. All four preset extraction families use the `extract` tag; use their dedicated API schemas for the detailed results.
 
@@ -107,10 +111,10 @@ Check the compatibility rules, regional rollout windows, and deprecation dates i
 
 Read [OpenAPI call records and telemetry](/en/api-reference/data-and-telemetry) for details on file processing, call records, and diagnostic data.
 
-### Limited preview capabilities
+### Preview endpoints
 
 <Warning>
-  Only workflow application details and run export are currently marked **Limited preview** and are intended for evaluation and controlled integrations. Their contracts, permission boundaries, and availability may change and must not be treated as a production SLA or critical-path dependency.
+  [Get workflow application details](/en/api-reference/adp-api/workflows/get-workflow-application) and [Export workflow runs](/en/api-reference/adp-api/workflows/export-workflow-runs) are in preview and are intended for integration testing.
 </Warning>
 
 ## File Upload Methods
@@ -120,4 +124,4 @@ Follow the endpoint's file input requirements. Most document endpoints take eith
 - `file_url`: A downloadable HTTP(S) file URL. Standard custom extraction can also reference an existing parsing result with `jobid://<parse_task_id>`. [Reuse a document parsing result](/en/api-reference/adp-api/document-extraction/overview#reuse-a-document-parsing-result)
 - `file_base64`: Base64 encoded content of local files.
 
-ADP provides users with a free [File URL Acquisition API](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/upload-file), which can upload local files to the ADP server.
+Use [Upload file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) to upload a local file and obtain its download URL.

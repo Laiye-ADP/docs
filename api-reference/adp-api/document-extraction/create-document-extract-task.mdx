@@ -5,6 +5,8 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 description: 使用一个指定应用创建文档抽取异步任务。
 ---
 
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+
 提交应用身份和一个文件来源，接口立即返回 `task_id`；随后调用[查询文档抽取任务结果](/api-reference/adp-api/document-extraction/query-document-extract-task)获取状态和抽取结果。高速自定义抽取不进入人机协同。
 
 [完整参数适用范围与原生文件示例](/api-reference/adp-api/document-extraction/extract-document)

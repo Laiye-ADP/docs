@@ -6,6 +6,13 @@
   const SHOW_CHILD_ATTRIBUTES_PATTERN = /^(Show child attributes|显示子属性)$/i;
   const REQUEST_SCHEMA_PARAM = 'request-schema';
   const REQUEST_SCHEMA_MAX_RETRIES = 80;
+  const APP_LIST_CAPABILITIES = [
+    ['1425', '高速版自定义抽取', 'High-speed custom extraction'],
+    ['1426', '独立分类', 'Standalone classification'],
+    ['1406', '标准版自定义抽取', 'Standard custom extraction'],
+    ['1423', '海外发票和收据（高速版，国际通用）', 'Overseas invoices and receipts (high-speed, global)'],
+    ['1424', '海外发票和收据（东南亚版）', 'Overseas invoices and receipts (Southeast Asia)'],
+  ];
   const REQUEST_SCHEMA_TABS = {
     classification: [
       'tab-创建独立分类应用',
@@ -23,7 +30,7 @@
   let requestSchemaRetryCount = 0;
   let requestSchemaRetryTimer;
   let requestSchemaLocationKey = '';
-  let requestSchemaApplied = false;
+  let appliedSchemaTabs = new WeakSet();
   const expandedChildAttributeButtons = new WeakSet();
 
   function isVisible(element) {
@@ -160,7 +167,57 @@
     }
 
     scheduled = true;
-    window.requestAnimationFrame(updateSendButtons);
+    window.requestAnimationFrame(() => {
+      updateAppListCapabilityFilter();
+      updateSendButtons();
+    });
+  }
+
+  function updateAppListCapabilityFilter() {
+    if (!window.location.pathname.endsWith('/list-applications')) {
+      return;
+    }
+    const input = document.querySelector('[data-testid="api-playground-modal"] [data-testid="api-input-ai_function"] input[type="number"]');
+    if (!input) {
+      return;
+    }
+
+    let select = input.previousElementSibling;
+    if (!select?.classList.contains('app-list-capability')) {
+      const english = window.location.pathname.startsWith('/en/');
+      select = document.createElement('select');
+      select.className = 'app-list-capability';
+      select.setAttribute('aria-label', english ? 'Filter by capability' : '按能力筛选');
+      select.add(new Option(english ? 'No capability filter' : '不指定能力', ''));
+      for (const [code, zh, en] of APP_LIST_CAPABILITIES) {
+        select.add(new Option(`${code} · ${english ? en : zh}`, code));
+      }
+      select.add(new Option(english ? 'Other capability code…' : '其他能力编号…', 'other'));
+      input.before(select);
+
+      select.addEventListener('change', () => {
+        if (select.value === 'other') {
+          input.hidden = false;
+          input.focus();
+          return;
+        }
+        // Update Mintlify's controlled input so both the request and its preview change.
+        const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+        setValue.call(input, select.value);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.hidden = true;
+      });
+    }
+
+    if (select.value !== 'other') {
+      select.value = Array.from(select.options).some((option) => option.value === input.value)
+        ? input.value
+        : 'other';
+    }
+    const hideInput = select.value !== 'other';
+    if (input.hidden !== hideInput) {
+      input.hidden = hideInput;
+    }
   }
 
   function isShowChildAttributesButton(element) {
@@ -211,27 +268,6 @@
     window.requestAnimationFrame(expandChildAttributes);
   }
 
-  function requestSchemaLocation() {
-    return `${window.location.pathname}${window.location.search}`;
-  }
-
-  function requestedSchemaTab() {
-    if (!window.location.pathname.endsWith('/create-extraction-application')) {
-      return null;
-    }
-
-    const schema = new URLSearchParams(window.location.search).get(REQUEST_SCHEMA_PARAM);
-    const testIds = REQUEST_SCHEMA_TABS[schema];
-
-    if (!testIds) {
-      return null;
-    }
-
-    return testIds
-      .map((testId) => document.querySelector(`[data-testid="${testId}"]`))
-      .find(Boolean);
-  }
-
   function retryRequestSchemaSelection() {
     if (
       requestSchemaRetryTimer ||
@@ -250,38 +286,35 @@
   function selectRequestedSchema() {
     requestSchemaScheduled = false;
 
-    const locationKey = requestSchemaLocation();
+    const schema = new URLSearchParams(window.location.search).get(REQUEST_SCHEMA_PARAM);
+    const locationKey = `${window.location.pathname}?${schema}`;
     if (locationKey !== requestSchemaLocationKey) {
       requestSchemaLocationKey = locationKey;
       requestSchemaRetryCount = 0;
-      requestSchemaApplied = false;
+      appliedSchemaTabs = new WeakSet();
     }
 
-    if (requestSchemaApplied) {
+    if (
+      !window.location.pathname.endsWith('/create-extraction-application') ||
+      !Object.hasOwn(REQUEST_SCHEMA_TABS, schema)
+    ) {
       return;
     }
 
-    const schema = new URLSearchParams(window.location.search).get(REQUEST_SCHEMA_PARAM);
-    if (!REQUEST_SCHEMA_TABS[schema]) {
-      requestSchemaApplied = true;
-      return;
+    // The endpoint page and playground each render their own request tabs.
+    const selector = REQUEST_SCHEMA_TABS[schema].map((id) => `[data-testid="${id}"]`).join(',');
+    for (const label of document.querySelectorAll(selector)) {
+      const tab = label.closest('[role="tab"]');
+      if (!tab || appliedSchemaTabs.has(tab) || !isVisible(tab)) {
+        continue;
+      }
+      if (tab.getAttribute('aria-selected') === 'true') {
+        appliedSchemaTabs.add(tab);
+      } else {
+        tab.click();
+        retryRequestSchemaSelection();
+      }
     }
-
-    const label = requestedSchemaTab();
-    const tab = label && label.closest('[role="tab"]');
-
-    if (!tab || !isVisible(tab)) {
-      retryRequestSchemaSelection();
-      return;
-    }
-
-    if (tab.getAttribute('aria-selected') === 'true') {
-      requestSchemaApplied = true;
-      return;
-    }
-
-    tab.click();
-    retryRequestSchemaSelection();
   }
 
   function scheduleRequestSchemaSelection() {

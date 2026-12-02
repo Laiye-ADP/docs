@@ -8,7 +8,7 @@ description: List applications in the current account access scope, filtered by 
 
 List applications in the current account access scope, filtered by capability, owner or published configuration.
 
-`ai_function` has no default 1425 filter. Omission does not select a capability, but listing classification apps requires explicit `ai_function=1426`. All filters still follow account and deployment access policy. `owner_only=false` does not grant access to all users or tenants.
+Select a capability from the `ai_function` dropdown. For example, `1425` selects high-speed custom extraction and `1426` selects standalone classification. Omitting the parameter lists accessible applications other than standalone classification applications. Account and deployment permissions apply to every filter.
 
 | Parameter | Default | Behavior |
 | --- | --- | --- |

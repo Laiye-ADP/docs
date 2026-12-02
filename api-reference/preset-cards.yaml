@@ -18,7 +18,7 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract:
     post:
       tags: [卡证抽取]
-      summary: 卡证抽取（同步接口）
+      summary: 卡证抽取（同步）
       description: 针对卡证类文档进行字段抽取。返回字段由预置应用配置决定。
       operationId: extractCardDocument
       security:

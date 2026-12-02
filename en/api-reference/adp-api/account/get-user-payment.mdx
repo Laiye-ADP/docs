@@ -31,7 +31,7 @@ Excel results can include the following equivalent-page processing metrics, depe
 | --- | --- |
 | Document extraction | `data.spreadsheet_billing` |
 | Document parsing | `data.convert_result.billing` |
-| Document conversion | `data.billing` |
+| Document to images | `data.billing` |
 
 `unit_type=excel_equivalent_page`, `units`, and sheet/image counts describe processing units, not credits consumed. Page counts such as `total_num` and `page_count` are not universal billing metrics either. A missing field, `null`, or `{}` does not mean zero cost. Standalone [domestic invoice verification](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) accepts one invoice at a time: `actual_consume_page_count` is `0/1` and `billable_pages` is `[]/[1]`. These billable-condition metrics are not credit amounts; a feature package can cover the actual credits.
 

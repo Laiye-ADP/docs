@@ -31,7 +31,7 @@ Excel 可返回以下等价页处理指标，具体是否返回取决于文件�
 | --- | --- |
 | 文档抽取 | `data.spreadsheet_billing` |
 | 文档解析 | `data.convert_result.billing` |
-| 文档转换 | `data.billing` |
+| 文档转图片 | `data.billing` |
 
 `unit_type=excel_equivalent_page`、`units` 及 Sheet/图片计数描述处理单位，不是实际扣除积分。`total_num`、`page_count` 等页数也不是统一扣费指标。字段缺失、`null` 或 `{}` 不表示消耗为 0。独立[国内发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice)一次只验一张，`actual_consume_page_count` 为 `0/1`，`billable_pages` 为 `[]/[1]`；这些计费条件命中统计不是积分数，功能包可能覆盖实际积分。
 

@@ -1,7 +1,11 @@
 ---
-title: "文档转换（同步）"
-sidebarTitle: "文档转换（同步）"
+title: "文档转图片（同步）"
+sidebarTitle: "文档转图片（同步）"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/doc/convert"
 ---
+
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+
+本地文件可通过[文件上传](/api-reference/adp-api/workflow-files/upload-doc-flow-file)取得下载地址，再作为 `file_url` 提交。已有可下载地址时直接使用。
 
 Excel 转换结果中的 `data.billing` 是等价页处理指标，不是实际扣除积分；普通 PDF 等结果可返回空对象，不能因此认定费用为 0。当前没有统一的单次调用 `usage`，详见[积分与用量边界](/api-reference/adp-api/account/get-user-payment)。

@@ -20,7 +20,7 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract:
     post:
       tags: [国内通用票据抽取]
-      summary: 国内通用票据抽取（同步接口）
+      summary: 国内通用票据抽取（同步）
       description: 针对国内通用票据文件进行字段抽取。传入 enable_invoice_verify=true 可为本次抽取开启发票验真；不传时使用应用已保存的配置。可验真的发票会在抽取字段中返回验真结果、验真报错信息和作废标志。
       operationId: extractDomesticBill
       security:

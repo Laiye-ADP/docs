@@ -3,3 +3,7 @@ title: "Upload file"
 sidebarTitle: "Upload file"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/files/upload"
 ---
+
+See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+
+After uploading the original file, use `data.download_url` with endpoints that accept a file URL. If you already have a file ID, [get file information](/en/api-reference/adp-api/workflow-files/get-doc-flow-file) to retrieve the URL and metadata.

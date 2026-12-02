@@ -5,6 +5,19 @@ description: "Separate request rate, in-flight processing, and synchronous conne
 
 Request rate, processing concurrency, and HTTP connection timeouts are different limits. Asynchronous APIs reduce long connection waits, but do not remove processing concurrency or account quota limits.
 
+## Default processing concurrency
+
+App-backed extraction and document parsing have separate concurrency limits per processing account. These service defaults can vary by deployment. For other capabilities, follow the corresponding endpoint limits.
+
+| Processing account | App-backed extraction | Document parsing |
+| --- | --- | --- |
+| Without available purchased or subscription credits | 15 tasks | 15 tasks |
+| With available purchased or subscription credits | 35 tasks | 35 tasks |
+
+**You can start a batch without checking the account limit.** Use your configured limit if you know it. Otherwise, start with **5 in-flight tasks** per operation and submit one more as each task finishes. Other calls on the same processing account use the same slots. Reduce subsequent submissions if you reach the limit. Work for another account's shared app can count against the app owner's account.
+
+To confirm your account's exact limit during setup or a capacity change, read `concurrency` from [Query user credits](/en/api-reference/adp-api/account/get-user-payment).
+
 ## Three mechanisms
 
 | Mechanism | What it limits | Current behavior to consider | Client action |
@@ -14,19 +27,6 @@ Request rate, processing concurrency, and HTTP connection timeouts are different
 | Synchronous connection wait | How long the client, proxy, or service waits for a synchronous HTTP response. | A timeout at any layer can close the connection while processing continues. There is no universal connection-count or wait-time guarantee across endpoints. | Prefer asynchronous processing for long tasks; check existing tasks after a timeout. |
 
 Successful async creation means the service accepted the task, not that a processing slot is available. Use the returned task ID to check execution status. For example, at the app-backed extraction or recognition concurrency limit, a response can return HTTP 200 and `code: success` while `data.status` is `5` (failed). Check the task status to determine the outcome. Page count, document type, and capability affect processing time, but concurrency does not count pages.
-
-## Query account concurrency and quota
-
-Use this read-only endpoint during setup or capacity planning:
-
-```http
-GET /open/agentic_doc_processor/laiye/v1/user/payment
-X-API-KEY: <your API Key>
-```
-
-Success returns `concurrency`, `payment_type`, `remaining_credits`, and related fields directly, without a top-level `code` / `data` wrapper. `concurrency` is the processing concurrency setting for the API Key's account, not requests per second or the number of open HTTP connections. Work for another account's shared app can count against that app owner's account. See [query user credits](/en/api-reference/adp-api/account/get-user-payment) for fields.
-
-There is no published QPS/concurrency plan table that applies uniformly to both regions, every account, and all endpoints. Follow account information, endpoint limits, and your service agreement. Contact support if you need a committed capacity. Ordinary document calls do not require a quota precheck on every request.
 
 ## HTTP 429
 
@@ -46,7 +46,7 @@ Automatically retry only safely repeatable, read-only GET requests, at most thre
 - Use synchronous APIs for short documents and interactive requests with predictable processing times.
 - Prefer create task → save ID → query results or receive a Webhook for multi-page documents, batches, human collaboration, or unpredictable processing times.
 - Follow endpoint-specific size and page limits and measured processing times. Prefer async processing when the expected processing time approaches the shortest timeout among the client, proxy, and service.
-- For conversion limits, see [convert a document synchronously](/en/api-reference/adp-api/document-conversion/convert-document).
+- See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
 
 Persist `task_id` or `run_id` immediately after creation succeeds. Poll from a 2-second interval, gradually increasing to 10 seconds, with an overall deadline. Keep the ID for later queries rather than creating another task when that deadline expires.
 
@@ -56,7 +56,7 @@ Persist `task_id` or `run_id` immediately after creation succeeds. Poll from a 2
 
 ## Batch integration recommendations
 
-1. Bound in-flight work using the account configuration. Start with lower concurrency and adjust after observing latency and failure rates.
+1. Bound in-flight work using the [default processing concurrency](#default-processing-concurrency) guidance and adjust based on failure rates and latency.
 2. Keep your own business correlation ID, submission time, and returned task ID for every submission.
 3. Control submission and query rates separately to avoid dense polling by many tasks at once.
 4. Distinguish temporary query failure, terminal task failure, and uncertain submission acceptance rather than resubmitting every non-success result.

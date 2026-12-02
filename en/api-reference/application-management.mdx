@@ -18,7 +18,7 @@ ADP organizes document processing capabilities as applications. You can use syst
 </Columns>
 
 <Note>
-  The Create application API supports classic extraction, high-speed custom extraction, and standalone classification applications. Use the APIs under Application Management to discover business workflow templates and create and publish an application, then run it with the shared APIs under Workflow.
+  The Create application API supports classic extraction, high-speed custom extraction, and standalone classification applications. Choose a business workflow template under Template catalog, then use Application Management to create and publish an application. Use the APIs under Workflow to run the application.
 </Note>
 
 ## Extraction templates
@@ -26,7 +26,7 @@ ADP organizes document processing capabilities as applications. You can use syst
 Ready-to-use applications cover document recognition, invoices, orders, and commonly used cards and certificates. The following table lists the current preset catalog with each application's name, labels, and purpose.
 
 <Info>
-  Availability may vary by site, account entitlement, and product version. Use the List applications API as the source of truth for your account. To list all ready-to-use applications, set `app_type=0` and omit `ai_function`.
+  Use [List extraction application templates](/en/api-reference/adp-api/application-management/list-extraction-templates) to choose a template. To get preset application IDs available to your account, use [List applications](/en/api-reference/adp-api/application-management/list-applications) with `app_type=0` and omit `ai_function`. Availability can vary by site, account entitlement, and product version.
 </Info>
 
 | Application | Labels | Description |
@@ -67,6 +67,7 @@ Workflow changes are currently available only through the [ADP website interface
 | --- | --- |
 | Create a custom extraction application | `POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create` |
 | List applications | `GET /open/agentic_doc_processor/{tenant_name}/v1/app-list` |
+| [List extraction application templates](/en/api-reference/adp-api/application-management/list-extraction-templates) | `GET /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates` |
 | List business workflow templates | `GET /open/agentic_engine/laiye/v1/app/templates` |
 | Create and publish an application from a workflow template | `POST /open/agentic_engine/laiye/v1/app/applications/create-from-template` |
 | Update or delete an application | `POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/update`, `POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/delete` |

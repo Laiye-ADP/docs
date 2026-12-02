@@ -5,4 +5,6 @@ openapi: "/en/api-reference/preset-cards.yaml POST /open/agentic_doc_processor/{
 description: "Extract with this preset and return available usage details."
 ---
 
+See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+
 This preset reuses the [synchronous extraction endpoint](/en/api-reference/adp-api/document-extraction/extract-document). On supporting deployments, a successful response may include top-level `usage` with details available at response time. Missing details are not zero cost, and recorded subtotals are not a final deduction.

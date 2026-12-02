@@ -1,0 +1,18 @@
+---
+title: "Extract document"
+sidebarTitle: "Direct extraction"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/direct-fast"
+---
+
+## Submit a file and fields
+
+- **`file`** Use `file.url` for a downloadable file URL or `file.base64` for Base64-encoded content. Choose one source. Each request accepts one file up to 100 MiB, with up to 260 pages per PDF. [Supported file formats](/en/api-reference/file-limits)
+- **`fields`** Specify 1–20 top-level fields. Each field requires a `name` and accepts an optional `prompt` to describe where to find the value, how to select it, or how to format it. Names must be unique after trimming whitespace and ignoring case. If you omit the prompt, the service creates instructions based on the field name. For table extraction, describe the desired columns in `prompt`.
+
+## Read the result
+
+Check that `code` is `success`, then read `data.extraction_result`. Results follow the field order in the request. Read ordinary values from `field_values` and table rows from `table_values`. Use `field_name` to identify each field and `field_prompt` to see the instructions used. Missing values can appear as empty arrays or empty strings.
+
+## Compatibility parameters
+
+Legacy requests can use the `field_names` string array in place of `fields` or use top-level `file_url` or `file_base64` in place of `file`. Choose one representation for fields and one source for the file.

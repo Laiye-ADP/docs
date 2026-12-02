@@ -1,7 +1,9 @@
 ---
-title: Create routed extraction task
-description: Create an asynchronous routed extraction task.
+title: Create classify-and-extract task
+description: Create an asynchronous task to classify documents and extract fields with the matching apps.
 openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task
 ---
 
-Provide candidate application IDs and one file source. The endpoint immediately returns a `task_id`; then use [Query routed extraction task](/en/api-reference/adp-api/routed-extraction/query-routed-task) to retrieve the status and extraction results grouped by application.
+See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+
+Provide candidate application IDs and one file source. The endpoint immediately returns a `task_id`; then use [Query classify-and-extract task](/en/api-reference/adp-api/routed-extraction/query-routed-task) to retrieve the status and extraction results grouped by application.

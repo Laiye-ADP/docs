@@ -1,7 +1,9 @@
 ---
-title: 创建路由抽取任务
-description: 创建自动路由抽取异步任务。
+title: 创建分类后抽取异步任务
+description: 创建分类后抽取异步任务。
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task
 ---
 
-提交候选应用 ID 和一个文件来源，接口立即返回 `task_id`；随后调用[查询路由抽取任务](/api-reference/adp-api/routed-extraction/query-routed-task)获取任务状态及按应用分组的抽取结果。
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+
+提交候选应用 ID 和一个文件来源，接口立即返回 `task_id`；随后调用[查询分类后抽取任务](/api-reference/adp-api/routed-extraction/query-routed-task)获取任务状态及按应用分组的抽取结果。

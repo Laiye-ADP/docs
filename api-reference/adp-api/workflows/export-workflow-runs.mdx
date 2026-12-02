@@ -1,15 +1,20 @@
 ---
-title: 导出工作流运行记录（受限预览）
-sidebarTitle: 导出工作流运行记录（受限预览）
+title: 导出工作流运行记录
+sidebarTitle: 导出工作流运行记录
 openapi: /api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/runs/export
-description: 导出当前账号在当前租户内触发、且属于指定应用的运行结果。接口仍为受限预览。
 ---
 
-导出当前账号在当前租户内触发、且属于指定应用的运行结果。接口仍为受限预览。
+<Note>
+  此接口处于预览阶段，适合验证接入。
+</Note>
 
 <Warning>
-必须携带有效API Key。不要求管理员角色；提供application_id或run_id不等于获得其他用户运行记录的访问权限。导出包含业务数据，请按原始数据等级保护下载文件。
+  导出文件可能包含业务数据，请按原数据的安全级别保管下载文件。
 </Warning>
+
+## 导出方式
+
+用 `application_id` 选择工作流应用，用 `run_ids` 选择要导出的运行记录。
 
 | report_mode | 格式 | 结果 |
 | --- | --- | --- |
@@ -20,13 +25,15 @@ description: 导出当前账号在当前租户内触发、且属于指定应用�
 
 ## 选择运行与筛选
 
-merged/per_run模式可省略run_ids、传null或空数组，选择当前用户在该应用下符合条件的运行，默认只成功运行。建议显式传ID以控制范围；最终选中超过200个运行会报错，不会静默截断。include_failed_runs=true允许纳入非成功运行；没有可导出内容的运行仍可能跳过。通用导出最多500000行。
+在 `merged` 和 `per_run` 模式下，省略 `run_ids`、传入 `null` 或空数组会选择当前账号在该应用下符合条件的运行，默认只选成功的运行。可通过 `include_failed_runs=true` 纳入未成功的运行。有可导出内容的运行才会写入文件。
+
+这两种模式单次最多选择 200 个运行，超出时返回错误。`merged` 模式的合并文件最多包含 500,000 行抽取结果。
 
 node_ids、node_types、variable_filters仅用于通用模式，variable_filters按运行输入变量匹配并支持点路径。primary_key_variable选择输入变量作为导出主键；max_text_length默认10000、范围1～30000。
 
 ## 单任务导出
 
-task_data/task_package必须传恰好一个非空run_id，且不允许非空节点、节点类型或输入变量筛选。任务须已结束并保有可导出的业务结果；部分失败/取消任务只有满足已保存结果条件才可导出。locale可选zh-CN或en-US，默认任务保存的展示语言；它不会重跑抽取，或重新翻译字段值。task_package必须显式选择word/markdown/html格式。
+`task_data` 和 `task_package` 适用于当前账号有权访问的应用。在 `run_ids` 中填入一个非空运行 ID，并省略节点和输入变量筛选。任务须已结束并保有可导出的业务结果。失败或取消的任务也可能满足此条件。`locale` 可选 `zh-CN` 或 `en-US`，默认使用任务保存的展示语言，仅影响导出内容的展示。`task_package` 必须显式选择 `word`、`markdown` 或 `html`。
 ```json
 {
   "application_id": "app_workflow",

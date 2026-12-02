@@ -18,7 +18,7 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract:
     post:
       tags: [海外发票和收据抽取]
-      summary: 海外发票和收据抽取（同步接口）
+      summary: 海外发票和收据抽取（同步）
       description: 针对海外发票和收据文件进行字段抽取。返回字段由预置应用配置决定。
       operationId: extractOverseasDocuments
       security:
@@ -27,7 +27,7 @@ paths:
         - $ref: '#/components/parameters/TenantName'
         - $ref: '#/components/parameters/AcceptLanguage'
       requestBody:
-        $ref: '#/components/requestBodies/DocumentExtractRequest'
+        $ref: '#/components/requestBodies/DocumentExtractSyncRequest'
       responses:
         '200':
           $ref: '#/components/responses/DocumentExtractSyncResponse'
@@ -122,11 +122,18 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractRequest'
-          examples:
+          examples: &documentExtractRequestExamples
             fileUrl:
               $ref: '#/components/examples/OverseasDocumentsFileUrl'
             fileBase64:
               $ref: '#/components/examples/OverseasDocumentsFileBase64'
+    DocumentExtractSyncRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncRequest'
+          examples: *documentExtractRequestExamples
   responses:
     DocumentExtractResponse:
       description: 抽取结果。
@@ -308,7 +315,7 @@ components:
         error:
           $ref: '#/components/schemas/AdpOpenError'
           readOnly: true
-    DocumentExtractRequest:
+    DocumentExtractFileInput:
       type: object
       additionalProperties: true
       properties:
@@ -332,26 +339,16 @@ components:
           - boolean
           - 'null'
           description: 是否仅为本次调用开启字段值翻译。不传或传 null 时使用应用已保存的配置，且不会修改应用配置。翻译目标语言由 accept-language 请求头决定。
-        app_id:
-          type:
-          - string
-          - 'null'
-          description: 推荐使用应用ID；历史调用可改用app_key与app_secret。
-          examples:
-          - ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2
-          - ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8
-          - ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1
-          - a169e8d06df811f19b5e0242ac120002
         enable_highlight:
           type:
           - boolean
           - 'null'
-          description: 原文定位；仅1423/1424高速版生效，省略/null沿用应用，不保存配置。
+          description: 仅高速版（国际通用）和东南亚版支持原文定位。省略或传 null 时沿用应用配置。本开关仅对本次调用生效。
         enable_confidence:
           type:
           - boolean
           - 'null'
-          description: 字段置信度评估；仅1423/1424高速版生效，省略/null沿用应用，不保存配置。
+          description: 仅高速版（国际通用）和东南亚版支持字段置信度评估。省略或传 null 时沿用应用配置。本开关仅对本次调用生效。
         file_base64:
           type:
           - string
@@ -359,6 +356,46 @@ components:
           description: 推荐只传一个文件来源；历史单应用接口同时传有效URL与Base64时优先使用Base64。
           examples:
           - JVBERi0xLjQK...
+      anyOf:
+        - required:
+          - file_url
+          properties:
+            file_url:
+              type: string
+              minLength: 1
+              pattern: \S
+        - required:
+          - file_base64
+          properties:
+            file_base64:
+              type: string
+              minLength: 1
+              pattern: \S
+    DocumentExtractSyncRequest:
+      type: object
+      required: [app_id]
+      properties:
+        app_id:
+          type: string
+          minLength: 1
+          pattern: \S
+          description: 预制应用 ID。
+          examples: &presetAppIdExamples
+          - ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2
+          - ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8
+          - ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1
+          - a169e8d06df811f19b5e0242ac120002
+      allOf:
+      - $ref: '#/components/schemas/DocumentExtractFileInput'
+    DocumentExtractRequest:
+      type: object
+      properties:
+        app_id:
+          type:
+          - string
+          - 'null'
+          description: 推荐使用应用ID；历史调用可改用app_key与app_secret。
+          examples: *presetAppIdExamples
         app_key:
           type:
           - string
@@ -391,21 +428,7 @@ components:
               type: string
               minLength: 1
               pattern: \S
-      - anyOf:
-        - required:
-          - file_url
-          properties:
-            file_url:
-              type: string
-              minLength: 1
-              pattern: \S
-        - required:
-          - file_base64
-          properties:
-            file_base64:
-              type: string
-              minLength: 1
-              pattern: \S
+      - $ref: '#/components/schemas/DocumentExtractFileInput'
       description: 单应用兼容协议：至少一种应用身份及至少一种文件来源。未知顶层字段可能被忽略，不代表启用了新能力。分类/路由仍严格二选一。
     SimpleResponse:
       type: object
@@ -608,7 +631,7 @@ components:
             additionalProperties: true
             properties:
               field_value:
-                description: 1425/1423/1424返回字符串，缺失值为空字符串。
+                description: 高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版返回字符串。缺失值为空字符串。
               field_value_translation:
                 type: string
                 description: 译文，不覆盖field_value。
@@ -634,7 +657,7 @@ components:
             items:
               type: object
               additionalProperties: true
-      description: 1425缺失普通字段/已有行的空单元格返回field_value=""；空表table_values=[]，不制造空行；保留数值0和有效多值。
+      description: 高速版自定义抽取的缺失普通字段和已有行的空单元格返回 field_value=""。空表table_values=[]，不制造空行；保留数值0和有效多值。
     ExtractionClassificationSummary:
       type: object
       description: 抽取应用附带的可选分类摘要，不是独立文档分类接口的逐页分类结果。

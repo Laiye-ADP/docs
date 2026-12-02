@@ -14,3 +14,9 @@ description: 查询单应用文档抽取异步任务的状态与结果。
 `data` 使用 `DocumentExtractData`，可同时包含解析内容、抽取结果和分类摘要，不是五类能力的互斥联合。不要根据空字段切换模型，也不要用本接口查询其他能力创建的任务；[结果模型对应关系](/products/adp-api)以调用来源为准。
 
 支持这些字段的服务版本可在成功结果（`data.status=4`）中返回顶层可选字段 `recorded_credits` 和 `usage`。用量可包含处理范围页数、已记录积分合计或分项。`usage.credits_consumed` 与 `recorded_credits` 同时返回时，两者一致，都不是最终扣费。详见[文档处理用量与已记录积分](/api-reference/adp-api/account/get-user-payment)。
+
+## 取消尚未被领取的任务
+
+对尚未被领取的待执行任务，可发送 `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}`，使用相同的 `X-API-KEY`，无需请求体，仅适用于异步任务。
+
+检查响应中的 `data.cancelled`，不要仅凭 HTTP 200 判断取消成功。任务已被领取、运行中或已完成时不取消，`data.status` 返回当前状态；重复取消已取消的任务时，`cancelled` 和 `already_cancelled` 均为 `true`。取消成功后，本查询接口返回 `data.status=6`。取消结果不表示退费，已记录积分也不等于最终扣费。

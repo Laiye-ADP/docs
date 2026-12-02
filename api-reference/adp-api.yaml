@@ -76,7 +76,7 @@ paths:
     post:
       tags:
       - 文档抽取
-      summary: 文档抽取（同步接口）
+      summary: 文档抽取（同步）
       description: 针对用户上传的文档，调用指定的文档抽取应用，根据应用配置和规则从文件中提取指定内容。同一接口适用于自定义抽取应用、海外发票、收据、采购订单、国内通用票据和卡证等场景。 同步抽取默认禁用人机协同；需要人工审核时请使用异步创建与查询接口。
         高速版的临时开关enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement均位于顶层；省略/null沿用应用配置，不生成版本。 1425同步和异步均不进入人机协同；文件与历史应用凭证的兼容规则见调用说明。
       operationId: extractDocument
@@ -129,10 +129,28 @@ paths:
           $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}:
+    post:
+      tags: [文档抽取]
+      summary: 取消文档抽取任务
+      description: 请求取消当前账号下尚未被领取的待执行任务，仅适用于异步抽取。任务已被领取、运行中或已完成时不取消，HTTP 200 不代表取消成功，必须检查 data.cancelled 和 data.status。重复取消已取消的任务返回 cancelled=true、already_cancelled=true。同步调用不适用。
+      operationId: cancelDocumentExtractTask
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          $ref: '#/components/responses/DocumentTaskCancelResponse'
+        '404':
+          description: 任务不存在，或不属于当前租户和账号。
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize:
     post:
       tags: [文档解析]
-      summary: 文档解析（同步接口）
+      summary: 文档解析（同步）
       description: 接受用户上传的文档，识别文档中的文字内容和文本块位置信息。
       operationId: recognizeDocument
       security:
@@ -182,14 +200,75 @@ paths:
           $ref: '#/components/responses/DocumentRecognizeTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/cancel/task/{task_id}:
+    post:
+      tags: [文档解析]
+      summary: 取消文档解析任务
+      description: 请求取消当前账号下尚未被领取的待执行任务，仅适用于异步解析。任务已被领取、运行中或已完成时不取消，HTTP 200 不代表取消成功，必须检查 data.cancelled 和 data.status。重复取消已取消的任务返回 cancelled=true、already_cancelled=true。同步调用不适用。
+      operationId: cancelDocumentRecognizeTask
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          $ref: '#/components/responses/DocumentTaskCancelResponse'
+        '404':
+          description: 任务不存在，或不属于当前租户和账号。
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/direct-fast:
+    post:
+      tags: [文档抽取]
+      summary: 文档抽取
+      description: 提交一份文件和本次要抽取的字段，同步返回结果。无需提前创建应用或传入应用 ID。
+      operationId: extractDocumentDirectFast
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DirectDocumentExtractRequest'
+            example:
+              file:
+                url: https://files.example.com/contract.pdf
+              fields:
+              - name: 合同编号
+                prompt: 提取合同首页标注的编号。
+      responses:
+        '200':
+          description: 文档抽取结果。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DirectDocumentExtractResponse'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  extraction_result:
+                  - field_key: direct_field_1
+                    field_name: 合同编号
+                    field_prompt: 提取合同首页标注的编号。
+                    field_values:
+                    - field_value: C-2026-001
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/doc/convert:
     post:
       tags: [文档转换]
-      summary: 文档转换（同步）
+      summary: 文档转图片（同步）
       description: |
         将 PDF、DOC/DOCX、XLS/XLSX、PPT/PPTX、OFD 或常见图片转换为页面图片；XLSX 也可能返回原生电子表格结构。file_url 与 file_base64 必须二选一。
 
-        当前实现限制输入最大 50 MiB、最多 260 页；同步请求可能在约 120 秒达到服务超时，生产集成优先使用异步创建与查询接口。失败分支可能以 HTTP 200、code=success、data=null 返回，调用方必须确认 data 存在，并检查 task_id、img_detail_list 或电子表格结构字段。返回 URL 当前通常约 1 小时有效，应及时下载。
+        输入大小与页数上限见[文件格式与处理限制](/api-reference/file-limits)。同步请求可能在约 120 秒达到服务超时，生产集成优先使用异步创建与查询接口。失败分支可能以 HTTP 200、code=success、data=null 返回，调用方必须确认 data 存在，并检查 task_id、img_detail_list 或电子表格结构字段。返回 URL 当前通常约 1 小时有效，应及时下载。
       operationId: convertDocument
       security:
         - ApiKeyAuth: []
@@ -205,7 +284,7 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/doc/convert/create/task:
     post:
       tags: [文档转换]
-      summary: 创建文档转换异步任务
+      summary: 创建文档转图片异步任务
       description: |
         创建文档转换任务并立即返回 task_id。当前队列消息保留约 1 小时，单任务消费超时约 180 秒，结果文件通常约 1 小时有效；这些时长尚未作为稳定 SLA。
 
@@ -225,7 +304,7 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/doc/convert/query/task/{task_id}:
     get:
       tags: [文档转换]
-      summary: 查询文档转换异步任务
+      summary: 查询文档转图片任务
       description: |
         根据 task_id 查询转换结果。当前响应没有独立的任务状态字段；任务仍在处理时可能返回 code=success 以及空的 img_detail_list/total_num。请使用退避轮询，并在取得页面结果或电子表格结构后再结束。
 
@@ -365,6 +444,44 @@ paths:
           $ref: '#/components/responses/WebhookLogResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates:
+    get:
+      tags: [app-manage]
+      summary: 查询抽取应用模板
+      description: 查询当前环境可用于创建账号应用的抽取模板。需要查看可用输出字段时，传入 with_output_schema。
+      operationId: listExtractionTemplates
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - name: with_output_schema
+        in: query
+        description: 返回可用的输出字段 JSON Schema。
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: 抽取模板列表。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtractionTemplateListResponse'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  range: null
+                  list:
+                  - template_key: invoice-fast
+                    title: 海外发票/收据
+                    description: 抽取海外发票和收据中的字段。
+                    ai_function: 1423
+                    output_schema: null
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create:
     post:
       tags:
@@ -483,7 +600,7 @@ paths:
       tags:
       - 应用管理
       summary: 查询应用列表
-      description: 查询当前账号权限范围内的应用。ai_function不传不默认1425；要列出1426分类应用须显式传1426。公有站点通常按当前用户限定，私有部署还受数据权限策略影响；owner_only=true进一步限定创建人。
+      description: 查询当前账号权限范围内的应用。选择「独立分类」可查询分类应用。公有站点通常按当前用户限定，私有部署还受数据权限策略影响；owner_only=true 进一步限定创建人。
       operationId: listExtractionApps
       security:
       - ApiKeyAuth: []
@@ -498,7 +615,7 @@ paths:
       - name: ai_function
         in: query
         required: false
-        description: 可选能力筛选，无1425默认值。不传时不指定某种能力，但1426分类应用必须显式传1426才会列出。
+        description: 按能力编号筛选。1425 表示高速版自定义抽取，1426 表示独立分类。省略时返回权限范围内的非独立分类应用。
         schema:
           type: integer
           examples:
@@ -736,11 +853,11 @@ paths:
   /open/agentic_engine/laiye/v1/app/applications/{application_id}:
     get:
       tags: [工作流]
-      summary: 查询工作流应用详情（受限预览）
+      summary: 查询工作流应用详情
       description: |
-        根据应用 ID 查询名称、描述、状态和标签。
+        查询指定工作流应用的名称、描述、状态和标签。
 
-        受限预览：当前详情路由的可见性校验与列表路由不完全一致。仅查询由当前账号拥有或明确共享给当前租户、且已从列表中取得的 application_id；不要把任意外部 ID 直接传入该接口。
+        从[查询可运行的工作流应用](/api-reference/adp-api/workflows/list-workflow-applications)的返回结果中选取目标应用，将其 `id` 填入 `application_id`。
       operationId: getWorkflowApplication
       security:
         - ApiKeyAuth: []
@@ -748,7 +865,7 @@ paths:
         - name: application_id
           in: path
           required: true
-          description: 从工作流应用列表取得的应用 ID。
+          description: 工作流应用列表中对应条目的 `data.list[].id`。
           schema:
             type: string
             minLength: 1
@@ -760,7 +877,7 @@ paths:
   /open/agentic_engine/laiye/v1/app/run:
     post:
       tags: [工作流]
-      summary: 运行应用（同步接口）
+      summary: 运行应用（同步）
       description: |
         同步运行工作流应用的发布版本，阻塞等待执行完成后返回结果。推荐先从业务工作流模板创建并发布应用，再使用创建接口返回的 `data.application_id` 运行。
 
@@ -797,7 +914,7 @@ paths:
     get:
       tags: [工作流]
       summary: 查询运行结果
-      description: 根据 run_id 查询工作流应用运行状态和结果。
+      description: 根据 run_id 查询工作流应用运行状态和结果。运行结束且有可用计费记录时，返回已记录积分合计和可用的类别明细。
       operationId: queryDocFlowRunTask
       security:
         - ApiKeyAuth: []
@@ -805,7 +922,7 @@ paths:
         - $ref: '#/components/parameters/RunId'
       responses:
         '200':
-          $ref: '#/components/responses/DocFlowRunResponse'
+          $ref: '#/components/responses/DocFlowRunQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_engine/laiye/v1/app/run/{run_id}/rerun:
@@ -844,8 +961,8 @@ paths:
     post:
       tags:
       - 工作流
-      summary: 导出工作流运行记录（受限预览）
-      description: 导出当前API Key所属用户在当前租户内触发、且属于指定应用的运行结果，不要求管理员角色，也不授权导出其他用户的运行。merged/per_run支持run_ids省略、null或空数组以选择当前用户符合条件的运行；建议显式指定ID控制范围。task_data/task_package要求恰好一个任务，另校验应用可访问性、运行归属及已留存的可导出结果。通用导出最多200个运行、500000行，临时链接有效期取决于部署配置。仍为受限预览。
+      summary: 导出工作流运行记录
+      description: 导出当前账号在当前租户内为指定工作流应用发起的运行结果，返回文件信息和临时下载地址。
       operationId: exportWorkflowRuns
       security:
       - ApiKeyAuth: []
@@ -1197,7 +1314,7 @@ paths:
     get:
       tags:
       - 文档抽取
-      summary: 查询自动路由抽取任务
+      summary: 查询分类后抽取任务
       operationId: queryRoutedExtractionTask
       security:
       - ApiKeyAuth: []
@@ -1305,12 +1422,12 @@ paths:
                       - 5
         '422':
           $ref: '#/components/responses/ValidationError'
-      description: 候选应用1～10个，限1425/1423/1424；名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大100 MB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
+      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task:
     post:
       tags:
       - 文档抽取
-      summary: 创建自动路由抽取任务
+      summary: 创建分类后抽取异步任务
       operationId: createRoutedExtractionTask
       security:
       - ApiKeyAuth: []
@@ -1360,12 +1477,12 @@ paths:
                 enable_highlight: true
                 enable_field_value_translation: false
                 enable_confidence: true
-      description: 候选应用1～10个，限1425/1423/1424；名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大100 MB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
+      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed:
     post:
       tags:
       - 文档抽取
-      summary: 自动分类路由抽取（同步）
+      summary: 分类后抽取（同步）
       operationId: extractRoutedDocument
       security:
       - ApiKeyAuth: []
@@ -1489,7 +1606,7 @@ paths:
                 enable_highlight: true
                 enable_field_value_translation: false
                 enable_confidence: true
-      description: 候选应用1～10个，限1425/1423/1424；名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大100 MB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
+      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}:
     get:
       tags:
@@ -1544,7 +1661,25 @@ paths:
                       message: ''
         '422':
           $ref: '#/components/responses/ValidationError'
-      description: 使用1426应用；单文件PDF/PNG/JPEG，最大100 MB，原文件最多260页。按文档实例返回类别和原始页码，同页可以匹配多个类别；未分类页单列，不生成拆分下载文件。异步状态pending/running/success/failed；同步task_id不会自动形成可查询的异步任务。
+      description: 使用1426应用；单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。按文档实例返回类别和原始页码，同页可以匹配多个类别；未分类页单列，不生成拆分下载文件。异步状态pending/running/success/failed/cancelled；同步task_id不会自动形成可查询的异步任务。
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/cancel/task/{task_id}:
+    post:
+      tags: [文档抽取]
+      summary: 取消文档分类任务
+      description: 请求取消当前账号下尚未被领取的待执行任务，仅适用于异步分类。任务已被领取、运行中或已完成时不取消，HTTP 200 不代表取消成功，必须检查 data.cancelled 和 data.status。重复取消已取消的任务返回 cancelled=true、already_cancelled=true。同步调用不适用。
+      operationId: cancelDocumentClassifyTask
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          $ref: '#/components/responses/DocumentTaskCancelResponse'
+        '404':
+          description: 任务不存在，或不属于当前租户和账号。
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/create/task:
     post:
       tags:
@@ -1593,7 +1728,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 使用1426应用；单文件PDF/PNG/JPEG，最大100 MB，原文件最多260页。按文档实例返回类别和原始页码，同页可以匹配多个类别；未分类页单列，不生成拆分下载文件。异步状态pending/running/success/failed；同步task_id不会自动形成可查询的异步任务。
+      description: 使用1426应用；单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。按文档实例返回类别和原始页码，同页可以匹配多个类别；未分类页单列，不生成拆分下载文件。异步状态pending/running/success/failed/cancelled；同步task_id不会自动形成可查询的异步任务。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify:
     post:
       tags:
@@ -1658,7 +1793,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 使用1426应用；单文件PDF/PNG/JPEG，最大100 MB，原文件最多260页。按文档实例返回类别和原始页码，同页可以匹配多个类别；未分类页单列，不生成拆分下载文件。异步状态pending/running/success/failed；同步task_id不会自动形成可查询的异步任务。
+      description: 使用1426应用；单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。按文档实例返回类别和原始页码，同页可以匹配多个类别；未分类页单列，不生成拆分下载文件。异步状态pending/running/success/failed/cancelled；同步task_id不会自动形成可查询的异步任务。
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
@@ -1702,7 +1837,7 @@ components:
       type: apiKey
       in: header
       name: X-API-KEY
-      description: 在对应区域 ADP 平台的「我的 API」中获取账号 API Key。工作流与文档处理使用同一请求头，无需另取工作流 Key。发送 X-API-KEY，不要使用 Authorization Bearer 替代；鉴权错误与排查见[接入指南](/products/adp-api)。
+      description: 在对应区域 ADP 平台的「我的 API」中获取账号 API Key。工作流与文档处理使用同一请求头，无需另取工作流 Key。发送 X-API-KEY，不要使用 Authorization Bearer 替代；鉴权错误与排查见[连通性与鉴权自检](/api-reference/troubleshooting)。
   parameters:
     TenantName:
       name: tenant_name
@@ -2250,6 +2385,20 @@ components:
           example:
             code: success
             message: success
+    DocumentTaskCancelResponse:
+      description: 取消请求的处理结果；检查 data.cancelled 判断是否取消，不能仅凭 HTTP 200 判断。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentTaskCancelResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              task_id: b2140f5fc6434e428caf35df0abf7862
+              status: cancelled
+              cancelled: true
+              already_cancelled: false
     ValidationError:
       description: 参数校验错误。
       content:
@@ -2778,6 +2927,17 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/WorkflowApplicationResponse'
+    DocFlowRunQueryResponse:
+      description: 工作流异步查询结果。
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/DocFlowRunResponse'
+              - type: object
+                properties:
+                  usage:
+                    $ref: '#/components/schemas/WorkflowRunUsage'
     WorkflowRunExportResponse:
       description: 工作流运行记录导出结果。下载地址按临时敏感链接处理。
       content:
@@ -2785,6 +2945,31 @@ components:
           schema:
             $ref: '#/components/schemas/WorkflowRunExportResponse'
   schemas:
+    WorkflowRunUsage:
+      type: object
+      description: 工作流的已记录积分。最终实扣以结算为准。
+      required: [credits_consumed]
+      properties:
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: 当前可用计费记录的积分合计。
+          example: 18.2
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          description: 按计费类别汇总的积分。没有记录的类别省略，已记录的零积分保留。
+          propertyNames:
+            enum: [recognition, extraction, split_classification, invoice_verification, model_usage]
+          additionalProperties:
+            type: number
+            minimum: 0
+          example:
+            recognition: 0.8
+            extraction: 3.5
+            split_classification: 4.0
+            invoice_verification: 0.0
+            model_usage: 9.9
     DocumentExtractSyncResponse:
       allOf:
         - $ref: '#/components/schemas/DocumentExtractResponse'
@@ -2951,7 +3136,7 @@ components:
         file_base64:
           type: string
           format: byte
-          description: 待转换文件的 Base64 内容。解码后最大 50 MiB。
+          description: 待转换文件的 Base64 内容。文件大小按解码后的字节数计算，见[文件格式与处理限制](/api-reference/file-limits)。
         scale:
           type: number
           exclusiveMinimum: 0
@@ -2987,7 +3172,7 @@ components:
         file_base64:
           type: string
           format: byte
-          description: 待转换文件的 Base64 内容。解码后最大 50 MiB。
+          description: 待转换文件的 Base64 内容。文件大小按解码后的字节数计算，见[文件格式与处理限制](/api-reference/file-limits)。
         scale:
           type: number
           exclusiveMinimum: 0
@@ -3667,6 +3852,36 @@ components:
         included_nodes: {type: integer, minimum: 0}
         skipped_nodes: {type: integer, minimum: 0}
       required: [run_id, status, started_at, ended_at, included_nodes, skipped_nodes]
+    DocumentTaskCancelResponse:
+      allOf:
+        - $ref: '#/components/schemas/SimpleResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/DocumentTaskCancelData'
+          required: [data]
+    DocumentTaskCancelData:
+      type: object
+      examples:
+        - task_id: b2140f5fc6434e428caf35df0abf7862
+          status: cancelled
+          cancelled: true
+          already_cancelled: false
+      properties:
+        task_id:
+          type: string
+          description: 请求取消的异步任务 ID。
+        status:
+          type: string
+          enum: [cancelled, running, succeeded, failed]
+          description: 取消请求处理后的任务状态。running、succeeded 或 failed 表示本次没有取消任务。
+        cancelled:
+          type: boolean
+          description: 任务已取消时为 true，包括此前已经取消的任务。
+        already_cancelled:
+          type: boolean
+          description: 本次请求之前任务已经取消时为 true。
+      required: [task_id, status, cancelled, already_cancelled]
     SimpleResponse:
       type: object
       properties:
@@ -3765,6 +3980,14 @@ components:
       description: |
         本次文档解析的模型调用参数。未传时使用应用已保存的解析配置；如需临时覆盖解析配置，在 recognize_config 中传入对应字段。
       properties:
+        pages:
+          type: array
+          description: 要解析的原始页码，从 1 开始。省略或传空数组时解析全部页面。需要按页码筛选 PDF 时，将 recognize_config.enable_pdf_parse 设为 false，避免 PDF 文本优先模式返回额外页面。
+          items:
+            type: integer
+            minimum: 1
+          examples:
+          - [2, 4]
         recognize_config:
           $ref: '#/components/schemas/DocumentRecognizeConfig'
     DocumentRecognizeConfig:
@@ -4271,6 +4494,101 @@ components:
           type: number
         y:
           type: number
+    DirectDocumentExtractRequest:
+      type: object
+      additionalProperties: false
+      required: [file, fields]
+      properties:
+        file:
+          $ref: '#/components/schemas/DirectDocumentExtractFile'
+        fields:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: 按预期的返回顺序填写字段。字段名称去除首尾空白后按不区分大小写判重。
+          items:
+            $ref: '#/components/schemas/DirectDocumentExtractField'
+    DirectDocumentExtractFile:
+      description: 文件输入，可选择可下载的 HTTP(S) 地址或 Base64 内容。
+      oneOf:
+      - type: object
+        additionalProperties: false
+        required: [url]
+        properties:
+          url:
+            type: string
+            format: uri
+            pattern: '^https?://'
+            description: 可下载的 HTTP(S) 文件地址。
+      - type: object
+        additionalProperties: false
+        required: [base64]
+        properties:
+          base64:
+            type: string
+            pattern: '\S'
+            description: 文件的 Base64 编码内容。
+    DirectDocumentExtractField:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          pattern: '\S'
+          description: 字段名称。至少包含一个非空白字符。
+        prompt:
+          type: [string, 'null']
+          description: 该字段的抽取说明。省略或传入空白时，服务会根据字段名称生成说明。
+    DirectDocumentExtractResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        tips:
+          type: [string, 'null']
+        data:
+          type: [object, 'null']
+          required: [extraction_result]
+          properties:
+            extraction_result:
+              type: array
+              description: 按请求中的字段顺序返回结果。
+              items:
+                $ref: '#/components/schemas/DirectDocumentExtractFieldResult'
+    DirectDocumentExtractFieldResult:
+      type: object
+      additionalProperties: true
+      required: [field_key, field_name, field_prompt]
+      properties:
+        field_key:
+          type: string
+        field_name:
+          type: string
+          description: 请求中对应的字段名称。
+        field_prompt:
+          type: string
+          description: 本次使用的字段抽取说明。
+        field_values:
+          type: array
+          description: 普通字段的值列表。
+          items:
+            type: object
+            additionalProperties: true
+            properties:
+              field_value:
+                type: string
+        table_values:
+          type: array
+          description: 表格行列表，每行包含各列的结果。
+          items:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
     ExtractionField:
       type: object
       additionalProperties: true
@@ -4992,6 +5310,44 @@ components:
                       type: string
                       description: 操作消息。
                 - enum: [null]
+    ExtractionTemplateListResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        tips:
+          type: [string, 'null']
+        data:
+          type: object
+          required: [range, list]
+          properties:
+            range:
+              type: 'null'
+              description: 此目录一次返回完整列表，该字段为 null。
+            list:
+              type: array
+              items:
+                type: object
+                required: [template_key, title, description, ai_function]
+                properties:
+                  template_key:
+                    type: string
+                    description: 模板标识。
+                  title:
+                    type: string
+                    description: 本地化模板名称。
+                  description:
+                    type: string
+                    description: 本地化模板说明。
+                  ai_function:
+                    type: integer
+                    description: 应用功能编号。
+                  output_schema:
+                    type: [object, 'null']
+                    description: 请求查询且模板提供时返回的输出字段 JSON Schema。
     AppListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -6267,7 +6623,7 @@ components:
       description: 自动分类路由抽取请求。file_url 与 file_base64 必须且只能提供一个。
       properties:
         app_ids:
-          description: 1～10 个不重复的候选应用 ID，仅支持 1425、1423、1424 应用；应用名称去除首尾空格后也须不区分大小写唯一。
+          description: 1～10 个不重复的候选应用 ID。支持高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后也须不区分大小写唯一。
           items:
             type: string
             minLength: 1
@@ -6349,7 +6705,7 @@ components:
       title: RoutedExtractionModelParams
       type: object
     AppDocClassifyResponse:
-      description: 独立分类接口结果，使用字符串 status、segments 和 unclassified_pages；不使用抽取接口的数字状态或 classify_result。已升级服务返回 response_type=classify；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
+      description: 独立分类接口结果，使用字符串 status、segments 和 unclassified_pages；不使用抽取接口的数字状态或 classify_result。异步任务取消后返回 status=cancelled。已升级服务返回 response_type=classify；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
       properties:
         response_type:
           type: string
@@ -6368,6 +6724,7 @@ components:
           - running
           - success
           - failed
+          - cancelled
           title: Status
           type: string
         app_id:
@@ -6570,6 +6927,9 @@ components:
         ai_function:
           description: 应用类型，创建独立分类应用固定传 1426。
           const: 1426
+          enum:
+          - 1426
+          default: 1426
           title: Ai Function
           type: integer
         app_name:

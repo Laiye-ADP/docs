@@ -41,7 +41,7 @@
         "footer": {
           "socials": {
             "github": "https://github.com/Laiye-ADP",
-            "website": "https://adp.laiye.com/"
+            "website": "https://laiye.com/product/adp-platform"
           }
         },
         "pages": [
@@ -60,11 +60,21 @@
                     "expanded": false,
                     "pages": [
                       "api-reference/agent-guide",
+                      "api-reference/file-limits",
                       "api-reference/error-codes",
                       "api-reference/rate-limits",
                       "api-reference/troubleshooting",
                       "api-reference/versioning",
                       "api-reference/data-and-telemetry"
+                    ]
+                  },
+                  {
+                    "group": "模板查询",
+                    "icon": "library",
+                    "pages": [
+                      "api-reference/adp-api/application-management/list-extraction-templates",
+                      "api-reference/adp-api/workflows/list-business-workflow-templates",
+                      "api-reference/adp-api/application-management/business-workflow-templates"
                     ]
                   },
                   {
@@ -109,17 +119,23 @@
                     "icon": "asterisk"
                   },
                   {
-                    "group": "自定义抽取应用",
-                    "root": "api-reference/adp-api/document-extraction/overview",
+                    "group": "文档抽取",
+                    "icon": "asterisk",
                     "pages": [
-                      "api-reference/adp-api/document-extraction/extract-document",
-                      "api-reference/adp-api/document-extraction/create-document-extract-task",
-                      "api-reference/adp-api/document-extraction/query-document-extract-task",
-                      "api-reference/adp-api/routed-extraction/extract-routed-document",
-                      "api-reference/adp-api/routed-extraction/create-routed-task",
-                      "api-reference/adp-api/routed-extraction/query-routed-task"
-                    ],
-                    "icon": "asterisk"
+                      "api-reference/adp-api/document-extraction/extract-document-direct-fast",
+                      {
+                        "group": "自定义抽取应用",
+                        "root": "api-reference/adp-api/document-extraction/overview",
+                        "pages": [
+                          "api-reference/adp-api/document-extraction/extract-document",
+                          "api-reference/adp-api/document-extraction/create-document-extract-task",
+                          "api-reference/adp-api/document-extraction/query-document-extract-task",
+                          "api-reference/adp-api/routed-extraction/extract-routed-document",
+                          "api-reference/adp-api/routed-extraction/create-routed-task",
+                          "api-reference/adp-api/routed-extraction/query-routed-task"
+                        ]
+                      }
+                    ]
                   },
                   {
                     "group": "文档分类",
@@ -141,7 +157,7 @@
                     "icon": "asterisk"
                   },
                   {
-                    "group": "文档转换",
+                    "group": "文档转图片",
                     "pages": [
                       "api-reference/adp-api/document-conversion/convert-document",
                       "api-reference/adp-api/document-conversion/create-document-convert-task",
@@ -165,8 +181,6 @@
                     "group": "应用管理",
                     "root": "api-reference/application-management",
                     "pages": [
-                      "api-reference/adp-api/application-management/business-workflow-templates",
-                      "api-reference/adp-api/workflows/list-business-workflow-templates",
                       "api-reference/adp-api/application-management/create-workflow-application-from-template",
                       "api-reference/adp-api/application-management/create-extraction-application",
                       "api-reference/adp-api/application-management/delete-extraction-application",
@@ -208,7 +222,7 @@
                     ]
                   },
                   {
-                    "group": "获取文件URL",
+                    "group": "文件上传与查询",
                     "pages": [
                       "api-reference/adp-api/workflow-files/upload-doc-flow-file",
                       "api-reference/adp-api/workflow-files/get-doc-flow-file"
@@ -257,7 +271,7 @@
         "footer": {
           "socials": {
             "github": "https://github.com/Laiye-ADP",
-            "website": "https://adp-global.laiye.com/"
+            "website": "https://laiye.com/product/adp-platform"
           }
         },
         "pages": [
@@ -276,11 +290,21 @@
                     "expanded": false,
                     "pages": [
                       "en/api-reference/agent-guide",
+                      "en/api-reference/file-limits",
                       "en/api-reference/error-codes",
                       "en/api-reference/rate-limits",
                       "en/api-reference/troubleshooting",
                       "en/api-reference/versioning",
                       "en/api-reference/data-and-telemetry"
+                    ]
+                  },
+                  {
+                    "group": "Template catalog",
+                    "icon": "library",
+                    "pages": [
+                      "en/api-reference/adp-api/application-management/list-extraction-templates",
+                      "en/api-reference/adp-api/workflows/list-business-workflow-templates",
+                      "en/api-reference/adp-api/application-management/business-workflow-templates"
                     ]
                   },
                   {
@@ -325,17 +349,23 @@
                     "icon": "asterisk"
                   },
                   {
-                    "group": "Custom extraction applications",
-                    "root": "en/api-reference/adp-api/document-extraction/overview",
+                    "group": "Document extraction",
+                    "icon": "asterisk",
                     "pages": [
-                      "en/api-reference/adp-api/document-extraction/extract-document",
-                      "en/api-reference/adp-api/document-extraction/create-document-extract-task",
-                      "en/api-reference/adp-api/document-extraction/query-document-extract-task",
-                      "en/api-reference/adp-api/routed-extraction/extract-routed-document",
-                      "en/api-reference/adp-api/routed-extraction/create-routed-task",
-                      "en/api-reference/adp-api/routed-extraction/query-routed-task"
-                    ],
-                    "icon": "asterisk"
+                      "en/api-reference/adp-api/document-extraction/extract-document-direct-fast",
+                      {
+                        "group": "Custom extraction applications",
+                        "root": "en/api-reference/adp-api/document-extraction/overview",
+                        "pages": [
+                          "en/api-reference/adp-api/document-extraction/extract-document",
+                          "en/api-reference/adp-api/document-extraction/create-document-extract-task",
+                          "en/api-reference/adp-api/document-extraction/query-document-extract-task",
+                          "en/api-reference/adp-api/routed-extraction/extract-routed-document",
+                          "en/api-reference/adp-api/routed-extraction/create-routed-task",
+                          "en/api-reference/adp-api/routed-extraction/query-routed-task"
+                        ]
+                      }
+                    ]
                   },
                   {
                     "group": "Document classification",
@@ -357,7 +387,7 @@
                     "icon": "asterisk"
                   },
                   {
-                    "group": "Document conversion",
+                    "group": "Document to images",
                     "pages": [
                       "en/api-reference/adp-api/document-conversion/convert-document",
                       "en/api-reference/adp-api/document-conversion/create-document-convert-task",
@@ -396,8 +426,6 @@
                     "group": "Application Management",
                     "root": "en/api-reference/application-management",
                     "pages": [
-                      "en/api-reference/adp-api/application-management/business-workflow-templates",
-                      "en/api-reference/adp-api/workflows/list-business-workflow-templates",
                       "en/api-reference/adp-api/application-management/create-workflow-application-from-template",
                       "en/api-reference/adp-api/application-management/create-extraction-application",
                       "en/api-reference/adp-api/application-management/delete-extraction-application",
@@ -424,7 +452,7 @@
                     ]
                   },
                   {
-                    "group": "Get file URL",
+                    "group": "File upload and lookup",
                     "pages": [
                       "en/api-reference/adp-api/workflow-files/upload-doc-flow-file",
                       "en/api-reference/adp-api/workflow-files/get-doc-flow-file"

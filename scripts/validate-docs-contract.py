@@ -204,7 +204,7 @@ def check_document_response_routing(spec: dict, source: object = "spec") -> int:
         status = schemas[model]["properties"]["status"]
         assert status.get("type") == "integer" and status.get("enum") == numeric, f"{source}: numeric task states drift for {model}"
     for model, states in (
-        ("AppDocClassifyResponse", ["pending", "running", "success", "failed"]),
+        ("AppDocClassifyResponse", ["pending", "running", "success", "failed", "cancelled"]),
         ("AppDocRoutedResponse", ["pending", "running", "success", "partial_success", "failed"]),
     ):
         status = schemas[model]["properties"]["status"]
@@ -374,6 +374,22 @@ def nav_paths(node: object):
                 yield from nav_paths(item)
 
 
+def check_mcp_public_catalog(text: str, source: object = "MCP page") -> None:
+    """Public pages describe the common catalog; regional extras stay in discovery."""
+    expected = {
+        "get_adp_guide", "upload_file", "parse_document", "extract_document", "classify_document",
+        "create_app", "update_app", "delete_app",
+        "list_apps", "get_app", "get_task", "cancel_task", "get_credits", "submit_user_feedback",
+    }
+    start, end = "{/* mcp-tool-catalog:start */}", "{/* mcp-tool-catalog:end */}"
+    assert text.count(start) == text.count(end) == 1, f"{source}: missing catalog markers"
+    catalog = text.split(start, 1)[1].split(end, 1)[0]
+    names = re.findall(r"^\| `([^`]+)` \|", catalog, re.MULTILINE)
+    assert len(names) == len(expected) and set(names) == expected, f"{source}: common tool catalog drift"
+    for hidden in ("verify_invoice", "verify_domestic_invoice", "enable_invoice_verify", "发票验真", "invoice verification"):
+        assert hidden not in text.casefold(), f"{source}: regional capability must remain in tool discovery"
+
+
 def check_pages(specs: dict[Path, dict]) -> dict:
     config = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))
     visible = set(nav_paths(config["navigation"]))
@@ -392,6 +408,8 @@ def check_pages(specs: dict[Path, dict]) -> dict:
         relative = page.relative_to(ROOT).as_posix()
         if relative in {"products/adp-cli.mdx", "en/products/adp-cli.mdx"}:
             check_cli_region_setup(text, page)
+        if relative in {"products/adp-mcp.mdx", "en/products/adp-mcp.mdx"}:
+            check_mcp_public_catalog(text, page)
         if relative.startswith(("api-reference/", "en/api-reference/")) or relative in {"products/adp-api.mdx", "en/products/adp-api.mdx"}:
             check_tenant_wording(text, page)
         if text.startswith("---\n"):

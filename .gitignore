@@ -7,3 +7,6 @@ laiye-adp-api-skill
 __pycache__/
 *.py[cod]
 internal/
+/output
+laiye-adp-*
+adp-sdk

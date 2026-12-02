@@ -1,9 +1,11 @@
 ---
-title: 文档抽取（同步接口）
-sidebarTitle: 文档抽取（同步接口）
+title: 文档抽取（同步）
+sidebarTitle: 文档抽取（同步）
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract
 description: 使用一个指定应用同步抽取文档字段。
 ---
+
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
 
 提交应用身份和一个文件来源，接口会在当前请求中完成抽取并返回应用配置的字段，适合已明确目标应用且需要立即获取结果的场景。同步与异步抽取使用相同的请求结构，下面说明兼容输入及按应用能力生效的参数。
 

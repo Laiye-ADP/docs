@@ -4,4 +4,6 @@ description: Classify document pages synchronously with a standalone classificat
 openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify
 ---
 
+See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+
 Provide the standalone classification application `app_id` and one file source. The endpoint completes classification in the current request and returns pages by category, including unclassified pages; use it when an immediate result is required.

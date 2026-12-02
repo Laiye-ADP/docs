@@ -1,7 +1,9 @@
 ---
-title: Routed extraction (sync)
-description: Match documents to candidate extraction applications and return extraction results synchronously.
+title: Classify and extract (sync)
+description: Classify documents and extract fields with the matching applications in one request.
 openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed
 ---
 
-Provide 1–10 candidate application IDs and one file source. The endpoint uses application names and descriptions to select a matching application for each document instance, runs extraction with that application, and returns grouped results; use it when an immediate result is required.
+See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+
+Provide 1–10 candidate application IDs and one file source. The API classifies documents using the candidate app names and descriptions, extracts fields with the matching app, and groups results by app. One request completes both steps. If you only need document categories and page numbers, use [Classify document](/en/api-reference/adp-api/document-classification/classify-document).

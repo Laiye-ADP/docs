@@ -1,319 +1,158 @@
 ---
 title: "ADP CLI"
-description: "Laiye ADP official open-source CLI for document parsing and key field extraction with a single command."
+description: "Parse documents, extract fields, and run workflows from a terminal or agent."
 icon: "terminal"
 ---
 
-## Overview
+Use the ADP CLI for local documents and batch automation. Enter a local file, directory, or reachable HTTP(S) URL. The CLI handles file preparation and submits the task for you.
 
-ADP is Laiye's **Agentic Document Processing** product. It uses the general understanding capabilities of large models to process documents without relying on rules or manual labels. It supports multilingual, multimodal, and multi-scenario document understanding. Agents can understand task goals, break down steps, call tools, and complete complex tasks. From document input to business decisions and human review, ADP helps build an end-to-end automation loop.
+## v2 preview
 
-**agentic-doc-parse-and-extract** (ADP CLI) is ADP's official open-source command-line tool. It supports manual terminal usage and automated AI Skill calls. With one command, you can parse documents into structured data and extract key fields across invoices, orders, IDs, bills, and general documents. Results are returned as standard JSON for automation and AI workflows.
+<Note>
+  v2 is currently available as a preview package. If you install from the default npm channel, use the [stable v1](#stable-v1) commands.
+</Note>
 
-Confirm your account region before configuration: pair a China Key with `https://adp.laiye.com`, or a Global Key with `https://adp-global.laiye.com`. The CLI selects the host through `--api-base-url`; `--lang` does not switch regions.
+v2 requires Node.js 20+ and Python 3.10+. Open a terminal in the directory containing your v2 preview package and run the following commands. npm registers the `adp` command automatically, so you can run it from any directory after installation.
 
-<CardGroup cols="2">
-  <Card title="GitHub" icon="github" href="https://github.com/laiye-ai/adp-cli">
-    laiye-ai/adp-cli
-  </Card>
+```bash
+npm install -g ./laiye-adp-agentic-doc-parse-and-extract-cli-2.0.0-beta.1.tgz
+adp version
+```
 
-  <Card title="NPM" icon="npm" href="https://www.npmjs.com/package/@laiye-adp/agentic-doc-parse-and-extract-cli">
-    @laiye-adp/agentic-doc-parse-and-extract-cli
-  </Card>
+After v2 is published on npm, run `npm install -g` with the package name and version from the release announcement.
 
-  <Card title="PyPI" icon="python" href="https://pypi.org/project/agentic-doc-parse-and-extract/">
-    agentic-doc-parse-and-extract
-  </Card>
+### Connect your account
 
-  <Card title="Releases" icon="download" href="https://github.com/laiye-ai/adp-cli/releases">
-    Prebuilt binaries
-  </Card>
-</CardGroup>
-
-## Key capabilities
-
-agentic-doc-parse-and-extract focuses on intelligent document processing from parsing to extraction and batch processing. It works for both manual CLI usage and AI Agent automation.
-
-| Capability | Description | Use cases |
+| Account region | Get an API key | Service URL |
 | --- | --- | --- |
-| **Document parsing** | Recognize PDFs, images, and other document formats. Convert unstructured content, including scans, handwriting, and complex layouts, into structured data while preserving hierarchy and key relationships. | Convert unstructured documents into LLM-readable structured data. |
-| **Out-of-the-box extraction** | Use ADP's native AI capabilities and built-in extraction models for invoices, receipts, orders, and common Chinese IDs. No rules or manual labels are required. | AP automation, expense management, procurement automation, and card/ID onboarding. |
-| **Custom extraction** | Create, edit, and manage custom extraction applications with dedicated fields and logic for company-specific documents and industry forms. | Private extraction needs for proprietary, industry-specific, or non-standard documents. |
-| **Task query** | Submit async tasks and query progress, success/failure state, and final results. | Batch processing, async document processing, troubleshooting, and audit trails. |
-| **Application management** | View available extraction applications, including built-in and custom apps, query details, and manage labels. | Multi-scenario switching and application lifecycle management. |
+| China | [Get a China API key](https://adp.laiye.com/?from=getkey&utm_source=github) | `https://adp.laiye.com` |
+| Global | [Get a Global API key](https://adp-global.laiye.com/?from=getkey&utm_source=github) | `https://adp-global.laiye.com` |
 
-## Install and update
+#### Set up your API key
 
-<CodeGroup>
+Get an API key for your account region using the table above, then run this command in a terminal.
 
-```bash Install from source
-pip install -e .
+```bash
+adp config set
 ```
 
-```bash Install from PyPI
-pip install agentic_doc_parse_and_extract
+Enter your key when prompted. The CLI encrypts it and saves it to your local user configuration. Run `adp doctor` to check connectivity and authentication. The CLI uses an explicitly configured region or service URL if provided. Otherwise, it uses the key to detect the public cloud region.
+
+#### Provide an API key through an environment variable
+
+- **Windows** Search the Start menu for **Edit environment variables for your account**. Under **User variables**, create or edit `ADP_API_KEY` and set its value to your API key. Save the change and reopen your terminal.
+- **macOS and Linux** Add the command below to your shell's user startup file, such as `~/.zshrc` for Zsh or `~/.bashrc` for interactive non-login Bash. Save the file and reopen your terminal. To set the variable for the current terminal session only, run the command directly.
+
+```bash
+export ADP_API_KEY='YOUR_API_KEY'
 ```
 
-```bash Update with npm
+If both methods are configured, the CLI uses a nonempty `ADP_API_KEY` from the current environment first and falls back to the saved key. When `ADP_API_KEY` is already set, running `adp config set` without options saves that value. To check which source the CLI uses, run `adp config get --json` and look at `credential_source`. The value is `environment` for the environment variable or `profile` for the local configuration.
+
+Use `--lang` to select the language for service responses.
+
+The bundled guide and command help are available offline. Run `adp config get --json` to see the configured `region`, then use the guide to choose a preset for that region. Standalone invoice verification and the invoice verification flag are available in China.
+
+### Quick start
+
+```bash
+adp skills
+adp parse ./contract.pdf --json
+adp extract ./invoices/ --app overseas-invoice --no-wait --export tasks.json
+adp task --file tasks.json --watch --json
+adp workflow finance_payable ./invoice.pdf ./purchase-order.pdf --json
+```
+
+The `overseas-invoice` preset uses the high-speed global invoice and receipt application. For other document types, use the first line of `adp skills` output to locate `README.md`, then follow its extraction guide for regional preset keys. The same `--app` option also accepts an existing extraction application ID.
+
+In Global, an official workflow template key requires the corresponding published application in your account.
+
+#### Specify fields to extract
+
+Pass a JSON array with `--fields` or load the same array from a file with `--fields-file`. High-speed extraction requires 1 to 20 fields. Each entry requires a `name` and can include a `prompt` with extraction instructions. Choose one of `--app`, `--fields`, or `--fields-file`.
+
+In Git Bash, Bash, Zsh, or PowerShell 7.3 and later with default argument passing, use single quotes around the JSON to preserve its double quotes.
+
+```bash
+adp extract ./invoice.pdf --fields '[{"name":"Invoice number"},{"name":"Total amount","prompt":"Extract the total including tax"}]' --json
+```
+
+In Windows PowerShell 5.1, use `adp.cmd` and escape the double quotes inside the JSON.
+
+```powershell
+adp.cmd --% extract ./invoice.pdf --fields "[{\"name\":\"Invoice number\"},{\"name\":\"Total amount\",\"prompt\":\"Extract the total including tax\"}]" --json
+```
+
+### Command reference
+
+| Command | Use |
+| --- | --- |
+| `adp parse <inputs...>` | Parse document content. Select a parsing mode or pages with `--mode` and `--pages`. |
+| `adp extract <inputs...> --app <preset-key-or-app-id>` | Extract fields with a preset or an existing application. Extraction skips human review by default. |
+| `adp extract <inputs...> --fields <JSON-array>` or `adp extract <inputs...> --fields-file <path>` | Extract the supplied fields and return results synchronously. |
+| `adp classify <inputs...> --app <classification-app-id>` | Return document types and original page numbers using an existing classification application. |
+| `adp verify-invoice --input <invoice.json>` | Verify a domestic invoice in China. Use `extract --app domestic-bills --verify-invoice` to verify while extracting when starting from a document. |
+| `adp workflow <template-key> <inputs...>` | Run `financial_report_extraction`, `finance_payable`, or `expense_reimbursement`. Pass the files for one run together. |
+| `adp task <task-type> <ids...>` or `adp task --file <tasks.json>` | Query parsing, extraction, classification, or workflow tasks. Add `--watch` to wait for results. Use `--action cancel` to cancel unclaimed pending document tasks. |
+| `adp feedback --type <type> --content-file <text-file>` | Submit a usage issue (`issue`) or a suggestion (`suggestion`). |
+| `adp config set`, `adp config get`, `adp config clear` | Manage saved connection settings. |
+| `adp doctor`, `adp credit` | Check connectivity or look up the credit balance on demand. |
+| `adp skills` | Print the absolute path to the bundled guide directory on the first line, followed by the directory tree and reading instructions. |
+| `adp version [--json]`, `adp update --check`, `adp update` | View the version, check for an update, or upgrade explicitly. |
+
+Manage existing webhook configurations with `adp webhook create`, `get-config`, `update`, `delete`, and `log`.
+
+### Query or cancel a task
+
+`adp task` defaults to `--action query`. Select one identifier form per call:
+
+| Identifier | Command |
+| --- | --- |
+| Task type and IDs | `adp task extract TASK_ID_1 TASK_ID_2 --json` |
+| Saved task manifest | `adp task --file tasks.json --json` |
+| Complete `task_ref` | `adp task --task-ref '{"kind":"parse","id":"TASK_ID"}' --json` |
+| Workflow run ID | `adp task --run-id RUN_ID --json` |
+| Document ID and type | `adp task --task-id TASK_ID --task-type parse --json` |
+
+To cancel a parsing, extraction, or classification task that has not been claimed for processing, use:
+
+```bash
+adp task parse TASK_ID --action cancel --json
+```
+
+Cancellation cannot be combined with `--watch`. Workflows support queries only. Successful cancellation returns `files[].data.cancelled: true`; inspect `files[].data.status` for the actual state. A task that has been claimed, expired, or finished is not cancelled, and the response retains its state. Repeated cancellation keeps the original result. A successful query of cancelled tasks returns exit code `0`, including a batch mixed with succeeded items when no item has an `error` or `query_error`; read each task's actual state from `files[]`.
+
+`adp query` remains a query-only compatibility command. Existing calls such as `adp query extract TASK_ID` and `adp query --file tasks.json --watch` continue to work.
+
+### Batch, asynchronous, and agent usage
+
+Parsing, app-based extraction, classification, and workflows run synchronously by default. Field-based extraction and standalone invoice verification only support synchronous execution. Parsing, extraction, and classification accept batches. Use `--input-list <file>` to read one input per line. Batch results include a status and data for each item.
+
+For commands that support asynchronous execution, use `--async` to submit the task and wait up to 60 seconds for its result. Adjust this limit with `--wait-timeout`. Use `--no-wait` to submit asynchronously and return the original task reference immediately. After an asynchronous wait times out, use the original reference with `adp task` to continue checking the task.
+
+Use the returned results from synchronous parsing, extraction, and classification directly. The service's `task_id` can be empty or unavailable for follow-up queries. Synchronous workflows return a `run_id`, which the CLI can use to look up recorded credits. The CLI returns the workflow result even when usage is unavailable. Credit usage reflects amounts recorded by the service. Follow the business response when it reports insufficient credits.
+
+Install the separately distributed ADP Skill on your agent platform. When triggered, the agent runs `adp skills`, takes the first line as the guide directory path, opens `README.md` there, and follows the references for the task. Use subcommand help such as `adp extract --help` to check terminal syntax. In PowerShell, you can read the bundled guide directly.
+
+```powershell
+$guideDir = adp skills | Select-Object -First 1
+Get-Content -LiteralPath (Join-Path $guideDir 'README.md')
+```
+
+## Stable v1
+
+Install the stable version from npm. The v1 repository provides the complete guide and previous releases. Existing scripts can pin their current CLI version.
+
+```bash
 npm install -g @laiye-adp/agentic-doc-parse-and-extract-cli
-```
-
-</CodeGroup>
-
-<Note>
-  The PyPI package is no longer maintained. Use npm to update to the latest version.
-</Note>
-
-## Configure
-
-### Region and API Key
-
-Obtain a key in your account region and pair it with that region's service URL. Keys, applications, and tasks are not interchangeable between the China mainland and Global environments.
-
-| Account region | Get an API Key | `--api-base-url` |
-| --- | --- | --- |
-| China mainland | [adp.laiye.com](https://adp.laiye.com/?from=getkey) | `https://adp.laiye.com` |
-| Global | [adp-global.laiye.com](https://adp-global.laiye.com/?from=getkey) | `https://adp-global.laiye.com` |
-
-The following example uses a Global account. For a China mainland account, replace both the key and service URL.
-
-```bash
-adp config set --api-key <your-api-key> --api-base-url https://adp-global.laiye.com
-adp config get
-```
-
-`--lang` controls the CLI interface language only; it does not select a region. On authentication failure, check the key's origin and `--api-base-url`. Changing the language is not a region fix. CLI credentials are not automatically shared with MCP clients: configure `ADP_API_KEY` separately for local Node.js MCP, or the connection credentials for the matching hosted MCP region.
-
-When changing regions, set the Key and URL in the same `config set` command. This avoids a configuration check that sends the new Key to the previously saved host.
-
-## Quick examples
-
-```bash
-# List available apps
-adp app-id list
-
-# Parse a local document
-adp parse local ./invoice.pdf --app-id <app-id>
-
-# Extract key fields
-adp extract local ./invoice.pdf --app-id <app-id>
-
-# Process a directory asynchronously
-adp parse local ./documents/ --app-id <app-id> --async
-
-# Process a remote URL
-adp extract url https://example.com/file.pdf --app-id <app-id>
-
-# Query an async task
-adp parse query <task-id>
-
-# Two-phase async workflow
-adp extract local ./documents/ --app-id <app-id> --async --no-wait --export tasks.json
+adp config set --api-key YOUR_API_KEY --api-base-url https://adp.laiye.com
+adp parse local ./contract.pdf --app-id APP_ID
+adp extract local ./invoices/ --app-id APP_ID --async --no-wait --export tasks.json
 adp extract query --watch --file tasks.json
-
-# Retry recoverable failures up to 2 times
-adp parse local ./documents/ --app-id <app-id> --retry 2
-
-# Check remaining credits
-adp credit
 ```
 
-## Commands
+For a Global account, use a Global key with `https://adp-global.laiye.com`. In v1, run `adp schema` for command definitions. Existing releases may return exit code `1` for an unknown command or a missing required argument.
 
-<Note>
-  AI Agents should call `adp schema` to get the authoritative machine-readable command schema. This table is a human-friendly summary.
-</Note>
-
-| Command | Description |
-| --- | --- |
-| `adp version` | Print the version. |
-| `adp config set` | Set API Key or base URL. |
-| `adp config get` | Show current configuration. |
-| `adp config clear` | Clear configuration. |
-| `adp app-id list` | List available applications. |
-| `adp app-id cache` | Read the app list from local cache. |
-| `adp parse local <path>` | Parse local files or directories. |
-| `adp parse url <url>` | Parse remote files. URL list files are supported. |
-| `adp parse base64 <data>` | Parse Base64 content. |
-| `adp parse query <task-id...>` | Query async parse tasks. Multiple IDs and `--file` are supported. |
-| `adp extract local <path>` | Extract fields from local files or directories. |
-| `adp extract url <url>` | Extract fields from remote files. |
-| `adp extract base64 <data>` | Extract fields from Base64 content. |
-| `adp extract query <task-id...>` | Query async extraction tasks. Multiple IDs and `--file` are supported. |
-| `adp custom-app create` | Create a custom extraction application. |
-| `adp custom-app update` | Update a custom application. |
-| `adp custom-app get-config` | Show application configuration. |
-| `adp custom-app delete` | Delete a custom application. |
-| `adp custom-app delete-version` | Delete a configuration version. |
-| `adp custom-app ai-generate` | Generate recommended extraction fields with AI. |
-| `adp credit` | Show remaining credits. |
-| `adp schema` | Output the command schema for AI Agents. |
-
-## Flags
-
-| Flag | Description |
-| --- | --- |
-| `--json` | Output JSON. |
-| `--quiet` | Quiet mode. Print only results. |
-| `--lang <en\|zh>` | UI language. |
-| `--app-id` | Application ID. Required for parse and extract. |
-| `--async` | Use async mode. |
-| `--no-wait` | Submit tasks without waiting. Use with `--async`. |
-| `--export <path>` | Export results to a file for a single file or a directory for batch processing. |
-| `--timeout <seconds>` | Timeout. Default: 900 seconds. |
-| `--concurrency <n>` | Concurrency. Free tier max: 1. Paid tier max: 2. |
-| `--retry <n>` | Retry count for recoverable errors. Default: 0. |
-| `--file <path>` | Read task IDs from a JSON file. Used for querying `--no-wait` output. |
-
-## Async workflow
-
-For large files or batch tasks, use `--async` to submit the task. The CLI returns a `task-id`, and you can poll results with `parse query` or `extract query`.
-
-```bash
-adp parse local ./big.pdf --app-id <app-id> --async
-# Returns task-id
-
-adp parse query <task-id>
-```
-
-### Two-phase async with `--no-wait`
-
-By default, `--async` submits the task and polls until completion. This is convenient for AI Agents. For resumable workflows, use two phases.
-
-**Phase 1: submit tasks**
-
-```bash
-adp extract local ./documents/ --app-id <app-id> --async --no-wait --export tasks.json
-```
-
-The output is a JSON array with task IDs:
-
-```json
-[
-  { "path": "invoice.pdf", "task_id": "task_abc123" },
-  { "path": "contract.pdf", "task_id": "task_def456" }
-]
-```
-
-**Phase 2: query results**
-
-```bash
-adp extract query --watch --file tasks.json
-adp extract query --watch --file tasks.json --export ./results/
-```
-
-<Tip>
-  If the CLI exits unexpectedly, task IDs in `tasks.json` are still available. Resume anytime with `query --file`.
-</Tip>
-
-## Batch processing
-
-When processing multiple files or URLs, the CLI writes each result to a separate file:
-
-```text
-adp_results_20250417_153020/
-├── _summary.json
-├── invoice_01.pdf.json
-├── contract_02.docx.json
-└── report_03.pdf.error.json
-```
-
-- `--export <dir>` specifies the output directory.
-- Without `--export`, the CLI creates `adp_results_<timestamp>/`.
-- Single-file tasks output to stdout or to the file path specified by `--export`.
-
-## Exit codes
-
-| Code | Meaning |
-| --- | --- |
-| `0` | All tasks succeeded. |
-| `1` | All tasks failed, a system error occurred, or command parsing failed, such as an unknown command or missing required `--app-id`. |
-| `2` | An argument error explicitly classified by the CLI. Not every argument error returns `2`. |
-| `3` | Resource not found. |
-| `4` | Authentication failed or permission denied. |
-| `5` | Conflict. |
-| `6` | Partial failure in a batch. |
-
-<Warning>
-  The current version returns `1` for both `adp badcmd` and `adp extract local ./invoice.pdf --json` without `--app-id`. Do not automatically retry based on exit code `1` alone. Command parsing failures can write text, usage information, or logs to stderr even with `--json`; they do not guarantee the structured error format below.
-</Warning>
-
-### Structured errors
-
-Classified CLI errors are written to **stderr** in `--json` mode. For example, a missing local resource:
-
-```json
-{
-  "code": 3,
-  "type": "RESOURCE_ERROR",
-  "message": "Resource not found: path not found: /tmp/missing.pdf",
-  "fix": "Check the resource ID or path is correct.",
-  "retryable": false,
-  "details": {
-    "context": "extract local"
-  }
-}
-```
-
-| Field | Meaning |
-| --- | --- |
-| `code` | CLI exit code, not an HTTP status code. |
-| `type` | Error category, such as `PARAM_ERROR`, `RESOURCE_ERROR`, `AUTH_ERROR`, `API_ERROR`, `NETWORK_ERROR`, `CONFLICT_ERROR`, or `SYSTEM_ERROR`. |
-| `message` | Human-readable error message. |
-| `fix` | Suggested correction; may be an empty string. |
-| `retryable` | Whether the CLI classified the error as retryable. This does not guarantee that repeating a submission is safe. |
-| `details` | Optional context data; may be `null`. |
-
-Capture stdout, stderr, and the exit code separately. Check whether stderr contains a structured error before using `type`, `fix`, or `retryable`. Correct argument, authentication, resource, and conflict errors first. If acceptance of a submitted request is uncertain, query an existing task before resubmitting to avoid duplicate processing and charges.
-
-## Environment variables
-
-The current CLI stores its API Key and service URL through configuration commands. Do not apply the Node.js MCP `ADP_API_KEY` environment-variable configuration to the CLI:
-
-```bash
-adp config set --api-key <your-api-key> --api-base-url https://adp-global.laiye.com
-```
-
-The CLI does not currently read `ADP_API_KEY` or `ADP_API_BASE_URL` environment variables. For China mainland accounts, replace the example URL with `https://adp.laiye.com` and use a China mainland key.
-
-| Variable | Description |
-| --- | --- |
-| `ADP_LANG` | UI language: `en` or `zh`. |
-| `ADP_LOG_LEVEL` | Log level: `debug`, `info`, `warn`, or `error`. |
-
-## Configuration storage
-
-- Config directory: `~/.adp/`
-- Config file, including the encrypted API Key: `~/.adp/config.json`
-- Local credential support file: `~/.adp/key.enc`; this is not an API Key that can be sent to the service.
-- App cache: `~/.adp/app_cache.json`
-- Version check cache: `~/.adp/version_check.json`, refreshed every 24 hours
-
-## License
-
-ADP CLI uses an open-source tool plus paid service model. The CLI is free and open source for fast integration. The ADP intelligent parsing service is a paid public cloud service billed by usage.
-
-- **CLI tool**: MIT licensed. You can use, modify, and distribute it.
-- **ADP service**: Public cloud AI document processing service billed by usage.
-
-Free credits: new users receive **100 free credits** each month after registration.
-
-## Support
-
-<CardGroup cols={2}>
-  <Card title="ADP CLI guide" icon="book" href="/products/adp-cli">
-    CLI documentation
-  </Card>
-  <Card title="OpenAPI guide" icon="file-lines" href="/products/adp-api">
-    API documentation
-  </Card>
-  <Card title="Public cloud user guide" icon="book-open" href="/">
-    User guide
-  </Card>
-  <Card title="GitHub Issues" icon="github" href="https://github.com/laiye-ai/adp-cli/issues">
-    Report issues
-  </Card>
-</CardGroup>
-
-- **Email:** global_product@laiye.com
-- **Website:** [Laiye](https://laiye.com/en/)
+- [Full v1 manual](https://github.com/laiye-ai/adp-cli/blob/main/README.md)
+- [npm package](https://www.npmjs.com/package/@laiye-adp/agentic-doc-parse-and-extract-cli)
+- [Release history](https://github.com/laiye-ai/adp-cli/releases)

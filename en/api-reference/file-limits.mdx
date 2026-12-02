@@ -1,0 +1,41 @@
+---
+title: "File formats and processing limits"
+description: "Check supported formats, file size, page count, and files per call by capability in ADP OpenAPI and MCP."
+---
+
+Choose a format for the capability you plan to use, then check the file size and page count. Sizes below refer to the original file in bytes. For Base64 input, use the decoded size. HTTP request bodies are also subject to gateway limits. `1 MiB = 1,048,576` bytes.
+
+China and Global both offer document parsing, extraction, classification, and workflow APIs. The document-to-images API and the presets for domestic general bills and for cards and certificates are currently available in China. Values marked “default” come from the configuration shipped with the current release and can vary by deployment.
+
+## OpenAPI
+
+| Capability | Supported formats | Size per file | Original pages per file | Files per call |
+| --- | --- | --- | --- | --- |
+| [Document parsing](/en/api-reference/adp-api/document-parsing/recognize-document) | PDF, common images, Word, Excel, PowerPoint, OFD, Markdown | Default 200 MiB | PDF defaults to 700 pages | 1 |
+| [Document to images](/en/api-reference/adp-api/document-conversion/convert-document) | PDF, common images, Word, Excel, PowerPoint, OFD, Markdown | Default 200 MiB | PDF defaults to 700 pages | 1 |
+| [Standard custom extraction](/en/api-reference/adp-api/document-extraction/overview) | PDF, common images, Word, Excel, PowerPoint, OFD, Markdown | Default 200 MiB | PDF defaults to 700 pages | 1 |
+| High-speed custom extraction (including [Extract document](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast)) | PDF, common images, Word, Excel, PowerPoint, OFD, Markdown | 100 MiB | PDF 260 pages | 1 |
+| [Generate fields from a sample](/en/api-reference/adp-api/application-management/generate-extraction-field-config) | PDF, common images, Word, Excel, PowerPoint, OFD, Markdown | 100 MiB | PDF 260 pages. Samples up to the first 20 pages | 1 |
+| [Global invoices and receipts](/en/api-reference/preset-overseas-documents), [purchase orders](/en/api-reference/preset-purchase-orders) | PDF, JPEG, PNG recommended | Default 200 MiB | PDF defaults to 700 pages | 1 |
+| [Domestic general bills](/en/api-reference/preset-domestic-bills) | PDF, OFD, JPEG, PNG | Confirm for your deployment | PDF defaults to 260 pages. OFD supports up to 20 pages | 1 |
+| [Cards and certificates](/en/api-reference/preset-cards) | PDF, JPEG, PNG recommended | Default 200 MiB | PDF defaults to 700 pages. Each call processes up to 5 pages | 1 |
+| [Document classification](/en/api-reference/adp-api/document-classification/classify-document), [classify and extract](/en/api-reference/adp-api/routed-extraction/extract-routed-document) | PDF, JPEG, PNG | 100 MiB | 260 pages | 1 |
+| [Workflow file upload](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) | The upload accepts any format. Processing formats depend on the workflow | Default 200 MiB | Upload does not check page count | 1 |
+| [Run a workflow](/en/api-reference/adp-api/workflows/run-doc-flow-app) | Depends on the workflow and template | Depends on the workflow | Depends on the workflow | Use the `files` array as required by the workflow |
+
+- **Common image formats** include JPEG (`.jpg`, `.jpeg`), PNG, BMP, TIFF, and WebP. Office formats include `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, and `.pptx`.
+- **Original page limits** apply before page selection. When you pass `pages`, the source file must still fit the limit. Office files processed as pages use the corresponding PDF limit. XLSX files processed as worksheets can have up to 30 visible worksheets, each with up to 1,000 rows and 500 columns. Markdown counts as one logical page.
+- **The high-speed global invoice and receipt preset** uses the limits in the global invoices and receipts row. Routed extraction uses the classification limits for format, size, and original page count.
+- **Submit one file per document processing request**, for both synchronous calls and async task creation. A file with multiple pages or receipts still counts as one file. A workflow can take multiple files in one run, with validation defined by its template or application.
+
+## MCP
+
+MCP tools use the processing limits for the corresponding capabilities above. After uploading a file, check that it meets the requirements for the parsing, extraction, or classification tool you call next.
+
+| Operation | Files per call |
+| --- | --- |
+| Batch document processing | Pass 1 to 20 files per call |
+| Node.js file upload | `upload_temporary_file` accepts up to 20 files per call |
+| Hosted HTTP file upload | `prepare_file_upload` issues up to 20 upload grants per call. Each multipart upload takes one file |
+
+Files per call counts inputs accepted by the tool. For batch scheduling and polling, see [Rate limits, concurrency, and timeouts](/en/api-reference/rate-limits). For connection and upload instructions, see [ADP MCP Server](/en/products/adp-mcp).

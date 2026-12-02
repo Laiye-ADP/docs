@@ -42,16 +42,17 @@ python scripts/generate-error-codes.py --check-source --backend-root /path/to/ba
 
 ## MCP 工具目录
 
-`generate-mcp-tool-catalog.mjs` 只更新两份 MCP 文档的目录标记区，不运行 MCP 服务，不调用业务接口。
+`generate-mcp-tool-catalog.mjs` 从 Node.js 工具定义读取工具名和必填参数，维护两份 MCP 文档标记区中的工具表。用途说明由文档维护者审核。
 
-可对解包后的官方 npm 包检查目录，或显式指定 MCP 源码目录；两种来源不能同时使用。
+默认读取仓库下的 `laiye-adp-mcp-nodejs-v2` 源码。也可指定另一个源码目录或已解包的 npm 包目录。
 
 ```bash
+node scripts/generate-mcp-tool-catalog.mjs --check
 node scripts/generate-mcp-tool-catalog.mjs --check --package-root /path/to/unpacked/package
 node scripts/generate-mcp-tool-catalog.mjs --check --source-root /path/to/mcp/source
 ```
 
-省略 `--check` 会重写中英文目录。发布包检查需要 Node.js 20+；源码检查需要 Node.js 22.13+。默认查找仓库下的 `laiye-adp-mcp-nodejs`，该目录不随文档仓库分发，因此此项不是默认 CI 的必需步骤。可选的 `--backend-root` 用于静态交叉核对托管工具名称，不代表某个账号实际可见的完整工具列表。
+省略 `--check` 会重写两页中的工具表。发布包检查需要 Node.js 20+，源码检查需要 Node.js 22.13+。两种检查均可离线执行。托管连接的工具以该连接返回的完整 `tools/list` 为准。
 
 ## 可选的 SDK 响应验证
 

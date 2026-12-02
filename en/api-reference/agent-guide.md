@@ -25,38 +25,49 @@ adp config set --api-key "$ADP_API_KEY" --api-base-url "$ADP_BASE_URL"
 ```
 Config may check connectivity; change Key/host together. `--lang` does not switch regions.
 
-Hosted MCP (a Streamable HTTP host is required; adapt its format):
+Configure hosted MCP in a client that supports Streamable HTTP.
 ```json
-{"mcpServers":{"adp":{"url":"https://adp-global.laiye.com/mcp","transport":"streamable-http","headers":{"X-API-KEY":"<your-global-key>"}}}}
+{"mcpServers":{"adp":{"url":"https://adp-global.laiye.com/mcp/v2","transport":"streamable-http","headers":{"X-API-KEY":"<your-global-key>"}}}}
 ```
-Node.js MCP (Node.js 20+; the host injects env at startup):
+Local MCP access requires Node.js 20 or later.
 ```json
-{"mcpServers":{"adp":{"command":"npx","args":["-y","@laiye-adp/mcp"],"env":{"ADP_API_KEY":"<your-global-key>","ADP_ACCEPT_LANGUAGE":"en"}}}}
+{"mcpServers":{"adp":{"command":"npx","args":["-y","--package=@laiye-adp/mcp@beta","laiye-adp-mcp"],"env":{"ADP_API_KEY":"<your-global-key>","ADP_ACCEPT_LANGUAGE":"en"}}}}
 ```
-Set Keys securely; JSON need not expand env. Skills do not install CLI/connect MCP; credentials are separate.
+Store your API Key in the client's credential settings. For OAuth 2.0 and file upload setup, see [ADP MCP Server](/en/products/adp-mcp).
 
 ### Capability matrix
 
 | Capability | REST | CLI | Hosted MCP | Node.js MCP |
 | --- | --- | --- | --- | --- |
-| Parse/extract | Yes | `parse`/`extract` | `parse_document`/presets/`execute_custom_extract_app` | Same |
-| Classify/route | Yes | No | `classify_document`/`extract_routed_document` and queries | Same |
-| Workflows | Yes | No | `create_workflow_application_from_template`/`execute_workflow_app`/`query_workflow_run` | Same |
+| Parse/extract | Yes | `parse`/`extract` | `parse_document`, `extract_document`, `extract_custom_document` | Same |
+| Document classification | Yes | No | `classify_document` | Same |
+| Workflows | Yes | No | `task` queries existing runs only | Same |
 | Review/Webhooks | Yes | `human-review`/`webhook` | No dedicated tools; use REST | Same |
 | Local files | Client reads Base64/uploads | Process filesystem | No local access; host uploads | Process filesystem |
-| Workflow upload | Multipart | No | `prepare_file_upload` authorizes; host uploads | `upload_temporary_file` uploads |
-| Create custom app | Yes | `custom-app create` | `create_high_speed_extract_app` | No; use REST/CLI |
-Version/account/filters vary; inspect paginated `tools/list` or installed `adp schema`.
+| File upload | Multipart | No | `prepare_file_upload` prepares grants in batches; the host maps files by client_ref and uploads each one | `upload_file` uploads a batch and identifies each result by file_path/file_name |
+| Create a custom app | Yes | `custom-app create` | `create_app` | Same |
+
+For multiple local files, include them in one `upload_file` files array when practical. The tool starts their uploads concurrently and returns individual results. Each Node.js result retains index, the original input file_path, and the original local file_name so files with the same name in different directories remain distinguishable. If the filename cannot be determined, file_name may be empty; locate the item by file_path and index. Use status to read each successful item's data.download_url and continue processing. Handle only failed items according to error; when acceptance_unknown=true, first confirm whether the item was accepted instead of blindly retrying the batch. Hosted connections still map files and grants by client_ref. Prepare 1–20 independent grants per `prepare_file_upload` call and split larger sets into preparation batches. The host may start each file's HTTP upload concurrently but must use that file's own headers and form_fields. Automatic concurrent scheduling depends on host support. Uploads do not consume parsing or extraction processing slots and have no separate upload-concurrency business allowance; file-size, storage-capacity, file-count, connection, and service-resource constraints still apply.
+
+MCP v2 parsing, extraction, and classification take files through `file_url` only. Upload local files first, then pass each successful item's `data.download_url` as `file_url`. Use an existing downloadable HTTP(S) address directly when available.
+
+In MCP, use `create_app` to save reusable rules. For an extraction app, pass `app_name` and `extract_fields`. The default `engine_type` is `extract`. Use the returned `app_id` with `extract_document`. To identify document types and their pages, reuse a suitable classification app owned by the current account. To create one, pass `app_name`, `engine_type=classify`, and `classify_types` with a `category_key` and `type_name` for each category.
+
+Pass the classification app's `app_id` and one file's `file_url` to `classify_document`. Results list each document type and its original page numbers, along with unclassified pages. For multiple files, call once per file and group the results by input file. With `wait=false`, pass the returned `task_ref` to `get_task` to query the background task.
+
+Once connected to MCP, call `get_adp_guide` for presets and examples. On connections that provide `task`, action defaults to query and also accepts cancel. Pass one identifier group per call (task_ref, run_id, or task_id plus task_type). Cancellation supports unclaimed pending tasks only, for asynchronous document processing. Claimed, running, or completed tasks cannot be cancelled, and repeating an accepted cancellation returns its result. Workflows support queries only. Direct custom field extraction is synchronous and cannot be queried or cancelled.
 
 ## Region and credentials
 
 | Region | Get a Key | REST Base URL / hosted MCP |
 | --- | --- | --- |
-| Mainland China | [Get an API Key](https://adp.laiye.com?from=getkey) | `https://adp.laiye.com` / `/mcp` |
-| Global | [Get an API Key](https://adp-global.laiye.com?from=getkey) | `https://adp-global.laiye.com` / `/mcp` |
+| Mainland China | [Get an API Key](https://adp.laiye.com?from=getkey) | `https://adp.laiye.com` / `/mcp/v2` |
+| Global | [Get an API Key](https://adp-global.laiye.com?from=getkey) | `https://adp-global.laiye.com` / `/mcp/v2` |
 
 Reject absent/blank `ADP_API_KEY` before requests; obtain above, save in host credentials/env. Never print/commit/trace Keys. REST: `X-API-KEY`, not Bearer; public `tenant_name=laiye`, dedicated assigned values.
-Language/tenant do not switch REST/hosted regions. Node `ADP_ACCEPT_LANGUAGE`/`accept_language` selects language/region (zh China/en global), not Key. No cross-region probing; 404 alone is inconclusive.
+The connection address selects the region for REST and hosted MCP. When troubleshooting manually, check the Key in its issuing region. A 404 alone does not identify the cause.
+
+Node.js MCP can detect the public cloud region of an API Key or use an explicit region, API address, or saved CLI credentials. Set `ADP_ACCEPT_LANGUAGE` to choose the response language independently.
 No per-call credit/auth precheck. Optional diagnostics: read-only `GET /open/agentic_doc_processor/laiye/v1/webhook/events`. On an actual insufficient-credit error, stop resubmitting and use the matching platform.
 For initial setup or troubleshooting, see [connectivity and authentication checks](/en/api-reference/troubleshooting).
 
@@ -169,7 +180,7 @@ Public preset `app_id` values; no private inventory needed:
 
 `app_id` + HTTP(S) `file_url` or `file_base64` → `createDocumentExtractTask` → `data.task_id` → `queryDocumentExtractTask` → `status=4`: `extraction_result`. Upload optional; paths/authorizations/file_id are not URLs. Use the listed card ID; never guess `card_type`.
 
-### 2. Official workflows
+### 2. Run official workflows through OpenAPI
 
 Accounts payable `finance_payable`, expenses `expense_reimbursement`, financial reports `financial_report_extraction`; call `POST /open/agentic_engine/laiye/v1/app/applications/create-from-template`:
 `{"template_key":"financial_report_extraction"}` → `data.application_id` + `data.release_version_id`.
@@ -181,6 +192,7 @@ Optional: published `inputs`, version ID. `data.run_id` → `GET /open/agentic_e
 
 ### 3. Custom extraction
 
+To extract fields defined for a single request, use [Extract document](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast). Pass one `file` and 1–20 `fields`, then read the synchronous result in `data.extraction_result`.
 Create only when requested: `{"ai_function":1425,"app_name":"Invoice","extract_fields":[{"field_key":"no","field_name":"Number","field_type":"string"}]}`. Tables require `field_type=table` plus `sub_fields`. A returned `config_version` is not publication; publish as needed.
 Single-app top-level `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement`: omitted/null inherit, false disables; one call. Cross-page requires highlight/confidence=false. Fast: no review/parsing output, even `with_rec_result=true`.
 
@@ -190,11 +202,11 @@ Published standard app + async only. Create: `ai_function=1406`, app_name/extrac
 Save extraction `data.task_id` and `data.metadata.collaboration_task_id`. The latter goes in `/collaboration/task/{task_id}` and correction `file_task_id`, not extraction ID/task_number/data_id. `task_state`:1 waiting/2 review/3 auto-pass/4 reviewed/5 failed/6 cancelled; submit only at2.
 Correction: `{"file_task_id":"<review-id>","collaboration_result":[{"field_name":"Number","field_type":"string","field_values":["corrected"]}]}`. Table `table_values`:rows→cells, values `[{"field_value":"corrected","references":[]}]`; replaces whole table, preserve rows/field_key/references. Submission completes review; re-query even on error. Extract ID gives final `output_result`.
 
-### 5. Classify/route
+### 5. Classification and classify-and-extract
 
 Classification app: `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`. `/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`; read `segments[].category_key/category_name/pages`, `unclassified_pages`.
 Routing `/app/doc/extract/routed/create/task`: `app_ids`=1–10 types1425/1423/1424; trimmed names case-insensitively unique, used with descriptions for selection. Query `/app/doc/extract/routed/query/task/{task_id}`. Switches in `model_params`, not top-level. App-grouped `extraction_result[].object_values[]`; inspect `partial_success` instances.
-Both: PDF/PNG/JPEG, ≤100 MB/260 original pages; exactly one file source, pages start at1. Classification states pending/running/success/failed; routing adds partial_success. Sync classification task_id cannot be queried asynchronously.
+Both: PDF/PNG/JPEG, ≤100 MiB/260 original pages; exactly one file source, pages start at1. Classification states: pending/running/success/failed/cancelled. Routing states: pending/running/success/partial_success/failed. Sync classification task_id cannot be queried asynchronously.
 
 ## Results and SDKs
 
@@ -203,6 +215,7 @@ Supporting service versions return fixed data.response_type tags: extraction/fou
 On supporting deployments, successful app-backed extraction (including presets) and recognition results can include top-level `usage` in normal synchronous POSTs and their async GET queries. `usage.num_pages` counts reliable processing-range pages, not billed quantity. `usage.credits_consumed` is the recorded total and agrees with the sum of `usage.billing_breakdown` when available. The total may be partial or appear without subtotals; it is not an estimate or the final deduction. Supporting sync extraction waits a limited time for directly linked credit records to be saved, not for confirmation of the final deduction. A timeout or save failure can leave the extraction successful but omit the total and subtotals. Sync recognition does not add a wait for records. Top-level `recorded_credits` is async GET only and agrees with the nested total when both are present. Missing is not zero; do not resubmit or add polling.
 Pending document Open error enhancement covers reviewed branches on 12 extraction/recognition/classification/routing endpoints (presets reuse extraction routes). Optional top-level `error={code,retryable:false,fix}` does not replace the outer code. FILE_SOURCE_REQUIRED: correct file input; APPLICATION_NOT_AVAILABLE: check app/account/region; TASK_NOT_AVAILABLE: verify the original task and matching query. Follow localized fix, never replay unchanged or recreate chargeable tasks. Older deployments/uncovered failures may omit error; absence is not success and non-null error stops success handling. Auth/422, conversion/workflows, unknown errors, terminal task failures and credits have no guarantee of this object. No SDK automatic retry is added.
 `operationId` is not a promised official SDK method; inspect generated signatures, e.g. Python may map `createDocumentExtractTask` to `create_document_extract_task`.
+Check [File formats and processing limits](/en/api-reference/file-limits) for the capability you plan to call.
 For batch submission, backoff, and polling, see [rate limits, concurrency, and timeouts](/en/api-reference/rate-limits).
 
 ## Core API reference
@@ -215,101 +228,108 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`; W=`/open/agentic_engine/laiye`
 |extractDocument|POST D/app/doc/extract|P2|E+S2+usage?|Document extraction|
 |createDocumentExtractTask|POST D/app/doc/extract/create/task|P2|E+S3|Document extraction|
 |queryDocumentExtractTask|GET D/app/doc/extract/query/task/{task_id}|—|E+S2+recorded_credits?+usage?|Document extraction|
-|recognizeDocument|POST D/app/doc/recognize|P3|E+S4+usage?|Document recognition|
-|createDocumentRecognizeTask|POST D/app/doc/recognize/create/task|P3|E+S5|Document recognition|
-|queryDocumentRecognizeTask|GET D/app/doc/recognize/query/task/{task_id}|—|E+S4+recorded_credits?+usage?|Document recognition|
-|convertDocument|POST D/doc/convert|P4|E+S6|Document conversion|
-|createDocumentConvertTask|POST D/doc/convert/create/task|P5|E+S7|Document conversion|
-|queryDocumentConvertTask|GET D/doc/convert/query/task/{task_id}|—|E+S6|Document conversion|
-|listWebhookEvents|GET D/webhook/events|—|E+S8|Webhook|
-|createWebhook|POST D/webhook/create|P6|E+S9|Webhook|
-|listWebhooks|GET D/webhook/list|—;q:app_id:str|E+S10|Webhook|
-|updateWebhook|POST D/webhook/update|P7|E+S9|Webhook|
-|deleteWebhook|POST D/webhook/delete|P8|E+S11|Webhook|
-|queryWebhookLogs|POST D/webhook/logs|P9|E+S12|Webhook|
-|createExtractionApp|POST D/app-manage/create|P10|E+S13|Application management|
-|deleteExtractionApp|POST D/app-manage/delete|P11|E+S14|Application management|
-|updateExtractionApp|POST D/app-manage/update|P12|E+S15|Application management|
-|getExtractionAppConfig|POST D/app-manage/config|P13|E+S16|Application management|
-|listExtractionApps|GET D/app-list|—;q:app_name:str;ai_function:int;app_type:0/1;with_extra:0/1=1;sort[]:[str];offset:int=0;limit:int=20;owner_only:bool=false;published_only:bool=false;with_output_schema:bool=false;active_template_only:bool=false|E+S17|Application management|
-|deleteExtractionAppVersion|POST D/app-manage/version/delete|P14|E+S14|Application management|
-|generateExtractionFieldConfig|POST D/app-manage/field-config/generate|P15|E+S18|Application management|
-|getUserPayment|GET D/user/payment|—|bare+S19|Account|
-|listBusinessWorkflowTemplates|GET W/v1/app/templates|—;q:search:str;offset:int=0;size:int=20|E+S20|Application management|
-|listWorkflowApplications|GET W/v1/app/applications|—;q:search:str;offset:int=0;size:int=20|E+S21|Workflow|
-|getWorkflowApplication|GET W/v1/app/applications/{application_id}|—|E+S22|Workflow|
-|runWorkflowApp|POST W/v1/app/run|P16|E+S23|Workflow|
-|createWorkflowRunTask|POST W/v1/app/run/create/task|P16|E+S23|Workflow|
-|queryWorkflowRunTask|GET W/v1/app/run/query/task/{run_id}|—|E+S23|Workflow|
-|rerunWorkflowRunTask|POST W/v1/app/run/{run_id}/rerun|—|E+S23|Workflow|
-|cancelWorkflowRunTask|POST W/v1/app/run/{run_id}/cancel|P17|E+S23|Workflow|
-|exportWorkflowRuns|POST W/v1/app/runs/export|P18|E+S24|Workflow|
-|uploadWorkflowFile|POST W/files/upload|P19|E+S25|Workflow files|
-|getWorkflowFile|GET W/files/{file_id}|—|E+S26|Workflow files|
-|createCollaborationRule|POST D/collaboration/rules/create|P20|E+S11|Human collaboration|
-|getCollaborationRule|GET D/collaboration/rules/{app_id}|—|E+S27|Human collaboration|
-|updateCollaborationRule|POST D/collaboration/rules/update|P20|E+S11|Human collaboration|
-|deleteCollaborationRule|POST D/collaboration/rules/delete|P11|E+S11|Human collaboration|
-|getCollaborationTask|GET D/collaboration/task/{task_id}|—|E+S28|Human collaboration|
-|updateCollaborationResult|POST D/collaboration/result/update|P21|E+S29|Human collaboration|
-|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S30|Document extraction|
-|createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P22|E+S30|Document extraction|
-|extractRoutedDocument|POST D/app/doc/extract/routed|P22|E+S30|Document extraction|
-|queryClassificationTask|GET D/app/doc/classify/query/task/{task_id}|—|E+S31|Document extraction|
-|createClassificationTask|POST D/app/doc/classify/create/task|P23|E+S31|Document extraction|
-|classifyDocument|POST D/app/doc/classify|P23|E+S31|Document extraction|
-|publishApplicationVersion|POST D/app-manage/version/publish|P24|E+S32|Application management|
+|cancelDocumentExtractTask|POST D/app/doc/extract/cancel/task/{task_id}|—|E+S4|Document Extraction|
+|recognizeDocument|POST D/app/doc/recognize|P3|E+S5+usage?|Document recognition|
+|createDocumentRecognizeTask|POST D/app/doc/recognize/create/task|P3|E+S6|Document recognition|
+|queryDocumentRecognizeTask|GET D/app/doc/recognize/query/task/{task_id}|—|E+S5+recorded_credits?+usage?|Document recognition|
+|cancelDocumentRecognizeTask|POST D/app/doc/recognize/cancel/task/{task_id}|—|E+S4|Document Parsing|
+|extractDocumentDirectFast|POST D/app/doc/extract/direct-fast|P4|E+S7|Document extraction|
+|convertDocument|POST D/doc/convert|P5|E+S8|Document conversion|
+|createDocumentConvertTask|POST D/doc/convert/create/task|P6|E+S9|Document conversion|
+|queryDocumentConvertTask|GET D/doc/convert/query/task/{task_id}|—|E+S8|Document conversion|
+|listWebhookEvents|GET D/webhook/events|—|E+S10|Webhook|
+|createWebhook|POST D/webhook/create|P7|E+S11|Webhook|
+|listWebhooks|GET D/webhook/list|—;q:app_id:str|E+S12|Webhook|
+|updateWebhook|POST D/webhook/update|P8|E+S11|Webhook|
+|deleteWebhook|POST D/webhook/delete|P9|E+S13|Webhook|
+|queryWebhookLogs|POST D/webhook/logs|P10|E+S14|Webhook|
+|listExtractionTemplates|GET D/app-manage/templates|—;q:with_output_schema:bool=false|E+S15|app-manage|
+|createExtractionApp|POST D/app-manage/create|P11|E+S16|Application management|
+|deleteExtractionApp|POST D/app-manage/delete|P12|E+S17|Application management|
+|updateExtractionApp|POST D/app-manage/update|P13|E+S18|Application management|
+|getExtractionAppConfig|POST D/app-manage/config|P14|E+S19|Application management|
+|listExtractionApps|GET D/app-list|—;q:app_name:str;ai_function:int;app_type:0/1;with_extra:0/1=1;sort[]:[str];offset:int=0;limit:int=20;owner_only:bool=false;published_only:bool=false;with_output_schema:bool=false;active_template_only:bool=false|E+S20|Application management|
+|deleteExtractionAppVersion|POST D/app-manage/version/delete|P15|E+S17|Application management|
+|generateExtractionFieldConfig|POST D/app-manage/field-config/generate|P16|E+S21|Application management|
+|getUserPayment|GET D/user/payment|—|bare+S22|Account|
+|listBusinessWorkflowTemplates|GET W/v1/app/templates|—;q:search:str;offset:int=0;size:int=20|E+S23|Application management|
+|listWorkflowApplications|GET W/v1/app/applications|—;q:search:str;offset:int=0;size:int=20|E+S24|Workflow|
+|getWorkflowApplication|GET W/v1/app/applications/{application_id}|—|E+S25|Workflow|
+|runWorkflowApp|POST W/v1/app/run|P17|E+S26|Workflow|
+|createWorkflowRunTask|POST W/v1/app/run/create/task|P17|E+S26|Workflow|
+|queryWorkflowRunTask|GET W/v1/app/run/query/task/{run_id}|—|E+S26+usage?|Workflow|
+|rerunWorkflowRunTask|POST W/v1/app/run/{run_id}/rerun|—|E+S26|Workflow|
+|cancelWorkflowRunTask|POST W/v1/app/run/{run_id}/cancel|P18|E+S26|Workflow|
+|exportWorkflowRuns|POST W/v1/app/runs/export|P19|E+S27|Workflow|
+|uploadWorkflowFile|POST W/files/upload|P20|E+S28|Workflow files|
+|getWorkflowFile|GET W/files/{file_id}|—|E+S29|Workflow files|
+|createCollaborationRule|POST D/collaboration/rules/create|P21|E+S13|Human collaboration|
+|getCollaborationRule|GET D/collaboration/rules/{app_id}|—|E+S30|Human collaboration|
+|updateCollaborationRule|POST D/collaboration/rules/update|P21|E+S13|Human collaboration|
+|deleteCollaborationRule|POST D/collaboration/rules/delete|P12|E+S13|Human collaboration|
+|getCollaborationTask|GET D/collaboration/task/{task_id}|—|E+S31|Human collaboration|
+|updateCollaborationResult|POST D/collaboration/result/update|P22|E+S32|Human collaboration|
+|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S33|Document extraction|
+|createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P23|E+S33|Document extraction|
+|extractRoutedDocument|POST D/app/doc/extract/routed|P23|E+S33|Document extraction|
+|queryClassificationTask|GET D/app/doc/classify/query/task/{task_id}|—|E+S34|Document extraction|
+|cancelDocumentClassifyTask|POST D/app/doc/classify/cancel/task/{task_id}|—|E+S4|Document Extraction|
+|createClassificationTask|POST D/app/doc/classify/create/task|P24|E+S34|Document extraction|
+|classifyDocument|POST D/app/doc/classify|P24|E+S34|Document extraction|
+|publishApplicationVersion|POST D/app-manage/version/publish|P25|E+S35|Application management|
 
 ### Preset variants
 
 Reuse the target operation's path and input profile with a preset app_id from the catalog above; no private app inventory is needed. Shapes remain preset-specific.
 |operationId|Preset|Target / distinct endpoint|HTTP200|
 |---|---|---|---|
-|extractDomesticBill|domestic|extractDocument;P25|E+S33+usage?|
-|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P25|E+S34|
-|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S33+recorded_credits?+usage?|
-|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P26|E+S35|
-|extractCardDocument|cards|extractDocument;P27|E+S36+usage?|
-|createCardDocumentExtractTask|cards|createDocumentExtractTask;P27|E+S34|
-|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S36+recorded_credits?+usage?|
-|extractPurchaseOrder|orders|extractDocument;P28|E+S36+usage?|
-|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P28|E+S34|
-|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S36+recorded_credits?+usage?|
-|extractOverseasDocuments|overseas|extractDocument;P29|E+S37+usage?|
-|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P29|E+S34|
-|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S37+recorded_credits?+usage?|
+|extractDomesticBill|domestic|extractDocument;P26|E+S36+usage?|
+|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P26|E+S37|
+|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S36+recorded_credits?+usage?|
+|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P27|E+S38|
+|extractCardDocument|cards|extractDocument;P28|E+S39+usage?|
+|createCardDocumentExtractTask|cards|createDocumentExtractTask;P28|E+S37|
+|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S39+recorded_credits?+usage?|
+|extractPurchaseOrder|orders|extractDocument;P29|E+S39+usage?|
+|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P29|E+S37|
+|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S39+recorded_credits?+usage?|
+|extractOverseasDocuments|overseas|extractDocument;P30|E+S40+usage?|
+|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P31|E+S37|
+|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S40+recorded_credits?+usage?|
 
 ### Request profiles
 
 - P1: `template_key*:"finance_payable"/"expense_reimbursement"/"financial_report_extraction"`
 - P2: `app_id:str/null;file_url:str/null;file_name:str;with_rec_result:bool=false;model_params:obj/null;enable_cross_page_enhancement:bool/null;enable_highlight:bool/null;enable_field_value_translation:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;enable_multi_ticket:bool/null=true;card_type:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
 - P3: `app_id*:str;file_url:str;file_name:str;model_params:DocumentRecognizeModelParams;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P4: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;result_mode:"url"/"base64"="url";oneOf(file_url \| file_base64)`
-- P5: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;oneOf(file_url \| file_base64)`
-- P6: `webhook_url*:str;event_types*:[WebhookEventType];app_id:[str]/null`
-- P7: `webhook_id*:str;webhook_url:str;event_types:[WebhookEventType];app_id:[str]/null;anyOf(webhook_url \| event_types \| app_id)`
-- P8: `webhook_id*:str`
-- P9: `webhook_id:str/null;start_time:str/null;end_time:str/null;page:int=1;page_size:int=20`
-- P10: `ai_function:1425(default=1425)/1406(default=1406)/1426;app_name*:str;app_label:[str];extract_fields:[HighSpeedExtractionFieldConfig]/[ExtractionFieldConfig];enable_field_value_translation:bool=false;description:str/null="";app_code:str/null;enable_highlight:bool/0/1=false;enable_confidence:bool=false;parse_mode:enum(6);remove_header_footer:bool=false;enable_pdf_parse:bool=false;pdf_pic_second_parsing:bool=false;enable_stamp_recognition:bool=false;enable_long_doc:bool=false;classify_types:[ClassificationCategory];oneOf(ai_function+app_name+extract_fields \| app_name+extract_fields+parse_mode \| ai_function=1426:app_name+classify_types)`
-- P11: `app_id*:str`
-- P12: `app_id*:str;app_name:str;config_version:str="";app_label:[str];extract_fields:[HighSpeedExtractionFieldConfig]/[ExtractionFieldConfig];enable_field_value_translation:bool/null=null/false;description:str/null;app_code:str/null;enable_highlight:bool/null/0/1=null;enable_confidence:bool/null=null;parse_mode:enum(6);remove_header_footer:bool=false;enable_pdf_parse:bool=false;pdf_pic_second_parsing:bool=false;enable_stamp_recognition:bool=false;enable_long_doc:bool=false;ai_function:=1426=1426;classify_types:[ClassificationCategory];anyOf(app_id \| app_id+extract_fields+parse_mode \| ai_function=1426:app_id)`
-- P13: `app_id*:str;config_version:str`
-- P14: `app_id*:str;config_version*:str`
-- P15: `file_base64:str;file_url:str;prompt:str`
-- P16: `application_id*:str;release_version_id:str;session_id:str;files:[WorkflowInputFile];inputs:obj`
-- P17: `reason:str`
-- P18: `application_id*:str;run_ids:[str]/null;node_ids:[str]/null;format:"excel"/"word"/"markdown"/"html"/"json"="excel";report_mode:"merged"/"per_run"/"task_data"/"task_package"="merged";include_failed_runs:bool=false;primary_key_variable:str/null;max_text_length:int/null=10000;locale:"zh-CN"/"en-US"/null;node_types:[str]/null;variable_filters:obj/null`
-- P19: `multipart:chunk*:binary;application_id:str;sharing_scope:"user"/"application"="application"`
-- P20: `app_id*:str;rule_name*:str;rule_status:bool=true;rule*:[CollaborationRuleItem];rule_logic:1/2=1`
-- P21: `file_task_id*:str;collaboration_result*:[CollaborationResultField]`
-- P22: `app_ids*:[str];file_url:str/null=null;file_base64:str/null=null;file_name:str/null=null;model_params:RoutedExtractionModelParams`
-- P23: `app_id*:str;file_url:str/null=null;file_base64:str/null=null;file_name:str="";model_params:ClassificationModelParams`
-- P24: `app_id*:str;config_version:str/null=null`
-- P25: `file_url:str;file_name:str;app_id*:str;enable_invoice_verify:bool;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P26: `fpNumber*:str;fpDate*:str;fpAmount:str;type_key:branch-selector;fpCode:str;fpNoTaxAmount:str;fpCRC:str;oneOf(fpAmount+fpDate+fpNumber \| type_key="vat_special_invoice"/type_key="vat_electronic_special_invoice"/type_key="motor_vehicle_sale_invoice":fpCode+fpDate+fpNoTaxAmount+fpNumber \| type_key="vat_common_invoice"/type_key="vat_electronic_invoice"/type_key="vat_roll_invoice":fpCRC+fpCode+fpDate+fpNumber \| type_key="vat_electronic_special_invoice_new"/type_key="vat_electronic_invoice_new"/type_key="electronic_air_transport"/type_key="electronic_train_ticket":fpAmount+fpDate+fpNumber \| type_key="used_car_purchase_invoice":fpAmount+fpCode+fpDate+fpNumber)`
-- P27: `file_url:str;file_name:str;app_id*:CardAppId;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P28: `file_url:str;file_name:str;app_id*:str;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P29: `file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;app_id:str/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
+- P4: `file*:DirectDocumentExtractFile;fields*:[DirectDocumentExtractField]`
+- P5: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;result_mode:"url"/"base64"="url";oneOf(file_url \| file_base64)`
+- P6: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;oneOf(file_url \| file_base64)`
+- P7: `webhook_url*:str;event_types*:[WebhookEventType];app_id:[str]/null`
+- P8: `webhook_id*:str;webhook_url:str;event_types:[WebhookEventType];app_id:[str]/null;anyOf(webhook_url \| event_types \| app_id)`
+- P9: `webhook_id*:str`
+- P10: `webhook_id:str/null;start_time:str/null;end_time:str/null;page:int=1;page_size:int=20`
+- P11: `ai_function:1425(default=1425)/1406(default=1406)/1426(default=1426);app_name*:str;app_label:[str];extract_fields:[HighSpeedExtractionFieldConfig]/[ExtractionFieldConfig];enable_field_value_translation:bool=false;description:str/null="";app_code:str/null;enable_highlight:bool/0/1=false;enable_confidence:bool=false;parse_mode:enum(6);remove_header_footer:bool=false;enable_pdf_parse:bool=false;pdf_pic_second_parsing:bool=false;enable_stamp_recognition:bool=false;enable_long_doc:bool=false;classify_types:[ClassificationCategory];oneOf(ai_function+app_name+extract_fields \| app_name+extract_fields+parse_mode \| ai_function=1426:app_name+classify_types)`
+- P12: `app_id*:str`
+- P13: `app_id*:str;app_name:str;config_version:str="";app_label:[str];extract_fields:[HighSpeedExtractionFieldConfig]/[ExtractionFieldConfig];enable_field_value_translation:bool/null=null/false;description:str/null;app_code:str/null;enable_highlight:bool/null/0/1=null;enable_confidence:bool/null=null;parse_mode:enum(6);remove_header_footer:bool=false;enable_pdf_parse:bool=false;pdf_pic_second_parsing:bool=false;enable_stamp_recognition:bool=false;enable_long_doc:bool=false;ai_function:=1426=1426;classify_types:[ClassificationCategory];anyOf(app_id \| app_id+extract_fields+parse_mode \| ai_function=1426:app_id)`
+- P14: `app_id*:str;config_version:str`
+- P15: `app_id*:str;config_version*:str`
+- P16: `file_base64:str;file_url:str;prompt:str`
+- P17: `application_id*:str;release_version_id:str;session_id:str;files:[WorkflowInputFile];inputs:obj`
+- P18: `reason:str`
+- P19: `application_id*:str;run_ids:[str]/null;node_ids:[str]/null;format:"excel"/"word"/"markdown"/"html"/"json"="excel";report_mode:"merged"/"per_run"/"task_data"/"task_package"="merged";include_failed_runs:bool=false;primary_key_variable:str/null;max_text_length:int/null=10000;locale:"zh-CN"/"en-US"/null;node_types:[str]/null;variable_filters:obj/null`
+- P20: `multipart:chunk*:binary;application_id:str;sharing_scope:"user"/"application"="application"`
+- P21: `app_id*:str;rule_name*:str;rule_status:bool=true;rule*:[CollaborationRuleItem];rule_logic:1/2=1`
+- P22: `file_task_id*:str;collaboration_result*:[CollaborationResultField]`
+- P23: `app_ids*:[str];file_url:str/null=null;file_base64:str/null=null;file_name:str/null=null;model_params:RoutedExtractionModelParams`
+- P24: `app_id*:str;file_url:str/null=null;file_base64:str/null=null;file_name:str="";model_params:ClassificationModelParams`
+- P25: `app_id*:str;config_version:str/null=null`
+- P26: `file_url:str;file_name:str;app_id*:str;enable_invoice_verify:bool;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P27: `fpNumber*:str;fpDate*:str;fpAmount:str;type_key:branch-selector;fpCode:str;fpNoTaxAmount:str;fpCRC:str;oneOf(fpAmount+fpDate+fpNumber \| type_key="vat_special_invoice"/type_key="vat_electronic_special_invoice"/type_key="motor_vehicle_sale_invoice":fpCode+fpDate+fpNoTaxAmount+fpNumber \| type_key="vat_common_invoice"/type_key="vat_electronic_invoice"/type_key="vat_roll_invoice":fpCRC+fpCode+fpDate+fpNumber \| type_key="vat_electronic_special_invoice_new"/type_key="vat_electronic_invoice_new"/type_key="electronic_air_transport"/type_key="electronic_train_ticket":fpAmount+fpDate+fpNumber \| type_key="used_car_purchase_invoice":fpAmount+fpCode+fpDate+fpNumber)`
+- P28: `file_url:str;file_name:str;app_id*:CardAppId;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P29: `file_url:str;file_name:str;app_id*:str;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P30: `app_id*:str;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(file_url \| file_base64)`
+- P31: `app_id:str/null;app_key:str/null;app_secret:str/null;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
 
 ### Nested inputs
 
@@ -333,7 +353,7 @@ High-speed fields require field_key/field_name/field_type; types string/number/d
 ClassificationCategory requires category_key/type_name: key starts with a letter and contains letters/digits/underscores (1–64); names are trimmed, 1–100 characters, case-insensitively unique and not UNCLASSIFIED. `ClassificationModelParams` contains only optional pages (1-based); `RoutedExtractionModelParams` adds the three nullable switches shown above, omitted/null inheriting saved settings.
 Standard creation explicitly uses ai_function=1406 (omitted defaults to 1406); app_name/extract_fields/parse_mode are required. parse_mode uses the six recognize_mode choices above, for example standard. ExtractionFieldConfig requires field_name/field_type; its table sub_fields require field_name (type string/date, default string). High-speed/classification creation explicitly uses 1425/1426; defaults in P are branch-specific, never a shared API default.
 DocFlowInputFile (EN: WorkflowInputFile) requires url/name/mime_type. Rule items require rule_dimension/rule_setting: rule_setting is a natural-language review trigger, not a published expression language. Corrections require field_name/field_type (string/date/table, matching the original) plus ordinary field_values or full table_values; use existing names/keys. References are optional locator arrays, possibly empty.
-WebhookEventType: doc_parse_completed/doc_extract_completed/collaboration_start/collaboration_success/collaboration_failed/collaboration_completed/collaboration_timeout. HTTPS only. Update requires webhook_id plus at least one of webhook_url/event_types/app_id; omitted app_id retains scope, null/[] clears it. Conversion URL: HTTPS ≤2048 chars; decoded Base64 ≤50 MiB; scale>0, default 1; first/last pages≥1, last≥first. Export task_data/task_package requires one run_id and no node/variable filters; task_data format excel/json, task_package explicit word/markdown/html.
+WebhookEventType: doc_parse_completed/doc_extract_completed/collaboration_start/collaboration_success/collaboration_failed/collaboration_completed/collaboration_timeout. HTTPS only. Update requires webhook_id plus at least one of webhook_url/event_types/app_id; omitted app_id retains scope, null/[] clears it. Conversion URL: HTTPS ≤2048 chars; file limits apply to decoded Base64 bytes; scale>0, default 1; first/last pages≥1, last≥first. Export task_data/task_package requires one run_id and no node/variable filters; task_data format excel/json, task_package explicit word/markdown/html.
 Conversion creation returns task_id only. Conversion queries have no numeric task status: null data is not success, and a result object uses img_detail_list or spreadsheet file_type/view_type/spreadsheet_manifest_url. Check HTTP/business errors and impose a client polling deadline; if no usable result arrives, report unresolved, never invent a failed status or resubmit the processing POST.
 
 ### Response shapes
@@ -352,39 +372,42 @@ Shared item shapes: doc_recognize_result → Page; ordinary extraction_result/ou
   "S1":{"template_key":"X","template_version":"X","application_id":"id1","application_name":"X","release_version_id":"id1","application_status":"published","can_run":true},
   "S2":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[],"collaboration_result":[],"output_result":[],"metadata":{"collaboration_task_id":"id1"},"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{"page":1,"ticket_index":1}]},
   "S3":{"task_id":"id1","response_type":"extract","metadata":{"collaboration_task_id":"id1"}},
-  "S4":{"response_type":"recognize","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"metadata":{}},
-  "S5":{"task_id":"id1","response_type":"recognize","metadata":{}},
-  "S6":{"task_id":"id1","img_detail_list":[{"page_num":1,"img_base64":"X","img_url":"https://example.com/r"}],"total_num":1,"metadata":{},"document_details":[]},
-  "S7":{"task_id":"id1"},
-  "S8":{"events":[{"event_type":"doc_parse_completed","name":"X","description":"X"}]},
-  "S9":{"webhook_id":"id1"},
-  "S10":{"webhook_list":[{"webhook_id":"id1","webhook_url":"https://example.com/r","event_types":["doc_parse_completed"],"app_id":["id1"],"is_active":0}]},
-  "S11":{},
-  "S12":{"logs":[{"id":"id1","webhook_id":"id1","webhook_url":"https://example.com/r","event_type":"doc_parse_completed","app_id":"id1","app_name":"X","status":"success","retry_count":0}],"total":1,"page":1,"page_size":1},
-  "S13":{"app_id":"id1","app_name":"X","config_version":"v1","description":"X","app_code":"X"},
-  "S14":{"success":true,"message":""},
-  "S15":{"config_version":"v1","description":"X","app_code":"X","app_id":"id1","app_name":"X"},
-  "S16":{"app_id":"id1","app_name":"X","config_version":"v1","extract_fields":[],"enable_long_doc":true,"description":"X","app_code":"X"},
-  "S17":{"range":{"offset":0,"size":0,"total":1},"list":[{"id":"id1","ai_function":1425,"app_name":"X","description":"X","app_code":"X"}]},
-  "S18":{"extract_fields":[]},
-  "S19":{"user_id":"id1","payment_type":"paid","concurrency":0,"total_credits":0,"used_credits":0,"expired_credits":0,"remaining_credits":0},
-  "S20":{"range":{"offset":0,"size":1,"total":1},"list":[{"template_key":"X","name":"X","description":"X","template_version":"X","application_id":"id1","is_added":true,"can_run":true}]},
-  "S21":{"range":{"offset":0,"size":1,"total":1},"list":[{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]}]},
-  "S22":{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]},
-  "S23":{"run_id":"id1","status":"succeeded","output":{},"error":""},
-  "S24":{"file_id":"id1","download_url":"https://example.com/r","filename":"X","file_size":0,"format":"excel","report_mode":"merged"},
-  "S25":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","download_url":"https://example.com/r"},
-  "S26":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","status":"X"},
-  "S27":{"rule_name":"X","app_id":"id1","rule_status":true,"rule":[{"rule_dimension":"X","rule_setting":"X"}],"rule_logic":0},
-  "S28":{"id":"id1","task_number":"X","app_id":"id1","app_name":"X","message":"","task_state":2,"extraction_result":[],"collaboration_result":[],"output_result":[]},
-  "S29":{"file_status":0},
-  "S30":{"response_type":"routed_extract","task_id":"id1","status":"success","extraction_result":[{"app_id":"id1","app_name":"X","app_code":"X","config_version":"v1","object_values":[{"doc_type":"X","pages":[1],"status":"success","extraction_result":[]}]}],"unclassified_pages":[1]},
-  "S31":{"response_type":"classify","task_id":"id1","status":"success","app_id":"id1","config_version":"v1","segments":[{"category_key":"invoice_no","category_name":"X","pages":[1]}],"unclassified_pages":[1],"message":""},
-  "S32":{"app_id":"id1","config_version":"v1","published":true},
-  "S33":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
-  "S34":{"response_type":"extract","task_id":"id1","metadata":{}},
-  "S35":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
-  "S36":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
-  "S37":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
+  "S4":{"task_id":"b2140f5fc6434e428caf35df0abf7862","status":"cancelled","cancelled":true,"already_cancelled":false},
+  "S5":{"response_type":"recognize","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"metadata":{}},
+  "S6":{"task_id":"id1","response_type":"recognize","metadata":{}},
+  "S7":{"extraction_result":[]},
+  "S8":{"task_id":"id1","img_detail_list":[{"page_num":1,"img_base64":"X","img_url":"https://example.com/r"}],"total_num":1,"metadata":{},"document_details":[]},
+  "S9":{"task_id":"id1"},
+  "S10":{"events":[{"event_type":"doc_parse_completed","name":"X","description":"X"}]},
+  "S11":{"webhook_id":"id1"},
+  "S12":{"webhook_list":[{"webhook_id":"id1","webhook_url":"https://example.com/r","event_types":["doc_parse_completed"],"app_id":["id1"],"is_active":0}]},
+  "S13":{},
+  "S14":{"logs":[{"id":"id1","webhook_id":"id1","webhook_url":"https://example.com/r","event_type":"doc_parse_completed","app_id":"id1","app_name":"X","status":"success","retry_count":0}],"total":1,"page":1,"page_size":1},
+  "S15":{"range":null,"list":[{"template_key":"X","title":"X","description":"X","ai_function":1425}]},
+  "S16":{"app_id":"id1","app_name":"X","config_version":"v1","description":"X","app_code":"X"},
+  "S17":{"success":true,"message":""},
+  "S18":{"config_version":"v1","description":"X","app_code":"X","app_id":"id1","app_name":"X"},
+  "S19":{"app_id":"id1","app_name":"X","config_version":"v1","extract_fields":[],"enable_long_doc":true,"description":"X","app_code":"X"},
+  "S20":{"range":{"offset":0,"size":0,"total":1},"list":[{"id":"id1","ai_function":1425,"app_name":"X","description":"X","app_code":"X"}]},
+  "S21":{"extract_fields":[]},
+  "S22":{"user_id":"id1","payment_type":"paid","concurrency":0,"total_credits":0,"used_credits":0,"expired_credits":0,"remaining_credits":0},
+  "S23":{"range":{"offset":0,"size":1,"total":1},"list":[{"template_key":"X","name":"X","description":"X","template_version":"X","application_id":"id1","is_added":true,"can_run":true}]},
+  "S24":{"range":{"offset":0,"size":1,"total":1},"list":[{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]}]},
+  "S25":{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]},
+  "S26":{"run_id":"id1","status":"succeeded","output":{},"error":""},
+  "S27":{"file_id":"id1","download_url":"https://example.com/r","filename":"X","file_size":0,"format":"excel","report_mode":"merged"},
+  "S28":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","download_url":"https://example.com/r"},
+  "S29":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","status":"X"},
+  "S30":{"rule_name":"X","app_id":"id1","rule_status":true,"rule":[{"rule_dimension":"X","rule_setting":"X"}],"rule_logic":0},
+  "S31":{"id":"id1","task_number":"X","app_id":"id1","app_name":"X","message":"","task_state":2,"extraction_result":[],"collaboration_result":[],"output_result":[]},
+  "S32":{"file_status":0},
+  "S33":{"response_type":"routed_extract","task_id":"id1","status":"success","extraction_result":[{"app_id":"id1","app_name":"X","app_code":"X","config_version":"v1","object_values":[{"doc_type":"X","pages":[1],"status":"success","extraction_result":[]}]}],"unclassified_pages":[1]},
+  "S34":{"response_type":"classify","task_id":"id1","status":"success","app_id":"id1","config_version":"v1","segments":[{"category_key":"invoice_no","category_name":"X","pages":[1]}],"unclassified_pages":[1],"message":""},
+  "S35":{"app_id":"id1","config_version":"v1","published":true},
+  "S36":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
+  "S37":{"response_type":"extract","task_id":"id1","metadata":{}},
+  "S38":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
+  "S39":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
+  "S40":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
 }
 ```

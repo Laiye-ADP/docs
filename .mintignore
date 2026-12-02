@@ -13,6 +13,10 @@ output/
 internal/
 laiye-adp-mcp-nodejs/
 laiye-adp-api-skill/
+adp-cli/
+adp-sdk/
+laiye-adp-cli-v2/
+laiye-adp-codex-plugin/
 
 # Error-reference maintenance metadata is not public documentation.
 scripts/data/
