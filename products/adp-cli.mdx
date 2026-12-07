@@ -4,9 +4,25 @@ description: "在终端或 Agent 中解析文档、抽取字段并运行工作�
 icon: "terminal"
 ---
 
-ADP CLI 面向本地文档和批量自动化。输入本地文件、目录或可访问的 HTTP(S) URL，CLI 会按业务命令处理文件、提交任务并返回结果。
+<span className="cli-single-page" />
 
-## v2 预览版
+## CLI 是什么？
+
+CLI（Command Line Interface，命令行界面）是一种通过在终端输入命令来使用软件的方式，也可以由脚本或 AI 智能体自动调用。
+
+ADP（Agentic Document Processing）是来也科技的智能体文档处理产品。它利用大模型理解不同语言、版式和类型的文档，结合智能体的任务规划与工具调用能力，将文档解析、信息抽取、业务审核和人机协同串联起来，支持从文档输入到业务处理的自动化流程。
+
+**agentic-doc-parse-and-extract 是 ADP 官方开源 CLI 工具**，既支持人工在终端中执行命令，也支持 AI 通过 Skill 自动调用。您可以使用一条命令解析文档或提取关键字段，处理发票、订单、证件、票据及其他业务文档，并以标准 JSON 格式输出结果，便于接入自动化脚本、业务系统和 AI 工作流。
+
+## 接入准备
+
+准备 ADP 账号、对应区域的 API Key，以及需要处理的文件。文件格式与大小要求见[文件格式与处理限制](/guide/file-limits)，凭证获取方式见[鉴权说明](/guide/authentication)。
+
+本文的命令参考与使用示例面向 **v2 预览版**，需要 Node.js 20+ 和 Python 3.10+。通过 npm 默认渠道安装的用户，请使用[稳定版 v1](#稳定版-v1)中的说明。
+
+## 安装配置
+
+### v2 预览版
 
 <Note>
   v2 目前通过预览安装包提供。通过 npm 默认渠道安装的用户请使用下方的[稳定版 v1](#稳定版-v1)命令。
@@ -53,37 +69,46 @@ export ADP_API_KEY='你的 API Key'
 
 命令帮助和配套指南可离线读取。运行 `adp config get --json` 查看当前连接配置中的 `region`，按指南中的区域说明选择预制能力。发票独立验真和国内票据的验真开关仅在中国区提供。
 
-### 快速开始
+### 稳定版 v1
+
+<Accordion title="查看 v1 安装命令与完整手册">
+
+通过 npm 安装稳定版。v1 仓库提供完整手册和历史版本。已有脚本可以继续固定所用版本。
 
 ```bash
-adp skills
-adp parse ./contract.pdf --json
-adp extract ./invoices/ --app overseas-invoice --no-wait --export tasks.json
-adp task --file tasks.json --watch --json
-adp workflow finance_payable ./invoice.pdf ./purchase-order.pdf --json
+npm install -g @laiye-adp/agentic-doc-parse-and-extract-cli
+adp config set --api-key YOUR_API_KEY --api-base-url https://adp.laiye.com
+adp parse local ./contract.pdf --app-id APP_ID
+adp extract local ./invoices/ --app-id APP_ID --async --no-wait --export tasks.json
+adp extract query --watch --file tasks.json
 ```
 
-海外发票和收据预制键 `overseas-invoice` 使用国际通用高速版。处理其他文种时，从 `adp skills` 输出的第一行取得指南目录，打开其中的 `README.md`，按抽取指南查看当前区域的预制键。已有抽取应用 ID 也可以传给同一个 `--app` 参数。
+全球区账号请同时使用全球区 Key 和 `https://adp-global.laiye.com`。v1 使用 `adp schema` 查看命令规范。命令拼错或缺少必填参数时，已有发行版可能返回退出码 `1`。
 
-全球区使用官方工作流模板键时，账号需已有对应的已发布应用。
+- [v1 完整手册](https://github.com/laiye-ai/adp-cli/blob/main/README.zh.md)
+- [npm 安装包](https://www.npmjs.com/package/@laiye-adp/agentic-doc-parse-and-extract-cli)
+- [历史发行版本](https://github.com/laiye-ai/adp-cli/releases)
 
-#### 直接指定抽取字段
+</Accordion>
 
-用 `--fields` 直接传入 JSON 数组，或用 `--fields-file` 读取保存了相同数组的文件。高速抽取需要提供 1 到 20 个字段。每项必填 `name`，可用 `prompt` 补充提取规则。`--app`、`--fields` 和 `--fields-file` 任选其一。
+## 在终端与 Agent 中使用
 
-在 Git Bash、Bash、Zsh 或使用默认参数传递设置的 PowerShell 7.3 及以上版本中，用单引号包住整个 JSON，保留内部的双引号。
+**在终端中使用**
 
-```bash
-adp extract ./invoice.pdf --fields '[{"name":"发票号码"},{"name":"价税合计","prompt":"提取含税总金额"}]' --json
-```
+安装并配置账号后，可直接运行 `adp` 命令。通过 `adp doctor` 检查连接，通过 `adp parse --help` 或其他子命令的帮助查看用法。
 
-如果使用 Windows PowerShell 5.1，可通过 `adp.cmd` 传入带转义双引号的 JSON。
+**在 Agent 中使用**
+
+在 Agent 平台安装单独分发的 ADP Skill。触发后，Agent 运行 `adp skills`，取输出第一行作为指南目录，打开其中的 `README.md`，再按任务读取链接的参考文件。命令用法可通过 `adp extract --help` 等子命令帮助查看。在 PowerShell 中可直接读取配套指南。
 
 ```powershell
-adp.cmd --% extract ./invoice.pdf --fields "[{\"name\":\"发票号码\"},{\"name\":\"价税合计\",\"prompt\":\"提取含税总金额\"}]" --json
+$guideDir = adp skills | Select-Object -First 1
+Get-Content -LiteralPath (Join-Path $guideDir 'README.md')
 ```
 
-### 命令速查
+配套技能介绍见 [ADP Skills](/products/adp-skills)。
+
+## 命令参考
 
 | 命令 | 用途 |
 | --- | --- |
@@ -102,7 +127,8 @@ adp.cmd --% extract ./invoice.pdf --fields "[{\"name\":\"发票号码\"},{\"name
 
 已有 Webhook 配置可通过 `adp webhook` 的 `create`、`get-config`、`update`、`delete` 和 `log` 管理。
 
-### 查询或取消任务
+<AccordionGroup>
+<Accordion title="查询或取消任务">
 
 `adp task` 的 `--action` 默认为 `query`。每次选择一种任务标识：
 
@@ -124,7 +150,8 @@ adp task parse TASK_ID --action cancel --json
 
 `adp query` 保留为兼容的查询命令。已有的 `adp query extract TASK_ID`、`adp query --file tasks.json --watch` 可以继续使用。
 
-### 批量、异步和 Agent 指南
+</Accordion>
+<Accordion title="批量处理与异步等待">
 
 解析、按应用抽取、分类和工作流默认同步执行。按字段抽取和发票独立验真仅支持同步执行。解析、抽取和分类支持批量输入，可用 `--input-list <文件>` 逐行读取，结果逐项返回状态和数据。
 
@@ -132,27 +159,35 @@ adp task parse TASK_ID --action cancel --json
 
 同步解析、抽取和分类可直接使用返回结果，服务端的 `task_id` 可能为空或不支持续查。同步工作流返回 `run_id`，CLI 可用它补查已记录的积分，暂时查不到用量时仍返回工作流结果。积分用量以服务端已记录的金额为准。已知积分不足时，按业务响应处理。
 
-在 Agent 平台安装单独分发的 ADP Skill。触发后，Agent 运行 `adp skills`，取输出第一行作为指南目录，打开其中的 `README.md`，再按任务读取链接的参考文件。命令用法可通过 `adp extract --help` 等子命令帮助查看。在 PowerShell 中可直接读取配套指南。
+</Accordion>
+</AccordionGroup>
 
-```powershell
-$guideDir = adp skills | Select-Object -First 1
-Get-Content -LiteralPath (Join-Path $guideDir 'README.md')
-```
-
-## 稳定版 v1
-
-通过 npm 安装稳定版。v1 仓库提供完整手册和历史版本。已有脚本可以继续固定所用版本。
+## 使用示例
 
 ```bash
-npm install -g @laiye-adp/agentic-doc-parse-and-extract-cli
-adp config set --api-key YOUR_API_KEY --api-base-url https://adp.laiye.com
-adp parse local ./contract.pdf --app-id APP_ID
-adp extract local ./invoices/ --app-id APP_ID --async --no-wait --export tasks.json
-adp extract query --watch --file tasks.json
+adp skills
+adp parse ./contract.pdf --json
+adp extract ./invoices/ --app overseas-invoice --no-wait --export tasks.json
+adp task --file tasks.json --watch --json
+adp workflow finance_payable ./invoice.pdf ./purchase-order.pdf --json
 ```
 
-全球区账号请同时使用全球区 Key 和 `https://adp-global.laiye.com`。v1 使用 `adp schema` 查看命令规范。命令拼错或缺少必填参数时，已有发行版可能返回退出码 `1`。
+海外发票和收据预制键 `overseas-invoice` 使用国际通用高速版。处理其他文种时，从 `adp skills` 输出的第一行取得指南目录，打开其中的 `README.md`，按抽取指南查看当前区域的预制键。已有抽取应用 ID 也可以传给同一个 `--app` 参数。
 
-- [v1 完整手册](https://github.com/laiye-ai/adp-cli/blob/main/README.zh.md)
-- [npm 安装包](https://www.npmjs.com/package/@laiye-adp/agentic-doc-parse-and-extract-cli)
-- [历史发行版本](https://github.com/laiye-ai/adp-cli/releases)
+全球区使用官方工作流模板键时，账号需已有对应的已发布应用。
+
+### 直接指定抽取字段
+
+用 `--fields` 直接传入 JSON 数组，或用 `--fields-file` 读取保存了相同数组的文件。高速抽取需要提供 1 到 20 个字段。每项必填 `name`，可用 `prompt` 补充提取规则。`--app`、`--fields` 和 `--fields-file` 任选其一。
+
+在 Git Bash、Bash、Zsh 或使用默认参数传递设置的 PowerShell 7.3 及以上版本中，用单引号包住整个 JSON，保留内部的双引号。
+
+```bash
+adp extract ./invoice.pdf --fields '[{"name":"发票号码"},{"name":"价税合计","prompt":"提取含税总金额"}]' --json
+```
+
+如果使用 Windows PowerShell 5.1，可通过 `adp.cmd` 传入带转义双引号的 JSON。
+
+```powershell
+adp.cmd --% extract ./invoice.pdf --fields "[{\"name\":\"发票号码\"},{\"name\":\"价税合计\",\"prompt\":\"提取含税总金额\"}]" --json
+```

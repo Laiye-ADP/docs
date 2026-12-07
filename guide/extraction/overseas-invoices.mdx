@@ -1,0 +1,115 @@
+---
+title: "海外发票"
+description: "从海外发票与收据中抽取交易信息，配置多票拆分、翻译与结果增强。"
+---
+
+海外发票应用将不同国家、语言和版式的发票、收据转为结构化交易数据，适用于跨境采购付款、海外费用报销和财务共享中心的票据整理。
+
+## 模式选择
+
+| 模式 | 适用场景 |
+| --- | --- |
+| 国际通用 | 处理不同国家和地区的海外发票、收据，适合跨境采购、海外报销及批量混合票据整理。 |
+| 东南亚 | 处理涉及东南亚税制的发票、收据，需要提取付款方国家、预扣税及明细行预扣税信息。 |
+
+## 预定义抽取字段
+
+切换模式，查看对应的预定义抽取字段。
+
+<Tabs>
+<Tab title="国际通用">
+
+| 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+| --- | --- | --- | --- |
+| 国家/地区 | `country_code` | 文本 | 发票和收据 |
+| 发票号码 | `invoice_number` | 文本 | 发票 |
+| 发票日期 | `invoice_date` | 文本 | 发票 |
+| 供应商名称 | `supplier_name` | 文本 | 发票和收据 |
+| 供应商地址 | `supplier_vat_address` | 文本 | 发票和收据 |
+| 供应商增值税号 | `supplier_vat_number` | 文本 | 发票和收据 |
+| 供应商电话 | `supplier_phone` | 文本 | 发票和收据 |
+| 客户名称 | `customer_name` | 文本 | 发票和收据 |
+| 客户地址 | `customer_address` | 文本 | 发票和收据 |
+| 客户增值税号 | `customer_vat_number` | 文本 | 发票和收据 |
+| 客户电话 | `customer_phone` | 文本 | 发票和收据 |
+| 币种 | `currency` | 文本 | 发票和收据 |
+| 总额（未税） | `total_without_tax` | 文本 | 发票和收据 |
+| 增值税税率 | `vat_rate` | 文本 | 发票和收据 |
+| 增值税金额 | `vat_amount` | 文本 | 发票和收据 |
+| 总税额 | `total_tax` | 文本 | 发票和收据 |
+| 总金额（含税） | `total_amount` | 文本 | 发票 |
+| 应付金额 | `amount_due` | 文本 | 发票和收据 |
+| 供应商开户行 | `supplier_bank_name` | 文本 | 发票和收据 |
+| 供应商账号 | `supplier_account_number` | 文本 | 发票和收据 |
+| 收据号码 | `receipt_number` | 文本 | 收据 |
+| 收据日期 | `receipt_date` | 文本 | 收据 |
+| 总金额（含税） | `total_amount_inc_tax` | 文本 | 收据 |
+| 商品明细表格 | `line_items` | 表格名称 | 发票和收据 |
+| ↳ 项目代码 | `line_items_item_code` | 表头字段 | 发票和收据 |
+| ↳ 描述 | `line_items_description` | 表头字段 | 发票和收据 |
+| ↳ 数量 | `line_items_quantity` | 表头字段 | 发票和收据 |
+| ↳ 单价 | `line_items_unit_price` | 表头字段 | 发票和收据 |
+| ↳ 税率 | `line_items_rate` | 表头字段 | 发票和收据 |
+| ↳ 税金 | `line_items_tax` | 表头字段 | 发票和收据 |
+| ↳ 总金额 | `line_items_total_amount` | 表头字段 | 发票和收据 |
+
+</Tab>
+
+<Tab title="东南亚">
+
+| 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+| --- | --- | --- | --- |
+| 国家/地区 | `country_code` | 文本 | 发票和收据 |
+| 发票号码 | `invoice_number` | 文本 | 发票 |
+| 发票日期 | `invoice_date` | 文本 | 发票 |
+| 供应商名称 | `supplier_name` | 文本 | 发票和收据 |
+| 供应商地址 | `supplier_vat_address` | 文本 | 发票和收据 |
+| 供应商增值税号 | `supplier_vat_number` | 文本 | 发票和收据 |
+| 供应商电话 | `supplier_phone` | 文本 | 发票和收据 |
+| 客户名称 | `customer_name` | 文本 | 发票和收据 |
+| 客户地址 | `customer_address` | 文本 | 发票和收据 |
+| 客户增值税号 | `customer_vat_number` | 文本 | 发票和收据 |
+| 客户电话 | `customer_phone` | 文本 | 发票和收据 |
+| 币种 | `currency` | 文本 | 发票和收据 |
+| 总额（未税） | `total_without_tax` | 文本 | 发票和收据 |
+| 增值税税率 | `vat_rate` | 文本 | 发票和收据 |
+| 增值税金额 | `vat_amount` | 文本 | 发票和收据 |
+| 总税额 | `total_tax` | 文本 | 发票和收据 |
+| 总金额（含税） | `total_amount` | 文本 | 发票 |
+| 应付金额 | `amount_due` | 文本 | 发票和收据 |
+| 供应商开户行 | `supplier_bank_name` | 文本 | 发票和收据 |
+| 供应商账号 | `supplier_account_number` | 文本 | 发票和收据 |
+| 收据号码 | `receipt_number` | 文本 | 收据 |
+| 收据日期 | `receipt_date` | 文本 | 收据 |
+| 总金额（含税） | `total_amount_inc_tax` | 文本 | 收据 |
+| 付款方国家 | `payer_country` | 文本 | 东南亚发票和收据 |
+| 预扣税类型 | `wht_type` | 文本 | 东南亚发票和收据 |
+| 预扣税税率 | `wht_rate` | 文本 | 东南亚发票和收据 |
+| 预扣税金额 | `wht_amount` | 文本 | 东南亚发票和收据 |
+| 商品明细表格 | `line_items` | 表格名称 | 发票和收据 |
+| ↳ 项目代码 | `line_items_item_code` | 表头字段 | 发票和收据 |
+| ↳ 描述 | `line_items_description` | 表头字段 | 发票和收据 |
+| ↳ 数量 | `line_items_quantity` | 表头字段 | 发票和收据 |
+| ↳ 单价 | `line_items_unit_price` | 表头字段 | 发票和收据 |
+| ↳ 税率 | `line_items_rate` | 表头字段 | 发票和收据 |
+| ↳ 税金 | `line_items_tax` | 表头字段 | 发票和收据 |
+| ↳ 总金额 | `line_items_total_amount` | 表头字段 | 发票和收据 |
+| ↳ 行预扣税税率 | `line_items_wht_rate` | 表头字段 | 东南亚发票和收据 |
+| ↳ 行预扣税税金 | `line_items_wht_tax` | 表头字段 | 东南亚发票和收据 |
+
+</Tab>
+</Tabs>
+
+
+
+## 支持参数配置
+
+| 中文名称 | 参数名 | 用途 |
+| --- | --- | --- |
+| 多页多票 | `enable_multi_ticket` | 一份文件含多张票据时，按票拆分并分别输出 |
+| 显示来源位置 | `enable_highlight` | 保留字段在原文中的位置，方便人工核对和追溯。 |
+| 置信度计算 | `enable_confidence` | 显示系统对字段结果的把握程度，帮助确定人工复核重点。 |
+| 字段后处理 | <span style={{color: "#dc2626"}}>待新增</span> | 规范日期、金额数字和税率 |
+| 字段值翻译 | `enable_field_value_translation` | 翻译抽取出的内容，方便跨语言阅读和核对。 |
+
+如需将抽取功能接入企业系统，可将[文档抽取接口说明](/api-reference/adp-api/document-extraction/extract-document)交给开发人员。使用前可查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。

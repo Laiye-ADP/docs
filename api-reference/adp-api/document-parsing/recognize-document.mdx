@@ -5,7 +5,7 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_n
 description: "同步解析文档，并按可用性返回用量详情。"
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
 
 Excel 解析结果可在 `data.convert_result.billing` 中返回等价页处理指标，不是实际扣除积分；字段缺失、`null` 或空对象不能认定消耗为 0。
 

@@ -1,41 +1,7 @@
 ---
 title: "文件格式与处理限制"
-description: "按能力查看 ADP OpenAPI 和 MCP 的支持格式、单文件大小、页数与单次文件数。"
 ---
 
-先按目标能力选择文件格式，再检查单文件大小和页数。下表的大小按原始文件字节数计算。使用 Base64 时按解码后的大小计算，HTTP 请求体还受接入层限制。`1 MiB = 1,048,576` 字节。
+通用说明已统一整理到 Guide，适用于 Web、API、SDK、MCP 与 CLI。
 
-中国区和全球区均提供文档解析、抽取、分类和工作流接口。文档转图片、国内通用票据和卡证预制应用目前在中国区提供。标有「默认」的数值来自当前版本的随附配置，可以随部署变化。
-
-## OpenAPI
-
-| 能力 | 支持格式 | 单文件大小 | 原文件页数 | 单次文件数 |
-| --- | --- | --- | --- | --- |
-| [文档解析](/api-reference/adp-api/document-parsing/recognize-document) | PDF、常见图片、Word、Excel、PowerPoint、OFD、Markdown | 默认 200 MiB | PDF 默认 700 页 | 1 |
-| [文档转图片](/api-reference/adp-api/document-conversion/convert-document) | PDF、常见图片、Word、Excel、PowerPoint、OFD、Markdown | 默认 200 MiB | PDF 默认 700 页 | 1 |
-| [标准版自定义抽取](/api-reference/adp-api/document-extraction/overview) | PDF、常见图片、Word、Excel、PowerPoint、OFD、Markdown | 默认 200 MiB | PDF 默认 700 页 | 1 |
-| 高速版自定义抽取（含[文档抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast)） | PDF、常见图片、Word、Excel、PowerPoint、OFD、Markdown | 100 MiB | PDF 260 页 | 1 |
-| [样例生成字段](/api-reference/adp-api/application-management/generate-extraction-field-config) | PDF、常见图片、Word、Excel、PowerPoint、OFD、Markdown | 100 MiB | PDF 260 页，最多采样前 20 页 | 1 |
-| [海外发票和收据](/api-reference/preset-overseas-documents)、[采购订单](/api-reference/preset-purchase-orders) | 推荐 PDF、JPEG、PNG | 默认 200 MiB | PDF 默认 700 页 | 1 |
-| [国内通用票据](/api-reference/preset-domestic-bills) | PDF、OFD、JPEG、PNG | 请按部署确认 | PDF 默认 260 页，OFD 最多 20 页 | 1 |
-| [卡证](/api-reference/preset-cards) | 推荐 PDF、JPEG、PNG | 默认 200 MiB | PDF 默认 700 页，每次最多处理 5 页 | 1 |
-| [文档分类](/api-reference/adp-api/document-classification/classify-document)、[分类后抽取](/api-reference/adp-api/routed-extraction/extract-routed-document) | PDF、JPEG、PNG | 100 MiB | 260 页 | 1 |
-| [工作流文件上传](/api-reference/adp-api/workflow-files/upload-doc-flow-file) | 上传不限格式，处理格式由工作流决定 | 默认 200 MiB | 上传不校验页数 | 1 |
-| [运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app) | 按目标工作流和模板 | 由目标工作流决定 | 由目标工作流决定 | 支持 `files` 数组，按目标工作流提交 |
-
-- **常见图片**包括 JPEG（`.jpg`、`.jpeg`）、PNG、BMP、TIFF 和 WebP。Office 格式包括 `.doc`、`.docx`、`.xls`、`.xlsx`、`.ppt`、`.pptx`。
-- **原文件页数**在选页前检查。传入 `pages` 时，原文件仍须符合上限。Office 文件按分页结果处理时适用对应的 PDF 页数上限。按工作表处理的 XLSX 最多 30 个可见工作表，每张最多 1,000 行、500 列。Markdown 按 1 个逻辑页处理。
-- **海外发票和收据高速版**属于预制抽取，其输入限制使用该预制应用所在行。分类后抽取使用分类入口的格式、大小和原文件页数限制。
-- **一份文件对应一个文档处理请求**，同步调用和异步创建均如此。文件内的多页或多张票据仍算一份文件。工作流可以在一次运行中接收多个文件，运行时的校验由所用模板或应用决定。
-
-## MCP
-
-MCP 工具使用上表中对应能力的处理限制。上传成功后，仍应按下一步调用的解析、抽取或分类要求检查文件。
-
-| 场景 | 单次文件数 |
-| --- | --- |
-| 批量文档处理 | 每次调用接收 1 至 20 份文件 |
-| Node.js 文件上传 | `upload_temporary_file` 每次最多接收 20 份文件 |
-| 托管 HTTP 文件上传 | `prepare_file_upload` 每次最多准备 20 份上传授权。每个 multipart 请求上传 1 份文件 |
-
-单次文件数表示工具接受的输入数量。批量提交和轮询的并发要求见[速率、并发与超时](/api-reference/rate-limits)。接入和上传方式见[ADP MCP Server](/products/adp-mcp)。
+[查看文件格式与处理限制](/guide/file-limits)

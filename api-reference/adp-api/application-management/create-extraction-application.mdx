@@ -1,8 +1,8 @@
 ---
-title: 创建应用
-sidebarTitle: 创建应用
-openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create
-description: 创建经典抽取、高速自定义抽取或独立分类应用，并返回后续调用所需的应用 ID。
+title: "创建抽取应用"
+sidebarTitle: "创建抽取应用"
+openapi: /api-reference/create-extraction-application.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create
+description: 创建高速版或经典版自定义抽取应用，获取应用 ID。
 ---
 
-通过 `ai_function` 选择应用类型，并提交对应的 `extract_fields` 或 `classify_types`。新建高速自定义抽取应用时，字段值翻译、原文定位和置信度评估默认关闭；配置发布是可选操作。
+通过 `ai_function` 选择抽取应用类型：高速版为 `1425`，经典版为 `1406`，使用 `extract_fields` 定义抽取字段。本接口也支持分类应用，分类创建说明见[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)。新建高速自定义抽取应用时，字段值翻译、原文定位和置信度评估默认关闭；配置发布是可选操作。

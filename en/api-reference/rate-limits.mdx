@@ -11,22 +11,22 @@ App-backed extraction and document parsing have separate concurrency limits per 
 
 | Processing account | App-backed extraction | Document parsing |
 | --- | --- | --- |
-| Without available purchased or subscription credits | 15 tasks | 15 tasks |
-| With available purchased or subscription credits | 35 tasks | 35 tasks |
+| Without available purchased or subscription credits | 2 tasks | 2 tasks |
+| With available purchased or subscription credits | 10 tasks | 10 tasks |
 
-**You can start a batch without checking the account limit.** Use your configured limit if you know it. Otherwise, start with **5 in-flight tasks** per operation and submit one more as each task finishes. Other calls on the same processing account use the same slots. Reduce subsequent submissions if you reach the limit. Work for another account's shared app can count against the app owner's account.
+Before a batch integration or after an account plan change, query [account usage](/en/api-reference/adp-api/account/get-user-payment) and read the top-level `concurrency` field. Free accounts default to 2 concurrent tasks and paid accounts to 10; the actual account configuration takes precedence. If unknown, start with one task. Other calls can share the same processing quota.
 
-To confirm your account's exact limit during setup or a capacity change, read `concurrency` from [Query user credits](/en/api-reference/adp-api/account/get-user-payment).
+Queue length counts waiting tasks separately from concurrently processing tasks. Standard accounts have a queue length of **10** and paid accounts **15**. The `concurrency` field does not report queue length or available queue slots.
 
 ## Three mechanisms
 
 | Mechanism | What it limits | Current behavior to consider | Client action |
 | --- | --- | --- | --- |
 | Request rate | Requests within a time window, including submissions, queries, and polling. | You may receive HTTP 429; the actual response depends on the deployment. | Reduce submission and polling frequency and use bounded backoff. |
-| Processing concurrency | Tasks processed at the same time for the same processing account and operation. App-backed extraction and recognition count tasks separately. | At the limit, requests or tasks can fail without queuing, including business failures or async task failures returned with HTTP 200. | Bound in-flight tasks and inspect business codes and task status. |
+| Processing concurrency | Tasks processed at the same time for the same processing account and operation. App-backed extraction and recognition count tasks separately. | Concurrency and queue length separately limit processing and waiting tasks. | Bound in-flight tasks and inspect business codes and task status. |
 | Synchronous connection wait | How long the client, proxy, or service waits for a synchronous HTTP response. | A timeout at any layer can close the connection while processing continues. There is no universal connection-count or wait-time guarantee across endpoints. | Prefer asynchronous processing for long tasks; check existing tasks after a timeout. |
 
-Successful async creation means the service accepted the task, not that a processing slot is available. Use the returned task ID to check execution status. For example, at the app-backed extraction or recognition concurrency limit, a response can return HTTP 200 and `code: success` while `data.status` is `5` (failed). Check the task status to determine the outcome. Page count, document type, and capability affect processing time, but concurrency does not count pages.
+Successful async creation means the service accepted the task, not that a processing slot is available. Use the returned task ID to check execution status. HTTP 200 alone does not establish successful processing. Check the task status to determine the outcome. Page count, document type, and capability affect processing time, but concurrency does not count pages.
 
 ## HTTP 429
 

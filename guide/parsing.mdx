@@ -1,0 +1,28 @@
+---
+icon: "file-text"
+title: "文档解析"
+description: "将文档中的文字、表格和页面结构整理成可阅读、可复用的内容。"
+---
+
+文档解析可以读取 PDF、扫描件等文件中的正文、表格与页面结构，将内容整理成便于阅读和使用的形式。适合为企业知识库、资料检索和智能问答准备文档内容。
+
+## 适用场景
+
+- 将扫描件中的文字和表格整理出来，减少人工复制与录入。
+- 将排版复杂的资料转换成 Markdown 等内容，方便后续知识库使用。
+- 保留内容与原文页面的对应关系，便于核对解析结果。
+
+## 如何开始
+
+1. 准备文件，先确认[文件格式与处理限制](/guide/file-limits)。
+2. 使用文档解析功能处理文件，等待处理完成。
+3. 对照原文检查文字、表格及内容顺序，尤其关注扫描不清晰或版式复杂的页面。
+4. 将结果用于资料整理、知识库建设或后续业务处理。
+
+## 如何选择解析或抽取？
+
+需要整理整份文档内容时，选择文档解析；只需要发票号码、合同金额等指定信息时，选择[文档抽取](/guide/extraction)。
+
+## API 接入
+
+开发人员可参考[文档解析接口](/api-reference/adp-api/document-parsing/recognize-document)。长文档或批量处理可先[提交任务](/api-reference/adp-api/document-parsing/create-document-recognize-task)，再[查询进度和结果](/api-reference/adp-api/document-parsing/query-document-recognize-task)。

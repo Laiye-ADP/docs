@@ -99,8 +99,7 @@ def build_llms_index(page_contents: dict[str, str] | None = None) -> str:
     config = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))
     pages = list(dict.fromkeys(navigation_pages(config["navigation"])))
     guides = ["api-reference/agent-guide", "en/api-reference/agent-guide"]
-    if not all(page in pages for page in guides):
-        raise ValueError("Both standalone guides must remain in navigation")
+    # Agent-only references stay in the index even when omitted from the UI sidebar.
     lines = ["# Laiye ADP documentation", "",
              "> Public documentation index. Start with one standalone agent guide for routing, executable examples, and the core request/response reference.", "",
              "## Standalone agent guides", ""]

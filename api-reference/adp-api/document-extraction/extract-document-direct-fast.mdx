@@ -6,7 +6,7 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_n
 
 ## 提交文件和字段
 
-- **`file`** 用 `file.url` 传入可下载的 HTTP(S) 地址，或用 `file.base64` 传入原文件的 Base64 编码。每次处理一份文件，最多 100 MiB，PDF 最多 260 页。[支持的文件格式](/api-reference/file-limits)
+- **`file`** 用 `file.url` 传入可下载的 HTTP(S) 地址，或用 `file.base64` 传入原文件的 Base64 编码。每次处理一份文件，最多 100 MiB，PDF 最多 260 页。[支持的文件格式](/guide/file-limits)
 - **`fields`** 每次可指定 1–20 个顶层字段。每项必填 `name`，可选 `prompt` 补充取值位置、判定条件或预期格式。名称去掉首尾空格后按不区分大小写判重。省略提示词时，服务会根据字段名称生成提取说明。需要表格时，可在 `prompt` 中描述所需列。
 
 ## 读取结果
