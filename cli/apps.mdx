@@ -1,0 +1,130 @@
+---
+title: "应用与集成"
+description: "通过 ADP CLI 查找应用、保存抽取或分类规则，并管理 Webhook 订阅。"
+icon: "layers"
+---
+
+<span className="cli-docs-page" />
+
+应用保存可复用的文档处理规则。完成[账号配置](/cli/setup)后，可查找预置或自定义应用，创建抽取和分类应用，并维护有权管理的自定义抽取应用。[文档处理](/cli/documents)使用返回的应用 ID。
+
+## 查找和查看应用
+
+```bash
+adp apps list --type extract --source preset --document-type invoice --json
+adp apps list --type extract --source custom --name "采购合同" --json
+adp apps list --type classify --json
+adp apps get APP_ID --json
+```
+
+| 参数 | 用途 |
+| --- | --- |
+| `--type extract\|parse\|classify` | 按业务类型筛选，省略时包括三类 |
+| `--source all\|preset\|custom` | 默认包含预置和自定义应用 |
+| `--name` | 按应用名称查找 |
+| `--document-type` | 按抽取文种查找；仅与 `--type extract` 或省略类型同用 |
+| `--with-output-schema` | 附带可用的输出字段定义 |
+| `--offset`、`--limit` | 从 0 开始的偏移与每页条数；默认 20 条，每页 1～1000 条 |
+
+列表位于 `data.list`，分页信息位于 `data.range`。读取下一页时，将偏移增加本页实际返回的条数。同名应用需按 ID、来源和配置核对；已知 ID 时可直接 `get`，无需重复遍历列表。
+
+`get` 返回当前保存的配置，可用于核对名称、说明、字段及格式。实际可见内容取决于当前账号的读取权限。
+
+## 创建抽取应用
+
+临时指定几个字段可用 [一次性抽取](/cli/documents#本次指定字段)。需要反复复用字段、类型、表格列和格式时，用 `apps create` 创建高速自定义抽取应用。将以下完整配置保存为 `contract-fields.json`：
+
+```json
+{
+  "extract_fields": [
+    {"field_key": "contract_no", "field_name": "合同编号", "field_type": "string"},
+    {
+      "field_key": "total", "field_name": "合同总额", "field_type": "number",
+      "field_prompt": "提取包含税额的最终合同金额。",
+      "format": {"mode": "preset", "preset": "decimal", "decimal_places": 2}
+    },
+    {
+      "field_key": "items", "field_name": "明细", "field_type": "table",
+      "sub_fields": [
+        {"field_key": "item_name", "field_name": "品名", "field_type": "string"},
+        {"field_key": "quantity", "field_name": "数量", "field_type": "number"}
+      ]
+    }
+  ]
+}
+```
+
+```bash
+adp apps create --type extract --name "采购合同" --config contract-fields.json --json
+adp extract ./contract.pdf --app APP_ID --json
+```
+
+将 `APP_ID` 替换为创建结果的 `data.app_id`，先用代表性样本验证效果。创建默认类型为 `extract`，应用名称 1～50 字符，`--description` 最多 1500 字符；创建请求 `--timeout` 默认为 300 秒，可设为 1～900 秒。
+
+- 普通字段类型为 `string`、`number`、`date`，表格使用 `table`；顶层字段必填 `field_key`、`field_name`、`field_type`。
+- 最多 100 个普通字段和 10 个表格，每个表格 1～30 列。创建时字段与列的 key 须全局唯一，忽略大小写；长度 1～64，只含字母、数字或下划线，以字母或数字开头。
+- 字段名最多 50 字符，`field_prompt` 最多 3000 字符。表格的提示词写在对应列上，表格本身不填非空提示词；列类型限文本、数值、日期。
+- 数值和日期字段可设置 `format`。数值预设为 `integer`、`decimal`、`grouped_integer`、`grouped_decimal`；日期预设为 `date_iso`、`date_slash`、`date_cn`、`datetime`。自定义格式使用 `{"mode":"custom","instruction":"格式要求"}`。
+
+配置也可直接使用字段数组。创建配置对象可额外包含 `app_code`、`app_label`、`enable_highlight`、`enable_field_value_translation`、`enable_confidence`；后三项必须为布尔值。这些设置写在 JSON 中，不是独立的命令行开关。此处创建的高速应用不支持通过 `extract --parse-task-id` 复用解析结果。
+
+## 创建分类应用
+
+将以下类别配置保存为 `categories.json`。可使用数组，或包含 `classify_types` 的对象：
+
+```json
+{
+  "classify_types": [
+    {"category_key": "invoice", "type_name": "发票", "description": "供应商开具的付款票据"},
+    {"category_key": "contract", "type_name": "合同", "description": "约定双方权利义务的协议"},
+    {"category_key": "payment", "type_name": "付款凭证", "description": "已发生付款的凭据"}
+  ]
+}
+```
+
+```bash
+adp apps create --type classify --name "报销材料" --config categories.json --json
+adp classify ./packet.pdf --app CLASSIFICATION_APP_ID --json
+```
+
+用 `data.app_id` 替换分类应用 ID。每个应用定义 1～10 个类别；`category_key` 唯一，1～64 字符，以字母开头，只含字母、数字或下划线。`type_name` 为 1～100 字符，去除首尾空白后不区分大小写且须唯一，不能使用保留名 `UNCLASSIFIED`。可选 `description` 最多 1500 字符。
+
+## 更新和删除
+
+`update` 和 `delete` 当前仅用于有管理权限的自定义抽取应用，不用于预置、解析或分类应用。只改名称或说明时，不必提交字段：
+
+```bash
+adp apps update APP_ID --name "采购协议" --json
+adp apps get APP_ID --json
+adp apps update APP_ID --config retained-fields.json --json
+```
+
+修改字段前，先从 `get` 结果取得现有字段，保留仍需使用的 key、提示词、表格列和格式，再保存为 `retained-fields.json` 并提交完整字段数组。也可使用仅含 `extract_fields` 的对象；更新不接受创建时的应用级附加配置。`--description ""` 可清除说明。
+
+```bash
+adp apps delete APP_ID --json
+```
+
+删除会移除所选自定义抽取应用、配置及关联的抽取数据。执行前核对具体 ID 与删除意图。创建或修改超时、回执不明确时，先用 `list/get` 核实状态，再决定是否重试，避免重复创建或覆盖。
+
+## Webhook 集成
+
+先发现可订阅事件，再查订阅和投递日志：
+
+```bash
+adp webhook events --json
+adp webhook list --app-id APP_ID --json
+adp webhook log --webhook-id WEBHOOK_ID --page 1 --page-size 20 --json
+```
+
+创建和更新都需填写接收地址及事件名。事件名以 `events` 返回为准，可用逗号分隔；`--app-id` 创建或更新时可填逗号分隔的应用 ID。
+
+```bash
+adp webhook create --webhook-url https://example.com/events --event-types doc_parse_completed --app-id APP_ID --json
+adp webhook update --webhook-id WEBHOOK_ID --webhook-url https://example.com/events --event-types doc_extract_completed --json
+adp webhook delete --webhook-id WEBHOOK_ID --json
+```
+
+创建时省略应用范围会覆盖账号下所有应用；更新时省略则保留原范围。日志支持 `--start-time`、`--end-time`（`YYYY-MM-DD HH:mm:ss`）和分页，每页 1～100 条。完整参数使用 `adp webhook create --help`、`adp webhook update --help` 和 `adp webhook log --help` 查看。
+
+批量处理与查询见[任务管理](/cli/tasks)，Agent 工作方式见[Agent 使用](/cli/agents)与 [ADP Skills](/products/adp-skills)。返回 [CLI 概述](/products/adp-cli)。

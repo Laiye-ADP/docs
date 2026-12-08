@@ -1,0 +1,118 @@
+---
+title: "Hosted HTTP: API Key"
+description: "Connect to ADP MCP v2 over Streamable HTTP with an API Key, without installing a local MCP server."
+icon: "key"
+---
+
+<span className="mcp-docs-page" />
+
+Use an API Key to connect to ADP MCP v2 from a client that supports remote MCP endpoints and custom request headers. No Node.js or local MCP server is required.
+
+## Prerequisites
+
+- An ADP account and an API Key for its region. Get a key from **My Account → API Key** in the [Mainland China workspace](https://adp.laiye.com/?from=getkey&utm_source=apidoc) or [Global workspace](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc).
+- An MCP client that supports **Streamable HTTP** and custom request headers.
+- An HTTP(S) file URL that ADP can download. For local files, the client or Agent host must also be able to read files and send HTTP upload requests.
+
+## Configure the connection
+
+Choose the endpoint for your account region and send the API Key in the `X-API-KEY` header.
+
+| Region | MCP v2 endpoint |
+| --- | --- |
+| Mainland China | `https://adp.laiye.com/mcp/v2` |
+| Global | `https://adp-global.laiye.com/mcp/v2` |
+
+For a client that uses `mcpServers`, merge the following into its MCP configuration. This example connects to Mainland China; replace `url` for a Global account.
+
+```json
+{
+  "mcpServers": {
+    "adp": {
+      "type": "http",
+      "url": "https://adp.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "<your API key>",
+        "Accept-Language": "en-US"
+      }
+    }
+  }
+}
+```
+
+Configuration fields vary by client. In a graphical setup form, select Streamable HTTP and enter the endpoint and headers. Store the key in your client's personal credential settings and keep it out of shared configuration files and source control.
+
+<Accordion title="VS Code: complete .vscode/mcp.json example">
+
+This configuration uses VS Code's editor-managed MCP client. Add it to `.vscode/mcp.json` and enter the API Key in the password prompt when starting the server. Merge `servers` and `inputs` if the file already contains other servers.
+
+```json
+{
+  "servers": {
+    "adp": {
+      "type": "http",
+      "url": "https://adp.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "${input:adp-api-key}",
+        "Accept-Language": "en-US"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "adp-api-key",
+      "description": "ADP API Key",
+      "password": true
+    }
+  ]
+}
+```
+
+For a Global account, set `url` to `https://adp-global.laiye.com/mcp/v2`. See the [VS Code MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+
+</Accordion>
+
+Set `Accept-Language` to `zh-CN` or `en-US` to select the language of tool descriptions, the business guide, and API responses. This setting does not change the account region.
+
+## Verify the connection
+
+1. Save the configuration and start or reconnect ADP MCP in your client.
+2. Confirm that `get_adp_guide`, `list_apps`, and `prepare_file_upload` appear in its tool list.
+3. Ask: "List the ADP applications I can use." Confirm that the client calls `list_apps` and returns an application list.
+
+You can then verify document processing. If the connection fails, check that the key is complete and belongs to the endpoint's region, then see [Troubleshooting](/en/mcp/examples#troubleshooting).
+
+## Process your first file
+
+### Use a file URL
+
+For a downloadable file URL, ask:
+
+```text
+Use ADP to parse this file and organize its text and tables:
+https://example.com/report.pdf
+```
+
+Replace the example URL with your file's URL. To orchestrate the call yourself, pass the following to `parse_document`:
+
+```json
+{
+  "file_url": "https://example.com/report.pdf"
+}
+```
+
+### Upload files
+
+For a local file, call `prepare_file_upload` for a short-lived upload grant, then have the client or host upload the actual file. Pass `{}` for one file, or use `files` to prepare up to 20 grants per call. After an upload succeeds, use `data.download_url` from that file's HTTP response as `file_url`. Preparing a grant does not upload a file.
+
+See [Hosted HTTP uploads](/en/mcp/tools#hosted-http-uploads) for the full procedure and [Examples](/en/mcp/examples) for extraction and classification.
+
+## Limits and considerations
+
+- The hosted service cannot read a path on your computer. If the client cannot perform uploads, provide a downloadable URL or use [Node.js local access](/en/mcp/nodejs).
+- Parsing, extraction, and classification process one file per call and return synchronously by default. For calls that support background processing, set `wait=false` and pass the original `task_ref` to `get_task`. One-off extraction with `fields` is synchronous only.
+- A synchronous timeout does not confirm processing failure and does not automatically create a background task. Check the original outcome before submitting again.
+- The API Key's account permissions and region determine which applications and data are accessible. See [File limits](/en/api-reference/file-limits) and [Rate limits, concurrency, and timeouts](/en/api-reference/rate-limits).
+
+To authorize access through browser sign-in, use the dedicated endpoint in [Hosted HTTP: OAuth 2.0](/en/mcp/http-oauth).

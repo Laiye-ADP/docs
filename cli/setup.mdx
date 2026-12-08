@@ -1,0 +1,131 @@
+---
+title: "安装与配置"
+description: "安装 ADP CLI 2.0.0，配置 API Key、区域和语言，并按需检查连接或升级。"
+icon: "terminal"
+---
+
+<span className="cli-docs-page" />
+
+ADP CLI 通过 API Key 连接 ADP，支持中国区、全球区和专有部署。当前正式 npm 包为 `@laiye-adp/cli@2.0.0`。
+
+## 安装
+
+在实际运行命令的机器或容器中安装 **Node.js 20+** 和 **Python 3.10+**，然后运行：
+
+```bash
+npm install -g @laiye-adp/cli@2.0.0
+adp version
+adp --help
+```
+
+`adp version` 应显示 `adp 2.0.0`。npm 会注册 `adp` 命令，安装完成后可从任意目录运行。
+
+## 连接账号
+
+<Steps>
+<Step title="获取 API Key">
+
+登录账号所属区域的 ADP，在「我的账号 → API Key」中获取 Key。
+
+| 账号区域 | 获取 Key | 公有云服务地址 |
+| --- | --- | --- |
+| 中国区 | [ADP 中国区](https://adp.laiye.com/?from=getkey&utm_source=apidoc) | `https://adp.laiye.com` |
+| 全球区 | [ADP 全球区](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc) | `https://adp-global.laiye.com` |
+
+</Step>
+<Step title="在终端保存 Key">
+
+```bash
+adp config set
+```
+
+按提示输入 Key，输入内容不会回显。CLI 会加密保存到当前系统账号的本地配置。已有配置可以直接复用。
+
+</Step>
+<Step title="查看生效配置">
+
+```bash
+adp config --json
+```
+
+此命令等同于 `adp config get --json`，不联网。查看 `region`、`api_base_url`、`tenant`、`lang` 和 `credential_source`；Key 以脱敏形式显示。自动识别尚未完成时，区域或地址可能为空。
+
+</Step>
+</Steps>
+
+## 区域与语言
+
+保存区域和语言后，后续命令自动沿用，无需每次附加连接选项。
+
+| 使用场景 | 配置命令 |
+| --- | --- |
+| 中国区、中文帮助与请求语言 | `adp config set --region cn --lang zh` |
+| 全球区、英文帮助与请求语言 | `adp config set --region global --lang en` |
+
+仅修改这些设置时，无需再次输入已保存的 Key。未固定公有云地址或区域时，CLI 可在需要连接时根据 Key 识别区域；不要按文档语言选择区域。
+
+专有部署请使用实际服务地址、区域和租户，例如：
+
+```bash
+adp config set --api-base-url https://adp.example.com --region cn --tenant laiye --lang zh
+```
+
+`--region`、`--api-base-url`、`--tenant` 和 `--lang` 只由 `adp config set` 接受。帮助、指南、命令规格及文档处理命令均使用已保存设置。语言设置影响帮助和业务请求的语言偏好。
+
+## 自动化环境
+
+脚本或 Agent 宿主可通过安全配置提供环境变量。
+
+| 环境变量 | 用途与优先级 |
+| --- | --- |
+| `ADP_API_KEY` | 非空时优先于已保存的 Key。 |
+| `ADP_REGION` | 用 `cn` 或 `global` 覆盖保存的区域。 |
+| `ADP_API_BASE_URL` | 覆盖保存的服务根地址。 |
+| `ADP_TENANT_NAME` | 覆盖保存的租户。 |
+| `ADP_LANG` | 用 `zh` 或 `en` 覆盖保存的帮助与请求语言。 |
+
+环境变量作用于当前进程，不会自动重写保存的配置。若已设置 `ADP_API_KEY`，不带选项运行 `adp config set` 会保存该变量中的 Key。`credential_source` 为 `environment` 表示使用环境变量，`profile` 表示使用保存的 Key。
+
+将 Key 放在执行环境的凭据设置中，无需发送到对话。配置变更后，用 `adp config --json` 核对当前生效的连接。
+
+## 按需检查连接
+
+需要检查网络、服务地址或授权时，运行：
+
+```bash
+adp config check --json
+```
+
+此命令联网检查连接与授权，不提交文档处理任务。成功时返回 `reachable` 和 `authenticated`。已有连接正常时，可直接处理文件，无需逐份执行检查。
+
+## 检查与升级
+
+```bash
+adp update --check
+adp update
+adp version
+```
+
+`--check` 只查看可用更新；`adp update` 才会安装更新。正式版从 `latest` 渠道检查新版本；没有更高版本时保留当前安装，不降级。更新无需 API Key，并保留账号配置。需要固定某个已发布版本时，可使用 `adp update --version VERSION`，目标不得低于当前版本。
+
+## 常见问题
+
+<AccordionGroup>
+<Accordion title="找不到 adp 命令或 Python">
+
+确认 Node.js、npm 和 Python 在当前终端可用，重新打开终端后再试。CLI 需要 Python 3.10+；多版本环境可用 `ADP_PYTHON` 指定 Python 可执行文件的路径。命令必须安装在实际执行任务的同一机器或容器中。
+
+</Accordion>
+<Accordion title="参数 --lang 或 --region 不被接受">
+
+将配置保存为 `adp config set --region cn --lang zh`，后续业务命令省略这些选项。用 `adp config set --help` 查看连接设置，用 `adp help parse` 查看业务帮助。
+
+</Accordion>
+<Accordion title="Key 正确，但连接失败">
+
+通过 `adp config --json` 检查服务地址、区域、租户与凭据来源；环境变量可能覆盖保存值。确认 Key 与目标区域属于同一账号环境，再按需运行 `adp config check --json`，根据返回的 `error.code` 和处理提示排查。
+
+</Accordion>
+</AccordionGroup>
+
+开始[文档处理](/cli/documents)，或查看[应用管理](/cli/apps)与[批量任务](/cli/tasks)。在 Agent 中使用时，见 [Agent 接入](/cli/agents)及 [ADP Skills](/products/adp-skills)。[返回 CLI 概览](/products/adp-cli)。

@@ -312,9 +312,24 @@
             "tab": "MCP",
             "groups": [
               {
-                "group": "MCP Server",
+                "group": "开始使用",
                 "pages": [
                   "products/adp-mcp"
+                ]
+              },
+              {
+                "group": "接入配置",
+                "pages": [
+                  "mcp/nodejs",
+                  "mcp/http-api-key",
+                  "mcp/http-oauth"
+                ]
+              },
+              {
+                "group": "参考与示例",
+                "pages": [
+                  "mcp/tools",
+                  "mcp/examples"
                 ]
               }
             ]
@@ -323,9 +338,24 @@
             "tab": "CLI",
             "groups": [
               {
-                "group": "Command Line",
+                "group": "开始使用",
                 "pages": [
-                  "products/adp-cli"
+                  "products/adp-cli",
+                  "cli/setup"
+                ]
+              },
+              {
+                "group": "命令与结果",
+                "pages": [
+                  "cli/documents",
+                  "cli/apps",
+                  "cli/tasks"
+                ]
+              },
+              {
+                "group": "智能体接入",
+                "pages": [
+                  "cli/agents"
                 ]
               }
             ]
@@ -542,9 +572,7 @@
                         ]
                       }
                     ]
-                  },
-                  "en/products/adp-cli",
-                  "en/products/adp-mcp"
+                  }
                 ]
               },
               {
@@ -553,6 +581,58 @@
                 "pages": [
                   "en/products/adp-skills",
                   "en/products/n8n-nodes-adp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "MCP",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "en/products/adp-mcp"
+                ]
+              },
+              {
+                "group": "Connect to MCP",
+                "pages": [
+                  "en/mcp/nodejs",
+                  "en/mcp/http-api-key",
+                  "en/mcp/http-oauth"
+                ]
+              },
+              {
+                "group": "Reference and examples",
+                "pages": [
+                  "en/mcp/tools",
+                  "en/mcp/examples"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "CLI",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "en/products/adp-cli",
+                  "en/cli/setup"
+                ]
+              },
+              {
+                "group": "Commands and results",
+                "pages": [
+                  "en/cli/documents",
+                  "en/cli/apps",
+                  "en/cli/tasks"
+                ]
+              },
+              {
+                "group": "Agent integration",
+                "pages": [
+                  "en/cli/agents"
                 ]
               }
             ]
@@ -623,19 +703,11 @@
     },
     {
       "source": "/mcp/setup",
-      "destination": "/products/adp-mcp#安装配置"
+      "destination": "/products/adp-mcp#选择接入方式"
     },
     {
       "source": "/mcp/clients",
-      "destination": "/products/adp-mcp#agent/客户端连接示例"
-    },
-    {
-      "source": "/mcp/tools",
-      "destination": "/products/adp-mcp#工具参考"
-    },
-    {
-      "source": "/mcp/examples",
-      "destination": "/products/adp-mcp#使用示例"
+      "destination": "/products/adp-mcp#选择接入方式"
     },
     {
       "source": "/sdk/frontend-components",

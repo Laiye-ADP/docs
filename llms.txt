@@ -26,7 +26,7 @@
 - [文档分类](https://adp-doc.laiye.com/guide/classification.md)
 - [文档解析](https://adp-doc.laiye.com/guide/parsing.md): 将文档中的文字、表格和页面结构整理成可阅读、可复用的内容。
 - [人机协同](https://adp-doc.laiye.com/guide/collaboration.md): 将需要关注的文档交给人工复核，核对并修正自动抽取结果。
-- [ADP Skills](https://adp-doc.laiye.com/products/adp-skills.md): Laiye ADP 智能体文档处理 Skill 集合，跨平台接入企业级文档处理能力
+- [ADP Skills](https://adp-doc.laiye.com/products/adp-skills.md): 安装独立的 ADP 文档处理 Skill，让支持终端与文件访问的智能体调用 CLI 完成文档任务。
 - [n8n-nodes-adp](https://adp-doc.laiye.com/products/n8n-nodes-adp.md): 在 n8n 中使用 Laiye ADP 节点，构建端到端的发票与文档自动化工作流
 - [飞书插件文档](https://adp-doc.laiye.com/products/feishu-plugin-documentation.md): ADP 飞书字段捷径插件说明文档
 - [API 认证](https://adp-doc.laiye.com/products/adp-api.md): 获取账号 API Key，用于调用 ADP 接口。
@@ -78,8 +78,18 @@
 - [Node.js](https://adp-doc.laiye.com/sdk/nodejs.md)
 - [抽取与解析](https://adp-doc.laiye.com/sdk/frontend-components/extraction-parsing.md)
 - [人机协同](https://adp-doc.laiye.com/sdk/frontend-components/human-review.md)
-- [ADP MCP Server](https://adp-doc.laiye.com/products/adp-mcp.md): 从接入准备、安装配置到工具调用，在 Agent 与客户端中使用 ADP。
-- [ADP CLI](https://adp-doc.laiye.com/products/adp-cli.md): 在终端或 Agent 中解析文档、抽取字段并运行工作流。
+- [ADP MCP v2](https://adp-doc.laiye.com/products/adp-mcp.md): 了解 ADP MCP v2，选择 Node.js API Key、托管 HTTP API Key 或 OAuth 2.0 接入。
+- [Node.js 版](https://adp-doc.laiye.com/mcp/nodejs.md): 通过 STDIO 和 API Key 连接 ADP MCP v2，上传本地文件并处理文档。
+- [托管 HTTP：API Key](https://adp-doc.laiye.com/mcp/http-api-key.md): 使用 API Key 通过 Streamable HTTP 连接 ADP MCP v2，无需安装本地 MCP 服务。
+- [托管 HTTP：OAuth 2.0](https://adp-doc.laiye.com/mcp/http-oauth.md): 在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接托管 MCP v2。
+- [工具与文件处理](https://adp-doc.laiye.com/mcp/tools.md): 查看 ADP MCP v2 的共同业务工具、两种上传方式、解析选项和任务结果。
+- [使用示例与常见问题](https://adp-doc.laiye.com/mcp/examples.md): 通过 ADP MCP v2 抽取字段、上传文件、创建应用和管理异步任务，并排查连接问题。
+- [ADP CLI v2](https://adp-doc.laiye.com/products/adp-cli.md): 安装 ADP 官方 CLI，在终端、脚本或 Agent 中解析文档、抽取字段和分类材料。
+- [安装与配置](https://adp-doc.laiye.com/cli/setup.md): 安装 ADP CLI 2.0.0，配置 API Key、区域和语言，并按需检查连接或升级。
+- [解析、抽取与分类](https://adp-doc.laiye.com/cli/documents.md): 用 ADP CLI v2 处理本地文件、目录或文件地址，解析全文、抽取字段、分类材料及查验中国大陆发票。
+- [应用与集成](https://adp-doc.laiye.com/cli/apps.md): 通过 ADP CLI 查找应用、保存抽取或分类规则，并管理 Webhook 订阅。
+- [批量与任务管理](https://adp-doc.laiye.com/cli/tasks.md): 批量处理文件，选择同步或异步模式，续查或取消原任务，并读取状态、退出码和积分用量。
+- [在 Agent 中使用](https://adp-doc.laiye.com/cli/agents.md): 让智能体读取当前 CLI 指南、发现命令，在工作目录中处理文件并恢复已有任务。
 - [ADP API](https://adp-doc.laiye.com/en/products/adp-api.md): This document serves as the official standardized OpenAPI specification for Laiye ADP Platform. It exposes core intelligent capabilities including document parsing, structured document extraction, and intelligent workflow orchestration via standard APIs, enabling rapid integration with various enterprise business systems.
 - [File formats and processing limits](https://adp-doc.laiye.com/en/api-reference/file-limits.md): Check supported formats, file size, page count, and files per call by capability in ADP OpenAPI and MCP.
 - [Error codes and retries](https://adp-doc.laiye.com/en/api-reference/error-codes.md): Handle HTTP errors, business codes, and task states separately, with fixes and safe retry boundaries.
@@ -160,7 +170,17 @@
 - [Upload file](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/upload-doc-flow-file.md)
 - [Get file information](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/get-doc-flow-file.md)
 - [Get credit usage](https://adp-doc.laiye.com/en/api-reference/adp-api/account/get-user-payment.md): Query account credit totals and understand document usage and recorded credits.
-- [ADP CLI](https://adp-doc.laiye.com/en/products/adp-cli.md): Parse documents, extract fields, and run workflows from a terminal or agent.
-- [ADP MCP Server](https://adp-doc.laiye.com/en/products/adp-mcp.md): Connect ADP to your MCP client using Node.js or hosted HTTP to process documents and query tasks.
-- [ADP Skills](https://adp-doc.laiye.com/en/products/adp-skills.md): Laiye ADP Skill collection for connecting enterprise-grade document processing across agent platforms.
+- [ADP Skills](https://adp-doc.laiye.com/en/products/adp-skills.md): Add the standalone ADP document processing Skill to an agent with terminal and file access.
 - [n8n-nodes-adp](https://adp-doc.laiye.com/en/products/n8n-nodes-adp.md): Use Laiye ADP nodes in n8n to build end-to-end invoice and document automation workflows.
+- [ADP MCP v2](https://adp-doc.laiye.com/en/products/adp-mcp.md): Choose Node.js with an API Key, hosted HTTP with an API Key, or hosted HTTP with OAuth 2.0.
+- [Node.js](https://adp-doc.laiye.com/en/mcp/nodejs.md): Connect to ADP MCP v2 over STDIO with an API key, upload local files, and process documents.
+- [Hosted HTTP: API Key](https://adp-doc.laiye.com/en/mcp/http-api-key.md): Connect to ADP MCP v2 over Streamable HTTP with an API Key, without installing a local MCP server.
+- [Hosted HTTP: OAuth 2.0](https://adp-doc.laiye.com/en/mcp/http-oauth.md): Sign in to ADP and authorize an MCP OAuth client to connect to hosted MCP v2.
+- [Tools and file handling](https://adp-doc.laiye.com/en/mcp/tools.md): Review shared ADP MCP v2 tools, local and hosted uploads, parsing options, and task results.
+- [Examples and troubleshooting](https://adp-doc.laiye.com/en/mcp/examples.md): Extract fields, upload files, create apps, and manage asynchronous tasks with ADP MCP v2.
+- [ADP CLI v2](https://adp-doc.laiye.com/en/products/adp-cli.md): Install the official ADP CLI to parse, extract, and classify documents from a terminal, script, or agent.
+- [Install and configure](https://adp-doc.laiye.com/en/cli/setup.md): Install ADP CLI 2.0.0, configure your API key, region and language, and check or upgrade the CLI.
+- [Parsing, extraction, and classification](https://adp-doc.laiye.com/en/cli/documents.md): Process local files, directories, or file URLs with ADP CLI v2, and verify Mainland Chinese invoices.
+- [Applications and integrations](https://adp-doc.laiye.com/en/cli/apps.md): Find ADP apps, save extraction or classification rules, and manage Webhook subscriptions with the CLI.
+- [Batch processing and tasks](https://adp-doc.laiye.com/en/cli/tasks.md): Process batches, select synchronous or asynchronous execution, resume or cancel tasks, and read states, exit codes and usage.
+- [Use CLI in an Agent](https://adp-doc.laiye.com/en/cli/agents.md): Read the installed CLI guide, discover commands, process workspace files, and resume existing tasks.

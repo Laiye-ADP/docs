@@ -1,0 +1,135 @@
+---
+title: "Tools and file handling"
+description: "Review shared ADP MCP v2 tools, local and hosted uploads, parsing options, and task results."
+icon: "wrench"
+---
+
+<span className="mcp-docs-page" />
+
+Node.js and hosted HTTP offer the same main business capabilities with different upload methods. After connecting, use `tools/list` to obtain the current tools and input definitions. Tool identifiers and parameter names stay the same across display languages. Call `get_adp_guide` on first use and `list_apps` when you need an existing app.
+
+## Shared business tools
+
+The table lists business tools shared by Mainland China and Global. Node.js `upload_file` and hosted HTTP `prepare_file_upload` are covered separately below.
+
+{/* mcp-tool-catalog:start */}
+
+| Tool | Required inputs | Use |
+| --- | --- | --- |
+| `get_adp_guide` | None | Consult the guide when first using ADP in a conversation to choose full-text parsing, field extraction, classification, or a reusable app. It also covers supported formats, synchronous and asynchronous processing, concurrency and rate limits, credits, and feedback. |
+| `parse_document` | `file_url` | Read the text, tables, and page structure of one file. |
+| `extract_document` | (`app_id` or `fields`) + `file_url` | Extract business data from one file using a saved application or fields specified for this request. |
+| `classify_document` | `app_id` + `file_url` | Identify the documents within one file and the original page numbers of each. |
+| `create_app` | `app_name` + (`extract_fields` or `engine_type=classify` + `classify_types`) | Save reusable extraction fields with `engine_type=extract` (default), or classification categories with `engine_type=classify`, and return the application ID. |
+| `update_app` | `app_id` + (`app_name` or `description` or `extract_fields`) | Update the name, description, or fields of a custom extraction application. |
+| `delete_app` | `app_id` | Delete a custom extraction application and its associated configuration and extracted data. |
+| `list_apps` | None | Get a list of applications available to the current account and filter by type or source. |
+| `get_app` | `app_id` | Get the configuration and field definitions of an extraction application. |
+| `get_task` | `task_ref` or `task_id` + `task_type` | Get the status and available results of a document task. |
+| `cancel_task` | `task_ref` or `task_id` + `task_type` | Cancel a queued document task that has not yet been claimed. |
+| `get_credits` | None | Query total, used, expired, and remaining credits for the currently authorized account. Use it to answer how many credits remain. For the usage of a specific document request, read `usage` in the task result. Use `get_task` to check an asynchronous task again. |
+| `submit_user_feedback` | `feedback_type` + `content` | Submit an ADP issue, feature request, or improvement suggestion when the user explicitly asks or agrees to do so. Include the feedback type, summary, and relevant business context. Returns the submission status and any feedback ID provided by the service. The hosted tool accepts text. The Node.js tool attaches specified run logs, extraction configuration, or files only with explicit user authorization. Follow-up contact details can be included in the summary. |
+
+{/* mcp-tool-catalog:end */}
+
+## Node.js local uploads
+
+Call `upload_file` with an absolute local path or `file:///` address in each `files[].file_path`. The file must be readable on the machine running MCP:
+
+```json
+{
+  "files": [
+    {"file_path": "D:/Documents/invoice-1.pdf"},
+    {"file_path": "D:/Documents/invoice-2.pdf"}
+  ]
+}
+```
+
+The tool uploads files concurrently and returns each original `file_path`, `file_name`, and zero-based `index`. Pass each successful item's `data.download_url` to a processing tool. For partial success, the top-level `status` is `partial_success`. Preserve successful items and handle only failures. If `error.acceptance_unknown=true`, confirm acceptance before retrying.
+
+The tool has no fixed file-count or upload-concurrency cap. File-size, account storage-capacity, file-count, connection, and service-resource limits still apply. Choose batches to suit local resources. See [Node.js setup](/en/mcp/nodejs) for runtime and credential configuration.
+
+## Hosted HTTP uploads
+
+`prepare_file_upload` only prepares short-lived upload grants. A client or Agent host that can read files and send HTTP requests must upload the actual files. If ADP can already download an HTTP(S) file URL, use it directly without preparing a grant.
+
+1. Pass `{}` for one file. For a batch, provide 1–20 entries in `files` and prepare additional batches for more files. Use a unique `client_ref` within each batch to identify each original file.
+2. Send a separate multipart HTTP request for each file. Use that grant's `upload.url`, `upload.method`, `upload.headers`, and `upload.form_fields`. Attach the file in the field named by `upload.file_field`. Keep each file paired with its own grant.
+3. Read `data.download_url` from each actual upload's HTTP response, associate it with the original file, and pass it to a processing tool. Preparing a grant does not upload the file.
+
+Example arguments for a batch:
+
+```json
+{"files": [{"client_ref": "invoice-1"}, {"client_ref": "invoice-2"}]}
+```
+
+The host may upload concurrently and must report each outcome to the Agent. Preserve successful URLs, handle failed files individually, and check uncertain uploads before retrying. Connecting MCP does not give the client upload capabilities. The hosted service cannot read paths on the user's computer.
+
+Neither upload method consumes document parsing or extraction processing slots. See [File formats and processing limits](/en/api-reference/file-limits) and [Rate limits, concurrency, and timeouts](/en/api-reference/rate-limits).
+
+## Choose extraction inputs
+
+`extract_document` processes one file per call. Choose one input form:
+
+| Form | Required inputs | Behavior |
+| --- | --- | --- |
+| Existing app | `app_id`, `file_url` | Extract using a preset or custom app, synchronously or asynchronously |
+| Fields for this request | `file_url`, `fields` | Return the requested values synchronously without creating an app |
+
+Request-specific fields use `fields[].name` with optional `field_type` and `prompt`, plus `sub_fields` for table columns. Provide 1–20 fields. Omit `app_id`, `wait`, `wait_timeout_seconds`, `file_name`, `pages`, and other app extraction options. Keep the two input forms separate.
+
+To save extraction rules through `create_app`, use `extract_fields[].field_key`, `field_name`, and `field_type`, with table columns in `sub_fields`. To create a classification app, use `engine_type=classify` and `classify_types`. See [Examples](/en/mcp/examples) for complete arguments.
+
+## Parsing modes and source locations
+
+`parse_document` accepts the following `recognize_mode` values:
+
+| Value | When to use it | Source locations |
+| --- | --- | --- |
+| `agentic` (Smart) | Documents mixing content types with complex layouts | Supported |
+| `fast_vlm` (Enhanced 2.0) | Scans, complex layouts, or multiple tables where consistent parsing matters | Supported |
+| `agentic_v2` (Smart 2.0) | Complex table structures or formulas | Supported |
+| `thai_ocr` (Thai-first) | Documents written mainly in Thai | Unsupported |
+
+The default is `fast_vlm`. Set `enable_highlight: 1` to retain source locations or `0` to disable them. Use `remove_header_footer: true` to remove recognized headers, footers, and page numbers. This option supports `agentic` and `agentic_v2` only; enabling it without specifying a mode selects `agentic_v2`.
+
+```json
+{
+  "file_url": "https://example.com/scanned-report.pdf",
+  "recognize_mode": "fast_vlm",
+  "enable_highlight": 1
+}
+```
+
+`pages` contains original page numbers, starting at 1. Omit it or pass `[]` to process the whole document.
+
+## Synchronous, asynchronous, and cancelled tasks
+
+Parsing, extraction with an app, and classification default to `wait: true` and return synchronously. `wait_timeout_seconds` defaults to 60 seconds and accepts 1–900 seconds. For background processing, set `wait: false`, save the returned `task_ref`, and pass it unchanged to `get_task`. Asynchronous submissions ignore the synchronous wait limit.
+
+For a query or cancellation, pass one identifier group: `task_ref` preserving `kind` and `id`, or `task_id` with `task_type` (`parse`, `extract`, or `classify`). Request-specific `fields` extraction is synchronous only and cannot be queried or cancelled.
+
+`cancel_task` cancels only queued asynchronous document tasks that have not yet been claimed. Running or completed tasks cannot be cancelled. Repeating an accepted cancellation returns the cancelled result. The top-level `status` describes the operation, while `data.status` describes the task. Query the original task if cancellation is uncertain.
+
+A synchronous timeout can leave acceptance uncertain. Do not automatically resubmit asynchronously or blindly repeat uploads or processing. Continue querying the original `task_ref` when available. Clients supporting parallel tool calls can submit independent files concurrently while preserving each file's association with its result or task.
+
+## Read results and usage
+
+| Tool or result | How to read it |
+| --- | --- |
+| `parse_document` | Read text, tables, and page structure; use source locations to check the original |
+| `extract_document` | Report returned fields and identify missing values |
+| `classify_document` | `data.segments[]` lists categories and original pages; `data.unclassified_pages` lists selected pages that matched no category |
+| App management | Save returned app IDs and check configuration or operation results; confirm user intent before deletion |
+| `get_task` | Check task state and available results; preserve the original `task_ref` |
+| `get_credits` | Read total, used, expired, and remaining account credits |
+
+Classification accepts one PDF, PNG, or JPEG per call. Result pages start at 1, and the input `pages` selects original document pages. Keep multiple files' page results separate.
+
+Request `usage` may contain processed pages (`num_pages`), total recorded credits (`credits_consumed`), and credit line items (`billing_breakdown`). Use `get_task` to check asynchronous tasks again. Fields can be absent while records are incomplete. Refer to your bill for final charges.
+
+## Submit feedback
+
+Call `submit_user_feedback` only when the user explicitly asks or agrees to submit feedback to ADP. Provide `feedback_type` (`issue` or `suggestion`) and `content`, then check the submission status and any feedback ID returned. `allow_follow_up` controls whether ADP may contact the user.
+
+Hosted HTTP accepts text feedback. Node.js can attach local files through `attachment_paths` when the user explicitly approves those files; set `attachments_authorized: true`. The limit is 5 files, each up to 50 MiB. Check the specific files before submission, and do not automatically attach logs, configuration, or original documents.

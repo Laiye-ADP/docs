@@ -1,251 +1,64 @@
 ---
-title: "ADP MCP Server"
-description: "Connect ADP to your MCP client using Node.js or hosted HTTP to process documents and query tasks."
+title: "ADP MCP v2"
+sidebarTitle: "Overview"
+description: "Choose Node.js with an API Key, hosted HTTP with an API Key, or hosted HTTP with OAuth 2.0."
 icon: "plug"
 ---
 
-ADP MCP Server lets MCP clients parse, extract, and classify documents and query tasks. **We recommend Node.js** for direct local file uploads and reuse of ADP CLI credentials. For remote access, use [hosted HTTP](#hosted-http) with API Key or OAuth 2.0 authorization.
+<span className="mcp-docs-page" />
 
-## Node.js (recommended)
+ADP MCP lets AI clients and agents that support the Model Context Protocol call ADP tools for document parsing, field extraction, classification, and application management. Once connected, describe your task in a conversation and let the client call tools and organize the results.
 
-### Configure your client
+MCP v2 is available as a **Node.js server** and a **hosted HTTP service**. Node.js connects over STDIO with an API Key. Hosted HTTP connects over Streamable HTTP with an API Key or OAuth 2.0.
 
-Install Node.js 20 or later and add this configuration to your client's MCP settings. Get your API Key from My API in your region: [Mainland China](https://adp.laiye.com/?from=getkey) or [Global](https://adp-global.laiye.com/?from=getkey).
+Node.js GitHub repository: [laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp).
 
-```json
-{
-  "mcpServers": {
-    "adp": {
-      "command": "npx",
-      "args": ["-y", "--package=@laiye-adp/mcp@beta", "laiye-adp-mcp"],
-      "env": {
-        "ADP_API_KEY": "<your API key>",
-        "ADP_ACCEPT_LANGUAGE": "en"
-      }
-    }
-  }
-}
-```
+<span id="nodejs-recommended" />
+<span id="hosted-http" />
 
-If you configured [ADP CLI](/en/products/adp-cli) under the same OS account on this computer, omit `ADP_API_KEY` to reuse the CLI configuration automatically. With an explicit API Key, the Node.js server detects the public cloud region automatically. To select a region explicitly, set `ADP_REGION` to `cn` or `global`. For a private deployment, set `ADP_API_BASE_URL` and `ADP_TENANT_NAME`. `ADP_ACCEPT_LANGUAGE` selects the language of tool display names, tool descriptions, parameter descriptions, the business guide, and API responses independently of your account region. Set it to `en` or `en-US` for English. The default is Chinese. Tool identifiers and parameter names are identical in both languages.
+## Choose a connection
 
-Call `get_adp_guide` to choose how to process a document. Call `list_apps` to find applications available to the current account.
-
-### Extract a local invoice
-
-1. Call `upload_file` and add the absolute local path, such as `D:/Documents/invoice.pdf`, to `files[].file_path`. For multiple files, include them in the same `files` array when practical. The tool starts their uploads concurrently and returns a result for each file.
-2. Use `list_apps` to find a preset extraction application for the invoice. Call `extract_document` with its `app_id` and set `file_url` to `data.download_url` from the corresponding successful upload item.
-3. Read the extracted fields. If you selected `wait=false` for background processing, pass the returned `task_ref` unchanged to `get_task`.
-
-Each `files[]` result item includes a zero-based `index`, the original input `file_path`, the original local `file_name`, and `status`, together with `data` or `error` for that outcome. If the filename cannot be determined, `file_name` may be empty; use `file_path` and `index` to locate the item. Use `file_path` to distinguish files that share a name but come from different directories. Continue processing successful items with their own `data.download_url`. Handle only failed items according to their errors instead of uploading the whole batch again. If a failed item's `error.acceptance_unknown=true`, confirm whether it was accepted before deciding to retry.
-
-This simplified response shows two files with the same name in different directories. Other receipt fields are omitted:
-
-```json
-{
-  "status": "partial_success",
-  "files": [
-    {
-      "index": 0,
-      "file_path": "D:/Invoices/April/invoice.pdf",
-      "file_name": "invoice.pdf",
-      "status": "succeeded",
-      "data": {"download_url": "https://files.example.com/invoice-0.pdf"}
-    },
-    {
-      "index": 1,
-      "file_path": "D:/Invoices/May/invoice.pdf",
-      "file_name": "invoice.pdf",
-      "status": "failed",
-      "error": {
-        "code": "INVALID_LOCAL_FILE",
-        "message": "Provide a readable, nonempty local file.",
-        "retryable": false
-      }
-    }
-  ]
-}
-```
-
-The Node.js tool supplies these local-file association fields. Hosted uploads continue to associate files and grants through `client_ref`. If ADP can already access the document over HTTP(S), use that address directly in this extraction example.
-
-## Hosted HTTP
-
-Select **Streamable HTTP** in your MCP client and use the server address for your ADP account region. Use the `Accept-Language` request header to select the response language.
-
-### API Key authorization
-
-Choose your region and configure the `X-API-KEY` header in your client.
-
-| Region | MCP endpoint |
-| --- | --- |
-| Mainland China | `https://adp.laiye.com/mcp/v2` |
-| Global | `https://adp-global.laiye.com/mcp/v2` |
-
-For a client that supports JSON configuration, the following example connects to Mainland China. For a Global account, use the Global URL from the table.
-
-```json
-{
-  "mcpServers": {
-    "adp": {
-      "url": "https://adp.laiye.com/mcp/v2",
-      "headers": {
-        "X-API-KEY": "<your API key>"
-      }
-    }
-  }
-}
-```
-
-### OAuth 2.0 authorization
-
-For a Mainland China account, add `https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp` to an OAuth-capable MCP client. Follow the prompts to sign in to ADP and approve access in your browser, then return to your client. Use API Key authorization for Global while OAuth discovery is unavailable there.
-
-<Accordion title="Configure OAuth 2.0 manually">
-  Use a registered public client ID and the exact redirect URI registered for that client. Select Authorization Code and enable PKCE with `S256`.
-
-  | Setting | Value |
-  | --- | --- |
-  | Authorization URL | `https://adp.laiye.com/laiye/oauth/authorize` |
-  | Token URL | `https://adp.laiye.com/laiye/oauth/token` |
-  | Scope | `adp.mcp.access` |
-  | Token endpoint client authentication | `none` |
-
-  Set `resource` to the full MCP URL, `https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp`, in both the authorization and token requests. For manual MCP requests, send `Authorization: Bearer <access_token>`.
-</Accordion>
-
-### Upload a document
-
-1. For a single file, call `prepare_file_upload` with `{}`. For multiple files, prepare their grants together in one `files` array when practical, with 1–20 files per call. Have the host prepare additional batches for more than 20 files. If ADP can already access the file over HTTP(S), call the processing tool directly.
-2. Have the host send a separate multipart HTTP upload request for each file. These requests may be started concurrently. Each file must use its own grant's `upload.url`, `upload.method`, `upload.headers`, and `upload.form_fields`. Attach the original file in the form field named by `upload.file_field`; do not mix credentials or form fields between files.
-3. After each upload succeeds, pass its response's `data.download_url` to the processing tool while preserving the association with the original file. The host must be able to read files and send HTTP requests. Automatic concurrent uploads depend on the host's support.
-
-## Tool reference
-
-The table lists Node.js v2 tools available in both regions. Parsing, extraction, and classification use a downloadable HTTP(S) `file_url`. Upload local files first, then use each successful item's `data.download_url`. Hosted HTTP v2 provides the same document processing tools and uses `prepare_file_upload` to request upload authorization. Some hosted connections do not offer `submit_user_feedback`. Check `tools/list` for the tools and parameters available on your connection.
-
-{/* mcp-tool-catalog:start */}
-
-| Tool | Required inputs | Use |
+| Connection | Client requirements | When to use it |
 | --- | --- | --- |
-| `get_adp_guide` | None | Consult the guide when first using ADP in a conversation to choose full-text parsing, field extraction, classification, or a reusable app. It also covers supported formats, synchronous and asynchronous processing, concurrency and rate limits, credits, and feedback. |
-| `upload_file` | `files` | Upload multiple local files concurrently in one files array and return a download URL for each successful file. |
-| `parse_document` | `file_url` | Read the text, tables, and page structure of one file. |
-| `extract_document` | (`app_id` or `fields`) + `file_url` | Extract business data from one file using a saved application or fields specified for this request. |
-| `classify_document` | `app_id` + `file_url` | Identify the documents within one file and the original page numbers of each. |
-| `create_app` | `app_name` + (`extract_fields` or `engine_type=classify` + `classify_types`) | Save reusable extraction fields with `engine_type=extract` (default), or classification categories with `engine_type=classify`, and return the application ID. |
-| `update_app` | `app_id` + (`app_name` or `description` or `extract_fields`) | Update the name, description, or fields of a custom extraction application. |
-| `delete_app` | `app_id` | Delete a custom extraction application and its associated configuration and extracted data. |
-| `list_apps` | None | Get a list of applications available to the current account and filter by type or source. |
-| `get_app` | `app_id` | Get the configuration and field definitions of an extraction application. |
-| `get_task` | `task_ref` or `task_id` + `task_type` | Get the status and available results of a document task. |
-| `cancel_task` | `task_ref` or `task_id` + `task_type` | Cancel a queued document task that has not yet been claimed. |
-| `get_credits` | None | Query total, used, expired, and remaining credits for the currently authorized account. Use it to answer how many credits remain. For the usage of a specific document request, read `usage` in the task result. Use `get_task` to check an asynchronous task again. |
-| `submit_user_feedback` | `feedback_type` + `content` | Submit an ADP issue, feature request, or improvement suggestion when the user explicitly asks or agrees to do so. Include the feedback type, summary, and relevant business context. Returns the submission status and any feedback ID provided by the service. The hosted tool accepts text. The Node.js tool attaches specified run logs, extraction configuration, or files only with explicit user authorization. Follow-up contact details can be included in the summary. |
+| [Node.js · API Key](/en/mcp/nodejs) | Local processes; Node.js 20+ | Upload local files or reuse CLI credentials |
+| [Hosted HTTP · API Key](/en/mcp/http-api-key) | Streamable HTTP and custom headers | Connect with an existing API Key; no local MCP installation |
+| [Hosted HTTP · OAuth 2.0](/en/mcp/http-oauth) | Streamable HTTP and MCP OAuth | Authorize in your browser; no local MCP installation |
 
-{/* mcp-tool-catalog:end */}
+Node.js uses API Key authorization. Reusing CLI credentials is optional and does not require installing the CLI. Hosted API Key and OAuth connections use different MCP URLs; follow the page for your chosen method.
 
-### Choose a parsing mode and show source locations
+<CardGroup cols={3}>
+  <Card title="Node.js · API Key" icon="terminal" href="/en/mcp/nodejs">Prepare Node.js and configure the startup command and API Key.</Card>
+  <Card title="HTTP · API Key" icon="key" href="/en/mcp/http-api-key">Choose your account region and set the remote URL and header.</Card>
+  <Card title="HTTP · OAuth 2.0" icon="log-in" href="/en/mcp/http-oauth">Add the OAuth v2 URL, then sign in and approve access.</Card>
+</CardGroup>
 
-In `parse_document`, choose a `recognize_mode` that fits the document. For full text or Markdown with no special layout requirements, omit the mode and let the service select it.
+## Prepare your account and files
 
-| `recognize_mode` | When to use it | Supports source locations |
-| --- | --- | --- |
-| `standard` (Standard) | Clear digital documents where speed and accuracy both matter | Yes |
-| `advance` (Enhanced 1.0) | Complex layouts with stamps, signatures, or multiple tables | No |
-| `agentic` (Smart) | Documents that mix content types and have complex layouts | Yes |
-| `fast_vlm` (Enhanced 2.0) | Scans, complex layouts, or documents with multiple tables where consistent parsing matters | Yes |
-| `agentic_v2` (Smart 2.0) | Documents that require complex table structures or formulas to be recognized | Yes |
-| `thai_ocr` (Thai-first) | Documents written mainly in Thai | No |
+1. Confirm your ADP account region. Your API Key, applications, and service URL must belong to the same region. See [API authentication](/en/products/adp-api).
+2. Check that your client supports the chosen connection. The hosted service cannot read paths on your computer; client uploads must meet the [hosted HTTP upload requirements](/en/mcp/tools#hosted-http-uploads).
+3. Prepare a file or an HTTP(S) URL that ADP can download. Check [file formats and processing limits](/en/api-reference/file-limits).
 
-For example, to check where text blocks and tables appear in a scanned document, pass `enable_highlight: 1` when submitting it for parsing. Pass `0` when only the content is needed. To remove headers, footers, and page numbers as well, choose `standard`, `agentic`, or `agentic_v2`.
+## Verify the connection
 
-```json
-{
-  "file_url": "https://example.com/scanned-report.pdf",
-  "recognize_mode": "fast_vlm",
-  "enable_highlight": 1
-}
+Save your configuration and reconnect. Confirm that the tool list includes `get_adp_guide`, `list_apps`, and `parse_document`, then enter:
+
+```text
+List the ADP extraction applications available to my account.
 ```
 
-### Create an app
+A visible tool list confirms tool discovery. A successful `list_apps` response confirms that the business query worked. Next, process one document using your connection guide to verify the complete flow.
 
-To extract the same fields from future invoices, call `create_app` to save their names, types, and extraction rules. Set `engine_type=extract` for an extraction app, or omit it to use the same default. For example, submit the following arguments to save the invoice number, issue date, and gross total.
+<span id="tool-reference" />
+<span id="task-query-and-cancellation" />
 
-```json
-{
-  "app_name": "Invoice extraction",
-  "engine_type": "extract",
-  "extract_fields": [
-    {"field_key": "invoice_number", "field_name": "Invoice number", "field_type": "string"},
-    {"field_key": "invoice_date", "field_name": "Issue date", "field_type": "date"},
-    {"field_key": "gross_total", "field_name": "Gross total", "field_type": "number", "field_prompt": "Extract the total amount including tax, expressed in figures."}
-  ]
-}
-```
+## Start processing documents
 
-Pass the returned `app_id` and a file to `extract_document` to extract values using the saved rules.
-
-### Classify the documents within one file
-
-For example, an expense packet might contain invoices, contracts, and proofs of payment. To locate each document by page, reuse the `app_id` of a classification app created by the current account that covers these categories. If the connection offers the classification filter in `list_apps`, search with `engine_type=classify`. If no suitable app exists, call `create_app` with `engine_type=classify` and the categories to identify.
-
-```json
-{
-  "app_name": "Expense packet classification",
-  "engine_type": "classify",
-  "classify_types": [
-    {"category_key": "invoice", "type_name": "Invoice"},
-    {"category_key": "contract", "type_name": "Contract"},
-    {"category_key": "payment_proof", "type_name": "Proof of payment", "description": "A record showing the payer, payee, and amount paid."}
-  ]
-}
-```
-
-Pass the classification app's returned `app_id` and the file to `classify_document`.
-
-```json
-{
-  "app_id": "<your-classification-app-id>",
-  "file_url": "https://example.com/expense-packet.pdf"
-}
-```
-
-Submit one PDF, PNG, or JPEG per call using a downloadable address in `file_url`. Upload local files first and use `data.download_url` from the upload result. All pages are processed by default. To limit the selection, pass original page numbers in `pages`, for example `[2, 3, 5]`. Each entry in `data.segments[]` represents one document. Its `category_name` is the document type and its `pages` are the original page numbers, starting at 1. Read `data.unclassified_pages` for selected pages that matched no category. For multiple files, call the tool once per file and group the results by input file so page numbers keep their original meaning.
-
-Use the default `wait=true` for an immediate classification result. For a long document or background processing, set `wait=false` and pass the returned `task_ref` unchanged to `get_task`.
-
-### The `task` tool on older connections
-
-On a connection that lists `task`, use it to manage submitted tasks. `action` defaults to `query`. Pass `cancel` to request cancellation. Select one group of task identifiers per call.
-
-| Available identifier | Inputs |
+| Goal | Tool usage |
 | --- | --- |
-| Task reference returned by a processing tool | `task_ref`, preserving its `kind` and `id` |
-| Document processing task ID | `task_id` and `task_type`, with type `parse`, `extract`, or `classify` |
-| Existing workflow run ID | `run_id`, for queries only |
+| Read text, tables, and page structure | `parse_document` |
+| Extract fields for this request | `extract_document` with `fields`; no application creation required |
+| Reuse preset or custom extraction rules | `extract_document` with `app_id` |
+| Identify document types and original page numbers | `classify_document` with a classification application ID |
+| Save reusable rules | `create_app` |
 
-This example queries the original extraction task. Omitting `action` performs the same query.
-
-```json
-{"action":"query","task_ref":{"kind":"extract","id":"<task-id>"}}
-```
-
-This example cancels an unclaimed pending parsing task.
-
-```json
-{"action":"cancel","task_id":"<task-id>","task_type":"parse"}
-```
-
-Document parsing, preset extraction, and classification support cancellation of unclaimed pending tasks only, for asynchronous calls. Claimed, running, or completed tasks cannot be cancelled; continue querying the original task. Repeating cancellation of an already cancelled task returns its cancelled result. Workflows support queries only and cannot be cancelled through this tool.
-
-Custom field extraction with `extract_custom_document` returns synchronously. Task management applies to tools that support asynchronous processing.
-
-### Batching, wait time, and credit usage
-
-- Node.js v2 accepts multiple files in one `upload_file` call and starts their uploads concurrently, without a fixed file-count or upload-concurrency cap in the tool. For large batches, choose batch sizes that suit local resources and connection conditions. Hosted connections prepare up to 20 independent grants per call; the host sends the actual uploads.
-- Uploads do not consume parsing or extraction processing slots and have no separate upload-concurrency business allowance. File-size, account storage-capacity, file-count, connection, and service-resource constraints still apply. Parsing, extraction, and classification each take one file per call; their processing concurrency and API request rates remain subject to service limits.
-- For tools that support asynchronous submission, set `wait: false` to receive a `task_ref` after submission. Pass it to `get_task` to query a classification task. Synchronous classification requests have a default time limit of 60 seconds and return an error on timeout.
-- Results include `usage` when the underlying API provides it. The available fields include processed pages (`num_pages`), total recorded credits (`credits_consumed`), and credit line items (`billing_breakdown`). Fields may be absent while records are unavailable. Refer to your bill for final charges.
-
-See [Supported file formats and processing limits](/en/api-reference/file-limits) for formats, file sizes, and page counts. For batch guidance and connection troubleshooting, see [Rate limits, concurrency, and timeouts](/en/api-reference/rate-limits) and [Connectivity and authentication checks](/en/api-reference/troubleshooting).
+See [tools and file handling](/en/mcp/tools) for inputs, uploads, and tasks. See [examples and troubleshooting](/en/mcp/examples) for prompts, complete calls, and fixes. The current connection's `tools/list` defines available tools and regional differences.

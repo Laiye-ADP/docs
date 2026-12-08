@@ -154,7 +154,7 @@ class DocsContractTests(unittest.TestCase):
                 self.assertEqual(contract.check_document_response_routing(spec), 15)
 
     def test_mcp_public_catalog_keeps_regional_tools_in_discovery(self):
-        for name in ("products/adp-mcp.mdx", "en/products/adp-mcp.mdx"):
+        for name in ("mcp/tools.mdx", "en/mcp/tools.mdx"):
             text = (ROOT / name).read_text(encoding="utf-8")
             with self.subTest(page=name):
                 contract.check_mcp_public_catalog(text, name)

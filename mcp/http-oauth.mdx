@@ -1,0 +1,101 @@
+---
+title: "托管 HTTP：OAuth 2.0"
+description: "在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接托管 MCP v2。"
+icon: "shield-check"
+---
+
+<span className="mcp-docs-page" />
+
+通过浏览器登录 ADP 并授权，让兼容 MCP OAuth 的客户端以您的账号使用托管 MCP v2。无需在客户端填写 ADP API Key，也无需安装本地 MCP 服务。
+
+## 准备条件
+
+- 一个 ADP 账号，并确认账号位于中国大陆还是全球区域。
+- 支持 **Streamable HTTP** 和 MCP OAuth 授权的客户端。
+- 客户端能够完成 OAuth 客户端登记和回调。如果需要手动配置，准备已登记的 `client_id` 及其对应的回调 URI。
+
+是否能自动完成客户端登记取决于客户端及服务端的支持。客户端不能完成该流程时，可按下方高级配置接入，或使用 [API Key 接入](/mcp/http-api-key)。
+
+## 配置连接
+
+### 在客户端中授权
+
+选择账号所属区域的 **OAuth MCP v2 地址**。
+
+| 区域 | OAuth MCP v2 地址 |
+| --- | --- |
+| 中国大陆 | `https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2` |
+| 全球 | `https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2` |
+
+1. 在客户端添加远程 MCP 服务，选择 Streamable HTTP 并填写上表地址。
+2. 选择登录或授权，按客户端提示打开浏览器。
+3. 登录对应区域的 ADP 账号，核对请求访问的客户端与权限后完成授权。
+4. 返回客户端，等待连接完成并加载工具。
+
+OAuth 使用上表的专用地址。API Key 使用的 `/mcp/v2` 地址不适用于此流程。
+
+<Accordion title="高级配置：授权端点、PKCE 与 resource">
+
+自行开发客户端或手动配置时，使用已登记的公共客户端 `client_id`，并确保 `redirect_uri` 与登记值完全一致。使用 Authorization Code 授权及 PKCE（`S256`）；令牌端点客户端认证方式为 `none`，不填写客户端密钥。
+
+| 配置项 | 中国大陆 | 全球 |
+| --- | --- | --- |
+| 授权地址 | `https://adp.laiye.com/laiye/oauth/authorize` | `https://adp-global.laiye.com/laiye/oauth/authorize` |
+| 令牌地址 | `https://adp.laiye.com/laiye/oauth/token` | `https://adp-global.laiye.com/laiye/oauth/token` |
+| 授权服务器元数据 | `https://adp.laiye.com/.well-known/oauth-authorization-server/laiye` | `https://adp-global.laiye.com/.well-known/oauth-authorization-server/laiye` |
+| 受保护资源元数据 | `https://adp.laiye.com/.well-known/oauth-protected-resource/web/agentic_doc_processor/laiye/mcp/v2` | `https://adp-global.laiye.com/.well-known/oauth-protected-resource/web/agentic_doc_processor/laiye/mcp/v2` |
+
+公共参数如下：
+
+| 参数 | 值或要求 |
+| --- | --- |
+| `response_type` | `code` |
+| `scope` | `adp.mcp.access` |
+| `code_challenge_method` | `S256`；授权请求携带 `code_challenge`，换取令牌时携带对应 `code_verifier` |
+| `grant_type` | 换取令牌时使用 `authorization_code`；取得刷新令牌后可用 `refresh_token` 刷新 |
+| `resource` | 对应区域的完整 OAuth MCP v2 地址，包括 `/web/agentic_doc_processor/laiye/mcp/v2` |
+
+授权请求和令牌请求都传入相同的 `resource`。手动调用 MCP 时，使用 `Authorization: Bearer <access_token>`。不能将另一地区或旧 `/mcp` 入口签发的令牌直接用于 v2；更换连接地址后需重新授权。
+
+客户端应按 OAuth 流程生成并校验 `state`，并妥善保存 PKCE 校验值与令牌。发现或注册失败时，请检查客户端对 MCP OAuth 的支持与已登记的回调设置。
+
+</Accordion>
+
+客户端允许配置请求头时，可用 `Accept-Language: zh-CN` 或 `en-US` 选择工具说明、业务指南和业务响应语言；语言不会切换账号区域。
+
+## 验证连接
+
+1. 完成浏览器授权后，确认客户端加载了 `get_adp_guide`、`list_apps`、`prepare_file_upload` 等工具。
+2. 输入「请查询我可以使用的 ADP 应用」，确认客户端调用 `list_apps` 并返回结果。
+3. 核对返回内容对应您授权的 ADP 账号。
+
+仅在浏览器中打开 MCP 地址，不能证明已完成连接。出现登录、回调或权限问题时，参见[排查说明](/mcp/examples#常见问题)。
+
+## 处理首份文件
+
+准备一份可供 ADP 下载的 HTTP(S) 文件地址，在客户端中输入：
+
+```text
+请用 ADP 解析这份文件，整理其中的正文和表格：
+https://example.com/report.pdf
+```
+
+将示例地址替换为实际文件地址。自行编排调用时，向 `parse_document` 传入：
+
+```json
+{
+  "file_url": "https://example.com/report.pdf"
+}
+```
+
+本地文件需要由客户端或宿主读取并上传。先用 `prepare_file_upload` 获取授权：单文件传 `{}`，多文件通过 `files` 一次最多准备 20 份。宿主再按各份授权执行实际 HTTP 上传，成功后使用各份响应中的 `data.download_url`。OAuth 授权与上传授权都不会自动把电脑上的文件传给 ADP。
+
+详见[托管 HTTP 上传](/mcp/tools#托管-http-上传)和[使用示例](/mcp/examples)。
+
+## 限制与注意事项
+
+- 工具能力与同区域的托管 API Key 接入一致，应用和数据仍受授权账号的权限约束。OAuth 不会额外授予业务权限。
+- 客户端必须支持所需的授权、回调和令牌管理流程；不能完成 OAuth 时，可使用 [API Key 接入](/mcp/http-api-key)。
+- 托管服务不能读取本地路径。客户端不支持实际上传时，请使用可下载地址，或选择 [Node.js 本地接入](/mcp/nodejs)。
+- 文档处理可能消耗积分。解析、按应用抽取和分类默认同步返回；后台调用使用 `wait=false`，随后用原 `task_ref` 查询。一次性 `fields` 抽取仅支持同步，超时后请核实结果再决定是否重提。
+- 文件、并发和请求速率要求见[文件限制](/guide/file-limits)与[速率、并发与超时](/guide/rate-limits)。

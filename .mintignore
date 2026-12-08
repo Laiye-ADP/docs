@@ -14,6 +14,7 @@ internal/
 laiye-adp-mcp-nodejs/
 laiye-adp-api-skill/
 adp-cli/
+adp-cli-python-skill/
 adp-sdk/
 laiye-adp-cli-v2/
 laiye-adp-codex-plugin/

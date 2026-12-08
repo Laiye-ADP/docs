@@ -1,0 +1,118 @@
+---
+title: "托管 HTTP：API Key"
+description: "使用 API Key 通过 Streamable HTTP 连接 ADP MCP v2，无需安装本地 MCP 服务。"
+icon: "key"
+---
+
+<span className="mcp-docs-page" />
+
+在支持远程 MCP 地址和自定义请求头的客户端中，使用 API Key 连接 ADP MCP v2。无需安装 Node.js 或本地 MCP 服务。
+
+## 准备条件
+
+- 一个 ADP 账号，以及该账号所在区域的 API Key。可在工作台「我的账号 → API Key」获取：[中国大陆](https://adp.laiye.com/?from=getkey&utm_source=apidoc)、[全球](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc)。
+- 支持 **Streamable HTTP** 和自定义请求头的 MCP 客户端。
+- 一份可供 ADP 下载的 HTTP(S) 文件地址；处理本地文件时，客户端或 Agent 宿主还需能够读取文件并发送 HTTP 上传请求。
+
+## 配置连接
+
+选择账号所在区域的地址，并通过 `X-API-KEY` 请求头传入 API Key。
+
+| 区域 | MCP v2 地址 |
+| --- | --- |
+| 中国大陆 | `https://adp.laiye.com/mcp/v2` |
+| 全球 | `https://adp-global.laiye.com/mcp/v2` |
+
+在使用 `mcpServers` 的客户端中，将以下内容合并到 MCP 配置。示例连接中国大陆，全球账号请替换 `url`。
+
+```json
+{
+  "mcpServers": {
+    "adp": {
+      "type": "http",
+      "url": "https://adp.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "<你的 API Key>",
+        "Accept-Language": "zh-CN"
+      }
+    }
+  }
+}
+```
+
+不同客户端的配置字段可能不同；在图形界面中选择 Streamable HTTP，再填写地址与请求头即可。API Key 应保存在客户端的个人凭证设置中，避免提交到共享配置或代码仓库。
+
+<Accordion title="VS Code：完整 .vscode/mcp.json 示例">
+
+以下是 VS Code 编辑器管理的 MCP 配置。将其加入项目的 `.vscode/mcp.json`，启动时通过密码输入框提供 API Key。已有配置时合并 `servers` 和 `inputs`。
+
+```json
+{
+  "servers": {
+    "adp": {
+      "type": "http",
+      "url": "https://adp.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "${input:adp-api-key}",
+        "Accept-Language": "zh-CN"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "adp-api-key",
+      "description": "ADP API Key",
+      "password": true
+    }
+  ]
+}
+```
+
+全球账号将 `url` 改为 `https://adp-global.laiye.com/mcp/v2`。配置格式见 [VS Code MCP 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)。
+
+</Accordion>
+
+`Accept-Language` 可设为 `zh-CN` 或 `en-US`，用于选择工具说明、业务指南和业务响应的语言；语言设置不会切换账号区域。
+
+## 验证连接
+
+1. 保存配置，在客户端启动或重新连接 ADP MCP。
+2. 确认工具列表中出现 `get_adp_guide`、`list_apps`、`prepare_file_upload`。
+3. 输入「请查询我可以使用的 ADP 应用」，确认客户端调用 `list_apps` 并返回应用列表。
+
+查询成功后即可验证文件处理。连接失败时，先检查 API Key 是否完整、是否与服务地址属于同一区域，再查看[排查说明](/mcp/examples#常见问题)。
+
+## 处理首份文件
+
+### 使用文件地址
+
+有可下载的文件地址时，可直接输入：
+
+```text
+请用 ADP 解析这份文件，整理其中的正文和表格：
+https://example.com/report.pdf
+```
+
+将示例地址替换为实际文件地址。自行编排调用时，向 `parse_document` 传入：
+
+```json
+{
+  "file_url": "https://example.com/report.pdf"
+}
+```
+
+### 上传文件
+
+处理本地文件时，先调用 `prepare_file_upload` 获取短期上传授权，再由客户端或宿主实际上传文件。单文件传 `{}`；批量通过 `files` 一次准备最多 20 份授权。上传成功后，把各份 HTTP 回执中的 `data.download_url` 作为 `file_url`。获取授权本身不代表文件已经上传。
+
+完整步骤见[托管 HTTP 上传](/mcp/tools#托管-http-上传)，抽取和分类示例见[使用示例](/mcp/examples)。
+
+## 限制与注意事项
+
+- 托管服务无法读取您电脑上的本地路径。客户端不能执行实际上传时，请提供可下载地址，或改用 [Node.js 本地接入](/mcp/nodejs)。
+- 解析、抽取和分类每次处理一份文件。默认同步返回；支持后台处理的调用可传 `wait=false`，再把原始 `task_ref` 传给 `get_task`。一次性 `fields` 抽取仅支持同步。
+- 同步请求超时不代表处理失败，也不会自动转为后台任务。请核实原请求结果，避免直接重复提交。
+- API Key 对应的账号权限与区域决定可访问的应用和数据。文件、并发和请求速率要求见[文件限制](/guide/file-limits)与[速率、并发与超时](/guide/rate-limits)。
+
+需要通过浏览器登录授权时，使用[托管 HTTP：OAuth 2.0](/mcp/http-oauth)中的专用地址。

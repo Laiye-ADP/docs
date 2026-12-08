@@ -15,15 +15,14 @@ Setup, five recipes, all operations' core inputs/responses and essential nested 
 | Agent tools | MCP | Save the host configuration below and connect |
 | Application integration | REST | Match Key/host; choose one example below |
 
-CLI (Node.js/npm required; install only if chosen):
+CLI (Node.js 20+ and Python 3.10+ required; install only if chosen):
 ```bash
-export ADP_BASE_URL="https://adp-global.laiye.com"
-npm install -g @laiye-adp/agentic-doc-parse-and-extract-cli
+npm install -g @laiye-adp/cli@2.0.0
 adp --help
-case "${ADP_API_KEY:-}" in *[![:space:]]*) ;; *) printf '%s\n' 'Missing ADP_API_KEY' >&2; exit 1 ;; esac
-adp config set --api-key "$ADP_API_KEY" --api-base-url "$ADP_BASE_URL"
+adp config set
+adp config set --region global --lang en
 ```
-Config may check connectivity; change Key/host together. `--lang` does not switch regions.
+Enter the API Key in the terminal when prompted, or reuse a securely configured environment variable. Adjust the example region to match your account. Save connection settings through `config set`; business commands do not accept connection flags such as `--lang`. Use `adp config check` when needed. See the [CLI guide](/en/products/adp-cli).
 
 Configure hosted MCP in a client that supports Streamable HTTP.
 ```json
@@ -31,7 +30,7 @@ Configure hosted MCP in a client that supports Streamable HTTP.
 ```
 Local MCP access requires Node.js 20 or later.
 ```json
-{"mcpServers":{"adp":{"command":"npx","args":["-y","--package=@laiye-adp/mcp@beta","laiye-adp-mcp"],"env":{"ADP_API_KEY":"<your-global-key>","ADP_ACCEPT_LANGUAGE":"en"}}}}
+{"mcpServers":{"adp":{"command":"npx","args":["-y","@laiye-adp/mcp@2.0.0"],"env":{"ADP_API_KEY":"<your-global-key>","ADP_ACCEPT_LANGUAGE":"en"}}}}
 ```
 Store your API Key in the client's credential settings. For OAuth 2.0 and file upload setup, see [ADP MCP Server](/en/products/adp-mcp).
 
@@ -39,13 +38,14 @@ Store your API Key in the client's credential settings. For OAuth 2.0 and file u
 
 | Capability | REST | CLI | Hosted MCP | Node.js MCP |
 | --- | --- | --- | --- | --- |
-| Parse/extract | Yes | `parse`/`extract` | `parse_document`, `extract_document`, `extract_custom_document` | Same |
-| Document classification | Yes | No | `classify_document` | Same |
-| Workflows | Yes | No | `task` queries existing runs only | Same |
-| Review/Webhooks | Yes | `human-review`/`webhook` | No dedicated tools; use REST | Same |
+| Parse/extract | Yes | `parse`/`extract` | `parse_document`, `extract_document` | Same |
+| Document classification | Yes | `classify` | `classify_document` | Same |
+| Workflows | Yes | No | No | No |
+| Human review | Yes | No dedicated command | No dedicated tools; use REST | Same |
+| Webhook management | Yes | `webhook` | No dedicated tools; use REST | Same |
 | Local files | Client reads Base64/uploads | Process filesystem | No local access; host uploads | Process filesystem |
-| File upload | Multipart | No | `prepare_file_upload` prepares grants in batches; the host maps files by client_ref and uploads each one | `upload_file` uploads a batch and identifies each result by file_path/file_name |
-| Create a custom app | Yes | `custom-app create` | `create_app` | Same |
+| File upload | Multipart | Automatic for local processing inputs | `prepare_file_upload` prepares grants in batches; the host maps files by client_ref and uploads each one | `upload_file` uploads a batch and identifies each result by file_path/file_name |
+| Create a custom app | Yes | `apps create` | `create_app` | Same |
 
 For multiple local files, include them in one `upload_file` files array when practical. The tool starts their uploads concurrently and returns individual results. Each Node.js result retains index, the original input file_path, and the original local file_name so files with the same name in different directories remain distinguishable. If the filename cannot be determined, file_name may be empty; locate the item by file_path and index. Use status to read each successful item's data.download_url and continue processing. Handle only failed items according to error; when acceptance_unknown=true, first confirm whether the item was accepted instead of blindly retrying the batch. Hosted connections still map files and grants by client_ref. Prepare 1–20 independent grants per `prepare_file_upload` call and split larger sets into preparation batches. The host may start each file's HTTP upload concurrently but must use that file's own headers and form_fields. Automatic concurrent scheduling depends on host support. Uploads do not consume parsing or extraction processing slots and have no separate upload-concurrency business allowance; file-size, storage-capacity, file-count, connection, and service-resource constraints still apply.
 
@@ -55,7 +55,7 @@ In MCP, use `create_app` to save reusable rules. For an extraction app, pass `ap
 
 Pass the classification app's `app_id` and one file's `file_url` to `classify_document`. Results list each document type and its original page numbers, along with unclassified pages. For multiple files, call once per file and group the results by input file. With `wait=false`, pass the returned `task_ref` to `get_task` to query the background task.
 
-Once connected to MCP, call `get_adp_guide` for presets and examples. On connections that provide `task`, action defaults to query and also accepts cancel. Pass one identifier group per call (task_ref, run_id, or task_id plus task_type). Cancellation supports unclaimed pending tasks only, for asynchronous document processing. Claimed, running, or completed tasks cannot be cancelled, and repeating an accepted cancellation returns its result. Workflows support queries only. Direct custom field extraction is synchronous and cannot be queried or cancelled.
+MCP v2 uses `get_task` to query and `cancel_task` to cancel document tasks. Pass either `task_ref` or `task_id` plus `task_type`. Only unclaimed queued asynchronous tasks can be cancelled. The CLI uses `query` and `cancel` in the matching document group, for example `adp extract query --file tasks.json --watch --json`. One-off field extraction is synchronous and cannot be queried or cancelled. Current CLI and MCP v2 do not provide workflow commands or tools.
 
 ## Region and credentials
 

@@ -1,0 +1,141 @@
+---
+title: "解析、抽取与分类"
+description: "用 ADP CLI v2 处理本地文件、目录或文件地址，解析全文、抽取字段、分类材料及查验中国大陆发票。"
+icon: "files"
+---
+
+<span className="cli-docs-page" />
+
+完成[安装与账号配置](/cli/setup)后，按需要的结果选择命令：阅读正文和表格用 `parse`，取得业务字段用 `extract`，判断文档类别或定位混合材料用 `classify`。完整接入选择见 [ADP CLI 概述](/products/adp-cli)。
+
+## 文件输入
+
+三类文档命令都接受多个本地文件、目录或可下载的 HTTP(S) 地址。CLI 自动上传本地文件；目录会递归展开支持的文件，重复路径和地址会去重。
+
+```bash
+adp parse ./report.pdf --json
+adp parse ./documents/ --json
+adp parse ./report.pdf https://example.com/contract.pdf --json
+adp extract --input-list inputs.txt --app overseas-invoice --json
+```
+
+`inputs.txt` 使用 UTF-8，每行一份输入。用 `--input-list -` 可从标准输入读取。处理本地文件的机器必须能读取这些路径；CLI 也接受指向本机文件的 `file:///` 地址，不接收 Base64 输入。
+
+批量结果通过 `files[]` 保留每份输入的 `index`、`input`、状态及结果或错误。逐项保留成功结果，失败项单独处理。并发、异步与结果读取见[批量与任务管理](/cli/tasks)，文件格式、大小与页数见[文件限制](/guide/file-limits)。
+
+## 文档解析
+
+`parse` 读取全文或指定原始页的正文、表格和页面结构。只需要金额、证件号码等字段值时，可直接使用 `extract`。
+
+```bash
+adp parse ./report.pdf --pages 1,3-5 --json
+adp parse ./scan.pdf --mode agentic_v2 --highlight --json
+```
+
+| `--mode` 值 | 产品能力与适用场景 |
+| --- | --- |
+| `fast_vlm` | 增强解析 2.0，默认模式；适合扫描件、复杂版式和多表格文档 |
+| `agentic` | 智能解析，适合插图、混合版式及内容类型多样的文档 |
+| `agentic_v2` | 智能解析 2.0，适合复杂表格结构和公式 |
+| `thai_ocr` | 泰语优先，适合以泰语为主的文档 |
+
+| 选项 | 行为 |
+| --- | --- |
+| `--pages 1,3-5` | 选择从 1 开始的原始页码，省略时处理全部页面 |
+| `--highlight` | 返回正文和表格的来源位置；支持前三种模式，可能略微增加耗时 |
+| `--remove-header-footer` | 去除识别出的页眉、页脚和页码，仅支持 `agentic`、`agentic_v2` |
+| `--recognize-stamps` | 文档类型及已开通能力支持时，返回印章文字和位置；生成裁图时附图像地址 |
+| `--file-name report.pdf` | 地址无法体现文件名或扩展名时补充名称 |
+
+CLI 默认关闭来源位置、去页眉页脚和印章识别。这些开关可单独传入，也可用 `=true` 或 `=false`，例如 `--highlight=false`。开启去页眉页脚但省略 `--mode` 时，使用 `agentic_v2`。
+
+默认同步返回结果，同步请求默认时限为 300 秒。长任务可通过 `--no-wait` 提交后台处理，再用 `adp parse query` 续查；等待参数见[任务管理](/cli/tasks)。
+
+## 信息抽取
+
+### 使用预置或已有应用
+
+`--app` 接受当前区域的预置别名或已有抽取应用 ID。按文种查找应用，再用返回的 ID；已知 ID 时可直接调用。
+
+```bash
+adp apps list --type extract --source preset --document-type invoice --json
+adp extract ./invoice.pdf --app overseas-invoice --json
+adp extract ./contracts/ --app APP_ID --json
+```
+
+`overseas-invoice`、`southeast-asia-invoice`、`overseas-invoice-standard`、`purchase-order` 在中国大陆和全球区均有对应预置。`domestic-bills` 和国内卡证别名仅中国区提供；实际可用性以账号应用目录为准。发现与保存应用规则见[应用与集成](/cli/apps)。
+
+| 按应用抽取的选项 | 适用范围 |
+| --- | --- |
+| `--pages 1,3-5` | 选择原始页码；卡证最多 5 页，国内通用票据按整份文件处理，原生 Markdown 只有第 1 页 |
+| `--multi-ticket` | 国际通用高速版、东南亚版海外发票和收据，拆分同一文件中的多张票据；省略时默认开启 |
+| `--translate-field-values` | 支持翻译的应用将字段值译为已配置的响应语言 |
+| `--highlight`、`--confidence` | 支持的应用返回字段原文位置或置信度；使用前检查应用能力 |
+| `--with-recognition-result` | 经典自定义抽取、采购订单和标准版海外票据可附带逐页解析结果；默认关闭 |
+| `--verify-invoice` | 仅中国区国内通用票据，随抽取查验支持的票据 |
+
+翻译、字段来源位置、置信度和验真开关省略时沿用应用设置；可用 `=false` 本次关闭。不同应用支持的选项不同，显式关闭也需选择该应用支持的选项。
+
+已有标准版自定义抽取应用可用 `--parse-task-id ID` 复用同账号、同区域、同租户成功且仍可读取的异步解析结果。填入 32 位十六进制任务 ID，省略文件输入；填写页码时须与原解析页范围完全一致。此方式不适用于高速自定义应用、原生 Markdown 或 Excel。
+
+### 本次指定字段
+
+临时提取几个字段时，用 `--fields-file` 读取 UTF-8 JSON 数组，无需创建应用。将以下内容保存为 `fields.json`：
+
+```json
+[
+  {"name": "发票号码"},
+  {"name": "价税合计", "prompt": "提取包含税额的最终应付金额。"}
+]
+```
+
+```bash
+adp extract ./invoice.pdf --fields-file fields.json --json
+```
+
+每次指定 1～20 个字段，每项仅接受非空 `name` 和可选字符串 `prompt`。字段名去除首尾空白后不区分大小写且须唯一。不接受 `field_type`、`sub_fields`；需要保存类型、表格列或输出格式时，使用[抽取应用配置](/cli/apps#创建抽取应用)。
+
+也可通过 `--fields` 传入相同数组，或用 `--fields-file -` 读取标准输入。`--app`、`--fields`、`--fields-file` 三选一。此方式仅同步执行，请省略异步参数、选页、文件名、解析任务复用和应用专用开关；多份文件会分别使用同一字段列表。
+
+## 文档分类
+
+使用当前账号创建、且包含所需类别的分类应用。找不到合适应用时，先[定义类别并创建应用](/cli/apps#创建分类应用)。
+
+```bash
+adp apps list --type classify --json
+adp classify ./packet.pdf --app CLASSIFICATION_APP_ID --pages 2,4 --json
+```
+
+分类支持 PDF、PNG、JPEG，每份输入独立处理。省略 `--pages` 时分类全部页面，填写时保留原始页码。结果中 `files[].data.segments` 列出各份材料的类别与页码，`files[].data.unclassified_pages` 列出未归类页。
+
+要判断整份文件的单一文种，应分类全部页面。多个类别或未分类页并存时，报告相应页码，不能直接认定整份文件只属于某一类别。后台任务用 `--no-wait` 提交，再以 `adp classify query` 查询。
+
+## 中国大陆发票验真
+
+中国区可直接从国内通用票据抽取并查验：
+
+```bash
+adp extract ./invoice-cn.pdf --app domestic-bills --verify-invoice --json
+```
+
+已有票面要素时，用 `verify-invoice --input` 读取一张发票的 JSON 对象。例如将以下内容保存为 `invoice.json`，并替换为真实票面值：
+
+```json
+{
+  "type_key": "vat_electronic_invoice_new",
+  "fpNumber": "12345678901234567890",
+  "fpDate": "2026-06-01",
+  "fpAmount": "113.00"
+}
+```
+
+```bash
+adp verify-invoice --input invoice.json --json
+adp verify-invoice --help
+```
+
+`fpNumber`、`fpDate` 始终必填，不同票种的额外要素见命令帮助。号码和金额使用字符串，保留前导零；日期格式为 `YYYY-MM-DD`，不能混用含税与不含税金额。
+
+`consistent`、`inconsistent`、`not_found` 表示已取得可判定结论，命令成功不等于票面一致；还需检查原始结果的作废或冲红状态。未能查验、不支持或未知结果应如实报告。验真只支持同步，积分以返回记录和账单为准。
+
+Agent 的命令发现与指南阅读见[在 Agent 中使用](/cli/agents)及 [ADP Skills](/products/adp-skills)。

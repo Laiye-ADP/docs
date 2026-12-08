@@ -1,506 +1,66 @@
 ---
-title: "ADP MCP Server"
-description: "从接入准备、安装配置到工具调用，在 Agent 与客户端中使用 ADP。"
+title: "ADP MCP v2"
+sidebarTitle: "概述与接入选择"
+description: "了解 ADP MCP v2，选择 Node.js API Key、托管 HTTP API Key 或 OAuth 2.0 接入。"
 icon: "plug"
 ---
 
-<span className="mcp-single-page" />
+<span className="mcp-docs-page" />
 
-## ADP MCP 是什么？
+ADP MCP 让支持 MCP（Model Context Protocol，模型上下文协议）的 AI 客户端与智能体调用 ADP 的文档解析、字段抽取、文档分类和应用管理能力。连接后，您可以在对话中描述任务，让客户端调用工具并整理结果。
 
-ADP MCP Server 是来也科技智能体文档处理平台 ADP（Agentic Document Processing）提供的 MCP（Model Context Protocol，模型上下文协议）服务。它让兼容 MCP 的 AI 客户端与智能体能够调用 ADP 的文档解析、信息抽取、文档分类和应用管理能力。完成连接配置后，您可以直接在对话中描述任务，无需为每次处理编写接口调用代码。
+MCP v2 提供 **Node.js 版**和**托管 HTTP 版**。Node.js 版通过 STDIO 连接，使用 API Key；托管版通过 Streamable HTTP 连接，支持 API Key 和 OAuth 2.0。
 
-ADP MCP 支持 **Streamable HTTP** 和 **STDIO** 两种连接方式。客户端连接后即可发现可用工具，并根据您的需求提交文档任务、查询进度和获取结果，让文档处理在对话中完成。
+Node.js 版 GitHub 仓库：[laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp)。
 
-例如，您可以要求客户端提取海外发票、国内票据、采购订单等材料中的关键字段，解析复杂文档中的正文与表格，或将混合材料按业务类别分类。既可以复用已有应用，也可以定义自己的抽取字段与分类类别，适配企业专属单据。完整的平台能力介绍见 [ADP 介绍](/guide/introduction)，当前 MCP 可调用的能力见下方[工具参考](#工具参考)。
+<span id="接入准备" />
+<span id="安装配置" />
+<span id="agent/客户端连接示例" />
 
-## 接入准备
+## 选择接入方式
 
-**选择连接方式**
-
-可使用支持 MCP 的客户端，例如 Claude Desktop、VS Code，或企业自行开发的 Agent。客户端需要支持下列至少一种连接方式。
-
-| 连接方式 | 客户端要求 | 适用场景 |
+| 接入路径 | 客户端要求 | 选择依据 |
 | --- | --- | --- |
-| MCP-STDIO（推荐） | 能启动本地 Node.js 进程 | 处理本地文件、复用本机 CLI 凭证 |
-| MCP-Streamable HTTP | 支持远程 MCP 地址与认证配置 | 无需安装本地服务，远程连接 ADP |
+| [Node.js · API Key](/mcp/nodejs) | 能启动本地进程，Node.js 20+ | 直接上传本地文件，或复用 CLI 凭证 |
+| [托管 HTTP · API Key](/mcp/http-api-key) | 支持 Streamable HTTP 和自定义请求头 | 免安装本地 MCP，使用已有 API Key |
+| [托管 HTTP · OAuth 2.0](/mcp/http-oauth) | 支持 Streamable HTTP 和 MCP OAuth | 免安装本地 MCP，通过浏览器登录授权 |
 
-具体配置见 [Agent/客户端连接示例](/products/adp-mcp#agent/客户端连接示例)。
+Node.js 版的授权方式是 API Key。复用 CLI 凭证属于可选配置，不要求安装 CLI。托管 HTTP 的 API Key 和 OAuth 使用不同的 MCP 地址，请按对应接入页配置。
 
-**准备账号、客户端和文件**
+<CardGroup cols={3}>
+  <Card title="Node.js · API Key" icon="terminal" href="/mcp/nodejs">准备 Node.js，配置启动命令和 API Key。</Card>
+  <Card title="HTTP · API Key" icon="key" href="/mcp/http-api-key">选择账号区域，配置远程地址和请求头。</Card>
+  <Card title="HTTP · OAuth 2.0" icon="log-in" href="/mcp/http-oauth">添加 OAuth v2 地址，在浏览器中登录并授权。</Card>
+</CardGroup>
 
-1. **ADP 账号与凭证。** 确认账号所在区域，并获取 API Key；支持 OAuth 的客户端也可按[安装配置](/products/adp-mcp#安装配置)完成授权。获取凭证的方法见[鉴权说明](/guide/authentication)。
-2. **客户端与运行环境。** 使用 STDIO 时，本机需安装 Node.js 20 或以上版本，并能运行 `npx`。使用 Streamable HTTP 时，无需安装本地 MCP 服务。
-3. **待处理文件。** STDIO 支持上传本地文件；远程连接可以使用可下载的 HTTP(S) 地址，或由客户端完成授权上传。文件要求统一见[文件格式与处理限制](/guide/file-limits)。
-4. **可用应用。** 使用预置抽取或分类能力时，先查找适合的应用；也可根据需要创建自己的应用。接入后可通过 `list_apps` 查询。
+## 准备账号与文件
 
-## 安装配置
+1. 确认 ADP 账号所属区域。API Key、应用和服务地址应属于同一区域，见[鉴权说明](/guide/authentication)。
+2. 确认客户端支持所选连接方式。托管服务不能直接读取您电脑上的路径；客户端上传需满足[托管 HTTP 上传](/mcp/tools#托管-http-上传)的条件。
+3. 准备文件或可供 ADP 下载的 HTTP(S) 地址，检查[文件格式与处理限制](/guide/file-limits)。
 
-<Tabs>
-<Tab title="MCP-STDIO（推荐）">
+## 验证连接
 
-本机需要 Node.js 20 或以上版本。将以下配置加入客户端的 MCP 设置。API Key 可在对应区域的「我的账号 → API Key」中获取：[中国大陆](https://adp.laiye.com/?from=getkey&utm_source=apidoc)、[全球](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc)。
+按接入页保存配置并重新连接后，确认工具列表中出现 `get_adp_guide`、`list_apps`、`parse_document` 等工具。随后输入：
 
-```json
-{
-  "mcpServers": {
-    "adp": {
-      "command": "npx",
-      "args": ["-y", "--package=@laiye-adp/mcp@beta", "laiye-adp-mcp"],
-      "env": {
-        "ADP_API_KEY": "<你的 API Key>",
-        "ADP_ACCEPT_LANGUAGE": "zh"
-      }
-    }
-  }
-}
+```text
+请查询我可以使用的 ADP 抽取应用。
 ```
 
-<Accordion title="复用 CLI 凭证、区域与语言设置">
+看到工具列表说明已完成工具发现；`list_apps` 成功返回说明这次业务查询通过。接下来按接入页处理一份文件，验证完整使用过程。
 
-如果已在同一台电脑、同一系统账号下通过 [ADP CLI](/products/adp-cli) 配置凭证，省略 `ADP_API_KEY` 即可自动复用 CLI 配置。显式传入 API Key 时，客户端会自动识别公有云区域。需要固定区域时可设置 `ADP_REGION`（`cn` 或 `global`）。私有部署可设置 `ADP_API_BASE_URL` 和 `ADP_TENANT_NAME`。`ADP_ACCEPT_LANGUAGE` 用于选择工具显示名称、工具描述、参数说明、业务指南及业务响应的语言，与账号所在区域无关。设为 `en` 或 `en-US` 使用英文，默认使用中文。工具调用名和参数名在两种语言中一致。
+<span id="工具参考" />
+<span id="使用示例" />
+<span id="常见问题" />
 
-</Accordion>
+## 开始处理文档
 
-需要选择处理方式时调用 `get_adp_guide`。查找当前账号可用的应用时调用 `list_apps`。
-
-</Tab>
-<Tab title="MCP-Streamable HTTP">
-
-在 MCP 客户端选择 **Streamable HTTP**。地址应与 ADP 账号所在区域一致，可通过 `Accept-Language` 请求头选择业务响应语言。
-
-**API Key 授权**
-
-选择对应地址，并在客户端设置 `X-API-KEY` 请求头。
-
-| 区域 | MCP 地址 |
+| 您的目标 | 使用方式 |
 | --- | --- |
-| 中国大陆 | `https://adp.laiye.com/mcp/v2` |
-| 全球 | `https://adp-global.laiye.com/mcp/v2` |
-
-以中国大陆为例，支持 JSON 配置的客户端可使用以下设置。全球账号替换为上表中的全球地址。
-
-```json
-{
-  "mcpServers": {
-    "adp": {
-      "url": "https://adp.laiye.com/mcp/v2",
-      "headers": {
-        "X-API-KEY": "<你的 API Key>"
-      }
-    }
-  }
-}
-```
-
-**OAuth 2.0 授权**
-
-中国大陆账号可在支持 MCP OAuth 的客户端中添加 `https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp`，按客户端提示在浏览器中登录 ADP 并授权，然后返回客户端使用。全球环境暂请使用 API Key 接入，OAuth 自动发现尚不可用。
-
-<Accordion title="手动配置 OAuth 2.0">
-  客户端需要已登记的公共客户端 ID，回调 URI 要与登记值一致。授权类型选择 Authorization Code，启用 PKCE（`S256`）。
-
-  | 配置项 | 值 |
-  | --- | --- |
-  | 授权地址 | `https://adp.laiye.com/laiye/oauth/authorize` |
-  | 令牌地址 | `https://adp.laiye.com/laiye/oauth/token` |
-  | Scope | `adp.mcp.access` |
-  | 令牌端点的客户端认证方式 | `none` |
-
-  授权请求和令牌请求的 `resource` 都填写完整的 MCP 地址 `https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp`。手动发起 MCP 请求时，使用 `Authorization: Bearer <access_token>`。
-</Accordion>
-
-</Tab>
-</Tabs>
-
-**验证连接**
-
-1. 保存配置，在客户端启动或重新连接 ADP MCP。
-2. 确认工具列表中出现 `get_adp_guide`、`list_apps` 等工具。
-3. 在对话中输入：“请查询我可以使用的 ADP 应用。”确认客户端调用 `list_apps` 并返回结果。
-
-能够看到工具列表表示 MCP 已连接；成功查询应用后，可继续使用真实文件验证文档处理。出现连接或授权问题时，参见[常见问题](/products/adp-mcp#常见问题)。
-
-## Agent/客户端连接示例
-
-选择您使用的客户端，按对应步骤添加 ADP MCP。以下示例使用 API Key；远程地址、OAuth 授权与区域选择见[安装配置](/products/adp-mcp#安装配置)。如果已有其他 MCP 服务，请将 `adp` 配置合并进去。
-
-<Tabs>
-<Tab title="Claude Desktop">
-
-**配置本地连接**
-
-在 Claude Desktop 的设置中打开开发者配置，编辑 `claude_desktop_config.json`，加入以下内容：
-
-```json
-{
-  "mcpServers": {
-    "adp": {
-      "command": "npx",
-      "args": ["-y", "--package=@laiye-adp/mcp@beta", "laiye-adp-mcp"],
-      "env": {
-        "ADP_API_KEY": "<你的 API Key>",
-        "ADP_ACCEPT_LANGUAGE": "zh"
-      }
-    }
-  }
-}
-```
-
-保存后重启客户端，确认 ADP 工具已加载。在新对话中输入：“请查询我可以使用的 ADP 应用。”随后可提供本地文件的绝对路径，要求提取字段或解析全文。
-
-客户端配置入口可参考 [MCP 官方的 Claude Desktop 接入说明](https://modelcontextprotocol.io/docs/develop/connect-local-servers)。
-
-</Tab>
-<Tab title="VS Code">
-
-**配置本地连接**
-
-在项目的 `.vscode/mcp.json` 中添加以下配置。VS Code 使用 `servers` 作为配置入口，API Key 通过密码输入框填写。
-
-```json
-{
-  "servers": {
-    "adp": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "--package=@laiye-adp/mcp@beta", "laiye-adp-mcp"],
-      "env": {
-        "ADP_API_KEY": "${input:adp-api-key}",
-        "ADP_ACCEPT_LANGUAGE": "zh"
-      }
-    }
-  },
-  "inputs": [
-    {
-      "type": "promptString",
-      "id": "adp-api-key",
-      "description": "ADP API Key",
-      "password": true
-    }
-  ]
-}
-```
-
-保存后启动 ADP MCP，按提示输入 Key。在支持工具调用的 Agent 对话中启用 ADP 工具，输入：“请查询我可以使用的 ADP 应用。”
-
-**改用远程连接**
-
-保留上面的 `inputs`，将 `servers.adp` 替换为以下配置。全球账号请替换为全球地址。
-
-```json
-{
-  "type": "http",
-  "url": "https://adp.laiye.com/mcp/v2",
-  "headers": {
-    "X-API-KEY": "${input:adp-api-key}"
-  }
-}
-```
-
-配置格式参考 [VS Code MCP 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)。
-
-</Tab>
-<Tab title="其他客户端与自建 Agent">
-
-**选择连接方式**
-
-- **支持 STDIO：** 按[安装配置](/products/adp-mcp#安装配置)中的本地配置设置启动命令、参数和环境变量。
-- **支持 Streamable HTTP：** 配置账号所属区域的 MCP 地址与 `X-API-KEY` 请求头；支持 OAuth 的客户端也可按安装配置完成浏览器授权。
-
-**获取工具并执行任务**
-
-1. 建立 MCP 连接，获取当前连接返回的工具列表与输入定义。
-2. 调用 `get_adp_guide` 了解文档处理方式，再通过 `list_apps` 查找应用。
-3. 根据用户任务调用解析、抽取或分类工具；需要后台处理时，保存 `task_ref` 并查询结果。
-4. 将结果展示给用户，并保留文件与结果的对应关系。
-
-自建 Agent 处理远程上传时，需要自行读取文件并发送上传请求，具体步骤见[通过远程连接上传文件](/products/adp-mcp#使用示例)。
-
-</Tab>
-</Tabs>
-
-## 工具参考
-
-可用工具以当前连接返回的工具列表为准。您可以先描述业务目标，让客户端选择工具；需要自行编排调用时，再查看下方的输入与输出说明。
-
-| 能力 | 可以完成的任务 | 对应工具 |
-| --- | --- | --- |
-| 文档解析 | 读取正文、表格和页面结构 | `parse_document` |
-| 信息抽取 | 按已有应用或指定字段提取业务数据 | `extract_document` |
-| 文档分类 | 识别材料类别及其在原文件中的页码 | `classify_document` |
-| 应用管理 | 查找、创建和维护可复用应用 | `list_apps`、`get_app`、`create_app`、`update_app`、`delete_app` |
-| 文件上传 | 上传本地文件，或获取远程上传授权 | `upload_file`、`prepare_file_upload`（托管 HTTP） |
-| 任务管理 | 查询处理进度与结果，取消尚未开始的任务 | `get_task`、`cancel_task` |
-| 指南与账户 | 查看使用指南、剩余积分或提交反馈 | `get_adp_guide`、`get_credits`、`submit_user_feedback` |
-
-<AccordionGroup>
-
-<Accordion title="工具用途与输入">
-
-下表列出 Node.js v2 在两个区域都提供的工具。解析、抽取和分类均使用可下载的 HTTP(S) `file_url`；本地文件先上传，再使用成功项的 `data.download_url`。托管 HTTP v2 使用相同的文档处理工具，上传时使用 `prepare_file_upload` 获取上传授权。部分托管连接未开放反馈工具 `submit_user_feedback`。可用工具和参数以当前连接返回的 `tools/list` 为准。
-
-{/* mcp-tool-catalog:start */}
-
-| 工具 | 必填参数 | 用途 |
-| --- | --- | --- |
-| `get_adp_guide` | 无 | 当前对话首次使用 ADP 时，查阅指南选择全文解析、字段抽取、文档分类或复用应用。还可了解支持的文件格式、批量任务的同步与异步处理、并发与限流、积分使用和反馈提交方式。 |
-| `upload_file` | `files` | 将多份本地文件放入一次调用的 files 数组并行上传，逐项返回上传结果和成功项的下载地址。 |
-| `parse_document` | `file_url` | 读取一份文件的正文、表格和页面结构。 |
-| `extract_document` | (`app_id` 或 `fields`) + `file_url` | 按已有抽取应用的规则或本次指定的字段，从一份文件提取业务数据。 |
-| `classify_document` | `app_id` + `file_url` | 识别一份文件中包含哪些材料，以及每份材料在原文件中的页码。 |
-| `create_app` | `app_name` + (`extract_fields` 或 `engine_type=classify` + `classify_types`) | 通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别，返回应用 ID。 |
-| `update_app` | `app_id` + (`app_name` 或 `description` 或 `extract_fields`) | 修改自定义抽取应用的名称、说明或字段配置。 |
-| `delete_app` | `app_id` | 删除自定义抽取应用及其关联配置和抽取数据。 |
-| `list_apps` | 无 | 获取当前账号可用的应用列表，可按应用类型或来源筛选。 |
-| `get_app` | `app_id` | 查询抽取应用的详细配置和字段定义。 |
-| `get_task` | `task_ref` 或 `task_id` + `task_type` | 查询文档任务的状态和可用结果。 |
-| `cancel_task` | `task_ref` 或 `task_id` + `task_type` | 取消仍在排队且尚未被领取的文档任务。 |
-| `get_credits` | 无 | 查询当前授权账号的积分汇总，返回总积分、已用积分、已过期积分和剩余积分。适合回答“账号还剩多少积分”。要查某次文档处理的用量，读取任务结果中的 `usage`，异步任务可用 `get_task` 续查。 |
-| `submit_user_feedback` | `feedback_type` + `content` | 当用户明确要求或同意向 ADP 提交使用问题、功能需求或改进建议时调用。提交反馈类型、问题摘要和相关业务背景，返回提交状态及接口提供的反馈编号。托管版接收文字反馈。Node.js 版仅在用户明确授权后附带指定的运行日志、抽取配置或运行文件，并可在摘要中写入用于跟进的联系方式。 |
-
-{/* mcp-tool-catalog:end */}
-
-</Accordion>
-
-<Accordion title="如何读取输出">
-
-| 工具或任务 | 输出与后续使用 |
-| --- | --- |
-| `get_adp_guide` | 获取业务指南，用于选择处理能力与调用方式 |
-| `upload_file` | 按文件返回上传状态；成功项的 `data.download_url` 可传给文档处理工具 |
-| `prepare_file_upload`（托管 HTTP） | 返回上传地址、请求方法、请求头与表单字段，由客户端完成上传 |
-| `parse_document` | 读取正文、表格和页面结构；后台处理时继续查询任务 |
-| `extract_document` | 读取按应用或指定字段生成的抽取结果；后台处理时继续查询任务 |
-| `classify_document` | `data.segments[]` 包含类别和原始页码，`data.unclassified_pages` 列出未匹配页码 |
-| `create_app`、`list_apps`、`get_app` | 获取应用 ID、应用列表或配置，供后续处理使用 |
-| `update_app`、`delete_app` | 检查操作返回结果，确认应用修改或删除是否成功 |
-| `get_task`、`cancel_task` | 查看任务状态、可用结果或取消结果 |
-| `get_credits` | 查看总积分、已用积分、已过期积分和剩余积分 |
-| `submit_user_feedback` | 查看提交状态及接口提供的反馈编号 |
-
-后台处理返回的 `task_ref` 应原样传给 `get_task`。具体返回字段以当前工具响应为准。
-
-</Accordion>
-
-<Accordion title="解析模式与来源位置">
-
-调用 `parse_document` 时，可用 `recognize_mode` 按文档特点选择解析模式。只需全文或 Markdown、没有特殊版式要求时，可省略此项，由服务端选择。
-
-| `recognize_mode` | 适用场景 | 支持显示来源位置 |
-| --- | --- | --- |
-| `standard`（标准解析） | 清晰的电子文档，兼顾速度和准确率 | 是 |
-| `advance`（增强解析 1.0） | 含印章、签名或多个表格的复杂版式 | 否 |
-| `agentic`（智能解析） | 内容类型多样、版式复杂的文档 | 是 |
-| `fast_vlm`（增强解析 2.0） | 扫描件、复杂版式或多表格文档，侧重解析稳定性 | 是 |
-| `agentic_v2`（智能解析 2.0） | 需要保留复杂表格结构或识别公式的文档 | 是 |
-| `thai_ocr`（泰语优先） | 以泰语为主的文档 | 否 |
-
-例如，要核对扫描件中的文本块和表格在原文中的位置，可在提交解析时传 `enable_highlight: 1`。只需要内容时可传 `0`。如果还要去除页眉、页脚和页码，选择 `standard`、`agentic` 或 `agentic_v2`。
-
-```json
-{
-  "file_url": "https://example.com/scanned-report.pdf",
-  "recognize_mode": "fast_vlm",
-  "enable_highlight": 1
-}
-```
-
-</Accordion>
-
-<Accordion title="批量、等待与用量">
-
-- Node.js v2 的 `upload_file` 支持一次传入多份文件并行上传，不设置固定的文件数量上限或上传并发数。文件较多时，可按本机资源和连接条件安排批次。托管版每次最多准备 20 份独立上传授权，实际上传由宿主发起。
-- 上传不占用解析、抽取的文档处理并发额度，也没有单独的上传并发业务额度。上传仍受单文件大小、账号存储容量、文件数量及实际连接和服务资源约束。解析、抽取和分类每次处理一份文件，各自的处理并发和 API 请求速率以服务端限制为准。
-- 支持异步提交的工具可用 `wait: false` 在提交后取得 `task_ref`。查询分类任务时将其传给 `get_task`。分类的同步请求默认时限为 60 秒，超时会返回错误。
-- 业务接口返回的 `usage` 随结果提供。可用字段包括处理页数 `num_pages`、已记录积分合计 `credits_consumed` 和积分分项 `billing_breakdown`。暂未取得记录时可能缺少部分字段，最终扣费以账单为准。
-
-文件格式、大小和页数见[文件格式与处理限制](/guide/file-limits)。批量提交说明见[速率、并发与超时](/guide/rate-limits)。
-
-</Accordion>
-
-<Accordion title="旧版连接兼容说明">
-
-对于返回 `task` 工具的连接，使用它管理已提交的任务。`action` 默认为 `query`，传入 `cancel` 可请求取消。每次选择一组任务标识。
-
-| 已有标识 | 传入参数 |
-| --- | --- |
-| 业务工具返回的任务引用 | `task_ref`，保留其中的 `kind` 和 `id` |
-| 文档处理任务 ID | `task_id` 和 `task_type`，类型为 `parse`、`extract` 或 `classify` |
-| 已有工作流运行 ID | `run_id`，仅用于查询 |
-
-以下示例查询原抽取任务。省略 `action` 时执行相同的查询。
-
-```json
-{"action":"query","task_ref":{"kind":"extract","id":"<task-id>"}}
-```
-
-以下示例取消尚未被领取的待执行解析任务。
-
-```json
-{"action":"cancel","task_id":"<task-id>","task_type":"parse"}
-```
-
-文档解析、预制抽取和分类仅支持取消尚未被领取的待执行任务，且只适用于异步调用。任务已被领取、运行中或已完成时不取消，可以继续查询原任务。重复取消已取消的任务会返回已取消的结果。工作流仅支持查询，不能通过本工具取消。
-
-自定义字段抽取 `extract_custom_document` 同步返回结果，任务管理仅适用于支持异步的工具。
-
-</Accordion>
-
-</AccordionGroup>
-
-## 使用示例
-
-连接后，直接告诉客户端您希望得到什么结果，并提供文件或可下载的文件地址。以下提示词可以作为起点。
-
-| 您想完成的任务 | 可以这样提问 |
-| --- | --- |
-| 阅读文档 | “解析这份合同，整理正文和表格，并概括付款条件。” |
-| 提取票据信息 | “从这些发票中提取供应商、号码、日期、商品明细和含税总额，按文件汇总。” |
-| 保存抽取规则 | “创建一个抽取应用，以后都按供应商、订单号、货品和数量这组字段处理采购订单。” |
-| 分类混合材料 | “把这份 PDF 中的发票、合同和付款凭证分类，告诉我各类材料对应的页码。” |
-| 查询处理进度 | “继续查询刚才提交的任务，完成后整理结果。” |
-| 查看账户积分 | “查询我的 ADP 账号还剩多少积分。” |
-
-首次使用时，客户端可通过 `get_adp_guide` 了解处理方式，通过 `list_apps` 查找应用。后台任务会返回任务引用，供后续查询；文件与结果应逐一对应。
-
-**详细调用示例**
-
-<AccordionGroup>
-
-<Accordion title="抽取本地发票">
-
-1. 调用 `upload_file`，在 `files[].file_path` 中传入本地绝对路径，例如 `D:/Documents/invoice.pdf`。有多份文件时，尽量放在同一次调用的 `files` 数组中，工具会并行发起上传并逐项返回结果。
-2. 用 `list_apps` 查找适用于该发票的预置抽取应用。调用 `extract_document`，传入查到的 `app_id`，并将对应上传成功项的 `data.download_url` 填入 `file_url`。
-3. 在返回结果中读取抽取字段。选择 `wait=false` 在后台处理时，将返回的 `task_ref` 原样传给 `get_task`。
-
-批量上传结果的每个 `files[]` 项包含从 0 开始的 `index`、原样输入的 `file_path`、原本地文件名 `file_name` 和 `status`，并按结果提供 `data` 或 `error`。无法确定文件名时，`file_name` 可为空，仍可用 `file_path` 和 `index` 定位；`file_path` 也可区分同名但目录不同的文件。成功项继续使用各自的 `data.download_url` 处理，只对失败项按错误条件处理，避免重新上传整批。若失败项的 `error.acceptance_unknown=true`，先核实该项是否已受理，再决定是否重试。
-
-两份同名、不同目录文件的简化返回示例，省略其他回执字段：
-
-```json
-{
-  "status": "partial_success",
-  "files": [
-    {
-      "index": 0,
-      "file_path": "D:/Invoices/April/invoice.pdf",
-      "file_name": "invoice.pdf",
-      "status": "succeeded",
-      "data": {"download_url": "https://files.example.com/invoice-0.pdf"}
-    },
-    {
-      "index": 1,
-      "file_path": "D:/Invoices/May/invoice.pdf",
-      "file_name": "invoice.pdf",
-      "status": "failed",
-      "error": {
-        "code": "INVALID_LOCAL_FILE",
-        "message": "请提供可读取的非空本地文件。",
-        "retryable": false
-      }
-    }
-  ]
-}
-```
-
-以上本地文件关联字段由 Node.js 工具返回。托管上传仍使用 `client_ref` 对应文件与授权。已有可供 ADP 访问的 HTTP(S) 文件地址时，此抽取示例可直接使用该地址。
-
-</Accordion>
-
-<Accordion title="通过远程连接上传文件">
-
-1. 上传单个文件时，调用 `prepare_file_upload` 并传入 `{}`。多份文件尽量在一次调用的 `files` 数组中一起准备授权，每次支持 1～20 份；超过 20 份时由宿主分批准备。文件已有可供 ADP 访问的 HTTP(S) 地址时，可以直接调用业务工具。
-2. 由宿主为每份文件分别发送 multipart HTTP 上传请求，可并行发起。每份文件必须使用其独立授权中的 `upload.url`、`upload.method`、`upload.headers` 和 `upload.form_fields`，并将原文件放入 `upload.file_field` 指定的表单字段，不混用其他文件的凭据或表单字段。
-3. 上传成功后，从每份响应的 `data.download_url` 取得文件地址，按原文件对应关系传给后续业务工具。宿主需要能够读取文件并发送 HTTP 请求；是否自动并行上传取决于该宿主的支持。
-
-</Accordion>
-
-<Accordion title="保存可复用的抽取应用">
-
-如果以后每张发票都需要提取同样的字段，可调用 `create_app` 保存字段名称、类型和取值规则。传 `engine_type=extract` 创建抽取应用，省略 `engine_type` 也按抽取应用处理。例如，要保存发票号码、开票日期和价税合计三个字段，可传入以下参数。
-
-```json
-{
-  "app_name": "发票信息抽取",
-  "engine_type": "extract",
-  "extract_fields": [
-    {"field_key": "invoice_number", "field_name": "发票号码", "field_type": "string"},
-    {"field_key": "invoice_date", "field_name": "开票日期", "field_type": "date"},
-    {"field_key": "gross_total", "field_name": "价税合计", "field_type": "number", "field_prompt": "提取含税总额的小写金额。"}
-  ]
-}
-```
-
-将创建结果中的 `app_id` 和文件传给 `extract_document`，即可按这些规则提取字段值。
-
-</Accordion>
-
-<Accordion title="为混合材料分类">
-
-例如，一份报销 PDF 包含发票、合同和付款凭证。要定位每份材料的原始页码，先确定使用哪个分类应用。已有当前账号创建、且包含这些类别的分类应用时，直接复用其 `app_id`。如果当前连接支持分类筛选，可以用 `list_apps` 按 `engine_type=classify` 查找。没有合适的分类应用时，调用 `create_app`，传 `engine_type=classify` 和要识别的类别。
-
-```json
-{
-  "app_name": "报销材料分类",
-  "engine_type": "classify",
-  "classify_types": [
-    {"category_key": "invoice", "type_name": "发票"},
-    {"category_key": "contract", "type_name": "合同"},
-    {"category_key": "payment_proof", "type_name": "付款凭证", "description": "记录付款方、收款方及实付金额的凭证。"}
-  ]
-}
-```
-
-将分类应用返回的 `app_id` 填入 `classify_document`，连同文件一起提交。
-
-```json
-{
-  "app_id": "<当前账号的分类应用 ID>",
-  "file_url": "https://example.com/expense-packet.pdf"
-}
-```
-
-每次提交一份 PDF、PNG 或 JPEG，用 `file_url` 提供可下载的文件地址。本地文件先上传，再使用上传结果中的 `data.download_url`。默认处理全件，需要限定范围时传入 `pages`，例如 `[2, 3, 5]`。结果中的 `data.segments[]` 每项表示一份材料，`category_name` 是文档类型，`pages` 是从 1 开始的原始页码。`data.unclassified_pages` 列出本次处理范围内未匹配类别的页码。处理多个文件时逐份调用，再按输入文件汇总结果，每份文件保留自己的原始页码。
-
-需要立即取得分类结果时使用默认的 `wait=true`。页数较多或需要后台处理时传 `wait=false`，随后将返回的 `task_ref` 原样传给 `get_task` 查询。
-
-</Accordion>
-
-</AccordionGroup>
-
-### 常见问题
-
-<AccordionGroup>
-
-<Accordion title="客户端没有显示 ADP 工具">
-
-确认配置已保存并重新连接。STDIO 方式需检查 Node.js 版本及 `npx` 是否可用；远程方式需检查地址与连接类型是否为 Streamable HTTP。
-
-</Accordion>
-
-<Accordion title="连接成功，但调用时提示认证失败">
-
-检查 API Key 是否填写完整、是否与服务地址属于同一区域。使用 OAuth 时，确认已完成授权；全球环境的 OAuth 自动发现尚不可用，请使用 API Key。
-
-</Accordion>
-
-<Accordion title="为什么远程连接不能直接读取本地路径？">
-
-远程服务无法读取您电脑上的路径。请使用可下载的文件 URL，或由支持读取文件和发送 HTTP 请求的客户端完成授权上传；需要直接上传本地文件时，可使用 STDIO。
-
-</Accordion>
-
-<Accordion title="上传一批文件时，只有部分成功怎么办？">
-
-保留成功项的下载地址，仅处理失败项。若错误中包含 `acceptance_unknown=true`，先核实是否已受理，再决定是否重试，避免重复提交。
-
-</Accordion>
-
-<Accordion title="提交后没有立即得到结果怎么办？">
-
-使用 `wait=false` 时，先保存返回的 `task_ref`，再调用 `get_task` 查询。不要把暂时没有结果当作失败而重复提交。并发与队列说明见[速率、并发与超时](/guide/rate-limits)。
-
-</Accordion>
-
-</AccordionGroup>
+| 阅读正文、表格和页面结构 | `parse_document` |
+| 本次只提取指定字段 | `extract_document` + `fields`，无需先创建应用 |
+| 复用预置或自定义抽取规则 | `extract_document` + `app_id` |
+| 定位混合材料的类别和原始页码 | `classify_document` + 分类应用 ID |
+| 保存以后反复使用的规则 | `create_app` |
+
+详细参数、文件上传和任务处理见[工具与文件处理](/mcp/tools)；自然语言提示、完整调用和排障见[使用示例与常见问题](/mcp/examples)。可用工具和区域差异以当前连接返回的 `tools/list` 为准。

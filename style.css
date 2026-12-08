@@ -158,8 +158,12 @@ td:has(> .app-id-copy) > .app-id-copy {
   flex-shrink: 0;
 }
 
-/* MCP uses one page and the right-hand table of contents. */
-body:has(.mcp-single-page) #sidebar-content,
-body:has(.cli-single-page) #sidebar-content {
-  display: none !important;
+/* MCP and CLI references need wrapped descriptions and copyable endpoint URLs. */
+body:has(:is(.mcp-docs-page, .cli-docs-page)) [data-table-wrapper] table {
+  width: 100% !important;
+}
+body:has(:is(.mcp-docs-page, .cli-docs-page)) [data-table-wrapper] :is(th, td, th *, td *) {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
 }

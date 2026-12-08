@@ -311,9 +311,20 @@ def check_region_servers(spec: dict, expected_default: str, source: object = "sp
 
 
 def check_cli_region_setup(text: str, source: object = "CLI page") -> None:
+    assert "@laiye-adp/agentic-doc-parse-and-extract-cli" not in text, f"{source}: retired CLI package"
     for line in text.splitlines():
         if line.startswith("adp config set ") and "--api-key" in line:
             assert "--api-base-url" in line, f"{source}: pair the Key and host in one config command"
+    for block in re.findall(r"```(?:bash|sh|shell|powershell|pwsh)[^\n]*\n(.*?)\n```", text, re.DOTALL):
+        for line in block.splitlines():
+            match = re.match(r"\s*adp\s+(\S+)", line)
+            if not match:
+                continue
+            command = match.group(1)
+            assert command not in {"doctor", "task", "query", "workflow", "human-review", "custom-app"}, f"{source}: unsupported CLI command: {command}"
+            if not re.match(r"\s*adp\s+config\s+set(?:\s|$)", line):
+                assert not re.search(r"--(?:region|api-base-url|tenant|lang)(?:[=\s]|$)", line), f"{source}: connection settings belong in config set"
+            assert "--wait-timeout" not in line, f"{source}: use the public --timeout flag"
 
 
 def check_spec(path: Path) -> dict:
@@ -377,7 +388,7 @@ def nav_paths(node: object):
 def check_mcp_public_catalog(text: str, source: object = "MCP page") -> None:
     """Public pages describe the common catalog; regional extras stay in discovery."""
     expected = {
-        "get_adp_guide", "upload_file", "parse_document", "extract_document", "classify_document",
+        "get_adp_guide", "parse_document", "extract_document", "classify_document",
         "create_app", "update_app", "delete_app",
         "list_apps", "get_app", "get_task", "cancel_task", "get_credits", "submit_user_feedback",
     }
@@ -386,6 +397,8 @@ def check_mcp_public_catalog(text: str, source: object = "MCP page") -> None:
     catalog = text.split(start, 1)[1].split(end, 1)[0]
     names = re.findall(r"^\| `([^`]+)` \|", catalog, re.MULTILINE)
     assert len(names) == len(expected) and set(names) == expected, f"{source}: common tool catalog drift"
+    for upload in ("upload_file", "prepare_file_upload"):
+        assert f"`{upload}`" in text, f"{source}: missing connection-specific upload tool"
     for hidden in ("verify_invoice", "verify_domestic_invoice", "enable_invoice_verify", "发票验真", "invoice verification"):
         assert hidden not in text.casefold(), f"{source}: regional capability must remain in tool discovery"
 
@@ -397,7 +410,7 @@ def check_pages(specs: dict[Path, dict]) -> dict:
         if target.startswith(("https://", "http://")):
             continue
         assert any((ROOT / (target + suffix)).is_file() for suffix in (".mdx", ".md")), f"Navigation page missing: {target}"
-    pages = [*ROOT.joinpath("guide").rglob("*.mdx"), *ROOT.joinpath("sdk").rglob("*.mdx"), *ROOT.joinpath("products").glob("*.mdx"), *ROOT.joinpath("api-reference").rglob("*.mdx"), *ROOT.joinpath("en/products").glob("*.mdx"), *ROOT.joinpath("en/api-reference").rglob("*.mdx"), ROOT / "api-reference/agent-guide.md", ROOT / "en/api-reference/agent-guide.md"]
+    pages = [*ROOT.joinpath("guide").rglob("*.mdx"), *ROOT.joinpath("sdk").rglob("*.mdx"), *ROOT.joinpath("products").glob("*.mdx"), *ROOT.joinpath("mcp").glob("*.mdx"), *ROOT.joinpath("en/mcp").glob("*.mdx"), *ROOT.joinpath("cli").glob("*.mdx"), *ROOT.joinpath("en/cli").glob("*.mdx"), *ROOT.joinpath("api-reference").rglob("*.mdx"), *ROOT.joinpath("en/products").glob("*.mdx"), *ROOT.joinpath("en/api-reference").rglob("*.mdx"), ROOT / "api-reference/agent-guide.md", ROOT / "en/api-reference/agent-guide.md"]
     python_blocks = 0
     endpoint_pages = 0
     for page in pages:
@@ -406,9 +419,12 @@ def check_pages(specs: dict[Path, dict]) -> dict:
         text = page.read_text(encoding="utf-8")
         check_header_spelling(text, page)
         relative = page.relative_to(ROOT).as_posix()
-        if relative in {"products/adp-cli.mdx", "en/products/adp-cli.mdx"}:
+        if relative.startswith(("cli/", "en/cli/")) or relative in {
+            "products/adp-cli.mdx", "en/products/adp-cli.mdx", "products/adp-skills.mdx", "en/products/adp-skills.mdx",
+            "api-reference/agent-guide.md", "en/api-reference/agent-guide.md",
+        }:
             check_cli_region_setup(text, page)
-        if relative in {"products/adp-mcp.mdx", "en/products/adp-mcp.mdx"}:
+        if relative in {"mcp/tools.mdx", "en/mcp/tools.mdx"}:
             check_mcp_public_catalog(text, page)
         if relative.startswith(("api-reference/", "en/api-reference/")) or relative in {"products/adp-api.mdx", "en/products/adp-api.mdx"}:
             check_tenant_wording(text, page)

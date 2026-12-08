@@ -1,0 +1,153 @@
+---
+title: "Node.js 版"
+description: "通过 STDIO 和 API Key 连接 ADP MCP v2，上传本地文件并处理文档。"
+icon: "terminal"
+---
+
+<span className="mcp-docs-page" />
+
+Node.js 版由 MCP 客户端启动本地进程，通过 **STDIO** 连接，使用 **API Key** 授权。适合客户端可以启动本地命令、并需要读取本地文件的场景。
+
+GitHub 仓库：[laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp)。
+
+希望直接连接远程服务时，可使用[托管 HTTP：API Key](/mcp/http-api-key)或[托管 HTTP：OAuth 2.0](/mcp/http-oauth)。
+
+## 接入准备
+
+- 在运行 MCP 的机器上安装 Node.js 20 或以上版本，确认可以运行 `npx`。
+- 准备 ADP API Key。在账号所属区域的「我的账号 → API Key」中获取：[中国区](https://adp.laiye.com/?from=getkey&utm_source=apidoc)、[全球区](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc)。
+- 使用支持 STDIO 的 MCP 客户端。
+
+## 配置客户端
+
+以下配置固定使用 `@laiye-adp/mcp@2.0.0`。已有其他 MCP 服务时，将 ADP 配置合并到现有配置中。
+
+<Tabs>
+<Tab title="Claude Desktop 等客户端">
+
+在 Claude Desktop 的开发者设置中打开 `claude_desktop_config.json`，加入以下配置。其他使用 `mcpServers` 配置格式的客户端可参考同一示例，入口以客户端设置为准。
+
+```json
+{
+  "mcpServers": {
+    "adp": {
+      "command": "npx",
+      "args": ["-y", "@laiye-adp/mcp@2.0.0"],
+      "env": {
+        "ADP_API_KEY": "<你的 ADP API Key>",
+        "ADP_ACCEPT_LANGUAGE": "zh"
+      }
+    }
+  }
+}
+```
+
+保存后重新启动或重新连接客户端中的 ADP MCP。
+
+</Tab>
+<Tab title="VS Code">
+
+在项目的 `.vscode/mcp.json` 中添加以下配置。API Key 通过密码输入框填写。
+
+```json
+{
+  "servers": {
+    "adp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@laiye-adp/mcp@2.0.0"],
+      "env": {
+        "ADP_API_KEY": "${input:adp-api-key}",
+        "ADP_ACCEPT_LANGUAGE": "zh"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "adp-api-key",
+      "description": "ADP API Key",
+      "password": true
+    }
+  ]
+}
+```
+
+保存后启动 ADP MCP，按提示输入 Key，并在 Agent 对话中启用 ADP 工具。
+
+</Tab>
+</Tabs>
+
+### 可选设置
+
+将需要的设置加入配置中的 `env`。
+
+| 环境变量 | 用途 |
+| --- | --- |
+| `ADP_REGION` | 设为 `cn` 或 `global`，固定公有云区域。仅提供 Key 时，可自动识别其所属区域。 |
+| `ADP_API_BASE_URL` | 专有部署的服务根地址，例如 `https://adp.example.com`。 |
+| `ADP_TENANT_NAME` | 专有部署的实际租户名，与服务地址一起配置。 |
+| `ADP_ACCEPT_LANGUAGE` | 默认 `zh`；设为 `en` 或 `en-US` 获取英文工具说明与指南，并设置业务请求的语言偏好。部分工具提示仍可能为中文。 |
+
+如果已在同一台机器、同一系统账号下通过 [ADP CLI](/products/adp-cli) 的 `adp config set` 保存凭据，可移除 `ADP_API_KEY`，复用已保存的 Key、地址和租户。此时如另设区域、地址或租户，必须与 CLI 配置一致；要连接其他目标，请为该目标显式设置 API Key。
+
+## 验证连接
+
+1. 确认客户端工具列表出现 `get_adp_guide`、`list_apps` 等工具。
+2. 在对话中输入：“请查询我可以使用的 ADP 应用。”
+3. 确认客户端调用 `list_apps` 并返回应用列表。成功后即可提供文件，验证文档处理。
+
+## 处理第一份本地文件
+
+例如：“从 `D:/Documents/invoice.pdf` 抽取发票信息，并整理返回的字段。”客户端可按以下步骤完成任务。
+
+<Note>
+本地路径必须是 **MCP 进程所在机器**可以读取的绝对路径。若客户端在容器或远程机器运行 MCP，请使用该环境中的路径。已有 ADP 可下载的 HTTP(S) 文件地址时，可跳过上传。
+</Note>
+
+<Steps>
+<Step title="上传文件">
+
+调用 `upload_file`，从成功项取得 `files[0].data.download_url`。
+
+```json
+{
+  "files": [
+    {"file_path": "D:/Documents/invoice.pdf"}
+  ]
+}
+```
+
+多份文件可放入同一个 `files` 数组，逐项保留上传结果与原文件的对应关系。
+
+</Step>
+<Step title="查找抽取应用">
+
+调用 `list_apps` 查找适用的预置应用，并从结果中取得 `app_id`。已知要使用的抽取应用 ID 时可跳过查询。
+
+```json
+{
+  "engine_type": "extract",
+  "source": "preset",
+  "document_type": "发票"
+}
+```
+
+</Step>
+<Step title="抽取并读取结果">
+
+调用 `extract_document`，传入所选应用与上传得到的文件地址。默认在同一次调用中返回处理结果。
+
+```json
+{
+  "app_id": "<所选抽取应用的 app_id>",
+  "file_url": "<上传成功项的 data.download_url>"
+}
+```
+
+只需要本次指定的字段时，也可使用一次性 `fields` 抽取，无需先选应用；`fields` 与 `app_id` 二选一。需要阅读正文和表格时，改用 `parse_document`。
+
+</Step>
+</Steps>
+
+工具参数与任务管理见[工具参考](/mcp/tools)，一次性抽取、批量文件与更多任务见[使用示例](/mcp/examples)。

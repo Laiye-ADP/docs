@@ -1,0 +1,141 @@
+---
+title: "Parsing, extraction, and classification"
+description: "Process local files, directories, or file URLs with ADP CLI v2, and verify Mainland Chinese invoices."
+icon: "files"
+---
+
+<span className="cli-docs-page" />
+
+After [installation and account setup](/en/cli/setup), choose a command by the result you need: `parse` for text and tables, `extract` for business fields, or `classify` for document types and materials within a packet. See the [ADP CLI overview](/en/products/adp-cli) for connection options.
+
+## File inputs
+
+All three document commands accept multiple local files, directories, or downloadable HTTP(S) URLs. The CLI uploads local files, recursively expands supported files in directories, and deduplicates repeated paths and URLs.
+
+```bash
+adp parse ./report.pdf --json
+adp parse ./documents/ --json
+adp parse ./report.pdf https://example.com/contract.pdf --json
+adp extract --input-list inputs.txt --app overseas-invoice --json
+```
+
+Use a UTF-8 `inputs.txt` with one input per line, or `--input-list -` for stdin. Paths must be readable on the machine running the CLI. Local `file:///` URLs are also accepted; Base64 input is not supported.
+
+Batch results retain each input's `index`, `input`, status, and data or error in `files[]`. Preserve successful results and handle failures separately. See [Batch processing and tasks](/en/cli/tasks) for concurrency and asynchronous execution, and [File limits](/en/api-reference/file-limits) for formats, sizes, and page limits.
+
+## Parsing
+
+`parse` reads text, tables, and page structure from all or selected original pages. Use `extract` directly when you only need values such as amounts or identification numbers.
+
+```bash
+adp parse ./report.pdf --pages 1,3-5 --json
+adp parse ./scan.pdf --mode agentic_v2 --highlight --json
+```
+
+| `--mode` value | Capability and suitable documents |
+| --- | --- |
+| `fast_vlm` | Enhanced 2.0, the default; scans, complex layouts, and multiple tables |
+| `agentic` | Smart parsing for illustrations, mixed layouts, and varied content |
+| `agentic_v2` | Smart 2.0 for complex table structures and formulas |
+| `thai_ocr` | Thai-first parsing for documents written mainly in Thai |
+
+| Option | Behavior |
+| --- | --- |
+| `--pages 1,3-5` | Select original pages starting at 1; omit for all pages |
+| `--highlight` | Return source locations for text and tables with the first three modes; may add processing time |
+| `--remove-header-footer` | Remove recognized headers, footers, and page numbers with `agentic` or `agentic_v2` |
+| `--recognize-stamps` | Return stamp text and positions when supported by the document and enabled capability; include image URLs when crops are produced |
+| `--file-name report.pdf` | Supply a name when the URL does not identify the filename or extension |
+
+The CLI disables source locations, header/footer removal, and stamp recognition by default. Enable a switch alone or use `=true` or `=false`, such as `--highlight=false`. Header/footer removal without `--mode` selects `agentic_v2`.
+
+Calls return synchronously by default with a 300-second request limit. For background processing, use `--no-wait` and resume with `adp parse query`. See [Task management](/en/cli/tasks) for waiting options.
+
+## Extraction
+
+### Use a preset or existing app
+
+`--app` accepts a regional preset alias or an existing extraction app ID. Find an app for the document type, then use its returned ID. Call a known ID directly.
+
+```bash
+adp apps list --type extract --source preset --document-type invoice --json
+adp extract ./invoice.pdf --app overseas-invoice --json
+adp extract ./contracts/ --app APP_ID --json
+```
+
+`overseas-invoice`, `southeast-asia-invoice`, `overseas-invoice-standard`, and `purchase-order` have presets in both Mainland China and Global. `domestic-bills` and Chinese card/document aliases are China-only. Check the account catalog for actual availability. See [Applications and integrations](/en/cli/apps) to find apps or save rules.
+
+| App-based option | Applicability |
+| --- | --- |
+| `--pages 1,3-5` | Select original pages; card/ID apps accept up to 5 pages, domestic general bills process the whole file, and native Markdown has only page 1 |
+| `--multi-ticket` | Split multiple tickets in global high-speed or Southeast Asian invoices/receipts; enabled by default when omitted |
+| `--translate-field-values` | Translate values into the configured response language for apps supporting translation |
+| `--highlight`, `--confidence` | Return field source locations or confidence for supporting apps; check the app's capabilities |
+| `--with-recognition-result` | Include per-page parsing with classic custom apps, purchase orders, or standard overseas invoices; off by default |
+| `--verify-invoice` | Verify supported invoices during domestic general bills extraction in China |
+
+Omitted translation, field location, confidence, and verification switches inherit app settings. Use `=false` to disable them for this request. Options vary by app; even an explicit disabling option must be supported by the selected app.
+
+An existing standard custom extraction app can reuse a successful, readable asynchronous parse from the same account, region, and tenant through `--parse-task-id ID`. Supply its 32-digit hexadecimal ID without file inputs. Any page selection must exactly match the original parse. High-speed custom apps, native Markdown, and Excel cannot use this path.
+
+### Specify fields for this request
+
+Use `--fields-file` with a UTF-8 JSON array for one-off extraction without creating an app. Save this as `fields.json`:
+
+```json
+[
+  {"name": "Invoice number"},
+  {"name": "Total including tax", "prompt": "Return the final amount payable, including tax."}
+]
+```
+
+```bash
+adp extract ./invoice.pdf --fields-file fields.json --json
+```
+
+Provide 1–20 fields. Each accepts only a nonblank `name` and optional string `prompt`. Trimmed names must be unique ignoring case. `field_type` and `sub_fields` are not accepted here. To save types, table columns, or output formats, use an [extraction app configuration](/en/cli/apps#create-an-extraction-app).
+
+Pass the same array through `--fields`, or use `--fields-file -` for stdin. Choose one of `--app`, `--fields`, or `--fields-file`. One-off extraction is synchronous only: omit asynchronous flags, page selection, filenames, parse reuse, and app-specific switches. Multiple files use the same field list independently.
+
+## Classification
+
+Use a classification app created by the current account with the required categories. If none fits, [define categories and create an app](/en/cli/apps#create-a-classification-app).
+
+```bash
+adp apps list --type classify --json
+adp classify ./packet.pdf --app CLASSIFICATION_APP_ID --pages 2,4 --json
+```
+
+Classification accepts PDF, PNG, and JPEG, processing each input independently. Omit `--pages` for all pages; selected pages retain their original numbers. In the result, `files[].data.segments` lists materials, categories, and pages, while `files[].data.unclassified_pages` lists unclassified pages.
+
+To report one type for a whole file, classify all its pages. If several categories or unclassified pages remain, list them rather than assigning a single type. Use `--no-wait` for background processing and resume with `adp classify query`.
+
+## Chinese invoice verification
+
+In China, extract and verify a domestic general bill from the document:
+
+```bash
+adp extract ./invoice-cn.pdf --app domestic-bills --verify-invoice --json
+```
+
+For existing invoice details, `verify-invoice --input` reads a JSON object for one invoice. Save this example as `invoice.json`, replacing all values with the printed invoice details:
+
+```json
+{
+  "type_key": "vat_electronic_invoice_new",
+  "fpNumber": "12345678901234567890",
+  "fpDate": "2026-06-01",
+  "fpAmount": "113.00"
+}
+```
+
+```bash
+adp verify-invoice --input invoice.json --json
+adp verify-invoice --help
+```
+
+`fpNumber` and `fpDate` are always required. See command help for additional fields by invoice type. Use strings for numbers and amounts, preserve leading zeros, use `YYYY-MM-DD` dates, and distinguish amounts including and excluding tax.
+
+`consistent`, `inconsistent`, and `not_found` are determinate outcomes. Command success does not imply matching details; also inspect the original result for voided or reversed invoices. Report unverifiable, unsupported, and unknown results explicitly. Verification is synchronous only; recorded usage and the bill determine charges.
+
+See [Agent usage](/en/cli/agents) and [ADP Skills](/en/products/adp-skills) for command discovery and guide reading.

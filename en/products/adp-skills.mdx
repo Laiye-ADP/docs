@@ -1,163 +1,90 @@
 ---
 title: "ADP Skills"
-description: "Laiye ADP Skill collection for connecting enterprise-grade document processing across agent platforms."
+description: "Add the standalone ADP document processing Skill to an agent with terminal and file access."
 icon: "puzzle-piece"
 ---
 
-## Overview
+<span className="cli-docs-page" />
 
-**adp-skills** is a ready-to-use Skill collection from Laiye ADP. It combines vision language models, large language models, and agentic decision-making to upgrade rule-based field extraction into goal-driven document automation.
+The ADP document processing Skill lets an agent use ADP CLI to parse documents, extract fields, identify document types, and organize results from a natural-language request. Provide invoices, orders, contracts, or mixed materials and specify the fields, source information, and output format you need.
 
-<Card title="GitHub repository" icon="github" href="https://github.com/laiye-ai-repos/adp-skill">
-  laiye-ai-repos/adp-skill
-</Card>
+The Skill interprets the goal, organizes materials and batches, resumes tasks, and delivers results. The installed CLI performs document processing. Its bundled guide defines the commands and limits supported by that version.
 
-## Key advantages
+## The Skill, CLI, and bundled guide
 
-<CardGroup cols="2">
-  <Card title="Multimodal without labeling" icon="wand-magic-sparkles">
-    Combine visual understanding and semantic understanding. Define extraction needs with natural language without sample labeling or model training.
-  </Card>
-
-  <Card title="100+ languages" icon="globe">
-    Process Chinese, English, French, Southeast Asian, European, and mixed-language documents with one model.
-  </Card>
-
-  <Card title="Self-learning iteration" icon="arrows-rotate">
-    The agentic architecture records recognition deviations and improves with usage.
-  </Card>
-
-  <Card title="Ready to use" icon="plug">
-    Start document processing tasks through conversational workflows.
-  </Card>
-</CardGroup>
-
-## Architecture: point, line, and surface
-
-| Layer | Role | Example |
+| Component | How to get it | Purpose |
 | --- | --- | --- |
-| **Point: parsing and extraction** | Understand documents and extract fields accurately. | Extract amount, date, and supplier from an Global Invoice. |
-| **Line: end-to-end process** | Connect multiple steps into automated workflows. | Invoice extraction → contract matching → amount verification → ERP sync. |
-| **Surface: human-in-the-loop iteration** | Use human corrections to drive continuous learning. | Adapt to Italian invoice decimal notation after repeated corrections. |
+| ADP CLI | Install the npm package `@laiye-adp/cli`; the current stable version is 2.0.0 | Provides the `adp` command for documents, apps, and tasks |
+| Bundled CLI guide | Installed and updated with the CLI; locate it with `adp skills` | Documents this version's commands, presets, regional differences, and processing limits |
+| ADP document processing Skill | Get the standalone `SKILL.md` from the official repository and add it to the host | Guides capability selection, processing, and delivery of actual results |
 
-## Skill categories
+Install the CLI and Skill separately. The npm package supplies the CLI and bundled guide; register the Skill in the agent platform separately. For terminal-only use, go directly to the [CLI documentation](/en/products/adp-cli).
 
-<Tabs>
-  <Tab title="Limited-time free">
-    | Skill | Description |
-    | --- | --- |
-    | **Global Invoice Free Edition** | High-accuracy extraction for invoices, bills, and receipts across formats and languages. Designed for cross-border finance, automation, and system integration. |
-  </Tab>
-  <Tab title="General">
-    | Skill | Description |
-    | --- | --- |
-    | **Agentic Document Parsing & Extraction** | AI-powered high-frequency document parsing and key field extraction for invoices, orders, receipts, long text, and IDs. Supports reusable custom templates, batch concurrency, and human review. |
-  </Tab>
-  <Tab title="Specialized">
-    | Skill | Description |
-    | --- | --- |
-    | **global-invoice-recognition-and-extraction** | Multilingual and multi-currency global invoice recognition and extraction with structured JSON output. |
-    | **Universal Document Parsing** | Parse 10+ formats and output JSON or Markdown while preserving headings, tables, lists, and layout. |
-  </Tab>
-  <Tab title="Scenario">
-    | Skill | Description |
-    | --- | --- |
-    | **invoice-extractor-from-mail** | Automatically fetch invoice attachments from email with IMAP or OAuth, extract fields in batches, and export results to Excel or business systems. |
-  </Tab>
-</Tabs>
+## Requirements
 
-## General workflow
+- An agent host that can execute terminal commands, read files, and write to the workspace when saving results.
+- The CLI installed and configured on the machine or in the container that runs the commands.
+- Files readable in that environment, or HTTP(S) file URLs that ADP can download.
+- Suitable host capabilities when you need a spreadsheet file or another output format.
 
-### Step 1: Install ADP CLI
+See [CLI installation and account setup](/en/cli/setup) for Node.js, Python, API Keys, and regional configuration. Configure the API Key in the CLI execution environment or the host's credential settings.
 
-```bash
-# Recommended: npm across platforms
-npm install -g @laiye-adp/agentic-doc-parse-and-extract-cli
-```
+## Add the Skill
 
-```bash
-# Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/laiye-ai/adp-cli/main/scripts/adp-init.sh | bash
-```
+<Steps>
+  <Step title="Prepare the CLI">
+    Follow [CLI setup](/en/cli/setup) in the environment where the agent runs commands. If the CLI is already installed, check its version and available commands and reuse the existing account configuration.
+  </Step>
+  <Step title="Get the official Skill file">
+    Get [SKILL.md from the official ADP CLI repository](https://github.com/laiye-ai/adp-cli/blob/main/SKILL.md). Add it to a separate Skill directory and register it using the host's installation procedure. That directory needs only the Skill entry point; the npm package maintains the CLI and detailed guide.
+  </Step>
+  <Step title="Provide materials and a goal">
+    Enable the Skill in the host, provide readable files or file URLs, and describe the result you need. Specify an output location and format when saving files.
+  </Step>
+  <Step title="Check the actual results">
+    The agent reads the installed CLI guide and runs the matching commands. Results should preserve source files, fields or page numbers, and failed or unfinished items. After saving a file, provide its actual location.
+  </Step>
+</Steps>
 
-```powershell
-# Windows PowerShell
-irm https://raw.githubusercontent.com/laiye-ai/adp-cli/main/scripts/adp-init.ps1 | iex
-```
+See [Use CLI in an Agent](/en/cli/agents) for guide discovery, workspaces, and task recovery.
 
-### Step 2: Get an API Key
+## Tasks you can request
 
-<Info>
-  New users receive **100 free credits** each month.
-</Info>
-
-| Region | Login URL | API base URL |
-| --- | --- | --- |
-| Global | [adp-global.laiye.com](https://adp-global.laiye.com/) | `https://adp-global.laiye.com/` |
-
-```bash
-adp config set --api-key <your-api-key>
-adp config set --api-base-url https://adp-global.laiye.com
-adp config get
-```
-
-### Step 3: Get an app ID
-
-| `app_type` | Type |
+| Goal | Example request |
 | --- | --- |
-| `0` | Out-of-the-box application. `app_id` starts with `ootb_`. |
-| `1` | Custom application created by the user. |
+| Read full text | “Parse this contract, organize its text and tables, and summarize the payment terms with original page numbers.” |
+| Extract fields | “Extract invoice numbers, dates, and totals including tax, grouped by source file.” |
+| Save rules | “Create a purchase order extraction app with order number, items, and quantities.” |
+| Classify materials | “Find the invoices, contracts, and proofs of payment in this PDF and list their original pages.” |
+| Resume work | “Check the earlier tasks, preserve completed results, and list unfinished files.” |
 
-## Connect to agent platforms
+Use one-off extraction when the fields for this request are clear. Create an extraction app when you need reusable rules. Classification needs an app that covers the target categories. See [Document processing](/en/cli/documents) and [App management](/en/cli/apps) for command examples.
 
-<CardGroup cols="2">
-  <Card title="OpenClaw / Claude" icon="robot">
-    ```bash
-    openclaw skills install agentic-doc-parse-and-extract
-    ```
-  </Card>
+## Results and batches
 
-  <Card title="Tencent WorkBuddy" icon="comments">
-    Enter: I want to use this skill [https://github.com/laiye-ai/adp-cli](https://github.com/laiye-ai/adp-cli)
-  </Card>
+The Skill organizes results by source file and distinguishes completed, failed, processing, and uncertain items. Keep each batch file associated with its original task reference and query that reference to resume. See [Batches and task management](/en/cli/tasks).
 
-  <Card title="Manus" icon="box">
-    Download the Skill package, upload it to the platform, and follow the prompts to configure authentication.
-  </Card>
+The CLI returns JSON. The agent can use host capabilities to display a table or save another format. Specify the required output for Excel workbooks or summary reports; the host generates it using its available capabilities while preserving each field's source.
 
-  <Card title="Internal enterprise platforms" icon="building">
-    Download the CLI Skill package from GitHub, NPM, or PyPI and add it to your agent platform.
-  </Card>
-</CardGroup>
+Report missing fields, uncertain document types, and unavailable usage as returned. When a synchronous request times out or submission is uncertain, check the original request before submitting the same materials again.
 
-## Common scenarios
+## Common questions
 
 <AccordionGroup>
-  <Accordion title="Cross-border procurement: Global Invoice processing">
-    A finance user can say: "Summarize today's Global Invoices into Excel." ADP scans emails, finds attachments, extracts fields, cross-checks data, and generates a summary report.
+  <Accordion title="Do I need the Skill if the CLI is already installed?">
+    Terminal users can run the CLI directly. Add the standalone Skill when you want an agent to organize processing from natural-language goals. Commands and guidance still come from the installed CLI.
   </Accordion>
-
-  <Accordion title="Trade logistics: multi-document consistency review">
-    A document specialist can say: "Check whether the shipper, receiver, and goods information are consistent across these documents." ADP parses invoices, packing lists, delivery notes, and other documents, then outputs exceptions.
+  <Accordion title="The Skill is installed, but the agent cannot find adp or my files">
+    Check the machine, container, OS account, and workspace used to execute commands. Both the CLI and files must be accessible in that environment. A working local terminal does not establish access in a remote host. See [Setup](/en/cli/setup) for installation and path troubleshooting.
+  </Accordion>
+  <Accordion title="Must I copy new guides into the Skill directory after updating the CLI?">
+    The guide updates with the CLI. The agent reads the current version through `adp skills` or `adp skills show`. The official repository maintains the standalone Skill entry point; update it through the host's procedure when needed.
   </Accordion>
 </AccordionGroup>
 
 ## Resources
 
-<CardGroup cols="2">
-  <Card title="ClawHub" icon="store" href="https://clawhub.ai/Jeane-li/laiye-doc-processing">
-    Install from ClawHub
-  </Card>
-
-  <Card title="GitHub Repo" icon="github" href="https://github.com/laiye-ai-repos/adp-skill">
-    View all Skill source code
-  </Card>
-
-  <Card title="Official website" icon="globe" href="https://adp-global.laiye.com/">
-    ADP Global website
-  </Card>
-
-  <Card title="Feedback" icon="bug" href="https://github.com/laiye-ai-repos/adp-skill/issues">
-    GitHub Issues
-  </Card>
-</CardGroup>
+- [Official Skill file](https://github.com/laiye-ai/adp-cli/blob/main/SKILL.md)
+- [Official CLI repository](https://github.com/laiye-ai/adp-cli)
+- [CLI installation and account setup](/en/cli/setup)
+- [Use CLI in an Agent](/en/cli/agents)

@@ -11,10 +11,14 @@ const args = process.argv.slice(2);
 const check = args.includes('--check');
 const packageArg = args.indexOf('--package-root');
 const sourceArg = args.indexOf('--source-root');
+const hostedArg = args.indexOf('--hosted-root');
 if (packageArg >= 0 && sourceArg >= 0) throw new Error('Select --package-root or --source-root, not both');
-const allowed = new Set(['--check', '--package-root', '--source-root']);
+const allowed = new Set(['--check', '--package-root', '--source-root', '--hosted-root']);
+const seen = new Set();
 for (let i = 0; i < args.length; i++) {
   if (!allowed.has(args[i])) throw new Error(`Unknown argument: ${args[i]}`);
+  if (seen.has(args[i])) throw new Error(`Duplicate argument: ${args[i]}`);
+  seen.add(args[i]);
   if (args[i] !== '--check') {
     if (!args[i + 1] || args[i + 1].startsWith('--')) throw new Error(`${args[i]} requires a directory`);
     i++;
@@ -46,7 +50,6 @@ const { tools } = await import(`data:text/javascript;base64,${Buffer.from(module
 const rules = JSON.parse(await readFile(resolve(definitionRoot, 'catalog/input-rules.json'), 'utf8'));
 const descriptions = {
   get_adp_guide: ['当前对话首次使用 ADP 时，查阅指南选择全文解析、字段抽取、文档分类或复用应用。还可了解支持的文件格式、批量任务的同步与异步处理、并发与限流、积分使用和反馈提交方式。', 'Consult the guide when first using ADP in a conversation to choose full-text parsing, field extraction, classification, or a reusable app. It also covers supported formats, synchronous and asynchronous processing, concurrency and rate limits, credits, and feedback.'],
-  upload_file: ['将多份本地文件放入一次调用的 files 数组并行上传，逐项返回上传结果和成功项的下载地址。', 'Upload multiple local files concurrently in one files array and return a download URL for each successful file.'],
   parse_document: ['读取一份文件的正文、表格和页面结构。', 'Read the text, tables, and page structure of one file.'],
   extract_document: ['按已有抽取应用的规则或本次指定的字段，从一份文件提取业务数据。', 'Extract business data from one file using a saved application or fields specified for this request.'],
   classify_document: ['识别一份文件中包含哪些材料，以及每份材料在原文件中的页码。', 'Identify the documents within one file and the original page numbers of each.'],
@@ -61,10 +64,10 @@ const descriptions = {
   submit_user_feedback: ['当用户明确要求或同意向 ADP 提交使用问题、功能需求或改进建议时调用。提交反馈类型、问题摘要和相关业务背景，返回提交状态及接口提供的反馈编号。托管版接收文字反馈。Node.js 版仅在用户明确授权后附带指定的运行日志、抽取配置或运行文件，并可在摘要中写入用于跟进的联系方式。', 'Submit an ADP issue, feature request, or improvement suggestion when the user explicitly asks or agrees to do so. Include the feedback type, summary, and relevant business context. Returns the submission status and any feedback ID provided by the service. The hosted tool accepts text. The Node.js tool attaches specified run logs, extraction configuration, or files only with explicit user authorization. Follow-up contact details can be included in the summary.'],
 };
 
-function requiredInput(schema, lang, name) {
+function requiredInput(schema, lang, name, inputRules = rules) {
   const properties = schema.properties ?? {};
   const required = schema.required ?? [];
-  const alternatives = rules[name]?.oneOf ?? rules[name]?.anyOf ?? [];
+  const alternatives = inputRules[name]?.oneOf ?? inputRules[name]?.anyOf ?? [];
   const groups = alternatives.map(option => option.required);
   const joinFields = (fields, constraints = {}) => fields.map(key => {
     if (!Object.hasOwn(properties, key)) throw new Error(`Unknown advertised input: ${name}.${key}`);
@@ -79,6 +82,13 @@ function requiredInput(schema, lang, name) {
     throw new Error(`Document tools require one file_url: ${name}`);
   }
   if (name === 'extract_document') {
+    // The public file_url is normalized into file.url for one-off extraction.
+    // Check both branches while keeping the public input shape in the table.
+    const branches = groups.map(fields => [...fields].sort().join(',')).sort();
+    if (required.length || JSON.stringify(branches) !== JSON.stringify(['app_id,file_url', 'fields,file'].sort())
+        || !(inputRules[name]?.properties?.file?.required ?? []).includes('url')) {
+      throw new Error('Extraction requires app_id or fields, with one document source');
+    }
     return `(${choose([['app_id'], ['fields']])}) + ${joinFields(['file_url'])}`;
   }
   if (name === 'classify_document' && !required.includes('app_id')) {
@@ -96,7 +106,7 @@ function requiredInput(schema, lang, name) {
 const commonNames = new Set(Object.keys(descriptions));
 const regionalOnly = { cn: ['verify_invoice'], global: [] };
 for (const region of ['cn', 'global']) {
-  const expected = new Set([...commonNames, ...regionalOnly[region]]);
+  const expected = new Set([...commonNames, 'upload_file', ...regionalOnly[region]]);
   const names = tools[region].map(({ name }) => name);
   if (names.length !== expected.size || new Set(names).size !== names.length
       || names.some(name => !expected.has(name))) {
@@ -115,10 +125,38 @@ for (const { name, inputSchema } of operations) {
   }
 }
 
+let hostedChecked = false;
+if (hostedArg >= 0) {
+  const hostedRoot = resolve(args[hostedArg + 1], 'modules/mcp/services');
+  const [hostedTools, hostedRules] = await Promise.all([
+    readFile(resolve(hostedRoot, 'v2_catalog.zh-CN.json'), 'utf8').then(JSON.parse),
+    readFile(resolve(hostedRoot, 'v2_input_rules.json'), 'utf8').then(JSON.parse)
+  ]);
+  const expected = new Set([...commonNames, 'prepare_file_upload', ...regionalOnly.cn]);
+  const names = hostedTools.map(({ name }) => name);
+  if (names.length !== expected.size || new Set(names).size !== names.length
+      || names.some(name => !expected.has(name))) {
+    throw new Error(`Unexpected hosted tool definitions: expected ${expected.size} unique tools, including prepare_file_upload and excluding upload_file`);
+  }
+  const hostedByName = new Map(hostedTools.map(tool => [tool.name, tool]));
+  for (const { name, inputSchema } of operations) {
+    const hostedSchema = hostedByName.get(name).inputSchema;
+    if (requiredInput(hostedSchema, 'en', name, hostedRules) !== requiredInput(inputSchema, 'en', name)) {
+      throw new Error(`Inconsistent Node.js and hosted required inputs: ${name}`);
+    }
+  }
+  const nodeModes = tools.cn.find(({ name }) => name === 'parse_document').inputSchema.properties.recognize_mode.enum;
+  const hostedModes = hostedByName.get('parse_document').inputSchema.properties.recognize_mode.enum;
+  if (JSON.stringify([...nodeModes].sort()) !== JSON.stringify([...hostedModes].sort())) {
+    throw new Error('Inconsistent Node.js and hosted parse_document.recognize_mode enums');
+  }
+  hostedChecked = true;
+}
+
 const markerStart = '{/* mcp-tool-catalog:start */}';
 const markerEnd = '{/* mcp-tool-catalog:end */}';
 let stale = false;
-for (const [lang, page] of [['zh', 'products/adp-mcp.mdx'], ['en', 'en/products/adp-mcp.mdx']]) {
+for (const [lang, page] of [['zh', 'mcp/tools.mdx'], ['en', 'en/mcp/tools.mdx']]) {
   const path = resolve(root, page);
   const content = await readFile(path, 'utf8');
   const begin = content.indexOf(markerStart);
@@ -141,4 +179,4 @@ for (const [lang, page] of [['zh', 'products/adp-mcp.mdx'], ['en', 'en/products/
 }
 
 if (check && stale) process.exitCode = 1;
-else console.log(`Node.js catalog ${check ? 'verified' : 'generated'}: ${metadata.name}@${metadata.version}, ${operations.length} common tools in both languages; regional definitions CN=${tools.cn.length}, Global=${tools.global.length} (${packageArg >= 0 ? 'published package dist' : 'source definitions'}).`);
+else console.log(`MCP catalog ${check ? 'verified' : 'generated'}: ${metadata.name}@${metadata.version}, ${operations.length} common business tools in both languages; regional definitions CN=${tools.cn.length}, Global=${tools.global.length} (${packageArg >= 0 ? 'published package dist' : 'source definitions'}); hosted source ${hostedChecked ? 'checked' : 'not checked'}.`);

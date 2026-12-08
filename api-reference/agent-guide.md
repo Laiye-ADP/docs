@@ -15,15 +15,14 @@ description: "单文件接入决策、典型调用链、核心参数与响应结
 | Agent 工具调用 | MCP | 保存下方宿主配置并连接 |
 | 应用集成 | REST | 配对 Key/host，选下方一个样例 |
 
-CLI（需要 Node.js/npm，选用时才安装）：
+CLI（需要 Node.js 20+、Python 3.10+，选用时才安装）：
 ```bash
-export ADP_BASE_URL="https://adp.laiye.com"
-npm install -g @laiye-adp/agentic-doc-parse-and-extract-cli
+npm install -g @laiye-adp/cli@2.0.0
 adp --help
-case "${ADP_API_KEY:-}" in *[![:space:]]*) ;; *) printf '%s\n' 'Missing ADP_API_KEY' >&2; exit 1 ;; esac
-adp config set --api-key "$ADP_API_KEY" --api-base-url "$ADP_BASE_URL"
+adp config set
+adp config set --region cn --lang zh
 ```
-config 可能检查连通性；切区同时改 Key/host，`--lang` 不切区。
+按提示在终端输入 API Key；已有安全环境变量也可复用。示例固定账号区域，使用前按账号实际区域调整。连接设置统一由 `config set` 保存，业务命令不接受 `--lang` 等连接参数。按需用 `adp config check` 检查连接。完整说明见 [CLI](/products/adp-cli)。
 
 在支持 Streamable HTTP 的客户端中配置托管 MCP。
 ```json
@@ -31,7 +30,7 @@ config 可能检查连通性；切区同时改 Key/host，`--lang` 不切区。
 ```
 本地接入需要 Node.js 20 或以上版本。
 ```json
-{"mcpServers":{"adp":{"command":"npx","args":["-y","--package=@laiye-adp/mcp@beta","laiye-adp-mcp"],"env":{"ADP_API_KEY":"<your-china-key>","ADP_ACCEPT_LANGUAGE":"zh"}}}}
+{"mcpServers":{"adp":{"command":"npx","args":["-y","@laiye-adp/mcp@2.0.0"],"env":{"ADP_API_KEY":"<your-china-key>","ADP_ACCEPT_LANGUAGE":"zh"}}}}
 ```
 将 API Key 保存到客户端的凭据配置。OAuth 2.0 和文件上传的接入步骤见 [ADP MCP Server](/products/adp-mcp)。
 
@@ -39,13 +38,14 @@ config 可能检查连通性；切区同时改 Key/host，`--lang` 不切区。
 
 | 能力 | REST | CLI | 托管 MCP | Node.js MCP |
 | --- | --- | --- | --- | --- |
-| 解析/抽取 | 支持 | `parse`/`extract` | `parse_document`、`extract_document`、`extract_custom_document` | 同左 |
-| 文档分类 | 支持 | 无 | `classify_document` | 同左 |
-| 工作流 | 支持 | 无 | `task` 仅查询已有运行 | 同左 |
-| 协同/Webhook | 支持 | `human-review`/`webhook` | 无专用工具，用 REST | 同左 |
+| 解析/抽取 | 支持 | `parse`/`extract` | `parse_document`、`extract_document` | 同左 |
+| 文档分类 | 支持 | `classify` | `classify_document` | 同左 |
+| 工作流 | 支持 | 无 | 无 | 无 |
+| 人机协同 | 支持 | 无专用命令 | 无专用工具，用 REST | 同左 |
+| Webhook 管理 | 支持 | `webhook` | 无专用工具，用 REST | 同左 |
 | 本地文件 | 客户端读 Base64/上传 | 进程文件系统 | 不可读本地，由宿主上传 | 进程文件系统 |
-| 文件上传 | multipart | 无 | `prepare_file_upload` 批量获取授权，按 client_ref 对应文件，由宿主分别上传 | `upload_file` 批量上传，按 file_path/file_name 对应逐项结果 |
-| 创建自定义应用 | 支持 | `custom-app create` | `create_app` | 同左 |
+| 文件上传 | multipart | 处理本地输入时自动上传 | `prepare_file_upload` 批量获取授权，按 client_ref 对应文件，由宿主分别上传 | `upload_file` 批量上传，按 file_path/file_name 对应逐项结果 |
+| 创建自定义应用 | 支持 | `apps create` | `create_app` | 同左 |
 
 多份本地文件尽量放入一次 `upload_file` 的 `files` 数组，工具会并行发起上传并逐项返回结果。Node.js 返回的每项保留 index、原样输入的 file_path 和原本地文件名 file_name，便于区分同名不同路径的文件。无法确定文件名时 file_name 可为空，仍可用 file_path 和 index 定位。按 status 读取成功项的 data.download_url，继续后续处理；只对失败项按 error 处理，acceptance_unknown=true 时先核实是否已受理，不盲目重试整批。托管连接仍用 client_ref 对应文件与授权，通过 `prepare_file_upload` 一次准备 1～20 份独立授权，超过 20 份时由宿主分批准备；宿主可并行发起每份文件的 HTTP 上传，但必须分别使用对应授权的 headers 和 form_fields。自动并行调度取决于宿主支持。上传不占用解析、抽取的处理并发额度，也没有单独的上传并发业务额度，仍受文件大小、存储容量、文件数量、连接与服务资源约束。
 
@@ -55,7 +55,7 @@ MCP v2 的文档解析、抽取和分类仅通过 `file_url` 提供文件。本�
 
 将分类应用的 `app_id` 和一份文件的 `file_url` 传给 `classify_document`。结果列出每份材料的文种和原始页码，以及未分类页。多个文件逐份调用，按输入文件汇总。`wait=false` 提交后台任务后，用返回的 `task_ref` 调用 `get_task`。
 
-连接 MCP 后，调用 `get_adp_guide` 查看预制应用与示例。对于提供 `task` 的连接，`action` 默认为 `query`，也可传 `cancel`。每次只传 `task_ref`、`run_id` 或 `task_id` 加 `task_type` 其中一组。仅支持取消文档异步任务中尚未被领取的待执行任务；任务已被领取、运行中或已完成时不取消，重复取消已取消任务返回原结果。工作流仅支持查询。自定义字段直接抽取同步返回，不能查询或取消。
+MCP v2 使用 `get_task` 查询、`cancel_task` 取消文档任务，每次选择 `task_ref` 或 `task_id` 加 `task_type` 一组标识。只支持取消尚未被领取的排队异步任务。CLI 在对应业务组使用 `query`、`cancel`，例如 `adp extract query --file tasks.json --watch --json`。一次性字段抽取同步返回，不能查询或取消；当前 CLI 和 MCP v2 不提供工作流命令或工具。
 
 ## 区域、凭据与调用前检查
 

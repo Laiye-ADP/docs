@@ -1,193 +1,92 @@
 ---
-title: "ADP CLI"
-description: "在终端或 Agent 中解析文档、抽取字段并运行工作流。"
+title: "ADP CLI v2"
+sidebarTitle: "概述与快速开始"
+description: "安装 ADP 官方 CLI，在终端、脚本或 Agent 中解析文档、抽取字段和分类材料。"
 icon: "terminal"
 ---
 
-<span className="cli-single-page" />
+<span className="cli-docs-page" />
 
-## CLI 是什么？
+ADP CLI 是 ADP 官方命令行工具。您可以在终端输入 `adp` 命令，也可以由脚本或 AI 智能体调用，处理本地文件、目录和可下载的 HTTP(S) 文件地址，并获取结构化结果。
 
-CLI（Command Line Interface，命令行界面）是一种通过在终端输入命令来使用软件的方式，也可以由脚本或 AI 智能体自动调用。
+本文面向正式版 **`@laiye-adp/cli@2.0.0`**。支持文档解析、字段抽取、文档分类、应用管理及 Webhook 管理，使用 API Key 连接 ADP。
 
-ADP（Agentic Document Processing）是来也科技的智能体文档处理产品。它利用大模型理解不同语言、版式和类型的文档，结合智能体的任务规划与工具调用能力，将文档解析、信息抽取、业务审核和人机协同串联起来，支持从文档输入到业务处理的自动化流程。
+GitHub 仓库：[laiye-ai/adp-cli](https://github.com/laiye-ai/adp-cli)。
 
-**agentic-doc-parse-and-extract 是 ADP 官方开源 CLI 工具**，既支持人工在终端中执行命令，也支持 AI 通过 Skill 自动调用。您可以使用一条命令解析文档或提取关键字段，处理发票、订单、证件、票据及其他业务文档，并以标准 JSON 格式输出结果，便于接入自动化脚本、业务系统和 AI 工作流。
+<span id="cli-是什么？" />
+<span id="接入准备" />
+<span id="安装配置" />
 
-## 接入准备
+## 快速开始
 
-准备 ADP 账号、对应区域的 API Key，以及需要处理的文件。文件格式与大小要求见[文件格式与处理限制](/guide/file-limits)，凭证获取方式见[鉴权说明](/guide/authentication)。
-
-本文的命令参考与使用示例面向 **v2 预览版**，需要 Node.js 20+ 和 Python 3.10+。通过 npm 默认渠道安装的用户，请使用[稳定版 v1](#稳定版-v1)中的说明。
-
-## 安装配置
-
-### v2 预览版
-
-<Note>
-  v2 目前通过预览安装包提供。通过 npm 默认渠道安装的用户请使用下方的[稳定版 v1](#稳定版-v1)命令。
-</Note>
-
-v2 需要 Node.js 20+ 和 Python 3.10+。收到 v2 预览安装包后，在安装包所在目录运行以下命令。npm 会自动注册 `adp`，安装完成后可以从任意目录运行。
+准备 Node.js 20+、Python 3.10+ 和 ADP 账号，在终端运行：
 
 ```bash
-npm install -g ./laiye-adp-agentic-doc-parse-and-extract-cli-2.0.0-beta.1.tgz
+npm install -g @laiye-adp/cli@2.0.0
 adp version
-```
-
-v2 发布到 npm 后，使用 `npm install -g` 安装发布公告中标明的包名和版本。
-
-### 连接账号
-
-| 账号区域 | 获取 API Key | 服务地址 |
-| --- | --- | --- |
-| 中国区 | [获取中国区 API Key](https://adp.laiye.com/?from=getkey&utm_source=github) | `https://adp.laiye.com` |
-| 全球区 | [获取全球区 API Key](https://adp-global.laiye.com/?from=getkey&utm_source=github) | `https://adp-global.laiye.com` |
-
-#### 首次配置 API Key
-
-从上表选择账号所在区域并获取 API Key，然后在终端运行：
-
-```bash
 adp config set
 ```
 
-按提示输入 Key，CLI 会加密保存到当前用户的本地配置。运行 `adp doctor` 检查连接和鉴权。CLI 优先使用明确配置的区域或服务地址，未配置时会用 Key 识别公有云区域。
+按提示输入账号所属区域的 API Key。Key 保存在本机配置中，不需要发到对话里。凭证获取、固定区域及环境变量设置见[安装、账号与升级](/cli/setup)。
 
-#### 通过环境变量提供 API Key
-
-- **Windows** 在开始菜单搜索「编辑帐户的环境变量」，在「用户变量」中新建或编辑 `ADP_API_KEY`，将变量值设为 API Key。保存后重新打开终端。
-- **macOS 和 Linux** 在当前 shell 的用户启动文件中加入下方命令，例如 Zsh 用 `~/.zshrc`，交互式非登录 Bash 用 `~/.bashrc`。保存后重新打开终端。只在当前终端使用时，可直接运行该命令。
+使用一份实际存在的本地文件验证解析：
 
 ```bash
-export ADP_API_KEY='你的 API Key'
-```
-
-同时配置了两种方式时，CLI 优先使用当前终端中的非空 `ADP_API_KEY`，否则使用 `adp config set` 保存的 Key。已设置 `ADP_API_KEY` 时，直接运行 `adp config set` 会保存该变量的值。用 `adp config get --json` 查看 `credential_source`，`environment` 表示环境变量，`profile` 表示本地配置。
-
-业务响应的语言通过 `--lang` 选择。
-
-命令帮助和配套指南可离线读取。运行 `adp config get --json` 查看当前连接配置中的 `region`，按指南中的区域说明选择预制能力。发票独立验真和国内票据的验真开关仅在中国区提供。
-
-### 稳定版 v1
-
-<Accordion title="查看 v1 安装命令与完整手册">
-
-通过 npm 安装稳定版。v1 仓库提供完整手册和历史版本。已有脚本可以继续固定所用版本。
-
-```bash
-npm install -g @laiye-adp/agentic-doc-parse-and-extract-cli
-adp config set --api-key YOUR_API_KEY --api-base-url https://adp.laiye.com
-adp parse local ./contract.pdf --app-id APP_ID
-adp extract local ./invoices/ --app-id APP_ID --async --no-wait --export tasks.json
-adp extract query --watch --file tasks.json
-```
-
-全球区账号请同时使用全球区 Key 和 `https://adp-global.laiye.com`。v1 使用 `adp schema` 查看命令规范。命令拼错或缺少必填参数时，已有发行版可能返回退出码 `1`。
-
-- [v1 完整手册](https://github.com/laiye-ai/adp-cli/blob/main/README.zh.md)
-- [npm 安装包](https://www.npmjs.com/package/@laiye-adp/agentic-doc-parse-and-extract-cli)
-- [历史发行版本](https://github.com/laiye-ai/adp-cli/releases)
-
-</Accordion>
-
-## 在终端与 Agent 中使用
-
-**在终端中使用**
-
-安装并配置账号后，可直接运行 `adp` 命令。通过 `adp doctor` 检查连接，通过 `adp parse --help` 或其他子命令的帮助查看用法。
-
-**在 Agent 中使用**
-
-在 Agent 平台安装单独分发的 ADP Skill。触发后，Agent 运行 `adp skills`，取输出第一行作为指南目录，打开其中的 `README.md`，再按任务读取链接的参考文件。命令用法可通过 `adp extract --help` 等子命令帮助查看。在 PowerShell 中可直接读取配套指南。
-
-```powershell
-$guideDir = adp skills | Select-Object -First 1
-Get-Content -LiteralPath (Join-Path $guideDir 'README.md')
-```
-
-配套技能介绍见 [ADP Skills](/products/adp-skills)。
-
-## 命令参考
-
-| 命令 | 用途 |
-| --- | --- |
-| `adp parse <输入...>` | 解析全文。可用 `--mode` 和 `--pages` 指定解析模式和页码。 |
-| `adp extract <输入...> --app <预制键或应用ID>` | 使用预制抽取或已有应用抽取字段。抽取默认跳过人工协同。 |
-| `adp extract <输入...> --fields <JSON数组>` 或 `adp extract <输入...> --fields-file <文件路径>` | 按本次提供的字段同步抽取。 |
-| `adp classify <输入...> --app <分类应用ID>` | 按已有分类应用识别文种和原始页码。 |
-| `adp verify-invoice --input <票据JSON>` | 中国区国内发票独立验真。国内通用票据也可用 `extract --app domestic-bills --verify-invoice` 边抽取边查验。 |
-| `adp workflow <模板键> <输入...>` | 运行 `financial_report_extraction`、`finance_payable` 或 `expense_reimbursement`。同一业务的材料放在同一条命令。 |
-| `adp task <任务类型> <ID...>` 或 `adp task --file <任务JSON>` | 查询解析、抽取、分类或工作流任务。加 `--watch` 等待结果；用 `--action cancel` 取消尚未被领取的待执行文档任务。 |
-| `adp feedback --type <类型> --content-file <文本>` | 提交使用问题（`issue`）或改进建议（`suggestion`）。 |
-| `adp config set`、`adp config get`、`adp config clear` | 管理保存的连接配置。 |
-| `adp doctor`、`adp credit` | 分别按需检查连接和查询积分余额。 |
-| `adp skills` | 第一行输出配套指南目录的绝对路径，随后列出目录结构和阅读提示。 |
-| `adp version [--json]`、`adp update --check`、`adp update` | 查看版本、检查更新或显式升级。 |
-
-已有 Webhook 配置可通过 `adp webhook` 的 `create`、`get-config`、`update`、`delete` 和 `log` 管理。
-
-<AccordionGroup>
-<Accordion title="查询或取消任务">
-
-`adp task` 的 `--action` 默认为 `query`。每次选择一种任务标识：
-
-| 任务标识 | 命令 |
-| --- | --- |
-| 任务类型与多个 ID | `adp task extract TASK_ID_1 TASK_ID_2 --json` |
-| 已保存的任务清单 | `adp task --file tasks.json --json` |
-| 完整 `task_ref` | `adp task --task-ref '{"kind":"parse","id":"TASK_ID"}' --json` |
-| 工作流运行 ID | `adp task --run-id RUN_ID --json` |
-| 文档任务 ID 与类型 | `adp task --task-id TASK_ID --task-type parse --json` |
-
-需要取消尚未被领取的待执行解析、抽取或分类任务时，传入：
-
-```bash
-adp task parse TASK_ID --action cancel --json
-```
-
-取消不能与 `--watch` 同用。工作流仅支持查询。取消成功时 `files[].data.cancelled` 为 `true`，任务实际状态以 `files[].data.status` 为准。已领取、过期或结束的任务会拒绝取消，并保留实际状态。重复取消保留原结果。成功查询已取消任务时退出码为 `0`；与成功项混合且各项均无 `error` 或 `query_error` 时也返回 `0`，各项实际状态以 `files[]` 为准。
-
-`adp query` 保留为兼容的查询命令。已有的 `adp query extract TASK_ID`、`adp query --file tasks.json --watch` 可以继续使用。
-
-</Accordion>
-<Accordion title="批量处理与异步等待">
-
-解析、按应用抽取、分类和工作流默认同步执行。按字段抽取和发票独立验真仅支持同步执行。解析、抽取和分类支持批量输入，可用 `--input-list <文件>` 逐行读取，结果逐项返回状态和数据。
-
-对支持异步的命令，加 `--async` 提交任务并等待结果，默认最多等待 60 秒，可用 `--wait-timeout` 调整。加 `--no-wait` 则异步提交并立即返回原任务引用。异步等待超时后，也可用原任务引用通过 `adp task` 续查。
-
-同步解析、抽取和分类可直接使用返回结果，服务端的 `task_id` 可能为空或不支持续查。同步工作流返回 `run_id`，CLI 可用它补查已记录的积分，暂时查不到用量时仍返回工作流结果。积分用量以服务端已记录的金额为准。已知积分不足时，按业务响应处理。
-
-</Accordion>
-</AccordionGroup>
-
-## 使用示例
-
-```bash
-adp skills
 adp parse ./contract.pdf --json
-adp extract ./invoices/ --app overseas-invoice --no-wait --export tasks.json
-adp task --file tasks.json --watch --json
-adp workflow finance_payable ./invoice.pdf ./purchase-order.pdf --json
 ```
 
-海外发票和收据预制键 `overseas-invoice` 使用国际通用高速版。处理其他文种时，从 `adp skills` 输出的第一行取得指南目录，打开其中的 `README.md`，按抽取指南查看当前区域的预制键。已有抽取应用 ID 也可以传给同一个 `--app` 参数。
+CLI 自动上传本地文件并处理。检查返回的 `status` 和 `files[]` 中每项的结果；处理可能消耗账号积分。排查连接时可按需运行 `adp config check --json`。
 
-全球区使用官方工作流模板键时，账号需已有对应的已发布应用。
+## 选择要完成的任务
 
-### 直接指定抽取字段
+| 目标 | 命令入口 | 详细说明 |
+| --- | --- | --- |
+| 阅读正文、表格与版面结构 | `adp parse` | [文档处理](/cli/documents#文档解析) |
+| 提取本次指定字段，或复用应用规则 | `adp extract` | [文档处理](/cli/documents#信息抽取) |
+| 识别混合材料类别与原始页码 | `adp classify` | [文档处理](/cli/documents#文档分类) |
+| 查找、创建和维护应用 | `adp apps` | [应用与 Webhook](/cli/apps) |
+| 查询、等待或取消已提交任务 | 对应业务组的 `query`、`cancel` | [批量、任务与结果](/cli/tasks) |
+| 让智能体调用 CLI | 独立 ADP Skill | [在 Agent 中使用](/cli/agents) |
 
-用 `--fields` 直接传入 JSON 数组，或用 `--fields-file` 读取保存了相同数组的文件。高速抽取需要提供 1 到 20 个字段。每项必填 `name`，可用 `prompt` 补充提取规则。`--app`、`--fields` 和 `--fields-file` 任选其一。
+多个本地文件可在同一命令中传入，目录会递归展开，CLI 自动安排处理并发。CLI 的目录输入和上传方式见[文档处理](/cli/documents#文件输入)。
 
-在 Git Bash、Bash、Zsh 或使用默认参数传递设置的 PowerShell 7.3 及以上版本中，用单引号包住整个 JSON，保留内部的双引号。
+<span id="在终端与-agent-中使用" />
+
+## CLI、指南与 Skill 的关系
+
+| 内容 | 如何获得 | 用途 |
+| --- | --- | --- |
+| CLI 程序 | 通过 npm 安装 `@laiye-adp/cli` | 提供 `adp` 命令，执行实际操作 |
+| 内置指南 | 随 CLI 安装，通过 `adp skills` 或 `adp skills show` 阅读 | 对应所安装版本的参数、预置能力及处理限制 |
+| 独立 Skill | 按宿主方法添加 [ADP Skill](/products/adp-skills) | 帮助智能体理解目标、组织批次和交付结果 |
+
+在终端使用时，只需安装 CLI。安装 npm 包不会自动将 Skill 注册到智能体平台；Agent 宿主还需能执行命令、读取文件，并访问已安装的 CLI。
+
+<span id="命令参考" />
+
+## 查看当前版本的命令
+
+帮助、命令规格和内置指南可以离线读取，不需要 API Key：
 
 ```bash
-adp extract ./invoice.pdf --fields '[{"name":"发票号码"},{"name":"价税合计","prompt":"提取含税总金额"}]' --json
+adp --help
+adp extract --help
+adp schema extract query
+adp skills show extract
 ```
 
-如果使用 Windows PowerShell 5.1，可通过 `adp.cmd` 传入带转义双引号的 JSON。
+`adp schema` 描述当前版本及所选区域可用的命令；`adp skills` 第一行输出内置指南目录的绝对路径。命令帮助和指南应与实际执行 CLI 的环境一致。
 
-```powershell
-adp.cmd --% extract ./invoice.pdf --fields "[{\"name\":\"发票号码\"},{\"name\":\"价税合计\",\"prompt\":\"提取含税总金额\"}]" --json
+<span id="使用示例" />
+<span id="直接指定抽取字段" />
+
+## 批量处理与后续操作
+
+已有预置或自定义抽取应用时，可以批量提交并保存任务清单，再通过同一业务组续查：
+
+```bash
+adp extract ./invoices/ --app overseas-invoice --no-wait --export tasks.json
+adp extract query --file tasks.json --watch --json
 ```
+
+`overseas-invoice` 是海外发票与收据的预制键。临时只提取若干字段时，使用 `--fields-file`，无需先创建应用。字段示例见[信息抽取](/cli/documents#信息抽取)；等待、取消、部分成功及退出码见[批量、任务与结果](/cli/tasks)。

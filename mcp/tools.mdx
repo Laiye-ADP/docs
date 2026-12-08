@@ -1,0 +1,135 @@
+---
+title: "工具与文件处理"
+description: "查看 ADP MCP v2 的共同业务工具、两种上传方式、解析选项和任务结果。"
+icon: "wrench"
+---
+
+<span className="mcp-docs-page" />
+
+Node.js 版和托管 HTTP 版提供相同的主要业务能力，文件上传方式不同。接入后通过 `tools/list` 获取当前连接的工具与参数定义；工具调用名和参数名不随显示语言变化。首次使用时调用 `get_adp_guide`，需要已有应用时再调用 `list_apps`。
+
+## 共同业务工具
+
+下表列出中国大陆与全球两个区域共有的业务工具。Node.js 的 `upload_file` 和托管 HTTP 的 `prepare_file_upload` 在后文单独说明。
+
+{/* mcp-tool-catalog:start */}
+
+| 工具 | 必填参数 | 用途 |
+| --- | --- | --- |
+| `get_adp_guide` | 无 | 当前对话首次使用 ADP 时，查阅指南选择全文解析、字段抽取、文档分类或复用应用。还可了解支持的文件格式、批量任务的同步与异步处理、并发与限流、积分使用和反馈提交方式。 |
+| `parse_document` | `file_url` | 读取一份文件的正文、表格和页面结构。 |
+| `extract_document` | (`app_id` 或 `fields`) + `file_url` | 按已有抽取应用的规则或本次指定的字段，从一份文件提取业务数据。 |
+| `classify_document` | `app_id` + `file_url` | 识别一份文件中包含哪些材料，以及每份材料在原文件中的页码。 |
+| `create_app` | `app_name` + (`extract_fields` 或 `engine_type=classify` + `classify_types`) | 通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别，返回应用 ID。 |
+| `update_app` | `app_id` + (`app_name` 或 `description` 或 `extract_fields`) | 修改自定义抽取应用的名称、说明或字段配置。 |
+| `delete_app` | `app_id` | 删除自定义抽取应用及其关联配置和抽取数据。 |
+| `list_apps` | 无 | 获取当前账号可用的应用列表，可按应用类型或来源筛选。 |
+| `get_app` | `app_id` | 查询抽取应用的详细配置和字段定义。 |
+| `get_task` | `task_ref` 或 `task_id` + `task_type` | 查询文档任务的状态和可用结果。 |
+| `cancel_task` | `task_ref` 或 `task_id` + `task_type` | 取消仍在排队且尚未被领取的文档任务。 |
+| `get_credits` | 无 | 查询当前授权账号的积分汇总，返回总积分、已用积分、已过期积分和剩余积分。适合回答“账号还剩多少积分”。要查某次文档处理的用量，读取任务结果中的 `usage`，异步任务可用 `get_task` 续查。 |
+| `submit_user_feedback` | `feedback_type` + `content` | 当用户明确要求或同意向 ADP 提交使用问题、功能需求或改进建议时调用。提交反馈类型、问题摘要和相关业务背景，返回提交状态及接口提供的反馈编号。托管版接收文字反馈。Node.js 版仅在用户明确授权后附带指定的运行日志、抽取配置或运行文件，并可在摘要中写入用于跟进的联系方式。 |
+
+{/* mcp-tool-catalog:end */}
+
+## Node.js 本地上传
+
+调用 `upload_file`，在 `files[].file_path` 中填写运行 MCP 的机器可读取的本地绝对路径或 `file:///` 地址：
+
+```json
+{
+  "files": [
+    {"file_path": "D:/Documents/invoice-1.pdf"},
+    {"file_path": "D:/Documents/invoice-2.pdf"}
+  ]
+}
+```
+
+工具并行上传，按原始 `file_path`、`file_name` 和从 0 开始的 `index` 逐项返回。成功项的 `data.download_url` 可传给文档处理工具。部分成功时顶层 `status` 为 `partial_success`，保留成功项，仅处理失败项；如果 `error.acceptance_unknown=true`，先核实是否已受理，再决定是否重试。
+
+工具不设置固定的文件数量或上传并发上限。上传仍受单文件大小、账号存储容量、文件数量以及实际连接和服务资源约束。文件较多时，按本机资源安排批次。[Node.js 接入](/mcp/nodejs)包含运行环境与凭证配置。
+
+## 托管 HTTP 上传
+
+`prepare_file_upload` 只准备短期上传授权，实际文件由支持读取文件和发送 HTTP 请求的客户端或 Agent 宿主上传。已有可供 ADP 下载的 HTTP(S) 文件地址时，可直接使用，无需准备授权。
+
+1. 单文件调用参数为 `{}`。批量在 `files` 中填写 1～20 项，超过 20 份时分批准备；用批次内唯一的 `client_ref` 对应原文件。
+2. 为每份文件发送独立的 multipart HTTP 请求。使用该份授权的 `upload.url`、`upload.method`、`upload.headers` 和 `upload.form_fields`，将文件放入 `upload.file_field` 指定的表单字段。不要混用不同文件的授权。
+3. 从每份实际上传的 HTTP 响应中取得 `data.download_url`，与原文件关联后传给业务工具。取得授权本身不代表文件已上传。
+
+批量准备授权的参数示例：
+
+```json
+{"files": [{"client_ref": "invoice-1"}, {"client_ref": "invoice-2"}]}
+```
+
+宿主可以并行上传，需逐项向 Agent 提供结果。保留成功项的文件地址，单独处理失败项；上传结果未知时先核实。连接 MCP 不代表客户端具备文件上传能力；托管服务无法读取用户电脑上的路径。
+
+两种上传方式均不占用文档解析、抽取的处理并发额度。文件要求见[文件格式与处理限制](/guide/file-limits)，处理并发见[速率、并发与超时](/guide/rate-limits)。
+
+## 选择抽取输入
+
+`extract_document` 每次处理一份文件，选择一种输入方式：
+
+| 方式 | 必填输入 | 行为 |
+| --- | --- | --- |
+| 已有应用 | `app_id`、`file_url` | 按预置或自定义应用的规则抽取，支持同步或异步 |
+| 本次指定字段 | `file_url`、`fields` | 同步返回本次字段值，无需创建应用 |
+
+本次字段使用 `fields[].name`，可加 `field_type`、`prompt`，表格使用 `sub_fields`。支持 1～20 个字段。省略 `app_id`、`wait`、`wait_timeout_seconds`、`file_name`、`pages` 等应用抽取选项；不要混入另一种输入方式。
+
+用 `create_app` 保存抽取规则时，字段定义改用 `extract_fields[].field_key`、`field_name`、`field_type`，表格列放在 `sub_fields`。创建分类应用时传 `engine_type=classify` 与 `classify_types`。完整参数示例见[使用示例](/mcp/examples)。
+
+## 解析模式与来源位置
+
+`parse_document` 的 `recognize_mode` 可选以下值：
+
+| 值 | 适用场景 | 显示来源位置 |
+| --- | --- | --- |
+| `agentic`（智能解析） | 内容类型多样、版式复杂的文档 | 支持 |
+| `fast_vlm`（增强解析 2.0） | 扫描件、复杂版式和多表格文档，侧重解析稳定性 | 支持 |
+| `agentic_v2`（智能解析 2.0） | 需要保留复杂表格结构或识别公式的文档 | 支持 |
+| `thai_ocr`（泰语优先） | 以泰语为主的文档 | 不支持 |
+
+默认使用 `fast_vlm`。需要核对原文位置时传 `enable_highlight: 1`，传 `0` 关闭。去除页眉、页脚和页码使用 `remove_header_footer: true`，仅支持 `agentic`、`agentic_v2`；开启此选项但未指定模式时使用 `agentic_v2`。
+
+```json
+{
+  "file_url": "https://example.com/scanned-report.pdf",
+  "recognize_mode": "fast_vlm",
+  "enable_highlight": 1
+}
+```
+
+`pages` 使用从 1 开始的原始页码，省略或传 `[]` 时处理全文。
+
+## 同步、异步与取消
+
+解析、按应用抽取和分类默认 `wait: true`，同步返回结果。`wait_timeout_seconds` 默认 60 秒，可设为 1～900 秒。需要后台处理时传 `wait: false`，保存返回的 `task_ref`，原样传给 `get_task`；异步时忽略同步等待时限。
+
+查询或取消选择一组任务标识：`task_ref`（保留 `kind` 和 `id`），或 `task_id` 加 `task_type`（`parse`、`extract`、`classify`）。本次指定 `fields` 的抽取仅支持同步，不能查询或取消。
+
+`cancel_task` 仅取消仍在排队且尚未被领取的异步文档任务。运行中或已结束的任务不能取消，重复取消已取消的任务返回已取消结果。取消响应的顶层 `status` 表示操作结果，`data.status` 表示实际任务状态；无法确认时查询原任务。
+
+同步超时可能无法确认是否已受理。不要自动改成异步重新提交，也不要盲目重复上传或处理；已有 `task_ref` 时继续查询原任务。多份独立文档可由支持并行工具调用的客户端并发提交，需按文件保留对应关系。
+
+## 读取结果和用量
+
+| 工具或结果 | 读取方式 |
+| --- | --- |
+| `parse_document` | 读取正文、表格和页面结构；开启来源位置后可核对原文 |
+| `extract_document` | 按实际返回的字段作答，缺失值如实说明 |
+| `classify_document` | `data.segments[]` 列出材料类别和原文件页码；`data.unclassified_pages` 列出本次未匹配类别的页码 |
+| 应用管理 | 保存返回的应用 ID，检查配置或操作结果；删除应用前确认用户意图 |
+| `get_task` | 检查任务状态和可用结果，保留原始 `task_ref` |
+| `get_credits` | 查询账号总积分、已用、已过期和剩余积分 |
+
+分类每次处理一份 PDF、PNG 或 JPEG。结果页码从 1 开始，`pages` 限定的是原文档页码。多份文件分别汇总，避免混淆页码。
+
+单次处理的 `usage` 可包含处理页数 `num_pages`、已记录积分合计 `credits_consumed` 和积分分项 `billing_breakdown`。异步任务可用 `get_task` 续查。记录尚未齐全时可能缺少字段，最终扣费以账单为准。
+
+## 提交反馈
+
+仅在用户明确要求或同意向 ADP 提交反馈时调用 `submit_user_feedback`。传 `feedback_type`（`issue` 或 `suggestion`）和 `content`，检查返回的提交状态及接口提供的反馈编号；`allow_follow_up` 控制是否允许联系跟进。
+
+托管 HTTP 接收文字反馈。Node.js 可用 `attachment_paths` 附上用户明确同意提交的本地文件，并设 `attachments_authorized: true`；最多 5 个附件，每个不超过 50 MiB。提交附件前核对具体文件，不能自动附带日志、配置或原始文档。

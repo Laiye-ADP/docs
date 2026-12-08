@@ -1,0 +1,160 @@
+---
+title: "Examples and troubleshooting"
+description: "Extract fields, upload files, create apps, and manage asynchronous tasks with ADP MCP v2."
+icon: "message-square"
+---
+
+<span className="mcp-docs-page" />
+
+After connecting through [Node.js](/en/mcp/nodejs), [HTTP with an API Key](/en/mcp/http-api-key), or [HTTP with OAuth 2.0](/en/mcp/http-oauth), describe your task in your client. On first use, call `get_adp_guide` to choose a processing approach. Call `list_apps` when you need an existing app.
+
+## Describe your task
+
+| Goal | Example prompt |
+| --- | --- |
+| Read a document | “Parse this contract, organize its text and tables, and summarize the payment terms.” |
+| Extract fields once | “Extract the supplier, invoice number, and total including tax from this invoice.” |
+| Reuse extraction rules | “Create a purchase order extraction app with order number, items, and quantities.” |
+| Classify a mixed file | “Find the invoices, contracts, and proofs of payment in this PDF and list their original page numbers.” |
+| Check progress | “Check the tasks submitted earlier and group the completed results by file.” |
+| Check credits | “How many credits remain in my ADP account?” |
+
+Local paths must be readable on the machine running the Node.js MCP server. Hosted HTTP uses HTTP(S) file addresses that ADP can download. See the relevant connection guide for client upload requirements.
+
+## Extract fields for one request
+
+Call `extract_document` directly when the fields are needed only for this request. You do not need to create an app first. This is a complete tool argument example:
+
+```json
+{
+  "file_url": "https://example.com/invoice.pdf",
+  "fields": [
+    {"name": "Supplier", "field_type": "string"},
+    {"name": "Invoice number", "field_type": "string"},
+    {"name": "Total including tax", "field_type": "number", "prompt": "Extract the final amount payable, including tax."}
+  ]
+}
+```
+
+This input uses `file_url` and `fields[].name` and returns synchronously. Omit `app_id`, `wait`, `file_name`, and `pages`. To extract with an existing app, provide `app_id` and `file_url` and omit `fields`. See [Tool reference](/en/mcp/tools) for both input forms.
+
+## Upload multiple local files
+
+The Node.js server accepts multiple files in one `upload_file` call:
+
+```json
+{
+  "files": [
+    {"file_path": "D:/Invoices/April/invoice.pdf"},
+    {"file_path": "D:/Invoices/May/invoice.pdf"}
+  ]
+}
+```
+
+Uploads run concurrently and return one result per file. This partial success example omits other receipt fields:
+
+```json
+{
+  "status": "partial_success",
+  "files": [
+    {
+      "index": 0, "file_path": "D:/Invoices/April/invoice.pdf", "file_name": "invoice.pdf",
+      "status": "succeeded", "data": {"download_url": "https://files.example.com/invoice-0.pdf"}
+    },
+    {
+      "index": 1, "file_path": "D:/Invoices/May/invoice.pdf", "file_name": "invoice.pdf",
+      "status": "failed", "error": {"code": "INVALID_LOCAL_FILE", "retryable": false}
+    }
+  ]
+}
+```
+
+Match files by their zero-based `index` and original `file_path`, including files with the same name in different directories. Continue with each successful item's `data.download_url` and handle only failed items. If an error includes `acceptance_unknown=true`, confirm whether the request was accepted before retrying. Hosted uploads match files to grants through `client_ref`; see [Hosted HTTP uploads](/en/mcp/tools#hosted-http-uploads).
+
+## Save reusable extraction rules
+
+When future documents need the same fields, call `create_app` to save an extraction app:
+
+```json
+{
+  "app_name": "Invoice extraction",
+  "engine_type": "extract",
+  "extract_fields": [
+    {"field_key": "invoice_number", "field_name": "Invoice number", "field_type": "string"},
+    {"field_key": "gross_total", "field_name": "Total including tax", "field_type": "number"}
+  ]
+}
+```
+
+Pass the returned `app_id` to `extract_document`:
+
+```json
+{"app_id": "<extraction-app-id>", "file_url": "https://example.com/invoice.pdf"}
+```
+
+Saved apps use `extract_fields[].field_name` and `field_key`. Extraction for one request uses `fields[].name`. Keep the two field definitions separate.
+
+## Classify a mixed document
+
+Reuse a classification app created by the current account that covers the required categories. If no suitable app exists, call `create_app`:
+
+```json
+{
+  "app_name": "Expense packet classification",
+  "engine_type": "classify",
+  "classify_types": [
+    {"category_key": "invoice", "type_name": "Invoice"},
+    {"category_key": "contract", "type_name": "Contract"},
+    {"category_key": "payment_proof", "type_name": "Proof of payment"}
+  ]
+}
+```
+
+Pass the returned `app_id` to `classify_document`:
+
+```json
+{"app_id": "<classification-app-id>", "file_url": "https://example.com/expense-packet.pdf"}
+```
+
+Submit one PDF, PNG, or JPEG per call. Each `data.segments[]` entry lists a document's category and original page numbers, starting at 1. `data.unclassified_pages` lists selected pages that matched no category. Use `pages` to select original pages, such as `[2, 3, 5]`. Process multiple files separately and group results by file.
+
+## Query or cancel an asynchronous task
+
+Parsing, extraction with an app, and classification run synchronously by default. For background processing, pass `wait: false` when submitting. For example, call `parse_document`:
+
+```json
+{"file_url": "https://example.com/report.pdf", "wait": false}
+```
+
+Save the returned `task_ref` and pass it unchanged to `get_task`. The ID below is a placeholder:
+
+```json
+{"task_ref": {"kind": "parse", "id": "TASK_ID"}}
+```
+
+When the user asks to stop, pass the same arguments to `cancel_task`. Only queued asynchronous tasks that have not yet been claimed can be cancelled. Continue querying a running or completed task. The cancellation response's top-level `status` describes the operation, while `data.status` describes the task. If cancellation is uncertain, check with `get_task`.
+
+Extraction with request-specific `fields` is synchronous only and does not support `wait: false`, task queries, or cancellation. Clients that support parallel tool calls can submit independent documents concurrently and keep each file associated with its result or `task_ref`. See [Rate limits and concurrency](/en/api-reference/rate-limits).
+
+## Troubleshooting
+
+<AccordionGroup>
+<Accordion title="ADP tools do not appear in the client">
+Save the configuration and reconnect. For Node.js, check Node.js 20+, `npx`, the launch command, and the client's MCP startup logs. For HTTP, select Streamable HTTP and use the full v2 URL for your authorization method. See the relevant connection guide for setup.
+</Accordion>
+<Accordion title="Tool calls fail authentication after connecting">
+The API Key and server address must belong to the same region. Supply the complete key through the environment variable or `X-API-KEY` header. For OAuth, complete browser authorization and use a valid token. When moving to the full v2 URL for your authorization method, update or replace the connection and authorize again. Tokens issued for the older resource address cannot be reused for the new one. See [OAuth 2.0 setup](/en/mcp/http-oauth).
+</Accordion>
+<Accordion title="Why can hosted HTTP not read a local path or chat attachment?">
+The hosted service cannot read paths on your computer. Use a downloadable HTTP(S) URL, or have a client that can read the attachment and send HTTP requests complete the authorized upload. An MCP connection alone does not give the client upload capabilities. Use [Node.js](/en/mcp/nodejs) to read local files directly.
+</Accordion>
+<Accordion title="Should I resubmit after a timeout or a missing result?">
+If you have a `task_ref`, continue querying it with `get_task`. A synchronous timeout can leave acceptance uncertain. Do not automatically resubmit as an asynchronous task or upload the whole batch again. Preserve the original request details and follow the error guidance to check its state. Choose asynchronous submission for later long-running requests when needed.
+</Accordion>
+<Accordion title="How do I check the balance and credits used by one request?">
+Call `get_credits` for the account credit summary. Read `usage` in a processing result for that request's usage; use `get_task` to check an asynchronous task again. Page counts, credit totals, or line items may not yet be complete. Refer to your bill for final charges.
+</Accordion>
+<Accordion title="My old configuration lists task and other older tools. How do I migrate?">
+Follow the current [Node.js](/en/mcp/nodejs), [HTTP API Key](/en/mcp/http-api-key), or [HTTP OAuth 2.0](/en/mcp/http-oauth) guide to establish a v2 connection and refresh the tool list. Current task management uses `get_task` and `cancel_task`. Check [Tool reference](/en/mcp/tools) and the definitions returned by your connection for inputs.
+</Accordion>
+</AccordionGroup>

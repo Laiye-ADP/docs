@@ -1,0 +1,160 @@
+---
+title: "使用示例与常见问题"
+description: "通过 ADP MCP v2 抽取字段、上传文件、创建应用和管理异步任务，并排查连接问题。"
+icon: "message-square"
+---
+
+<span className="mcp-docs-page" />
+
+完成 [Node.js 本地接入](/mcp/nodejs)、[HTTP API Key 接入](/mcp/http-api-key)或 [HTTP OAuth 2.0 接入](/mcp/http-oauth)后，可以直接向客户端描述任务。首次使用时，通过 `get_adp_guide` 了解处理方式，需要已有应用时再调用 `list_apps`。
+
+## 用自然语言描述任务
+
+| 目标 | 提示词示例 |
+| --- | --- |
+| 阅读文档 | “解析这份合同，整理正文和表格，并概括付款条件。” |
+| 一次性抽取 | “从这份发票提取供应商、发票号码和含税总额。” |
+| 复用抽取规则 | “创建一个采购订单抽取应用，保存订单号、货品和数量这些字段。” |
+| 分类混合材料 | “找出这份 PDF 中的发票、合同和付款凭证，列出原文件页码。” |
+| 查询进度 | “继续查询刚才提交的任务，完成后按文件整理结果。” |
+| 查询积分 | “查询我的 ADP 账号还剩多少积分。” |
+
+本地路径需能由运行 Node.js MCP 的机器读取。托管 HTTP 使用可供 ADP 下载的 HTTP(S) 文件地址；客户端上传文件的要求见对应接入页。
+
+## 按本次指定的字段抽取
+
+只需处理本次字段时，直接调用 `extract_document`，无需先创建应用。以下为完整的工具参数示例：
+
+```json
+{
+  "file_url": "https://example.com/invoice.pdf",
+  "fields": [
+    {"name": "供应商", "field_type": "string"},
+    {"name": "发票号码", "field_type": "string"},
+    {"name": "含税总额", "field_type": "number", "prompt": "提取包含税额的最终应付金额。"}
+  ]
+}
+```
+
+此方式使用 `file_url` 和 `fields[].name`，同步返回结果。省略 `app_id`、`wait`、`file_name` 和 `pages`。使用已有应用抽取时，传 `app_id` 和 `file_url`，不传 `fields`；两种输入方式见[工具参考](/mcp/tools)。
+
+## 上传多份本地文件
+
+Node.js 版可在一次 `upload_file` 调用中上传多份文件：
+
+```json
+{
+  "files": [
+    {"file_path": "D:/Invoices/April/invoice.pdf"},
+    {"file_path": "D:/Invoices/May/invoice.pdf"}
+  ]
+}
+```
+
+工具并行上传并逐项返回。以下为省略其他回执字段的部分成功示例：
+
+```json
+{
+  "status": "partial_success",
+  "files": [
+    {
+      "index": 0, "file_path": "D:/Invoices/April/invoice.pdf", "file_name": "invoice.pdf",
+      "status": "succeeded", "data": {"download_url": "https://files.example.com/invoice-0.pdf"}
+    },
+    {
+      "index": 1, "file_path": "D:/Invoices/May/invoice.pdf", "file_name": "invoice.pdf",
+      "status": "failed", "error": {"code": "INVALID_LOCAL_FILE", "retryable": false}
+    }
+  ]
+}
+```
+
+用从 0 开始的 `index` 和原始 `file_path` 对应文件，避免混淆不同目录中的同名文件。成功项继续使用各自的 `data.download_url`，仅处理失败项。如果错误中包含 `acceptance_unknown=true`，先核实是否已受理，再决定是否重试。托管上传使用 `client_ref` 对应文件与授权，详见[托管 HTTP 上传](/mcp/tools#托管-http-上传)。
+
+## 保存可复用的抽取规则
+
+以后需要反复提取相同字段时，调用 `create_app` 保存抽取应用：
+
+```json
+{
+  "app_name": "发票信息抽取",
+  "engine_type": "extract",
+  "extract_fields": [
+    {"field_key": "invoice_number", "field_name": "发票号码", "field_type": "string"},
+    {"field_key": "gross_total", "field_name": "含税总额", "field_type": "number"}
+  ]
+}
+```
+
+将返回的 `app_id` 填入下一次 `extract_document` 调用：
+
+```json
+{"app_id": "<抽取应用 ID>", "file_url": "https://example.com/invoice.pdf"}
+```
+
+保存应用使用 `extract_fields[].field_name` 和 `field_key`；本次字段抽取使用 `fields[].name`，两种字段定义不要混用。
+
+## 为混合材料分类
+
+先复用当前账号创建、且包含所需类别的分类应用；没有合适应用时，调用 `create_app`：
+
+```json
+{
+  "app_name": "报销材料分类",
+  "engine_type": "classify",
+  "classify_types": [
+    {"category_key": "invoice", "type_name": "发票"},
+    {"category_key": "contract", "type_name": "合同"},
+    {"category_key": "payment_proof", "type_name": "付款凭证"}
+  ]
+}
+```
+
+将返回的 `app_id` 传给 `classify_document`：
+
+```json
+{"app_id": "<分类应用 ID>", "file_url": "https://example.com/expense-packet.pdf"}
+```
+
+每次提交一份 PDF、PNG 或 JPEG。`data.segments[]` 列出每份材料的类别和从 1 开始的原文件页码，`data.unclassified_pages` 列出本次未匹配类别的页码。可用 `pages` 限定原始页码，例如 `[2, 3, 5]`。多份文件逐份调用并按文件汇总。
+
+## 查询或取消异步任务
+
+解析、按应用抽取和分类默认同步处理。需要后台处理时，在提交工具中传 `wait: false`。例如调用 `parse_document`：
+
+```json
+{"file_url": "https://example.com/report.pdf", "wait": false}
+```
+
+保存返回的 `task_ref`，原样传给 `get_task`；以下 ID 仅为占位示例：
+
+```json
+{"task_ref": {"kind": "parse", "id": "TASK_ID"}}
+```
+
+用户要求停止时，可将同一组参数传给 `cancel_task`。只有仍在排队且尚未被领取的异步任务可以取消；运行中或已结束的任务继续查询原任务。取消操作的顶层 `status` 和 `data.status` 分别表示操作结果和实际任务状态。无法确认取消结果时，调用 `get_task` 核实。
+
+本次指定 `fields` 的抽取仅同步返回，不能使用 `wait: false` 或任务查询、取消。多个独立文档可由支持并行工具调用的客户端并发提交，按文件保存结果或 `task_ref`；处理并发见[速率与并发限制](/guide/rate-limits)。
+
+## 常见问题
+
+<AccordionGroup>
+<Accordion title="客户端没有显示 ADP 工具">
+保存配置后重新连接。Node.js 版检查 Node.js 20+、`npx` 和启动命令是否可用，并检查客户端的 MCP 启动日志。HTTP 版检查连接类型为 Streamable HTTP，并使用所选授权方式对应的完整 v2 地址。配置入口见对应接入页。
+</Accordion>
+<Accordion title="连接后调用提示认证失败">
+API Key 需与服务地址属于同一区域，并完整填入环境变量或 `X-API-KEY` 请求头。OAuth 需完成浏览器授权并使用有效令牌。切换到所选授权方式对应的完整 v2 地址时，删除或更新旧连接并重新授权；旧地址签发的令牌不能直接用于新的资源地址，详见 [OAuth 2.0 接入](/mcp/http-oauth)。
+</Accordion>
+<Accordion title="为什么 HTTP 版不能读取本地路径或对话附件？">
+托管服务无法读取电脑路径。请使用可下载的 HTTP(S) 地址，或让能够读取附件并发送 HTTP 请求的客户端完成授权上传。仅连接 MCP 并不保证客户端具备上传能力。需要直接读取本地文件时，使用 [Node.js 版](/mcp/nodejs)。
+</Accordion>
+<Accordion title="超时或暂时没有结果，应重新提交吗？">
+有 `task_ref` 时继续用 `get_task` 查询。同步超时可能无法确认请求是否已受理，不要自动改成异步重新提交，也不要整批重传。保留原请求信息，按错误提示核实状态后处理。后续较长任务可在提交时选择异步。
+</Accordion>
+<Accordion title="如何查询余额和某次处理消耗的积分？">
+调用 `get_credits` 查询账号积分汇总。单次处理的用量查看结果中的 `usage`，异步任务可用 `get_task` 续查。处理页数、积分合计或分项可能尚未齐全，最终扣费以账单为准。
+</Accordion>
+<Accordion title="旧配置里还有 task 等工具，如何迁移？">
+按当前 [Node.js](/mcp/nodejs)、[HTTP API Key](/mcp/http-api-key)或 [HTTP OAuth 2.0](/mcp/http-oauth)步骤建立 v2 连接，并重新获取工具列表。当前任务管理使用 `get_task` 和 `cancel_task`，具体参数以[工具参考](/mcp/tools)和当前连接返回的定义为准。
+</Accordion>
+</AccordionGroup>

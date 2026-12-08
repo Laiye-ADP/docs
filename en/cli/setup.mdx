@@ -1,0 +1,131 @@
+---
+title: "Install and configure"
+description: "Install ADP CLI 2.0.0, configure your API key, region and language, and check or upgrade the CLI."
+icon: "terminal"
+---
+
+<span className="cli-docs-page" />
+
+ADP CLI connects with an API key and supports China, Global, and private deployments. The current stable npm package is `@laiye-adp/cli@2.0.0`.
+
+## Install
+
+Install **Node.js 20+** and **Python 3.10+** on the machine or container that will run the commands, then run:
+
+```bash
+npm install -g @laiye-adp/cli@2.0.0
+adp version
+adp --help
+```
+
+`adp version` should print `adp 2.0.0`. npm registers the `adp` command so it can be run from any directory after installation.
+
+## Connect your account
+
+<Steps>
+<Step title="Get an API key">
+
+Sign in to ADP in your account's region and get your key from **My account → API Key**.
+
+| Account region | Get a key | Cloud service URL |
+| --- | --- | --- |
+| China | [ADP China](https://adp.laiye.com/?from=getkey&utm_source=apidoc) | `https://adp.laiye.com` |
+| Global | [ADP Global](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc) | `https://adp-global.laiye.com` |
+
+</Step>
+<Step title="Save the key in your terminal">
+
+```bash
+adp config set
+```
+
+Enter the key when prompted. The input is hidden. The CLI encrypts and saves it in the current OS account's local configuration. Existing configuration can be reused.
+
+</Step>
+<Step title="Inspect effective settings">
+
+```bash
+adp config --json
+```
+
+This is equivalent to `adp config get --json` and works offline. Check `region`, `api_base_url`, `tenant`, `lang`, and `credential_source`. The key is masked. The region or URL may be empty before automatic detection completes.
+
+</Step>
+</Steps>
+
+## Region and language
+
+Save your region and language once. Subsequent commands use those settings without extra connection options.
+
+| Scenario | Configuration command |
+| --- | --- |
+| China, with Chinese help and request language | `adp config set --region cn --lang zh` |
+| Global, with English help and request language | `adp config set --region global --lang en` |
+
+Changing only these settings does not require reentering a saved key. When a cloud URL or region is not fixed, the CLI can detect the key's region when it needs to connect. Do not select the region based on the document's language.
+
+For a private deployment, use its actual service URL, region, and tenant, for example:
+
+```bash
+adp config set --api-base-url https://adp.example.com --region cn --tenant laiye --lang zh
+```
+
+Only `adp config set` accepts `--region`, `--api-base-url`, `--tenant`, and `--lang`. Help, guides, command discovery, and document processing use the saved settings. The language setting controls help and the language preference for business requests.
+
+## Automated environments
+
+Scripts and Agent hosts can provide environment variables through secure settings.
+
+| Environment variable | Purpose and precedence |
+| --- | --- |
+| `ADP_API_KEY` | A nonempty value takes precedence over the saved key. |
+| `ADP_REGION` | Use `cn` or `global` to override the saved region. |
+| `ADP_API_BASE_URL` | Override the saved service root URL. |
+| `ADP_TENANT_NAME` | Override the saved tenant. |
+| `ADP_LANG` | Use `zh` or `en` to override the saved help and request language. |
+
+Environment variables apply to the current process without automatically rewriting the saved configuration. If `ADP_API_KEY` is set, running `adp config set` without options saves that key. A `credential_source` of `environment` means the environment key is in use; `profile` means the saved key is in use.
+
+Keep the key in the execution environment's credential settings. It does not need to be sent in a conversation. After changing settings, run `adp config --json` to inspect the effective connection.
+
+## Check connectivity when needed
+
+To check the network, service URL, or authorization, run:
+
+```bash
+adp config check --json
+```
+
+This performs an online connectivity and authentication check without submitting document tasks. A successful result includes `reachable` and `authenticated`. When the connection is working, proceed directly to document processing without repeating this check for each file.
+
+## Check for updates and upgrade
+
+```bash
+adp update --check
+adp update
+adp version
+```
+
+`--check` only inspects updates; `adp update` installs them. Stable builds check the `latest` channel. Without a newer version, the current installation is retained and is not downgraded. Updates need no API key and preserve account settings. To select a published version, use `adp update --version VERSION`; the target cannot be below the current version.
+
+## Frequently asked questions
+
+<AccordionGroup>
+<Accordion title="The adp command or Python cannot be found">
+
+Confirm that Node.js, npm, and Python are available in the current terminal, then reopen the terminal and try again. The CLI needs Python 3.10+. With multiple Python versions, set `ADP_PYTHON` to the required Python executable. Install the command on the same machine or container that will run the task.
+
+</Accordion>
+<Accordion title="The --lang or --region option is rejected">
+
+Save the settings with `adp config set --region cn --lang zh`, then omit them from business commands. Use `adp config set --help` for connection options and `adp help parse` for document processing help.
+
+</Accordion>
+<Accordion title="The key is correct but the connection fails">
+
+Use `adp config --json` to check the service URL, region, tenant, and credential source. Environment variables may override saved values. Confirm that the key belongs to the target account region, then run `adp config check --json` when needed and follow its `error.code` and recovery guidance.
+
+</Accordion>
+</AccordionGroup>
+
+Start with [Document processing](/en/cli/documents), or read [Application management](/en/cli/apps) and [Batch tasks](/en/cli/tasks). For Agent use, see [Agent integration](/en/cli/agents) and [ADP Skills](/en/products/adp-skills). [Return to the CLI overview](/en/products/adp-cli).

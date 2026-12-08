@@ -1,164 +1,90 @@
 ---
 title: "ADP Skills"
-description: "Laiye ADP 智能体文档处理 Skill 集合，跨平台接入企业级文档处理能力"
+description: "安装独立的 ADP 文档处理 Skill，让支持终端与文件访问的智能体调用 CLI 完成文档任务。"
 icon: "puzzle-piece"
 ---
 
-## 概述
+<span className="cli-docs-page" />
 
-**adp-skills** 是 Laiye ADP（Agentic Document Processing）推出的开箱即用 Skill 集合。深度融合 VLM（视觉语言模型）、LLM（大语言模型）与智能体自主决策技术，将传统基于规则的字段抽取升级为目标驱动的全流程智能自动化。
+ADP 文档处理 Skill 让智能体根据自然语言目标，调用 ADP CLI 解析文档、抽取字段、识别文种并整理结果。您可以提供发票、订单、合同或组合材料，说明需要的字段、来源信息和交付格式。
 
-<Card title="GitHub 仓库" icon="github" href="https://github.com/laiye-ai-repos/adp-skill">
-  laiye-ai-repos/adp-skill
-</Card>
+Skill 负责理解目标、组织材料与批次、续查任务和交付结果。文档处理由运行环境中安装的 CLI 执行，可用命令和限制以该版本的配套指南为准。
 
-## 核心优势
+## Skill、CLI 与内置指南
 
-<CardGroup cols="2">
-  <Card title="多模态能力零标注" icon="wand-magic-sparkles">
-    VLM 视觉理解 \+ LLM 语义理解结合，无需样本标注与模型训练，自然语言定义抽取需求。
-  </Card>
-
-  <Card title="100+ 语种统一模型" icon="globe">
-    中文、英文、法文、东南亚、欧洲语种及混合语言文档，无需额外语言包。
-  </Card>
-
-  <Card title="自学习与迭代" icon="arrows-rotate">
-    基于 Agent 架构自动记录识别偏差，持续优化，准确率随使用提升。
-  </Card>
-
-  <Card title="即插即用" icon="plug">
-    开箱即用 Skill，对话式工作流，一句话可发起文档处理任务。
-  </Card>
-</CardGroup>
-
-## 架构：点、线、面
-
-| 层级 | 定位 | 示例 |
+| 内容 | 获取方式 | 作用 |
 | --- | --- | --- |
-| **点：基础解析与抽取** | 看懂文档，准确抽取字段 | 一次提取海外发票金额、日期、供应商 |
-| **线：端到端流程** | 多步骤连接为自动化工作流 | 发票抽取 → 合同匹配 → 金额核对 → ERP 同步 |
-| **面：人机协同迭代** | 人工校正驱动持续学习 | 多次修正后自适应意大利发票小数记法 |
+| ADP CLI | 通过 npm 安装 `@laiye-adp/cli`，当前正式版为 2.0.0 | 提供 `adp` 命令，处理文件和管理应用、任务 |
+| CLI 内置指南 | 随 CLI 安装与升级，通过 `adp skills` 定位 | 记录当前版本的命令、预制能力、区域差异和处理限制 |
+| ADP 文档处理 Skill | 从官方仓库获取独立的 `SKILL.md`，按宿主要求添加 | 指导智能体选择能力、安排处理和整理实际结果 |
 
-## Skill 分类
+CLI 与 Skill 分别安装。npm 包提供 CLI 和内置指南；智能体平台需要另外注册 Skill。只在终端使用 CLI 时，可直接阅读 [CLI 文档](/products/adp-cli)。
 
-<Tabs>
-  <Tab title="限时免费">
-    | Skill | 说明 |
-    | --- | --- |
-    | **Global Invoice Free Edition** | 面向跨境财务、自动化与系统集成场景，为发票/票据/收据提供高精度、全格式、多语种的智能抽取。 |
-  </Tab>
-  <Tab title="通用型">
-    | Skill | 说明 |
-    | --- | --- |
-    | **Agentic Document Parsing & Extraction** | AI 驱动的高频文档解析与关键信息抽取：发票、订单、收据、长文本、身份证件。支持可复用自定义模板、批量并发、人机复核。 |
-  </Tab>
-  <Tab title="专项能力型">
-    | Skill | 说明 |
-    | --- | --- |
-    | **global-invoice-recognition-and-extraction** | 多语种、多币种的全球发票识别与抽取，输出结构化 JSON。 |
-    | **Universal Document Parsing** | 支持 10\+ 格式解析。可输出 JSON 或 Markdown（保留原始标题、表格、列表等版式）。 |
-  </Tab>
-  <Tab title="场景型">
-    | Skill | 说明 |
-    | --- | --- |
-    | **invoice-extractor-from-mail** | 面向跨境贸易 AP 财务团队。自动从邮箱（IMAP/OAuth）获取发票附件，批量提取并导出到 Excel 或业务系统。 |
-  </Tab>
-</Tabs>
+## 接入条件
 
-## 通用使用步骤
+- 智能体宿主能够执行终端命令、读取文件，并在需要保存结果时写入工作目录。
+- 在实际运行命令的机器或容器中完成 CLI 安装与账号配置。
+- 待处理文件能由该环境读取，或已有可供 ADP 下载的 HTTP(S) 文件地址。
+- 需要表格文件或其他交付格式时，宿主具备相应的生成与保存能力。
 
-### Step 1：安装 ADP CLI
+Node.js、Python、API Key 与区域配置方法见 [CLI 安装与账号配置](/cli/setup)。API Key 配置在执行 CLI 的环境或宿主凭据设置中。
 
-```bash
-# 推荐：npm 跨平台
-npm install -g @laiye-adp/agentic-doc-parse-and-extract-cli
-```
+## 添加 Skill
 
-```bash
-# Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/laiye-ai/adp-cli/main/scripts/adp-init.sh | bash
-```
+<Steps>
+  <Step title="准备 CLI">
+    在智能体实际执行命令的环境中，按 [CLI 安装指南](/cli/setup)完成安装与账号配置。已有 CLI 时检查版本和可用命令，复用已有账号配置。
+  </Step>
+  <Step title="获取官方 Skill 文件">
+    从 [ADP CLI 官方仓库获取 SKILL.md](https://github.com/laiye-ai/adp-cli/blob/main/SKILL.md)，按宿主的 Skill 安装方式添加到独立目录并注册。该目录只需携带 Skill 入口；CLI 程序及详细指南由 npm 包维护。
+  </Step>
+  <Step title="提供材料和目标">
+    在宿主中启用 Skill，提供可读取的文件或文件地址，并说明所需结果。需要保存文件时，指定输出位置和格式。
+  </Step>
+  <Step title="确认实际结果">
+    智能体读取已安装 CLI 的指南，再执行对应命令。结果应保留来源文件、字段或页码，以及失败或尚未完成项；文件保存后提供实际位置。
+  </Step>
+</Steps>
 
-```powershell
-# Windows PowerShell
-irm https://raw.githubusercontent.com/laiye-ai/adp-cli/main/scripts/adp-init.ps1 | iex
-```
+具体的指南发现、工作目录和任务恢复方式见[在 Agent 中使用 CLI](/cli/agents)。
 
-### Step 2：获取 API Key
+## 可以处理哪些任务
 
-<Info>
-  新用户注册后每月免费赠送 **100 credits**。
-</Info>
-
-| 区域 | 登录地址 | API Base URL |
-| --- | --- | --- |
-| 中国大陆 | [adp.laiye.com](https://adp.laiye.com/) | `https://adp.laiye.com/` |
-| 全球 | [adp-global.laiye.com](https://adp-global.laiye.com/) | `https://adp-global.laiye.com/` |
-
-```bash
-adp config set --api-key <your-api-key>
-adp config set --api-base-url https://adp.laiye.com
-adp config get
-```
-
-### Step 3：获取 APP ID
-
-| `app_type` | 类型 |
+| 目标 | 可以这样提问 |
 | --- | --- |
-| `0` | 开箱即用（OOTB）应用，`app_id` 以 `ootb_` 开头 |
-| `1` | 自定义应用，用户创建 |
+| 阅读全文 | “解析这份合同，整理正文和表格，概括付款条件并保留原文页码。” |
+| 提取字段 | “从这些发票提取号码、日期和含税总额，按来源文件汇总。” |
+| 保存规则 | “创建一个采购订单抽取应用，保存订单号、货品和数量这些字段。” |
+| 分类材料 | “找出这份 PDF 中的发票、合同和付款凭证，列出原文件页码。” |
+| 继续处理 | “继续查询上次任务，保留已有成功结果，并列出还未完成的文件。” |
 
-## 接入智能体平台
+已明确本次字段时，可直接做一次性抽取；需要长期复用规则时，可创建抽取应用。分类需要包含目标类别的分类应用。命令示例见[文档处理](/cli/documents)与[应用管理](/cli/apps)。
 
-<CardGroup cols="2">
-  <Card title="OpenClaw / Claude" icon="robot">
-    ```bash
-    openclaw skills install agentic-doc-parse-and-extract
-    ```
-  </Card>
+## 结果与批量处理
 
-  <Card title="腾讯 WorkBuddy" icon="comments">
-    输入框输入：我想使用这个技能 [https://github.com/laiye-ai/adp-cli](https://github.com/laiye-ai/adp-cli)
-  </Card>
+Skill 按来源文件组织结果，区分已完成、失败、处理中和状态待确认的项目。批量任务应保留各文件与原任务引用的关系，后续沿用原引用查询，处理方式见[批量与任务管理](/cli/tasks)。
 
-  <Card title="Manus" icon="box">
-    下载 Skill 包后上传至平台，按提示完成认证配置。
-  </Card>
+CLI 返回 JSON；智能体可借助宿主能力把结果展示为表格或另存文件。需要 Excel、汇总报告等交付时，应说明输出要求，由宿主按实际能力生成，并保留字段与来源的对应关系。
 
-  <Card title="企业内部平台" icon="building">
-    从 GitHub / NPM / PyPI 下载 CLI Skill 包添加至智能体平台。
-  </Card>
-</CardGroup>
+字段缺失、文种不确定或用量尚未返回时，按实际结果说明。同步超时或提交状态未知时，先核实已有请求，避免重复提交同一份材料。
 
-## 典型场景
+## 常见问题
 
 <AccordionGroup>
-  <Accordion title="跨境采购——海外发票处理">
-    财务一句话：“帮我汇总今天收到的海外发票到 Excel。”ADP 自动扫邮件、定位附件、抽取字段、交叉验证并生成汇总报告。
+  <Accordion title="已经安装 CLI，还需要添加 Skill 吗？">
+    终端用户可以直接运行 CLI。希望智能体按自然语言目标组织处理时，再按宿主要求添加独立 Skill；具体命令与指南仍来自已安装的 CLI。
   </Accordion>
-
-  <Accordion title="贸易物流——多单据一致性审核">
-    单证员一句话：“帮我检查这些单据里的收发货人信息和货物信息是否一致。”ADP 自动解析发票、装箱单、提货单等多份单据并输出异常项报告。
+  <Accordion title="Skill 已添加，但智能体找不到 adp 或文件">
+    检查智能体执行命令的机器、容器、系统账号和工作目录。CLI 与文件都需要在该执行环境可访问；本机终端可用不代表远程宿主也可用。排查 CLI 安装与路径见[安装指南](/cli/setup)。
+  </Accordion>
+  <Accordion title="更新 CLI 后，要复制新的指南到 Skill 目录吗？">
+    指南随 CLI 更新，智能体通过 `adp skills` 或 `adp skills show` 读取当前版本内容。独立 Skill 入口从官方仓库维护，按需依宿主的方式更新。
   </Accordion>
 </AccordionGroup>
 
-## 资源
+## 相关资源
 
-<CardGroup cols="2">
-  <Card title="ClawHub" icon="store" href="https://clawhub.ai/Jeane-li/laiye-doc-processing">
-    从 ClawHub 一键安装
-  </Card>
-
-  <Card title="GitHub Repo" icon="github" href="https://github.com/laiye-ai-repos/adp-skill">
-    查看所有 Skill 源码
-  </Card>
-
-  <Card title="官方网站" icon="globe" href="https://laiye.com/">
-    Laiye ADP 官网
-  </Card>
-
-  <Card title="问题反馈" icon="bug" href="https://github.com/laiye-ai-repos/adp-skill/issues">
-    GitHub Issues
-  </Card>
-</CardGroup>
+- [官方 Skill 文件](https://github.com/laiye-ai/adp-cli/blob/main/SKILL.md)
+- [CLI 官方仓库](https://github.com/laiye-ai/adp-cli)
+- [CLI 安装与账号配置](/cli/setup)
+- [在 Agent 中使用 CLI](/cli/agents)

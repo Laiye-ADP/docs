@@ -1,0 +1,153 @@
+---
+title: "Node.js"
+description: "Connect to ADP MCP v2 over STDIO with an API key, upload local files, and process documents."
+icon: "terminal"
+---
+
+<span className="mcp-docs-page" />
+
+The Node.js version runs as a local process started by your MCP client. It connects over **STDIO** and uses an **API key** for authentication. Use it when your client can start local commands and needs to read local files.
+
+GitHub repository: [laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp).
+
+To connect directly to a remote service, use [Hosted HTTP: API key](/en/mcp/http-api-key) or [Hosted HTTP: OAuth 2.0](/en/mcp/http-oauth).
+
+## Prerequisites
+
+- Install Node.js 20 or later on the machine that runs MCP, and make sure `npx` is available.
+- Get an ADP API key from **My account → API Key** in your account's region: [China](https://adp.laiye.com/?from=getkey&utm_source=apidoc) or [Global](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc).
+- Use an MCP client that supports STDIO.
+
+## Configure your client
+
+These configurations use the fixed version `@laiye-adp/mcp@2.0.0`. If you already have MCP servers configured, merge the ADP entry into your existing configuration.
+
+<Tabs>
+<Tab title="Claude Desktop and similar clients">
+
+Open `claude_desktop_config.json` from the developer settings in Claude Desktop and add the configuration below. Clients that use the same `mcpServers` format can use this example; follow your client's instructions to find its configuration settings.
+
+```json
+{
+  "mcpServers": {
+    "adp": {
+      "command": "npx",
+      "args": ["-y", "@laiye-adp/mcp@2.0.0"],
+      "env": {
+        "ADP_API_KEY": "<YOUR ADP API KEY>",
+        "ADP_ACCEPT_LANGUAGE": "en"
+      }
+    }
+  }
+}
+```
+
+Save the configuration, then restart or reconnect ADP MCP in your client.
+
+</Tab>
+<Tab title="VS Code">
+
+Add this configuration to `.vscode/mcp.json` in your project. VS Code prompts for the API key in a password input.
+
+```json
+{
+  "servers": {
+    "adp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@laiye-adp/mcp@2.0.0"],
+      "env": {
+        "ADP_API_KEY": "${input:adp-api-key}",
+        "ADP_ACCEPT_LANGUAGE": "en"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "adp-api-key",
+      "description": "ADP API Key",
+      "password": true
+    }
+  ]
+}
+```
+
+Save the file, start ADP MCP, enter your key when prompted, and enable ADP tools in your Agent conversation.
+
+</Tab>
+</Tabs>
+
+### Optional settings
+
+Add any settings you need to the `env` object.
+
+| Environment variable | Purpose |
+| --- | --- |
+| `ADP_REGION` | Set to `cn` or `global` to select a cloud region. When only a key is provided, its region can be detected automatically. |
+| `ADP_API_BASE_URL` | Service root URL for a private deployment, such as `https://adp.example.com`. |
+| `ADP_TENANT_NAME` | The tenant name for a private deployment. Configure it together with the service URL. |
+| `ADP_ACCEPT_LANGUAGE` | Defaults to `zh`. Set to `en` or `en-US` for English tool help and guides, and to set the language preference for business requests. Some tool messages may still be in Chinese. |
+
+If you saved credentials with `adp config set` in [ADP CLI](/en/products/adp-cli) on the same machine under the same OS account, remove `ADP_API_KEY` to reuse the saved key, service URL, and tenant. Any separately configured region, URL, or tenant must match that CLI configuration. To connect to another target, set its API key explicitly.
+
+## Verify the connection
+
+1. Check that tools such as `get_adp_guide` and `list_apps` appear in your client.
+2. Ask: “List the ADP applications available to my account.”
+3. Confirm that the client calls `list_apps` and returns the application list. Then use a file to verify document processing.
+
+## Process your first local file
+
+For example, ask: “Extract the invoice information from `D:/Documents/invoice.pdf` and organize the returned fields.” The client can complete the task with these steps.
+
+<Note>
+A local path must be an absolute path readable on the **machine running the MCP process**. If the client runs MCP in a container or on a remote machine, use a path in that environment. If ADP can download your file from an HTTP(S) URL, skip the upload step.
+</Note>
+
+<Steps>
+<Step title="Upload the file">
+
+Call `upload_file` and take `files[0].data.download_url` from the successful result.
+
+```json
+{
+  "files": [
+    {"file_path": "D:/Documents/invoice.pdf"}
+  ]
+}
+```
+
+For multiple files, include them in one `files` array and keep each upload result associated with its original file.
+
+</Step>
+<Step title="Find an extraction application">
+
+Call `list_apps` to find a suitable preset and take its `app_id` from the result. Skip the lookup if you already know which extraction application ID to use.
+
+```json
+{
+  "engine_type": "extract",
+  "source": "preset",
+  "document_type": "invoice"
+}
+```
+
+</Step>
+<Step title="Extract and read the result">
+
+Call `extract_document` with the selected application and the URL returned by the upload. By default, the call returns the processing result directly.
+
+```json
+{
+  "app_id": "<SELECTED EXTRACTION APP ID>",
+  "file_url": "<SUCCESSFUL UPLOAD data.download_url>"
+}
+```
+
+For fields needed only for this request, use one-off `fields` extraction without selecting an application. Choose either `fields` or `app_id`. To read the full text and tables, use `parse_document` instead.
+
+</Step>
+</Steps>
+
+See [Tool reference](/en/mcp/tools) for parameters and task management, and [Examples](/en/mcp/examples) for one-off extraction, multiple files, and other tasks.

@@ -1,0 +1,130 @@
+---
+title: "Applications and integrations"
+description: "Find ADP apps, save extraction or classification rules, and manage Webhook subscriptions with the CLI."
+icon: "layers"
+---
+
+<span className="cli-docs-page" />
+
+Applications save reusable document rules. After [account setup](/en/cli/setup), find preset or custom apps, create extraction and classification apps, and maintain editable custom extraction apps. Use returned app IDs in [document commands](/en/cli/documents).
+
+## Find and inspect apps
+
+```bash
+adp apps list --type extract --source preset --document-type invoice --json
+adp apps list --type extract --source custom --name "Purchase contract" --json
+adp apps list --type classify --json
+adp apps get APP_ID --json
+```
+
+| Option | Purpose |
+| --- | --- |
+| `--type extract\|parse\|classify` | Filter by business type; omit for all three |
+| `--source all\|preset\|custom` | Include both presets and custom apps by default |
+| `--name` | Find apps by name |
+| `--document-type` | Find extraction document types; use with `--type extract` or omit the type |
+| `--with-output-schema` | Include available output field definitions |
+| `--offset`, `--limit` | Zero-based offset and page size; default 20 entries, allowed size 1–1000 |
+
+Results use `data.list` and pagination information in `data.range`. For the next page, increase the offset by the number of entries returned. Distinguish apps with the same name by ID, source, and configuration. Use `get` directly for a known ID.
+
+`get` returns the currently saved configuration, including names, descriptions, fields, and formats as permitted by the account's read access.
+
+## Create an extraction app
+
+Use [one-off extraction](/en/cli/documents#specify-fields-for-this-request) for fields needed only once. To reuse field types, table columns, and formats, create a high-speed custom extraction app with `apps create`. Save this complete configuration as `contract-fields.json`:
+
+```json
+{
+  "extract_fields": [
+    {"field_key": "contract_no", "field_name": "Contract number", "field_type": "string"},
+    {
+      "field_key": "total", "field_name": "Contract total", "field_type": "number",
+      "field_prompt": "Return the final contract amount including tax.",
+      "format": {"mode": "preset", "preset": "decimal", "decimal_places": 2}
+    },
+    {
+      "field_key": "items", "field_name": "Items", "field_type": "table",
+      "sub_fields": [
+        {"field_key": "item_name", "field_name": "Item", "field_type": "string"},
+        {"field_key": "quantity", "field_name": "Quantity", "field_type": "number"}
+      ]
+    }
+  ]
+}
+```
+
+```bash
+adp apps create --type extract --name "Purchase contract" --config contract-fields.json --json
+adp extract ./contract.pdf --app APP_ID --json
+```
+
+Replace `APP_ID` with the returned `data.app_id` and validate against representative samples. The default type is `extract`. App names accept 1–50 characters and `--description` up to 1500. Creation `--timeout` defaults to 300 seconds and accepts 1–900.
+
+- Scalar field types are `string`, `number`, and `date`; tables use `table`. Top-level fields require `field_key`, `field_name`, and `field_type`.
+- Provide up to 100 scalar fields and 10 tables, each with 1–30 columns. Creation keys must be unique across fields and columns ignoring case, with 1–64 letters, digits, or underscores, starting with a letter or digit.
+- Field names accept up to 50 characters and `field_prompt` up to 3000. Put table prompts on individual columns; omit nonempty prompts on the table itself. Columns accept text, number, or date types.
+- Numbers and dates support `format`. Numeric presets are `integer`, `decimal`, `grouped_integer`, and `grouped_decimal`. Date presets are `date_iso`, `date_slash`, `date_cn`, and `datetime`. For a custom format, use `{"mode":"custom","instruction":"Desired format"}`.
+
+The configuration can also be a field array. Creation objects may additionally contain `app_code`, `app_label`, `enable_highlight`, `enable_field_value_translation`, and `enable_confidence`; the last three must be booleans. Set these in JSON, rather than as separate flags. These high-speed apps cannot reuse parsing results through `extract --parse-task-id`.
+
+## Create a classification app
+
+Save these categories as `categories.json`. Use an array or an object containing `classify_types`:
+
+```json
+{
+  "classify_types": [
+    {"category_key": "invoice", "type_name": "Invoice", "description": "A supplier's bill for payment"},
+    {"category_key": "contract", "type_name": "Contract", "description": "An agreement defining the parties' obligations"},
+    {"category_key": "payment", "type_name": "Proof of payment", "description": "Evidence of a completed payment"}
+  ]
+}
+```
+
+```bash
+adp apps create --type classify --name "Expense packet" --config categories.json --json
+adp classify ./packet.pdf --app CLASSIFICATION_APP_ID --json
+```
+
+Use the returned `data.app_id` for classification. Provide 1–10 categories. Each unique `category_key` uses 1–64 letters, digits, or underscores, starting with a letter. `type_name` accepts 1–100 characters, must be unique after trimming and ignoring case, and cannot be `UNCLASSIFIED`. Optional descriptions accept up to 1500 characters.
+
+## Update and delete
+
+`update` and `delete` currently support editable custom extraction apps, excluding presets, parsing apps, and classification apps. Name or description updates do not require fields:
+
+```bash
+adp apps update APP_ID --name "Purchase agreement" --json
+adp apps get APP_ID --json
+adp apps update APP_ID --config retained-fields.json --json
+```
+
+Before editing fields, obtain the existing definitions through `get`. Keep the keys, prompts, columns, and formats you need, save them as `retained-fields.json`, and submit the complete field array. An object containing only `extract_fields` is also accepted; creation-only app settings are not accepted during updates. Use `--description ""` to clear the description.
+
+```bash
+adp apps delete APP_ID --json
+```
+
+Deletion removes the selected custom extraction app, its configurations, and associated extraction data. Check the exact ID and intended deletion first. After a timeout or uncertain write receipt, inspect the state with `list/get` before retrying to avoid duplicate creation or overwriting changes.
+
+## Webhook integration
+
+Discover supported events, then inspect subscriptions and delivery logs:
+
+```bash
+adp webhook events --json
+adp webhook list --app-id APP_ID --json
+adp webhook log --webhook-id WEBHOOK_ID --page 1 --page-size 20 --json
+```
+
+Creation and updates both require a receiving URL and event names. Use names returned by `events`, separated by commas. For creation or updates, `--app-id` accepts comma-separated app IDs.
+
+```bash
+adp webhook create --webhook-url https://example.com/events --event-types doc_parse_completed --app-id APP_ID --json
+adp webhook update --webhook-id WEBHOOK_ID --webhook-url https://example.com/events --event-types doc_extract_completed --json
+adp webhook delete --webhook-id WEBHOOK_ID --json
+```
+
+Omitting the app scope during creation covers all account apps; omitting it during an update preserves the existing scope. Logs accept `--start-time`, `--end-time` (`YYYY-MM-DD HH:mm:ss`), and pagination with 1–100 entries per page. See `adp webhook create --help`, `adp webhook update --help`, and `adp webhook log --help` for full options.
+
+See [Task management](/en/cli/tasks), [Agent usage](/en/cli/agents), and [ADP Skills](/en/products/adp-skills). Return to the [CLI overview](/en/products/adp-cli).
