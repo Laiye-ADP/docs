@@ -30,3 +30,136 @@ button[data-api-required-blocked="true"] {
   font: inherit;
   appearance: auto;
 }
+
+/* Keep authentication channel names readable on a single line. */
+.auth-methods-table th:first-child,
+.auth-methods-table td:first-child {
+  min-width: 12rem;
+  white-space: nowrap;
+}
+
+/* Mark the delivery-note documentation as pending API support. */
+.delivery-api-pending,
+.delivery-api-pending *,
+body:has(.delivery-api-pending) #page-title,
+body:has(.delivery-api-pending) #description,
+body:has(.delivery-api-pending) header h1,
+body:has(.delivery-api-pending) header p {
+  color: #dc2626 !important;
+}
+
+/* Include code, strong text, table headers and list markers in the pending color. */
+.purchase-api-pending,
+.purchase-api-pending *,
+.purchase-api-pending li::marker {
+  color: #dc2626 !important;
+}
+
+/* Keep documentation tables compact and expose their horizontal scrollbar. */
+[data-table-wrapper] table {
+  width: max-content !important;
+  min-width: 100%;
+  table-layout: auto;
+}
+[data-table-wrapper] th,
+[data-table-wrapper] td,
+[data-table-wrapper] th *,
+[data-table-wrapper] td * {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+[data-table-wrapper] .base-ui-disable-scrollbar {
+  overflow-x: auto !important;
+  scrollbar-width: auto !important;
+  scrollbar-color: #94a3b8 transparent;
+  -ms-overflow-style: auto !important;
+}
+[data-table-wrapper] .base-ui-disable-scrollbar::-webkit-scrollbar {
+  display: block !important;
+  height: 10px !important;
+}
+[data-table-wrapper] .base-ui-disable-scrollbar::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 5px;
+}
+[data-table-wrapper] .base-ui-disable-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Give desktop documentation more reading space while keeping both navigation rails. */
+@media (min-width: 1024px) {
+  #sidebar-content {
+    --sidebar-width: 15rem;
+    width: var(--sidebar-width);
+  }
+  #content-container {
+    min-width: 0;
+    max-width: none;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    column-gap: 1.5rem;
+  }
+  #content-area {
+    width: auto;
+    flex: 1 1 0%;
+    min-width: 0;
+    max-width: none;
+  }
+}
+@media (min-width: 1280px) {
+  #content-side-layout,
+  #table-of-contents-layout {
+    width: 13.75rem;
+    flex-shrink: 0;
+  }
+  #table-of-contents-layout {
+    padding-left: 1.5rem;
+  }
+  #table-of-contents {
+    width: 100%;
+  }
+}
+
+/* Mark card extraction parameter configuration for review. */
+.cards-api-pending,
+.cards-api-pending * {
+  color: #dc2626 !important;
+}
+
+.app-id-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: 0.375rem;
+  border: 1px solid #94a3b866;
+  border-radius: 0.375rem;
+  color: inherit;
+  cursor: pointer;
+  vertical-align: middle;
+  font-size: 1.125rem;
+}
+.app-id-copy:hover { background: #94a3b822; }
+.app-id-copy:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+.app-id-copy:disabled { cursor: default; }
+
+/* Align the application ID and its copy control on the same center line. */
+td:has(> .app-id-copy) > code,
+td:has(> .app-id-copy) > .app-id-copy {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1;
+}
+.app-id-copy {
+  padding: 0;
+  flex-shrink: 0;
+}
+
+/* MCP uses one page and the right-hand table of contents. */
+body:has(.mcp-single-page) #sidebar-content,
+body:has(.cli-single-page) #sidebar-content {
+  display: none !important;
+}

@@ -1,0 +1,244 @@
+---
+title: "卡证"
+description: "自动识别常见卡证类别，提取对应的身份、账户、企业或车辆信息。"
+---
+
+卡证应用自动识别证件类型并匹配预置字段，无需在工作台逐份手动选择类型，适合入职登记、客户资料采集、企业资质整理和车辆信息录入。
+
+## 预定义抽取字段
+
+按识别出的卡证类型查看对应字段。
+
+<AccordionGroup>
+  <Accordion title="车辆合格证">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 合格证编号 | `certificate_of_conformity_number` | 文本 | 车辆合格证 |
+    | 发证日期 | `issuance_date` | 文本 | 车辆合格证 |
+    | 车辆制造企业名称 | `vehicle_manufacturer_enterprise_name` | 文本 | 车辆合格证 |
+    | 车辆品牌 | `vehicle_brand` | 文本 | 车辆合格证 |
+    | 车辆名称 | `vehicle_name` | 文本 | 车辆合格证 |
+    | 底盘类别 | `chassis_category` | 文本 | 车辆合格证 |
+    | 车辆型号 | `vehicle_model` | 文本 | 车辆合格证 |
+    | 底盘型号 | `chassis_model` | 文本 | 车辆合格证 |
+    | 车身颜色 | `body_color` | 文本 | 车辆合格证 |
+    | 车辆识别代号/车架号 | `vehicle_identification_number_frame_number` | 文本 | 车辆合格证 |
+    | 发动机型号 | `engine_model` | 文本 | 车辆合格证 |
+    | 发动机号 | `engine_number` | 文本 | 车辆合格证 |
+    | 燃料种类 | `fuel_type` | 文本 | 车辆合格证 |
+    | 排放标准 | `emission_standard` | 文本 | 车辆合格证 |
+    | 转向形式 | `steering_form` | 文本 | 车辆合格证 |
+    | 轮胎数 | `tire_count` | 文本 | 车辆合格证 |
+    | 轮胎规格 | `tire_specification` | 文本 | 车辆合格证 |
+    | 前轮轮距 | `front_wheel_track` | 文本 | 车辆合格证 |
+    | 后轮轮距 | `rear_wheel_track` | 文本 | 车辆合格证 |
+    | 轴距 | `wheelbase` | 文本 | 车辆合格证 |
+    | 轴荷 | `axle_load` | 文本 | 车辆合格证 |
+    | 轴数 | `axis_number` | 文本 | 车辆合格证 |
+    | 外廓尺寸 | `overall_dimensions` | 文本 | 车辆合格证 |
+    | 弹簧片数 | `spring_leaf_count` | 文本 | 车辆合格证 |
+    | 总质量 | `total_mass` | 文本 | 车辆合格证 |
+    | 整备质量 | `curb_mass` | 文本 | 车辆合格证 |
+    | 半挂车鞍座最大允许总质量 | `semi_trailer_kingpin_max_allowed_total_mass` | 文本 | 车辆合格证 |
+    | 牵引总质量 | `towing_total_mass` | 文本 | 车辆合格证 |
+    | 驾驶室准乘人数 | `cab_occupancy` | 文本 | 车辆合格证 |
+    | 最高设计车速 | `maximum_design_speed` | 文本 | 车辆合格证 |
+    | 车辆制造日期 | `vehicle_manufacture_date` | 文本 | 车辆合格证 |
+    | 备注 | `remark` | 文本 | 车辆合格证 |
+    | 车辆制造企业信息 | `vehicle_manufacturing_enterprise_info` | 文本 | 车辆合格证 |
+    | 排量 | `displacement` | 文本 | 车辆合格证 |
+    | 功率 | `power` | 文本 | 车辆合格证 |
+
+  </Accordion>
+  <Accordion title="港澳通行证">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 姓名 | `name` | 文本 | 港澳通行证 |
+    | 英文姓名 | `english_name` | 文本 | 港澳通行证 |
+    | 出生日期 | `date_of_birth` | 文本 | 港澳通行证 |
+    | 性别 | `gender` | 文本 | 港澳通行证 |
+    | 有效期限 | `validity_period` | 文本 | 港澳通行证 |
+    | 签发机关 | `issuing_authority` | 文本 | 港澳通行证 |
+    | 证件号码 | `certificate_number` | 文本 | 港澳通行证 |
+    | 签发地点 | `issuance_place` | 文本 | 港澳通行证 |
+    | 证件机读码 | `document_machine_readable_code` | 文本 | 港澳通行证 |
+
+  </Accordion>
+  <Accordion title="户口本">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 户别 | `household_type` | 文本 | 户口本 |
+    | 户主姓名 | `householder_name` | 文本 | 户口本 |
+    | 户号 | `household_number` | 文本 | 户口本 |
+    | 住址 | `residential_address` | 文本 | 户口本 |
+    | 姓名 | `member_name` | 文本 | 户口本 |
+    | 与户主关系 | `relationship_with_head_of_household` | 文本 | 户口本 |
+    | 曾用名 | `previous_names` | 文本 | 户口本 |
+    | 性别 | `gender` | 文本 | 户口本 |
+    | 出生地 | `place_of_birth` | 文本 | 户口本 |
+    | 民族 | `nationality` | 文本 | 户口本 |
+    | 籍贯 | `hometown` | 文本 | 户口本 |
+    | 出生日期 | `date_of_birth` | 文本 | 户口本 |
+    | 本市其他住址 | `this_city_other_address` | 文本 | 户口本 |
+    | 宗教信仰 | `religious_belief` | 文本 | 户口本 |
+    | 身份证号码 | `id_number` | 文本 | 户口本 |
+    | 身高 | `height` | 文本 | 户口本 |
+    | 血型 | `blood_type` | 文本 | 户口本 |
+    | 文化程度 | `education_level` | 文本 | 户口本 |
+    | 婚姻状况 | `marital_status` | 文本 | 户口本 |
+    | 服务处所 | `service_place` | 文本 | 户口本 |
+    | 职业 | `occupation` | 文本 | 户口本 |
+    | 登记日期 | `registration_date` | 文本 | 户口本 |
+    | 编号 | `number` | 文本 | 户口本 |
+
+  </Accordion>
+  <Accordion title="驾驶证">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 驾驶证证号 | `driver_license_number` | 文本 | 驾驶证 |
+    | 姓名 | `name` | 文本 | 驾驶证 |
+    | 性别 | `gender` | 文本 | 驾驶证 |
+    | 国籍 | `nationality` | 文本 | 驾驶证 |
+    | 出生日期 | `date_of_birth` | 文本 | 驾驶证 |
+    | 初次领证日期 | `first_license_issue_date` | 文本 | 驾驶证 |
+    | 准驾车型 | `driving_permit_type` | 文本 | 驾驶证 |
+    | 有限期始(至) | `validity_period_start_end` | 文本 | 驾驶证 |
+    | 签发机构 | `issuing_agency` | 文本 | 驾驶证 |
+    | 住址 | `residential_address` | 文本 | 驾驶证 |
+    | 档案编号 | `file_number` | 文本 | 驾驶证 |
+
+  </Accordion>
+  <Accordion title="开户许可证">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 核准号 | `approval_number` | 文本 | 开户许可证 |
+    | 编号 | `number` | 文本 | 开户许可证 |
+    | 基本存款账户 | `basic_deposit_account` | 文本 | 开户许可证 |
+    | 法定代表人 | `legal_representative` | 文本 | 开户许可证 |
+    | 开户银行 | `opening_bank` | 文本 | 开户许可证 |
+    | 账号 | `account` | 文本 | 开户许可证 |
+
+  </Accordion>
+  <Accordion title="身份证">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 姓名 | `name` | 文本 | 身份证 |
+    | 性别 | `gender` | 文本 | 身份证 |
+    | 民族 | `ethnicity` | 文本 | 身份证 |
+    | 出生 | `birth_date` | 文本 | 身份证 |
+    | 住址 | `address` | 文本 | 身份证 |
+    | 身份证号码 | `id_number` | 文本 | 身份证 |
+    | 签发机构 | `issuing_authority` | 文本 | 身份证 |
+    | 有效期限 | `valid_period` | 文本 | 身份证 |
+
+  </Accordion>
+  <Accordion title="行驶证">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 号牌号码 | `license_plate_number` | 文本 | 行驶证 |
+    | 车辆类型 | `vehicle_type` | 文本 | 行驶证 |
+    | 所有人 | `all_people` | 文本 | 行驶证 |
+    | 使用性质 | `usage_nature` | 文本 | 行驶证 |
+    | 品牌型号 | `brand_model` | 文本 | 行驶证 |
+    | 车辆识别代号 | `vehicle_identification_number` | 文本 | 行驶证 |
+    | 发动机号码 | `engine_number` | 文本 | 行驶证 |
+    | 注册日期 | `registration_date` | 文本 | 行驶证 |
+    | 发证日期 | `issuance_date` | 文本 | 行驶证 |
+    | 号牌号码(副页) | `license_plate_number_supplement` | 文本 | 行驶证 |
+    | 档案编号 | `file_number` | 文本 | 行驶证 |
+    | 核定载人数 | `rated_passenger_capacity` | 文本 | 行驶证 |
+    | 总质量 | `total_mass` | 文本 | 行驶证 |
+    | 整备质量 | `curb_weight` | 文本 | 行驶证 |
+    | 核定载质量 | `rated_load_capacity` | 文本 | 行驶证 |
+    | 外廓尺寸 | `overall_dimensions` | 文本 | 行驶证 |
+    | 准牵引质量总质量 | `towing_mass_total_mass` | 文本 | 行驶证 |
+    | 检验记录 | `inspection_record` | 文本 | 行驶证 |
+    | 备注 | `remark` | 文本 | 行驶证 |
+    | 燃料类型 | `fuel_type` | 文本 | 行驶证 |
+    | 住址 | `residential_address` | 文本 | 行驶证 |
+
+  </Accordion>
+  <Accordion title="银行卡">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 卡号 | `card_number` | 文本 | 银行卡 |
+    | 发卡机构 | `issuing_institution` | 文本 | 银行卡 |
+    | 有效期 | `validity_period` | 文本 | 银行卡 |
+    | 卡类型 | `card_type` | 文本 | 银行卡 |
+
+  </Accordion>
+  <Accordion title="营业执照">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 统一社会信用代码 | `unified_social_credit_code` | 文本 | 营业执照 |
+    | 是否为副本 | `is_copy` | 文本 | 营业执照 |
+    | 名称 | `name` | 文本 | 营业执照 |
+    | 类型 | `type` | 文本 | 营业执照 |
+    | 经营范围 | `business_scope` | 文本 | 营业执照 |
+    | 注册资本 | `registered_capital` | 文本 | 营业执照 |
+    | 营业期限 | `business_operation_period` | 文本 | 营业执照 |
+    | 经营场所 | `business_place` | 文本 | 营业执照 |
+    | 组成形式 | `composition_form` | 文本 | 营业执照 |
+    | 经营者 | `operator` | 文本 | 营业执照 |
+    | 注册日期 | `registration_date` | 文本 | 营业执照 |
+    | 登记日期 | `registration_date` | 文本 | 营业执照 |
+
+  </Accordion>
+  <Accordion title="护照-中国">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 类型 | `type` | 文本 | 护照-中国 |
+    | 国家码 | `country_code` | 文本 | 护照-中国 |
+    | 护照号码 | `passport_number` | 文本 | 护照-中国 |
+    | 姓名 | `name` | 文本 | 护照-中国 |
+    | 姓名拼音 | `name_pinyin` | 文本 | 护照-中国 |
+    | 性别 | `gender` | 文本 | 护照-中国 |
+    | 国籍 | `nationality` | 文本 | 护照-中国 |
+    | 出生日期 | `date_of_birth` | 文本 | 护照-中国 |
+    | 出生地点 | `birth_place` | 文本 | 护照-中国 |
+    | 签发日期 | `issuance_date` | 文本 | 护照-中国 |
+    | 签发地点 | `issuance_place` | 文本 | 护照-中国 |
+    | 有效期 | `validity_period` | 文本 | 护照-中国 |
+    | 签发机关 | `issuing_authority` | 文本 | 护照-中国 |
+
+  </Accordion>
+  <Accordion title="组织机构代码证">
+
+    | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+    | --- | --- | --- | --- |
+    | 代码 | `code` | 文本 | 组织机构代码证 |
+    | 机构名称 | `institution_name` | 文本 | 组织机构代码证 |
+    | 机构类型 | `institution_type` | 文本 | 组织机构代码证 |
+    | 法定代表人 | `legal_representative` | 文本 | 组织机构代码证 |
+    | 地址 | `address` | 文本 | 组织机构代码证 |
+    | 有效期 | `validity_period` | 文本 | 组织机构代码证 |
+    | 颁发单位 | `issuing_organization` | 文本 | 组织机构代码证 |
+    | 登记号 | `registration_number` | 文本 | 组织机构代码证 |
+
+  </Accordion>
+</AccordionGroup>
+
+
+
+## 支持参数配置
+
+<div className="cards-api-pending">
+
+| 中文名称 | 参数名 | 用途 |
+| --- | --- | --- |
+| 字段值翻译 | `enable_field_value_translation` | 翻译抽取出的内容，方便跨语言阅读和核对。 |
+| 返回文档解析结果 | `with_rec_result` | 同时提供文档中识别出的文字和页面内容 |
+
+</div>
+
+如需将抽取功能接入企业系统，可将[文档抽取接口说明](/api-reference/adp-api/document-extraction/extract-document)交给开发人员。使用前可查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。

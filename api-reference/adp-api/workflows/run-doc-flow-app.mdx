@@ -1,11 +1,34 @@
 ---
-title: "运行应用（同步）"
-sidebarTitle: "运行应用（同步）"
+title: "运行工作流（同步）"
+sidebarTitle: "运行工作流（同步）"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/run"
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
 
 `application_id` 推荐使用已创建并发布的账号应用 ID。备选方式是传入工作流模板固定 ID：当前账号没有对应的可运行应用时，服务会自动创建并发布后运行，已有可运行应用时复用。
 
 直接运行模板时省略 `release_version_id`。三个固定 ID 和请求示例见[业务工作流模板接入](/api-reference/adp-api/application-management/business-workflow-templates)。
+
+## 功能与配置指南
+
+财务应付、费用报销、财务报表及自定义工作流共用运行接口，通过 `application_id` 选择目标应用。业务场景、材料准备与操作步骤见 Guide：
+
+- [财务应付](/guide/workflows/finance-payable)
+- [费用报销](/guide/workflows/expense-reimbursement)
+- [财务报表](/guide/workflows/financial-statements)
+- [自定义工作流](/guide/workflows/custom-workflows)
+
+自定义工作流需先在 ADP 工作台创建、调试并发布，再调用运行接口。
+
+## 异步运行与任务管理
+
+| 处理需求 | 接口文档 |
+| --- | --- |
+| 提交运行任务，稍后获取结果 | [创建运行任务](/api-reference/adp-api/workflows/create-doc-flow-run-task) |
+| 查看任务进度与结果 | [查询运行结果](/api-reference/adp-api/workflows/query-doc-flow-run-task) |
+| 重新运行任务 | [重新运行](/api-reference/adp-api/workflows/rerun-doc-flow-run-task) |
+| 取消任务 | [取消运行](/api-reference/adp-api/workflows/cancel-doc-flow-run-task) |
+| 导出运行记录 | [导出运行记录](/api-reference/adp-api/workflows/export-workflow-runs) |
+
+获取应用 ID 见[获取应用 ID](/api-reference/get-application-id)；模板创建和使用流程见[业务工作流模板接入](/api-reference/adp-api/application-management/business-workflow-templates)。

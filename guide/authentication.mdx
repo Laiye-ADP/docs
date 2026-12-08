@@ -1,0 +1,35 @@
+---
+icon: "circle-user-round"
+title: "鉴权说明"
+description: "了解连接 ADP 时如何确认账号身份，以及各接入方式支持的授权方式。"
+---
+
+连接 ADP 与其他系统或工具时，需要先确认使用哪个账号，这一步称为“鉴权”。ADP 提供以下两种方式。
+
+## 两种鉴权模式
+
+**API Key** 是连接 ADP 时使用的账号密钥，适合企业系统对接和自动化任务。获取后，在需要连接 ADP 的工具中填写即可。登录账号所属区域的 [ADP 中国区](https://adp.laiye.com/?from=getkey&utm_source=apidoc)或 [ADP 全球区](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc)，在**我的账号**处点击**查看我的 API Key**获取。
+
+<Frame>
+  ![在 ADP 账号中查看 API Key](/images/screenshot-20260618-120010.png)
+</Frame>
+
+请像保管密码一样保管 API Key，不要公开分享。开发人员接入时，可参考 [API 认证说明](/products/adp-api)。
+
+**OAuth 2.0** 是通过登录页面完成授权的方式。在支持此方式的工具中，按提示登录 ADP 并同意授权，就可以返回工具继续使用，无需手动复制 API Key。目前可用于支持该方式的 MCP 连接。
+
+## 各端支持的鉴权模式
+
+<div className="auth-methods-table">
+
+| 接入方式 | 支持授权模式 | 说明 |
+| --- | --- | --- |
+| API | ✅ API Key | 由开发人员使用账号密钥完成连接，见 [API 认证](/products/adp-api) |
+| SDK | ✅ API Key | 配置 API Key 与服务地址，见 [SDK](/products/adp-sdk) |
+| MCP-STDIO | ✅ API Key | 配置 API Key，或复用 CLI 本地配置，见 [MCP](/products/adp-mcp) |
+| MCP-Streamable HTTP | ✅ API Key、✅ OAuth 2.0 | OAuth 当前支持中国区，全球区暂使用 API Key；需客户端支持授权流程，见 [MCP 授权](/products/adp-mcp) |
+| CLI | ✅ API Key | 使用配置命令或环境变量提供 Key，见 [CLI](/products/adp-cli) |
+
+</div>
+
+请使用账号所属区域的 ADP 平台：在中国区创建的账号和应用，应连接中国区服务；全球区同理。绑定飞书用于读取飞书中的资料，连接 ADP 本身仍需完成上表中的授权。

@@ -1,0 +1,55 @@
+---
+icon: "tags"
+title: "文档分类"
+---
+
+文档分类根据预设类别识别文件内容，返回类别及其对应的原始页码，便于将混合材料交给后续流程处理。
+
+## 适用场景
+
+- 收到包含合同、发票、订单等多种材料的文件，需要先区分文档类型。
+- 希望按企业自定义类别整理文档，减少人工逐页判断。
+- 需要先分类，再按对应类型进行字段抽取或业务处理。
+
+## 使用流程
+
+### 1. 创建分类应用
+
+先明确需要识别的文档类别，例如合同、发票和采购订单，并为每个类别写清识别要求。
+
+调用[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)，设置 `ai_function=1426`，通过 `classify_types` 定义类别。保存返回的 `app_id`，后续提交文档时使用它选择该分类应用。
+
+### 2. 维护类别
+
+业务新增文档类型，或分类效果需要优化时，通过[修改应用配置](/api-reference/adp-api/application-management/update-extraction-application)调整类别定义。建议用实际材料测试，检查类别之间是否容易混淆。
+
+需要重新查找分类应用时，调用[查询应用列表](/api-reference/adp-api/application-management/list-applications)，并明确设置 `ai_function=1426`。
+
+### 3. 选择处理方式
+
+| 处理方式 | 适用场景 | 调用入口 |
+| --- | --- | --- |
+| 同步分类 | 希望提交文件后直接等待分类结果 | [文档分类（同步）](/api-reference/adp-api/document-classification/classify-document) |
+| 异步分类 | 文件页数较多，或希望先提交、稍后查看结果 | [创建分类任务](/api-reference/adp-api/document-classification/create-classification-task) |
+
+提交文件时使用前面获取的 `app_id`。同步方式在本次请求中返回处理结果；异步方式先返回任务编号 `task_id`，需要继续查询进度。
+
+### 4. 查询异步结果
+
+使用[创建分类任务](/api-reference/adp-api/document-classification/create-classification-task)返回的 `task_id`，调用[查询分类任务](/api-reference/adp-api/document-classification/query-classification-task)。
+
+- **等待或运行中**：稍后继续查询。
+- **成功**：读取分类结果，查看每种类别对应的页码和未分类页。
+- **失败或已取消**：停止等待；失败时查看原因，处理后再决定是否重新提交。
+
+查询异步结果时，应使用创建异步任务返回的编号；同步分类返回的任务编号不用于此查询。
+
+## 理解分类结果
+
+分类结果保留原始页码；同一页内容可能属于多个类别，未能归类的页面会单独列出。分类用于判断内容所属类别，具体业务字段可在后续抽取步骤中获取。
+
+## API 接入
+
+- [文档分类 API 接入](/api-reference/adp-api/document-classification/overview)
+- [分类后抽取](/api-reference/adp-api/routed-extraction/extract-routed-document)
+- [文件格式与处理限制](/guide/file-limits)

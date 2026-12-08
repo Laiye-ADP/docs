@@ -1,0 +1,12 @@
+---
+title: "创建分类应用"
+sidebarTitle: "创建分类应用"
+openapi: /api-reference/create-classification-application.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create
+description: "创建独立分类应用，定义需要识别的文档类别。"
+---
+
+分类应用与抽取应用共用创建接口。将 `ai_function` 设置为 `1426`，填写应用名称，并通过 `classify_types` 定义类别。
+
+每个类别包含类别标识 `category_key`、类别名称 `type_name` 和类别描述 `description`。保存返回的应用 ID，用于后续分类调用。
+
+功能说明见 [Guide：文档分类](/guide/classification)，调用方式见[文档分类接口](/api-reference/adp-api/document-classification/classify-document)。

@@ -1,11 +1,11 @@
 ---
-title: 文档抽取（同步）
-sidebarTitle: 文档抽取（同步）
+title: "文档抽取（同步）"
+sidebarTitle: "文档抽取（同步）"
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract
 description: 使用一个指定应用同步抽取文档字段。
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
 
 提交应用身份和一个文件来源，接口会在当前请求中完成抽取并返回应用配置的字段，适合已明确目标应用且需要立即获取结果的场景。同步与异步抽取使用相同的请求结构，下面说明兼容输入及按应用能力生效的参数。
 
@@ -14,6 +14,16 @@ Excel 结果中的 `data.spreadsheet_billing` 是等价页处理指标，不是�
 支持这些字段的服务版本可在成功响应（`data.status=4`）中返回顶层可选字段 `usage`，按可用性提供处理范围页数、已记录积分合计（`usage.credits_consumed`）和分项（`usage.billing_breakdown`）。
 
 支持此行为的版本会在有限时间内等待本次调用直接关联的积分记录保存，不等待最终扣费确认，不改变原有扣费规则，也不估算费用。等待超时或记录保存失败时，已成功的抽取仍可返回结果，积分合计和分项可能省略。缺失不等于 0，已记录金额不是最终扣费。详见[文档处理用量与已记录积分](/api-reference/adp-api/account/get-user-payment)。
+
+## 功能与配置指南
+
+通过 `app_id` 选择目标应用。各功能的场景、字段和可用配置请先查看对应 Guide；本页说明统一请求结构与响应。
+
+- [海外发票](/guide/extraction/overseas-invoices)
+- [国内通用票据](/guide/extraction/domestic-bills)
+- [采购订单](/guide/extraction/purchase-orders)
+- [卡证](/guide/extraction/cards)
+- [自定义抽取应用](/guide/extraction/custom-applications)
 
 ## 身份与文件输入兼容
 
@@ -100,3 +110,15 @@ Markdown按完整源文档作为一个逻辑页处理，`pages`只应选择1，�
 ```
 
 示例仅展开相关字段。普通图像/PDF场景的预览清单字段通常为空字符串。
+
+## 异步处理与相关接口
+
+本页的统一抽取接口通过 `app_id` 选择应用，适用于海外发票、国内通用票据、采购订单、卡证及自定义抽取，无需为每种模板使用不同的调用入口。各应用支持的参数以对应 Guide 和接口定义为准。
+
+| 处理需求 | 接口文档 |
+| --- | --- |
+| 提交耗时较长的抽取任务 | [创建抽取任务](/api-reference/adp-api/document-extraction/create-document-extract-task) |
+| 查看异步抽取结果 | [查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task) |
+| 先分类，再按对应应用抽取 | [分类后抽取](/api-reference/adp-api/routed-extraction/extract-routed-document) |
+| 无需预建应用，直接指定字段抽取 | [直接抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast) |
+| 已有发票信息，需要单独验真 | [国内发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice) |

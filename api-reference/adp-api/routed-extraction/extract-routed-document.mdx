@@ -4,6 +4,6 @@ description: 在一次请求中按候选应用分类，再使用匹配的应用�
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
 
 提交 1～10 个候选应用 ID 和一个文件来源。接口按候选应用的名称和描述给文档分类，用匹配的应用抽取，并按应用分组返回结果。一次请求即可完成分类和抽取。只需要文档类别和页码时，可使用[文档分类](/api-reference/adp-api/document-classification/classify-document)。

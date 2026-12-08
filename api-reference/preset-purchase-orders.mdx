@@ -3,7 +3,7 @@ title: "采购订单"
 description: "使用 ADP 预置应用抽取采购订单字段。"
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/api-reference/file-limits)。
+支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
 
 ## 概述
 
@@ -36,7 +36,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 | 中文名 | 英文名 | 类型 |
 | --- | --- | --- |
 | 订单编号 | PO Number | 文本 |
-| 订单日期 | Order Date | 日期 |
+| 订单日期 | Order Date | 文本 |
 | 卖方名称 | Seller Name | 文本 |
 | 买方/客户名称 | Buyer Name | 文本 |
 | 买方/客户地址 | Buyer Address | 文本 |
@@ -45,10 +45,10 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 | 币种 | Currency | 文本 |
 | 总金额 | Total Amount | 文本 |
 | 商品明细表格 | Line Items | 表格 |
-| 物料代码 | Material Code | 表格子字段 |
-| 税率 | Tax Rate | 表格子字段 |
-| 描述 | Description | 表格子字段 |
-| 数量 | Quantity | 表格子字段 |
-| 单价（含税） | Unit Price (Inc. Tax) | 表格子字段 |
-| 总金额（含税） | Total Amount (Inc. Tax) | 表格子字段 |
-| 交货日期 | Delivery Date | 表格子字段 |
+| 物料代码 | Material Code | 表头字段 |
+| 税率 | Tax Rate | 表头字段 |
+| 描述 | Description | 表头字段 |
+| 数量 | Quantity | 表头字段 |
+| 单价（含税） | Unit Price (Inc. Tax) | 表头字段 |
+| 总金额（含税） | Total Amount (Inc. Tax) | 文本 |
+| 交货日期 | Delivery Date | 文本 |

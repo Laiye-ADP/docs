@@ -165,7 +165,6 @@ console.log(result.data);
 | 文档解析 | `ootb_k7m2x9p4v1n8w3q6r5t0y2b4` | 内置 |
 | 海外票据：高速版（国际通用） | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | 内置 |
 | 海外票据：东南亚版 | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | 内置 |
-| 海外票据：标准版 | `ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1` | 内置 |
 | 银行卡 | `ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8` | 内置 |
 | 港澳通行证 | `ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c` | 内置 |
 | 组织机构代码证 | `ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4` | 内置 |

@@ -1,5 +1,7 @@
 ---
-title: "错误码与重试"
+icon: "circle-alert"
+sidebarTitle: "常见错误"
+title: "常见错误"
 description: "按 HTTP、业务码与任务状态分层处理错误，查找修复方法与安全重试边界。"
 ---
 
@@ -365,4 +367,4 @@ Python 的 `check_task(result, kind)` 可用于已有处理响应，不用于事
 | 并发不足为什么不是 429？ | 请求速率与处理并发不同。降低提交和轮询频率、控制在途任务；不能假定超并发会排队。 |
 | 为什么示例拒绝 HTML、null、数组或未知码？ | 这些不是该示例约定的成功响应，可能是访问层错误、错误路径或契约变化。保留脱敏证据排查，不猜成功、不重提收费任务。 |
 
-进一步排查见[连通性与鉴权自检](/api-reference/troubleshooting)及[速率、并发与超时](/api-reference/rate-limits)。
+并发与重试相关说明见[速率、并发与超时](/guide/rate-limits)。

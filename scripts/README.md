@@ -42,7 +42,7 @@ python scripts/generate-error-codes.py --check-source --backend-root /path/to/ba
 
 ## MCP 工具目录
 
-`generate-mcp-tool-catalog.mjs` 从 Node.js 工具定义读取工具名和必填参数，维护两份 MCP 文档标记区中的工具表。用途说明由文档维护者审核。
+`generate-mcp-tool-catalog.mjs` 从 Node.js 工具定义读取工具名和必填参数，维护中文 `products/adp-mcp.mdx` 与英文 `en/products/adp-mcp.mdx` 标记区中的工具表。用途说明由文档维护者审核。
 
 默认读取仓库下的 `laiye-adp-mcp-nodejs-v2` 源码。也可指定另一个源码目录或已解包的 npm 包目录。
 
