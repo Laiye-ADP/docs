@@ -1,6 +1,119 @@
 ---
-title: "人机协同"
+title: "人机协同组件"
+description: "加载审核任务，查看原文和抽取字段，修改并提交审核。"
 icon: "clipboard-check"
 ---
 
-内容待补充。
+人机协同组件 `<adp-collaboration-review>` 将原文和审核字段并排展示。审核人员可对照原文编辑、确认和还原字段，处理表格行，并导出结果。任务进入待处理状态后，可以提交审核；组件在提交后回查保存状态和字段值。
+
+[前端组件 GitHub 仓库](https://github.com/laiye-ai/adp-web-components)。
+
+## 准备工作
+
+使用支持人机协同的抽取流程获取协同任务 ID。通过文档抽取 API 接入时，请使用支持协同的标准版自定义抽取应用和异步任务。服务端需校验当前用户的任务读取、审核提交和文件访问权限。更多流程说明见[人机协同接入](/api-reference/collaboration)。
+
+```bash
+npm install @laiye-adp/web-components
+```
+
+## 推荐接法：使用统一入口
+
+业务后端通过 [Python](/sdk/python)、[Java](/sdk/java) 或 [Node.js](/sdk/nodejs) SDK 挂载统一入口 `/adp-sdk`。该路径可配置，浏览器、业务路由和预览资源须保持同源；API Key 留在服务端。
+
+在 Vite 等构建项目页面添加组件：
+
+```html
+<adp-collaboration-review id="review" endpoint="/adp-sdk" transport="sdk"></adp-collaboration-review>
+<script type="module" src="/src/review.js"></script>
+```
+
+`src/review.js` 加载当前用户有权访问的协同任务：
+
+```js
+import '@laiye-adp/web-components/collaboration-review';
+
+await customElements.whenDefined('adp-collaboration-review');
+const review = document.querySelector('#review');
+review.addEventListener('reviewcomplete', event => {
+  console.log('审核已提交并核对', event.detail.taskId);
+});
+review.addEventListener('reviewerror', event => {
+  console.error(event.detail.operation, event.detail.message);
+});
+
+// 替换为业务接口返回、且当前用户有权访问的协同任务 ID。
+try {
+  await review.load('YOUR_COLLABORATION_TASK_ID');
+} catch (error) {
+  console.error('加载审核任务失败', error);
+}
+```
+
+设置 `transport="sdk"` 后，组件通过 `review.get` 加载 `{task, viewer}`，通过 `review.submit` 提交审核，再次调用 `review.get` 核对结果。提交结果不确定时，应先回查，不要自动重复提交。已有多值不能缩减，已有表格不能全部清空；组件会提示并保留草稿。
+
+## 在 React 和 Vue 中使用
+
+React 可通过 `ref` 加载任务，`taskId` 由业务接口提供：
+
+```jsx
+import React, { createElement, useRef } from 'react';
+import '@laiye-adp/web-components/collaboration-review';
+
+export function ReviewPanel({ taskId }) {
+  const review = useRef(null);
+  return <>
+    <button type="button" disabled={!taskId}
+      onClick={() => review.current.load(taskId).catch(console.error)}>
+      加载审核任务
+    </button>
+    {createElement('adp-collaboration-review', {
+      ref: review, endpoint: '/adp-sdk', transport: 'sdk',
+    })}
+  </>;
+}
+```
+
+Vue 3 项目先按[文档画布的 Vue 配置](/sdk/frontend-components/extraction-parsing)声明自定义元素，再通过模板引用加载任务：
+
+```vue
+<script setup>
+import { ref } from 'vue';
+import '@laiye-adp/web-components/collaboration-review';
+
+const review = ref(null);
+// 替换为业务接口返回的协同任务 ID。
+const taskId = 'YOUR_COLLABORATION_TASK_ID';
+</script>
+
+<template>
+  <button type="button" @click="review?.load(taskId).catch(console.error)">加载审核任务</button>
+  <adp-collaboration-review ref="review" endpoint="/adp-sdk" transport="sdk" />
+</template>
+```
+
+服务端渲染项目应仅在客户端导入组件模块。需要监听原生自定义事件时，可在挂载时使用 `addEventListener`，并在组件卸载时移除监听器。
+
+## 自行定制审核流程
+
+业务服务也可直接调用 SDK 查询和提交审核任务，自行准备符合契约的 `{task, viewer}`，再用 `review.show({ task, viewer })` 展示。组件不会直接处理 OpenAPI 原始响应。需要自行提交时，在 `reviewsubmit` 监听器中同步调用 `preventDefault()`：
+
+```js
+review.addEventListener('reviewsubmit', event => {
+  event.preventDefault(); // 必须在任何 await 之前调用
+  const draft = event.detail;
+  // 将 draft 交给业务服务；由业务服务提交并回查审核结果。
+});
+```
+
+接管后，组件不会执行内置提交或触发内置 `reviewcomplete`。业务方需校验状态和字段、防止重复提交、回查结果并更新组件；结果不确定时先回查。原文和分页图由业务服务提供受控的同源地址；Node.js 和 Java 接入时，宿主需提供相应资源。PDF 精确定位需要与结果坐标匹配的分页图和尺寸。
+
+| 方法或事件 | 用途 |
+| --- | --- |
+| `load(taskId)` / `show({task, viewer})` | 加载协同任务或展示标准化任务数据 |
+| `getDraft()` / `submit()` | 获取草稿或发起提交 |
+| `reviewload` / `reviewchange` | 监听任务加载和草稿变化 |
+| `reviewsubmit` | 可取消的提交事件，`detail` 为提交草稿 |
+| `reviewcomplete` / `reviewerror` | 监听内置提交回查成功或错误 |
+| `exportResult(format)` | 导出 `xlsx`、`json` 或 `markdown` |
+
+底层审核操作对应[查询协同任务](/api-reference/adp-api/collaboration/get-collaboration-task)和[更新协同结果](/api-reference/adp-api/collaboration/update-collaboration-result)。

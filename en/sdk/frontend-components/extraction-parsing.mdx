@@ -1,0 +1,129 @@
+---
+title: "Extraction and parsing component"
+description: "Display source documents, parsing results, and extracted fields with linked highlighting."
+icon: "scan-text"
+---
+
+The `<adp-document-viewer>` component displays a source document alongside parsing or extraction results. Users can select a field, Markdown content, or a source marker to locate the corresponding content, turn pages, zoom, and resize the panels. It is a native custom element that works with plain HTML, React, and Vue.
+
+[Frontend components GitHub repository](https://github.com/laiye-ai/adp-web-components).
+
+## Install
+
+Install the component in a frontend project that supports npm imports (Node.js 22 or later):
+
+```bash
+npm install @laiye-adp/web-components
+```
+
+## Recommended: use the unified endpoint
+
+Your backend uses the [Python](/en/sdk/python), [Java](/en/sdk/java), or [Node.js](/en/sdk/nodejs) SDK to call ADP, mounts the `/adp-sdk` viewer endpoint, and returns an authorized viewer reference to the frontend. The endpoint path is configurable on your service. The component does not submit parsing or extraction jobs or poll automatically; load the result after an asynchronous job completes.
+
+Add the element to a page built with Vite or a similar tool:
+
+```html
+<adp-document-viewer id="viewer" endpoint="/adp-sdk"></adp-document-viewer>
+<script type="module" src="/src/viewer.js"></script>
+```
+
+Register the component and load the reference in `src/viewer.js`:
+
+```js
+import '@laiye-adp/web-components/document-viewer';
+
+await customElements.whenDefined('adp-document-viewer');
+const viewer = document.querySelector('#viewer');
+
+viewer.addEventListener('selectionchange', event => {
+  console.log(event.detail.resultId, event.detail.sourceId, event.detail.page);
+});
+
+// Replace with an authorized, completed viewer reference from your backend.
+const ref = { kind: 'extract', id: 'YOUR_RESULT_REF_ID' };
+try {
+  await viewer.load(ref);
+} catch (error) {
+  console.error('Failed to load the document result', error);
+}
+```
+
+`kind` is `parse` or `extract`. `id` is the viewer reference returned by your backend; whether it equals the ADP asynchronous task ID depends on the backend adapter.
+
+## Use with React and Vue
+
+In React, use a `ref` to call the native element. Your backend supplies `resultRef`. Loading on a button click avoids automatically repeating requests when an effect is rerun in development:
+
+```jsx
+import React, { createElement, useRef } from 'react';
+import '@laiye-adp/web-components/document-viewer';
+
+export function DocumentPanel({ resultRef }) {
+  const viewer = useRef(null);
+  return <>
+    <button type="button" disabled={!resultRef?.id}
+      onClick={() => viewer.current.load(resultRef).catch(console.error)}>
+      Load document
+    </button>
+    {createElement('adp-document-viewer', { ref: viewer, endpoint: '/adp-sdk' })}
+  </>;
+}
+```
+
+In Vue 3, declare both tags as custom elements in `vite.config.js`:
+
+```js
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+
+export default defineConfig({
+  plugins: [vue({
+    template: {
+      compilerOptions: {
+        isCustomElement: tag => ['adp-document-viewer', 'adp-collaboration-review'].includes(tag),
+      },
+    },
+  })],
+});
+```
+
+Then load the result through a template ref:
+
+```vue
+<script setup>
+import { ref } from 'vue';
+import '@laiye-adp/web-components/document-viewer';
+
+const viewer = ref(null);
+// Replace with the viewer reference returned by your backend.
+const resultRef = { kind: 'extract', id: 'YOUR_RESULT_REF_ID' };
+</script>
+
+<template>
+  <button type="button" @click="viewer?.load(resultRef).catch(console.error)">Load document</button>
+  <adp-document-viewer ref="viewer" endpoint="/adp-sdk" />
+</template>
+```
+
+The component module accesses the browser DOM. In server-rendered applications, dynamically import it only on the client and call its methods after the element is registered. If the development and backend services use different ports, configure a proxy so that `/adp-sdk` and preview resources are served from the page's origin.
+
+## Preview resources and positioning
+
+Source documents and page images must use same-origin URLs authorized by your backend. Images can be displayed directly. For PDFs, provide page images from your backend or deploy PDF assets to a same-origin directory and set `pdf-base="/assets/pdf/"`. Preserve the `build`, `cmaps`, `standard_fonts`, and `wasm` subdirectories.
+
+Precise highlighting requires coordinates and dimensions that match the actual page preview. A page number alone allows navigation but does not guarantee an exact highlight. The Python SDK can help provide PDF page images; with Node.js and Java, the host service must provide matching images and resource endpoints.
+
+## Customize the integration
+
+Your backend can call the SDK's document processing and query methods directly, implement its own business endpoints and data adaptation, and pass a standardized result to `viewer.show(result)`. Do not pass an unmodified OpenAPI response to `show`. Your service remains responsible for identity, document authorization, and resource access; keep the API Key on the server.
+
+| Method or event | Purpose |
+| --- | --- |
+| `load(ref)` / `show(result)` | Load a reference or display a standardized result |
+| `setProcessing(active, message?)` | Show or clear the business processing overlay |
+| `previousPage()` / `nextPage()` / `goToPage(page)` | Navigate pages |
+| `zoomIn()` / `zoomOut()` / `fitWidth()` | Zoom or fit to width |
+| `selectionchange` | Return the selected `resultId`, `sourceId`, and `page` |
+| `uploadrequest` / `filesdrop` | Notify the host to select or receive files; the host performs upload and processing |
+
+See the [document parsing API](/en/api-reference/adp-api/document-parsing/recognize-document), [document extraction API](/en/api-reference/adp-api/document-extraction/extract-document), and [human review component](/en/sdk/frontend-components/human-review).

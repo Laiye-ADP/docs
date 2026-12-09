@@ -1,6 +1,129 @@
 ---
-title: "抽取与解析"
+title: "抽取与解析组件"
+description: "在业务页面展示原文、解析结果和抽取字段，并支持双向定位。"
 icon: "scan-text"
 ---
 
-内容待补充。
+文档画布组件 `<adp-document-viewer>` 将原文与解析或抽取结果并排展示。用户可以点击字段、Markdown 内容或原文标记进行定位，也可以翻页、缩放和调整左右面板宽度。组件使用浏览器原生自定义元素，可用于普通 HTML、React 和 Vue。
+
+[前端组件 GitHub 仓库](https://github.com/laiye-ai/adp-web-components)。
+
+## 安装
+
+在支持 npm 导入的前端项目中安装组件（Node.js 22 或更高版本）：
+
+```bash
+npm install @laiye-adp/web-components
+```
+
+## 推荐接法：使用统一入口
+
+业务后端使用 [Python](/sdk/python)、[Java](/sdk/java) 或 [Node.js](/sdk/nodejs) SDK 调用 ADP，挂载统一查看入口 `/adp-sdk`，并将有权限访问的查看引用返回给前端。`/adp-sdk` 是业务服务上的可配置路由。前端组件不会提交解析或抽取任务，也不会自动轮询；异步任务完成后，再加载已有结果。
+
+在 Vite 等构建项目的页面中添加元素：
+
+```html
+<adp-document-viewer id="viewer" endpoint="/adp-sdk"></adp-document-viewer>
+<script type="module" src="/src/viewer.js"></script>
+```
+
+在 `src/viewer.js` 中注册组件并加载业务服务返回的引用：
+
+```js
+import '@laiye-adp/web-components/document-viewer';
+
+await customElements.whenDefined('adp-document-viewer');
+const viewer = document.querySelector('#viewer');
+
+viewer.addEventListener('selectionchange', event => {
+  console.log(event.detail.resultId, event.detail.sourceId, event.detail.page);
+});
+
+// 替换为当前用户通过业务接口获得的已完成结果引用。
+const ref = { kind: 'extract', id: 'YOUR_RESULT_REF_ID' };
+try {
+  await viewer.load(ref);
+} catch (error) {
+  console.error('加载文档结果失败', error);
+}
+```
+
+`kind` 为 `parse` 或 `extract`。`id` 是业务后端返回的查看引用；它是否与 ADP 异步任务 ID 相同取决于所用的后端适配方式。
+
+## 在 React 和 Vue 中使用
+
+React 可用 `ref` 调用原生元素的方法。下面的 `resultRef` 由业务接口提供，按钮点击后加载，避免开发环境重复执行 effect 时自动重复请求：
+
+```jsx
+import React, { createElement, useRef } from 'react';
+import '@laiye-adp/web-components/document-viewer';
+
+export function DocumentPanel({ resultRef }) {
+  const viewer = useRef(null);
+  return <>
+    <button type="button" disabled={!resultRef?.id}
+      onClick={() => viewer.current.load(resultRef).catch(console.error)}>
+      加载文档
+    </button>
+    {createElement('adp-document-viewer', { ref: viewer, endpoint: '/adp-sdk' })}
+  </>;
+}
+```
+
+Vue 3 中，先在 `vite.config.js` 将组件标签声明为自定义元素：
+
+```js
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+
+export default defineConfig({
+  plugins: [vue({
+    template: {
+      compilerOptions: {
+        isCustomElement: tag => ['adp-document-viewer', 'adp-collaboration-review'].includes(tag),
+      },
+    },
+  })],
+});
+```
+
+然后通过模板引用加载结果：
+
+```vue
+<script setup>
+import { ref } from 'vue';
+import '@laiye-adp/web-components/document-viewer';
+
+const viewer = ref(null);
+// 替换为业务接口返回的查看引用。
+const resultRef = { kind: 'extract', id: 'YOUR_RESULT_REF_ID' };
+</script>
+
+<template>
+  <button type="button" @click="viewer?.load(resultRef).catch(console.error)">加载文档</button>
+  <adp-document-viewer ref="viewer" endpoint="/adp-sdk" />
+</template>
+```
+
+组件模块访问浏览器 DOM。服务端渲染项目应仅在客户端动态导入组件，并在元素注册后调用其方法。开发服务与业务服务使用不同端口时，请配置代理，使 `/adp-sdk` 和预览资源从页面同源访问。
+
+## 预览资源与定位
+
+原文和分页图地址必须是经过业务服务授权的同源地址。图片可以直接预览；PDF 可使用后端提供的分页图，或将 PDF 资源部署到同源目录并设置 `pdf-base="/assets/pdf/"`。部署该目录时保留所需的 `build`、`cmaps`、`standard_fonts` 和 `wasm` 子目录。
+
+字段框选需要与实际预览页相匹配的坐标及尺寸；仅有页码时可跳转到页面，但不保证精确框选。Python SDK 可协助提供 PDF 分页图；Node.js 和 Java 接入时，业务服务需提供匹配的分页图和资源接口。
+
+## 自行定制
+
+业务服务也可以直接调用 SDK 的文档处理与查询方法，自行组织业务接口和数据适配，然后在前端调用 `viewer.show(result)`。`result` 必须符合标准化查看结果契约，不能直接传入原始 OpenAPI 响应。自定义方案仍由业务服务负责身份、文档权限和资源访问控制；API Key 保留在服务端。
+
+| 方法或事件 | 用途 |
+| --- | --- |
+| `load(ref)` / `show(result)` | 读取已有引用，或显示标准化结果 |
+| `setProcessing(active, message?)` | 显示或关闭业务处理遮罩 |
+| `previousPage()` / `nextPage()` / `goToPage(page)` | 切换页面 |
+| `zoomIn()` / `zoomOut()` / `fitWidth()` | 缩放或恢复适宽 |
+| `selectionchange` | 返回当前选择的 `resultId`、`sourceId` 和 `page` |
+| `uploadrequest` / `filesdrop` | 通知宿主选择或接收文件；上传和处理由宿主实现 |
+
+查看[文档解析 API](/api-reference/adp-api/document-parsing/recognize-document)、[文档抽取 API](/api-reference/adp-api/document-extraction/extract-document)以及[人机协同组件](/sdk/frontend-components/human-review)。

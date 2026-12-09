@@ -72,12 +72,12 @@
 - [删除 Webhook](https://adp-doc.laiye.com/api-reference/adp-api/webhooks/delete-webhook.md)
 - [查询 Webhook 投递日志](https://adp-doc.laiye.com/api-reference/adp-api/webhooks/query-webhook-logs.md)
 - [查看用户积分使用情况](https://adp-doc.laiye.com/api-reference/adp-api/account/get-user-payment.md): 查询账号积分汇总，了解文档处理用量与已记录积分。
-- [下载 SDK 包](https://adp-doc.laiye.com/products/adp-sdk.md)
-- [Python](https://adp-doc.laiye.com/sdk/python.md)
-- [Java](https://adp-doc.laiye.com/sdk/java.md)
-- [Node.js](https://adp-doc.laiye.com/sdk/nodejs.md)
-- [抽取与解析](https://adp-doc.laiye.com/sdk/frontend-components/extraction-parsing.md)
-- [人机协同](https://adp-doc.laiye.com/sdk/frontend-components/human-review.md)
+- [安装 ADP SDK](https://adp-doc.laiye.com/products/adp-sdk.md): 安装 Python、Java、Node.js SDK 和前端组件，选择适合业务的接入方式。
+- [Python SDK](https://adp-doc.laiye.com/sdk/python.md): 使用 Python SDK 调用 ADP，并对接文档组件。
+- [Java SDK](https://adp-doc.laiye.com/sdk/java.md): 使用 Java SDK 调用 ADP，并对接文档组件。
+- [Node.js SDK](https://adp-doc.laiye.com/sdk/nodejs.md): 使用 Node.js SDK 调用 ADP，并对接文档组件。
+- [抽取与解析组件](https://adp-doc.laiye.com/sdk/frontend-components/extraction-parsing.md): 在业务页面展示原文、解析结果和抽取字段，并支持双向定位。
+- [人机协同组件](https://adp-doc.laiye.com/sdk/frontend-components/human-review.md): 加载审核任务，查看原文和抽取字段，修改并提交审核。
 - [ADP MCP](https://adp-doc.laiye.com/products/adp-mcp.md): 了解 ADP MCP，选择 Node.js API Key、托管 HTTP API Key 或 OAuth 2.0 接入。
 - [Node.js 版](https://adp-doc.laiye.com/mcp/nodejs.md): 通过 STDIO 和 API Key 连接 ADP MCP，上传本地文件并处理文档。
 - [托管 HTTP：API Key](https://adp-doc.laiye.com/mcp/http-api-key.md): 使用 API Key 通过 Streamable HTTP 连接 ADP MCP，无需安装本地 MCP 服务。
@@ -172,6 +172,12 @@
 - [Get credit usage](https://adp-doc.laiye.com/en/api-reference/adp-api/account/get-user-payment.md): Query account credit totals and understand document usage and recorded credits.
 - [ADP Skills](https://adp-doc.laiye.com/en/products/adp-skills.md): Add the standalone ADP document processing Skill to an agent with terminal and file access.
 - [n8n-nodes-adp](https://adp-doc.laiye.com/en/products/n8n-nodes-adp.md): Use Laiye ADP nodes in n8n to build end-to-end invoice and document automation workflows.
+- [Install the ADP SDK](https://adp-doc.laiye.com/en/products/adp-sdk.md): Install the Python, Java, Node.js SDKs and frontend components, and choose an integration approach.
+- [Python SDK](https://adp-doc.laiye.com/en/sdk/python.md): Call ADP and connect document components with the Python SDK.
+- [Java SDK](https://adp-doc.laiye.com/en/sdk/java.md): Call ADP and connect document components with the Java SDK.
+- [Node.js SDK](https://adp-doc.laiye.com/en/sdk/nodejs.md): Call ADP and connect document components with the Node.js SDK.
+- [Extraction and parsing component](https://adp-doc.laiye.com/en/sdk/frontend-components/extraction-parsing.md): Display source documents, parsing results, and extracted fields with linked highlighting.
+- [Human review component](https://adp-doc.laiye.com/en/sdk/frontend-components/human-review.md): Load a review task, compare extracted fields with the source document, and submit the review.
 - [ADP MCP](https://adp-doc.laiye.com/en/products/adp-mcp.md): Choose Node.js with an API Key, hosted HTTP with an API Key, or hosted HTTP with OAuth 2.0.
 - [Node.js](https://adp-doc.laiye.com/en/mcp/nodejs.md): Connect to ADP MCP over STDIO with an API key, upload local files, and process documents.
 - [Hosted HTTP: API Key](https://adp-doc.laiye.com/en/mcp/http-api-key.md): Connect to ADP MCP over Streamable HTTP with an API Key, without installing a local MCP server.
