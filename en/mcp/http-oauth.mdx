@@ -1,12 +1,12 @@
 ---
 title: "Hosted HTTP: OAuth 2.0"
-description: "Sign in to ADP and authorize an MCP OAuth client to connect to hosted MCP v2."
+description: "Sign in to ADP and authorize an MCP OAuth client to connect to hosted MCP."
 icon: "shield-check"
 ---
 
 <span className="mcp-docs-page" />
 
-Sign in to ADP in your browser and authorize a compatible MCP OAuth client to use hosted MCP v2 with your account. No ADP API Key or local MCP server is required.
+Sign in to ADP in your browser and authorize a compatible MCP OAuth client to use hosted MCP with your account. No ADP API Key or local MCP server is required.
 
 ## Prerequisites
 
@@ -20,9 +20,9 @@ Automatic registration depends on support from both the client and server. If yo
 
 ### Authorize in your client
 
-Choose the **OAuth MCP v2 endpoint** for your account region.
+Choose the **OAuth MCP endpoint** for your account region.
 
-| Region | OAuth MCP v2 endpoint |
+| Region | OAuth MCP endpoint |
 | --- | --- |
 | Mainland China | `https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2` |
 | Global | `https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2` |
@@ -53,9 +53,9 @@ Use these shared parameters:
 | `scope` | `adp.mcp.access` |
 | `code_challenge_method` | `S256`; send `code_challenge` in the authorization request and the matching `code_verifier` when exchanging the code |
 | `grant_type` | `authorization_code` for the code exchange; use `refresh_token` to refresh after receiving a refresh token |
-| `resource` | The full OAuth MCP v2 endpoint for the region, including `/web/agentic_doc_processor/laiye/mcp/v2` |
+| `resource` | The full OAuth MCP endpoint for the region, including `/web/agentic_doc_processor/laiye/mcp/v2` |
 
-Send the same `resource` in both the authorization and token requests. For manual MCP requests, send `Authorization: Bearer <access_token>`. A token issued for another region or the old `/mcp` endpoint cannot be used directly with v2. Authorize again after changing endpoints.
+Send the same `resource` in both the authorization and token requests. For manual MCP requests, send `Authorization: Bearer <access_token>`. A token issued for another region or the old `/mcp` endpoint cannot be used directly with the current endpoint. Authorize again after changing endpoints.
 
 Generate and validate `state` as part of the OAuth flow, and retain PKCE values and tokens securely. If discovery or registration fails, check the client's MCP OAuth support and registered callback settings.
 
