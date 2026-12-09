@@ -1,6 +1,165 @@
 ---
-title: "Node.js"
+title: "Node.js SDK"
+description: "使用 Node.js SDK 调用 ADP，并对接文档组件。"
 icon: "hexagon"
 ---
 
-内容待补充。
+SDK 在业务服务中调用 ADP，支持文件上传、文档解析与抽取、应用管理及人机协同。下面先完成初始化，再以文件上传和抽取为例介绍调用方式。
+
+[Node.js SDK GitHub 仓库](https://github.com/laiye-ai/adp-sdk-nodejs)。
+
+## 安装
+
+需要 Node.js 22 或更高版本。示例使用 ES Modules；请使用 `.mjs` 文件或在项目的 `package.json` 中设置 `"type": "module"`。
+
+```bash
+npm install @laiye-adp/sdk
+```
+
+## 初始化并调用
+
+先从[账号所属区域的 ADP 平台](/guide/authentication)获取 API Key。创建客户端时可以直接传入 Key；省略后从服务端环境变量 `ADP_API_KEY` 读取。示例中的 `YOUR_API_KEY` 是占位符，实际密钥应从安全配置读取，不能写入浏览器代码。`region` 使用 `cn` 或 `global`，并与账号和应用所属区域一致。
+
+```js
+import { AdpClient } from '@laiye-adp/sdk';
+
+const client = new AdpClient({ apiKey: 'YOUR_API_KEY', region: 'cn' });
+const apps = await client.applications.list({ limit: 1 });
+console.log(apps.data);
+```
+
+上例查询一条可见应用，不上传文件；返回内容保留接口的 `data` 等字段。 Node.js 客户端的 `language` 默认值为 `zh`；如需请求英文响应可设置 `language: 'en'`。语言选项不会切换服务区域。
+
+## 上传文件并抽取
+
+以下代码沿用上面的 `client`。独立上传返回文件 ID 和下载地址；下例使用下载地址及已有抽取应用的真实 ID。上传支持的参数见[文件上传接口](/api-reference/adp-api/workflow-files/upload-doc-flow-file)。
+
+```js
+const uploaded = await client.files.upload({ chunk: './invoice.pdf' });
+const fileUrl = uploaded.data.download_url;
+```
+
+将 `YOUR_APP_ID` 替换为当前账号可访问的抽取应用 ID：
+
+```js
+const result = await client.documents.extract({ app_id: 'YOUR_APP_ID', file_url: fileUrl });
+console.log(result.data);
+```
+
+该调用对应[同步文档抽取](/api-reference/adp-api/document-extraction/extract-document)。也可使用[直接抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast)在请求中指定字段，或使用[文档解析](/api-reference/adp-api/document-parsing/recognize-document)。
+
+## 异步任务
+
+提交后保存返回的任务 ID，再查询同一任务：
+
+```js
+const submitted = await client.documents.submitExtract({ app_id: 'YOUR_APP_ID', file_url: fileUrl });
+const taskId = submitted.data.task_id;
+const result = await client.documents.getExtract(taskId);
+console.log(result.data);
+```
+
+查询响应需检查任务状态，HTTP 请求成功不等于处理完成；SDK 不自动轮询。超时或请求中断后应先根据已知 ID 查询，不要重复创建任务。查看[异步任务查询](/api-reference/adp-api/document-extraction/query-document-extract-task)。
+
+## 查询应用与模板
+
+使用 `client.applications.listTemplates(...)` 可以发现抽取应用模板；查询本身不会执行抽取。完成所需应用配置并取得可用应用 ID 后，使用 `client.documents.extract(...)` 或 `client.documents.submitExtract(...)` 处理文件。查看[抽取应用模板](/api-reference/adp-api/application-management/list-extraction-templates)及[应用列表](/api-reference/adp-api/application-management/list-applications)。
+
+## 人机协同
+
+对支持并开启了人机协同的异步抽取应用，使用异步抽取创建响应中的 `data.metadata.collaboration_task_id` 作为协同任务 ID，先查询任务并确认审核权限。高速自定义抽取不进入人机协同。只有业务人员完成核对且任务状态为 `2` 时才提交；以下字段和值须替换为当前任务实际内容：
+
+```js
+const reviewId = 'YOUR_COLLABORATION_TASK_ID';
+const task = await client.collaboration.getTask(reviewId);
+if (task.data.task_state === 2) {
+  await client.collaboration.submitResult({
+    file_task_id: reviewId,
+    collaboration_result: [{ field_name: 'invoice_number', field_type: 'string', field_values: ['INV-002'] }],
+  });
+  const confirmed = await client.collaboration.getTask(reviewId);
+  console.log(confirmed.data.task_state);
+}
+```
+
+提交会完成审核；结果不确定时应先回查，不要自动重复提交。参见[查询协同任务](/api-reference/adp-api/collaboration/get-collaboration-task)和[提交审核结果](/api-reference/adp-api/collaboration/update-collaboration-result)。
+
+## 错误处理
+
+`AdpError` 表示请求或业务响应失败，可检查 `status`、`code` 和 `response`。业务代码可传入 `AbortSignal` 取消请求；不要记录 API Key 或不必要的文件内容。
+
+## 对接前端组件
+
+简单接入时，推荐在业务服务挂载 SDK 查看入口 `/adp-sdk`；前端组件通过同源入口加载文档结果或审核任务。业务服务负责认证当前用户、读取与提交权限以及资源访问。需要定制时，也可直接调用 SDK 方法并自行适配结果与流程。
+
+下面是接入现有业务服务的代码片段，不能单独运行：`client` 沿用前文；权限判断、文件服务、请求体和当前用户均由业务系统提供，并在注册路由前完成必要配置。
+
+```js
+import { createViewerHandler } from '@laiye-adp/sdk';
+
+export function createViewer(client, taskAccess, taskFiles) {
+  return createViewerHandler({
+    client,
+    authorize: (principal, ref) => taskAccess.canRead(principal.id, ref),
+    authorizeSubmit: (principal, ref) => taskAccess.canSubmit(principal.id, ref),
+    preview: (ref, principal) => taskFiles.getPreview(principal.id, ref),
+    reviewPreview: ({ principal, ref, task }) => taskFiles.getReviewPreview(principal.id, ref, task),
+  });
+}
+
+// 在已有的 POST /adp-sdk 路由中完成用户认证后：
+// const { status, body } = await handler(requestBody, principal);
+```
+
+将分发器挂到现有 `POST /adp-sdk` 路由，使用服务端认证得到的用户身份，并将结果作为 JSON 返回；不要信任浏览器自行提交的用户 ID。请求示例：
+
+```json
+{"version":1,"action":"review.get","ref":{"kind":"collaboration","id":"YOUR_TASK_ID"}}
+```
+
+`authorize` 和 `authorizeSubmit` 分别检查读取与审核提交权限；未配置 `authorizeSubmit` 时审核提交默认拒绝。`preview` 和 `reviewPreview` 只返回宿主提供的同源资源描述；原文件、分页图及其 GET 路由由宿主实现并在每次访问时重新授权。PDF 的精确定位需要与坐标匹配的分页图及尺寸。
+
+前端接法与完整协议见[抽取与解析组件](/sdk/frontend-components/extraction-parsing)和[人机协同组件](/sdk/frontend-components/human-review)。
+
+## 方法与 OpenAPI 对照
+
+除独立上传外，下表路径相对于 `/open/agentic_doc_processor/{tenant_name}/v1`；每行链接到对应接口。
+
+| SDK 方法 | OpenAPI |
+| --- | --- |
+| `documents.parse` | [`POST /app/doc/recognize`](/api-reference/adp-api/document-parsing/recognize-document) |
+| `documents.submitParse` | [`POST /app/doc/recognize/create/task`](/api-reference/adp-api/document-parsing/create-document-recognize-task) |
+| `documents.getParse` | [`GET /app/doc/recognize/query/task/{task_id}`](/api-reference/adp-api/document-parsing/query-document-recognize-task) |
+| `documents.extract` | [`POST /app/doc/extract`](/api-reference/adp-api/document-extraction/extract-document) |
+| `documents.submitExtract` | [`POST /app/doc/extract/create/task`](/api-reference/adp-api/document-extraction/create-document-extract-task) |
+| `documents.getExtract` | [`GET /app/doc/extract/query/task/{task_id}`](/api-reference/adp-api/document-extraction/query-document-extract-task) |
+| `documents.extractDirect` | [`POST /app/doc/extract/direct-fast`](/api-reference/adp-api/document-extraction/extract-document-direct-fast) |
+| `documents.convert` | [`POST /doc/convert`](/api-reference/adp-api/document-conversion/convert-document) |
+| `documents.submitConversion` | [`POST /doc/convert/create/task`](/api-reference/adp-api/document-conversion/create-document-convert-task) |
+| `documents.getConversion` | [`GET /doc/convert/query/task/{task_id}`](/api-reference/adp-api/document-conversion/query-document-convert-task) |
+| `documents.classify` | [`POST /app/doc/classify`](/api-reference/adp-api/document-classification/classify-document) |
+| `documents.submitClassification` | [`POST /app/doc/classify/create/task`](/api-reference/adp-api/document-classification/create-classification-task) |
+| `documents.getClassification` | [`GET /app/doc/classify/query/task/{task_id}`](/api-reference/adp-api/document-classification/query-classification-task) |
+| `documents.extractRouted` | [`POST /app/doc/extract/routed`](/api-reference/adp-api/routed-extraction/extract-routed-document) |
+| `documents.submitRoutedExtraction` | [`POST /app/doc/extract/routed/create/task`](/api-reference/adp-api/routed-extraction/create-routed-task) |
+| `documents.getRoutedExtraction` | [`GET /app/doc/extract/routed/query/task/{task_id}`](/api-reference/adp-api/routed-extraction/query-routed-task) |
+| `documents.verifyInvoice` | [`POST /app/invoice/verify`](/api-reference/preset-domestic-bills/verify-domestic-invoice) |
+| `applications.list` | [`GET /app-list`](/api-reference/adp-api/application-management/list-applications) |
+| `applications.create` | [`POST /app-manage/create`](/api-reference/adp-api/application-management/create-extraction-application) |
+| `applications.update` | [`POST /app-manage/update`](/api-reference/adp-api/application-management/update-extraction-application) |
+| `applications.delete` | [`POST /app-manage/delete`](/api-reference/adp-api/application-management/delete-extraction-application) |
+| `applications.getConfig` | [`POST /app-manage/config`](/api-reference/adp-api/application-management/get-application-configuration) |
+| `applications.listTemplates` | [`GET /app-manage/templates`](/api-reference/adp-api/application-management/list-extraction-templates) |
+| `applications.recommendFields` | [`POST /app-manage/field-config/generate`](/api-reference/adp-api/application-management/generate-extraction-field-config) |
+| `applications.publishVersion` | [`POST /app-manage/version/publish`](/api-reference/adp-api/application-management/publish-application-version) |
+| `applications.deleteVersion` | [`POST /app-manage/version/delete`](/api-reference/adp-api/application-management/delete-application-configuration) |
+| `webhooks.listEvents` | [`GET /webhook/events`](/api-reference/adp-api/webhooks/list-webhook-events) |
+| `webhooks.create` | [`POST /webhook/create`](/api-reference/adp-api/webhooks/create-webhook) |
+| `webhooks.list` | [`GET /webhook/list`](/api-reference/adp-api/webhooks/list-webhooks) |
+| `webhooks.update` | [`POST /webhook/update`](/api-reference/adp-api/webhooks/update-webhook) |
+| `webhooks.delete` | [`POST /webhook/delete`](/api-reference/adp-api/webhooks/delete-webhook) |
+| `webhooks.queryLogs` | [`POST /webhook/logs`](/api-reference/adp-api/webhooks/query-webhook-logs) |
+| `account.getPayment` | [`GET /user/payment`](/api-reference/adp-api/account/get-user-payment) |
+| `files.upload` | [`POST /open/agentic_engine/laiye/files/upload`](/api-reference/adp-api/workflow-files/upload-doc-flow-file) |
+| `collaboration.getTask` | [`GET /collaboration/task/{task_id}`](/api-reference/adp-api/collaboration/get-collaboration-task) |
+| `collaboration.submitResult` | [`POST /collaboration/result/update`](/api-reference/adp-api/collaboration/update-collaboration-result) |

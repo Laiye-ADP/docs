@@ -1,0 +1,119 @@
+---
+title: "Human review component"
+description: "Load a review task, compare extracted fields with the source document, and submit the review."
+icon: "clipboard-check"
+---
+
+The `<adp-collaboration-review>` component displays the source document alongside review fields. Reviewers can edit, confirm, and restore values, manage table rows, and export results. A pending task can be submitted for review; after submission, the component checks the saved state and field values.
+
+[Frontend components GitHub repository](https://github.com/laiye-ai/adp-web-components).
+
+## Prerequisites
+
+Obtain a collaboration task ID from an extraction flow that supports human review. For document extraction API integration, use an eligible standard custom extraction application and an asynchronous task. Your backend must authorize the user's task access, review submission, and file access. See [Human review integration](/en/api-reference/collaboration).
+
+```bash
+npm install @laiye-adp/web-components
+```
+
+## Recommended: use the unified endpoint
+
+Your backend mounts the `/adp-sdk` endpoint using the [Python](/en/sdk/python), [Java](/en/sdk/java), or [Node.js](/en/sdk/nodejs) SDK. The path is configurable. The browser page, business endpoint, and preview resources must be same-origin; keep the API Key on the server.
+
+Add the element to a page built with Vite or a similar tool:
+
+```html
+<adp-collaboration-review id="review" endpoint="/adp-sdk" transport="sdk"></adp-collaboration-review>
+<script type="module" src="/src/review.js"></script>
+```
+
+Load a task the current user is authorized to access in `src/review.js`:
+
+```js
+import '@laiye-adp/web-components/collaboration-review';
+
+await customElements.whenDefined('adp-collaboration-review');
+const review = document.querySelector('#review');
+review.addEventListener('reviewcomplete', event => {
+  console.log('Review submitted and verified', event.detail.taskId);
+});
+review.addEventListener('reviewerror', event => {
+  console.error(event.detail.operation, event.detail.message);
+});
+
+// Replace with an authorized collaboration task ID from your backend.
+try {
+  await review.load('YOUR_COLLABORATION_TASK_ID');
+} catch (error) {
+  console.error('Failed to load the review task', error);
+}
+```
+
+With `transport="sdk"`, the component calls `review.get` to load `{task, viewer}`, `review.submit` to submit, and `review.get` again to verify the result. If the submission outcome is uncertain, query it before retrying. Existing multiple values cannot be reduced and an existing table cannot be cleared entirely; the component displays a message and preserves the draft.
+
+## Use with React and Vue
+
+In React, use a `ref` to load the `taskId` supplied by your backend:
+
+```jsx
+import React, { createElement, useRef } from 'react';
+import '@laiye-adp/web-components/collaboration-review';
+
+export function ReviewPanel({ taskId }) {
+  const review = useRef(null);
+  return <>
+    <button type="button" disabled={!taskId}
+      onClick={() => review.current.load(taskId).catch(console.error)}>
+      Load review task
+    </button>
+    {createElement('adp-collaboration-review', {
+      ref: review, endpoint: '/adp-sdk', transport: 'sdk',
+    })}
+  </>;
+}
+```
+
+In Vue 3, first declare the custom elements using the [document viewer Vue configuration](/en/sdk/frontend-components/extraction-parsing), then load the task through a template ref:
+
+```vue
+<script setup>
+import { ref } from 'vue';
+import '@laiye-adp/web-components/collaboration-review';
+
+const review = ref(null);
+// Replace with the collaboration task ID returned by your backend.
+const taskId = 'YOUR_COLLABORATION_TASK_ID';
+</script>
+
+<template>
+  <button type="button" @click="review?.load(taskId).catch(console.error)">Load review task</button>
+  <adp-collaboration-review ref="review" endpoint="/adp-sdk" transport="sdk" />
+</template>
+```
+
+In server-rendered applications, import the component module only on the client. To listen for native custom events, use `addEventListener` when the component mounts and remove the listeners when it unmounts.
+
+## Customize the review flow
+
+Your backend can call SDK methods to query and submit tasks, prepare a compatible `{task, viewer}`, and display it with `review.show({ task, viewer })`. The component does not directly consume an unmodified OpenAPI response. To handle submission yourself, call `preventDefault()` synchronously in the `reviewsubmit` listener:
+
+```js
+review.addEventListener('reviewsubmit', event => {
+  event.preventDefault(); // Call before any await.
+  const draft = event.detail;
+  // Send draft to your backend for submission and verification.
+});
+```
+
+After interception, the component does not perform its built-in submission or emit its built-in `reviewcomplete`. Your service must validate task state and fields, prevent duplicate submissions, verify the saved result, and update the component. Query an uncertain outcome before retrying. Source documents and page images must be available from authorized same-origin endpoints. Node.js and Java hosts provide these resources themselves; precise PDF highlighting requires page images and dimensions that match the result coordinates.
+
+| Method or event | Purpose |
+| --- | --- |
+| `load(taskId)` / `show({task, viewer})` | Load a task or display standardized task data |
+| `getDraft()` / `submit()` | Get the draft or submit it |
+| `reviewload` / `reviewchange` | Listen for task loading and draft changes |
+| `reviewsubmit` | Cancelable submission event; `detail` contains the draft |
+| `reviewcomplete` / `reviewerror` | Listen for verified built-in submission or errors |
+| `exportResult(format)` | Export `xlsx`, `json`, or `markdown` |
+
+The underlying review operations are [Get collaboration task](/en/api-reference/adp-api/collaboration/get-collaboration-task) and [Update collaboration result](/en/api-reference/adp-api/collaboration/update-collaboration-result).

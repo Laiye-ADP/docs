@@ -1,6 +1,6 @@
 ---
 title: "使用示例与常见问题"
-description: "通过 ADP MCP v2 抽取字段、上传文件、创建应用和管理异步任务，并排查连接问题。"
+description: "通过 ADP MCP 抽取字段、上传文件、创建应用和管理异步任务，并排查连接问题。"
 icon: "message-square"
 ---
 
@@ -140,10 +140,10 @@ Node.js 版可在一次 `upload_file` 调用中上传多份文件：
 
 <AccordionGroup>
 <Accordion title="客户端没有显示 ADP 工具">
-保存配置后重新连接。Node.js 版检查 Node.js 20+、`npx` 和启动命令是否可用，并检查客户端的 MCP 启动日志。HTTP 版检查连接类型为 Streamable HTTP，并使用所选授权方式对应的完整 v2 地址。配置入口见对应接入页。
+保存配置后重新连接。Node.js 版检查 Node.js 20+、`npx` 和启动命令是否可用，并检查客户端的 MCP 启动日志。HTTP 版检查连接类型为 Streamable HTTP，并使用所选授权方式对应的完整地址。配置入口见对应接入页。
 </Accordion>
 <Accordion title="连接后调用提示认证失败">
-API Key 需与服务地址属于同一区域，并完整填入环境变量或 `X-API-KEY` 请求头。OAuth 需完成浏览器授权并使用有效令牌。切换到所选授权方式对应的完整 v2 地址时，删除或更新旧连接并重新授权；旧地址签发的令牌不能直接用于新的资源地址，详见 [OAuth 2.0 接入](/mcp/http-oauth)。
+API Key 需与服务地址属于同一区域，并完整填入环境变量或 `X-API-KEY` 请求头。OAuth 需完成浏览器授权并使用有效令牌。切换到所选授权方式对应的完整地址时，删除或更新旧连接并重新授权；旧地址签发的令牌不能直接用于新的资源地址，详见 [OAuth 2.0 接入](/mcp/http-oauth)。
 </Accordion>
 <Accordion title="为什么 HTTP 版不能读取本地路径或对话附件？">
 托管服务无法读取电脑路径。请使用可下载的 HTTP(S) 地址，或让能够读取附件并发送 HTTP 请求的客户端完成授权上传。仅连接 MCP 并不保证客户端具备上传能力。需要直接读取本地文件时，使用 [Node.js 版](/mcp/nodejs)。
@@ -155,6 +155,6 @@ API Key 需与服务地址属于同一区域，并完整填入环境变量或 `X
 调用 `get_credits` 查询账号积分汇总。单次处理的用量查看结果中的 `usage`，异步任务可用 `get_task` 续查。处理页数、积分合计或分项可能尚未齐全，最终扣费以账单为准。
 </Accordion>
 <Accordion title="旧配置里还有 task 等工具，如何迁移？">
-按当前 [Node.js](/mcp/nodejs)、[HTTP API Key](/mcp/http-api-key)或 [HTTP OAuth 2.0](/mcp/http-oauth)步骤建立 v2 连接，并重新获取工具列表。当前任务管理使用 `get_task` 和 `cancel_task`，具体参数以[工具参考](/mcp/tools)和当前连接返回的定义为准。
+按当前 [Node.js](/mcp/nodejs)、[HTTP API Key](/mcp/http-api-key)或 [HTTP OAuth 2.0](/mcp/http-oauth)步骤建立连接，并重新获取工具列表。当前任务管理使用 `get_task` 和 `cancel_task`，具体参数以[工具参考](/mcp/tools)和当前连接返回的定义为准。
 </Accordion>
 </AccordionGroup>

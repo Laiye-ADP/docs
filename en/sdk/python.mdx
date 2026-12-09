@@ -1,0 +1,167 @@
+---
+title: "Python SDK"
+description: "Call ADP and connect document components with the Python SDK."
+icon: "terminal"
+---
+
+Use the SDK in your backend to upload files, parse and extract documents, manage applications, and handle human reviews. Initialize the client, then upload a file and extract it with an existing application.
+
+[Python SDK GitHub repository](https://github.com/laiye-ai/adp-sdk-python).
+
+## Install
+
+Requires Python 3.10 or later.
+
+```bash
+python -m pip install laiye-adp-sdk
+```
+
+This SDK imports as `adp_sdk`. If another distribution in the same environment provides that module, the packages may conflict. Install and run it in a separate virtual environment.
+
+## Initialize and make a call
+
+Obtain an API key from the [ADP platform for your account region](/en/products/adp-api). Pass the key when constructing the client, or omit it to read the `ADP_API_KEY` server environment variable. `YOUR_API_KEY` is a placeholder; load the real key from secure server configuration and do not expose it to the browser. Set `region` to `cn` or `global` to match your account and application.
+
+```python
+from adp_sdk import ADPClient
+
+client = ADPClient(api_key="YOUR_API_KEY", region="global")
+apps = client.applications.list(limit=1)
+print(apps.get("data"))
+```
+
+This read-only example lists one visible application; it does not upload a file. Responses preserve API fields such as `data`.
+
+## Upload and extract a file
+
+The examples below reuse `client`. A standalone upload returns a file ID and download URL. Use the URL with an existing extraction application that your account can access. See the [file upload API](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file).
+
+```python
+uploaded = client.files.upload("invoice.pdf")
+file_url = uploaded["data"]["download_url"]
+```
+
+Replace `YOUR_APP_ID` with your actual extraction application ID:
+
+```python
+result = client.documents.extract(app_id="YOUR_APP_ID", file_url=file_url)
+print(result.get("data"))
+```
+
+This calls [synchronous extraction](/en/api-reference/adp-api/document-extraction/extract-document). You can also use [direct extraction](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast) with request-defined fields, or [document parsing](/en/api-reference/adp-api/document-parsing/recognize-document).
+
+## Asynchronous tasks
+
+Save the returned task ID and query the same task later:
+
+```python
+submitted = client.documents.submit_extract(app_id="YOUR_APP_ID", file_url=file_url)
+task_id = submitted["data"]["task_id"]
+result = client.documents.query_extract(task_id)
+print(result.get("data"))
+```
+
+Check the task status in the response: a successful HTTP request does not mean processing is complete, and the SDK does not poll automatically. After a timeout or interrupted request, query the known task ID before submitting another task. See [query an extraction task](/en/api-reference/adp-api/document-extraction/query-document-extract-task).
+
+## Find applications and templates
+
+Use `client.applications.templates()` to discover extraction application templates; listing templates does not process a file. Once the required application configuration is complete and you have an available application ID, call `client.documents.extract(...)` or `client.documents.submit_extract(...)`. See [extraction application templates](/en/api-reference/adp-api/application-management/list-extraction-templates) and [application list](/en/api-reference/adp-api/application-management/list-applications).
+
+## Human review
+
+For an asynchronous extraction application that supports and has enabled human review, use `data.metadata.collaboration_task_id` from its creation response as the collaboration task ID, and check the reviewer’s authorization. High-speed custom extraction does not enter human review. Submit only after a person has verified the fields and the task state is `2`. Replace the example field and value with those from the current task:
+
+```python
+review_id = "YOUR_COLLABORATION_TASK_ID"
+task = client.collaboration.get_task(review_id)
+if task["data"]["task_state"] == 2:
+    client.collaboration.submit_result(
+        file_task_id=review_id,
+        collaboration_result=[{"field_name": "invoice_number", "field_type": "string", "field_values": ["INV-002"]}],
+    )
+    confirmed = client.collaboration.get_task(review_id)
+    print(confirmed["data"].get("task_state"))
+```
+
+Submitting completes the review. If the submission outcome is uncertain, query the task before attempting another submission. See [get a collaboration task](/en/api-reference/adp-api/collaboration/get-collaboration-task) and [submit a review result](/en/api-reference/adp-api/collaboration/update-collaboration-result).
+
+## Error handling
+
+`ADPError` represents an HTTP or business response failure; inspect `status`, `code`, and `response`. Invalid parameters can raise `ValueError`. Do not log API keys or unnecessary file contents.
+
+## Connect frontend components
+
+For a straightforward integration, mount the SDK viewer endpoint `/adp-sdk` in your backend; the frontend components load document results and review tasks through that same-origin endpoint. Your backend authenticates the user, authorizes reads and submissions, and protects resources. For more control, call SDK methods directly and adapt the results and workflow yourself.
+
+The following fragment connects an existing application and is not standalone: reuse `client` from above and provide the authorization checks, file service, request body, and authenticated user in your application. Configure these before registering the route.
+
+```python
+from adp_sdk import ViewerHandler, ViewerStore
+
+def create_viewer(client, task_access):
+    store = ViewerStore()
+    handler = ViewerHandler(
+        store, endpoint="/adp-sdk", client=client,
+        authorize_review=lambda owner, task_id, action: task_access.can_review(owner, task_id, action),
+    )
+    return store, handler
+
+# Register a result with the same store after processing:
+# ref = store.register(owner=current_user_id, kind="extract", preview=preview, response=completed_response)
+
+# In the existing POST /adp-sdk route, after user authentication:
+# result = handler.handle(request_body, owner=current_user_id)
+```
+
+Mount the dispatcher on your existing `POST /adp-sdk` route. Use the user identity authenticated by your backend and return the result as JSON; do not trust a user ID supplied by the browser. Example request:
+
+```json
+{"version":1,"action":"review.get","ref":{"kind":"collaboration","id":"YOUR_TASK_ID"}}
+```
+
+Use the same returned `ViewerStore` to register and retrieve viewer references. The default store is in-process: references expire or are lost on restart, and multi-instance deployments need their own storage coordination. `authorize_review` must separately check `review.get` and `review.submit`; review access is denied when it is omitted. On every resource GET, authorize the current user for the task and file in your application before calling `handler.asset(...)` or `handler.review_asset(...)`.
+
+For the frontend integration and protocol, see [extraction and parsing component](/en/sdk/frontend-components/extraction-parsing) and [human review component](/en/sdk/frontend-components/human-review).
+
+## Methods and OpenAPI
+
+Except for standalone file upload, paths below are relative to `/open/agentic_doc_processor/{tenant_name}/v1`. Each link opens the matching API operation.
+
+| SDK method | OpenAPI |
+| --- | --- |
+| `documents.parse` | [`POST /app/doc/recognize`](/en/api-reference/adp-api/document-parsing/recognize-document) |
+| `documents.submit_parse` | [`POST /app/doc/recognize/create/task`](/en/api-reference/adp-api/document-parsing/create-document-recognize-task) |
+| `documents.query_parse` | [`GET /app/doc/recognize/query/task/{task_id}`](/en/api-reference/adp-api/document-parsing/query-document-recognize-task) |
+| `documents.extract` | [`POST /app/doc/extract`](/en/api-reference/adp-api/document-extraction/extract-document) |
+| `documents.submit_extract` | [`POST /app/doc/extract/create/task`](/en/api-reference/adp-api/document-extraction/create-document-extract-task) |
+| `documents.query_extract` | [`GET /app/doc/extract/query/task/{task_id}`](/en/api-reference/adp-api/document-extraction/query-document-extract-task) |
+| `documents.extract_direct` | [`POST /app/doc/extract/direct-fast`](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast) |
+| `documents.convert` | [`POST /doc/convert`](/en/api-reference/adp-api/document-conversion/convert-document) |
+| `documents.submit_convert` | [`POST /doc/convert/create/task`](/en/api-reference/adp-api/document-conversion/create-document-convert-task) |
+| `documents.query_convert` | [`GET /doc/convert/query/task/{task_id}`](/en/api-reference/adp-api/document-conversion/query-document-convert-task) |
+| `documents.classify` | [`POST /app/doc/classify`](/en/api-reference/adp-api/document-classification/classify-document) |
+| `documents.submit_classify` | [`POST /app/doc/classify/create/task`](/en/api-reference/adp-api/document-classification/create-classification-task) |
+| `documents.query_classify` | [`GET /app/doc/classify/query/task/{task_id}`](/en/api-reference/adp-api/document-classification/query-classification-task) |
+| `documents.extract_routed` | [`POST /app/doc/extract/routed`](/en/api-reference/adp-api/routed-extraction/extract-routed-document) |
+| `documents.submit_routed` | [`POST /app/doc/extract/routed/create/task`](/en/api-reference/adp-api/routed-extraction/create-routed-task) |
+| `documents.query_routed` | [`GET /app/doc/extract/routed/query/task/{task_id}`](/en/api-reference/adp-api/routed-extraction/query-routed-task) |
+| `documents.verify_invoice` | [`POST /app/invoice/verify`](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) |
+| `applications.list` | [`GET /app-list`](/en/api-reference/adp-api/application-management/list-applications) |
+| `applications.create` | [`POST /app-manage/create`](/en/api-reference/adp-api/application-management/create-extraction-application) |
+| `applications.update` | [`POST /app-manage/update`](/en/api-reference/adp-api/application-management/update-extraction-application) |
+| `applications.delete` | [`POST /app-manage/delete`](/en/api-reference/adp-api/application-management/delete-extraction-application) |
+| `applications.config` | [`POST /app-manage/config`](/en/api-reference/adp-api/application-management/get-application-configuration) |
+| `applications.templates` | [`GET /app-manage/templates`](/en/api-reference/adp-api/application-management/list-extraction-templates) |
+| `applications.recommend_fields` | [`POST /app-manage/field-config/generate`](/en/api-reference/adp-api/application-management/generate-extraction-field-config) |
+| `applications.publish_version` | [`POST /app-manage/version/publish`](/en/api-reference/adp-api/application-management/publish-application-version) |
+| `applications.delete_version` | [`POST /app-manage/version/delete`](/en/api-reference/adp-api/application-management/delete-application-configuration) |
+| `webhooks.events` | [`GET /webhook/events`](/en/api-reference/adp-api/webhooks/list-webhook-events) |
+| `webhooks.create` | [`POST /webhook/create`](/en/api-reference/adp-api/webhooks/create-webhook) |
+| `webhooks.list` | [`GET /webhook/list`](/en/api-reference/adp-api/webhooks/list-webhooks) |
+| `webhooks.update` | [`POST /webhook/update`](/en/api-reference/adp-api/webhooks/update-webhook) |
+| `webhooks.delete` | [`POST /webhook/delete`](/en/api-reference/adp-api/webhooks/delete-webhook) |
+| `webhooks.logs` | [`POST /webhook/logs`](/en/api-reference/adp-api/webhooks/query-webhook-logs) |
+| `account.payment` | [`GET /user/payment`](/en/api-reference/adp-api/account/get-user-payment) |
+| `files.upload` | [`POST /open/agentic_engine/laiye/files/upload`](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) |
+| `collaboration.get_task` | [`GET /collaboration/task/{task_id}`](/en/api-reference/adp-api/collaboration/get-collaboration-task) |
+| `collaboration.submit_result` | [`POST /collaboration/result/update`](/en/api-reference/adp-api/collaboration/update-collaboration-result) |

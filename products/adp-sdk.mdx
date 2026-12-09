@@ -1,6 +1,63 @@
 ---
-title: "下载 SDK 包"
+title: "安装 ADP SDK"
+sidebarTitle: "下载与安装"
+description: "安装 Python、Java、Node.js SDK 和前端组件，选择适合业务的接入方式。"
 icon: "download"
 ---
 
-内容待补充。
+ADP 提供 Python、Java 和 Node.js 服务端 SDK，以及用于展示文档和审核结果的前端组件。服务端 SDK 封装文档处理、应用管理、文件上传和人机协同等接口；前端组件用于预览原文、联动结果和处理审核任务。
+
+## 接入准备
+
+1. 确认账号所属区域并获取 API Key，参见 [API 认证](/guide/authentication)。
+2. 选择服务端语言，并准备对应运行环境：Python 3.10+、Java 17+ 或 Node.js 22+。
+3. 处理已有应用时，准备当前账号可访问的应用 ID；人机协同组件使用协同任务 ID。
+
+API Key 只应保存在业务服务中，不要放进浏览器代码。地区、API Key 和应用需属于同一区域。
+
+## 安装
+
+<CodeGroup>
+
+```bash Python
+python -m pip install laiye-adp-sdk
+```
+
+```bash Java
+mvn install:install-file "-Dfile=adp-sdk-2.0.0.jar" "-DpomFile=adp-sdk-2.0.0.pom"
+```
+
+```bash Node.js
+npm install @laiye-adp/sdk
+```
+
+```bash 前端组件
+npm install @laiye-adp/web-components
+```
+
+</CodeGroup>
+
+Java 安装前，从 [GitHub Releases](https://github.com/laiye-ai/adp-sdk-java/releases/tag/v2.0.0) 下载 `adp-sdk-2.0.0.jar` 和 `adp-sdk-2.0.0.pom` 到同一目录。执行命令将其安装到本地 Maven 仓库，然后在项目中添加依赖；完整步骤见 [Java SDK 安装](/sdk/java)。
+
+前端组件使用浏览器原生 Custom Elements，可用于普通 HTML、React 或 Vue 项目；构建环境要求 Node.js 22+。
+
+## GitHub 仓库
+
+- [Python](https://github.com/laiye-ai/adp-sdk-python)
+- [Java](https://github.com/laiye-ai/adp-sdk-java)
+- [Node.js](https://github.com/laiye-ai/adp-sdk-nodejs)
+- [前端组件](https://github.com/laiye-ai/adp-web-components)
+
+## 选择接入方式
+
+如果需要将组件接入业务系统，推荐由业务服务挂载 SDK 提供的统一查看入口 `/adp-sdk`，再由组件加载文档或审核任务。该路径可以配置，服务端负责用户身份、任务权限和原文资源访问控制。
+
+也可以直接调用服务端 SDK 的业务方法，自行设计接口、结果转换和审核流程。组件支持接收标准化结果；原始接口响应需要先适配为组件契约。两种方式都不需要把 API Key 交给前端。
+
+<CardGroup cols={2}>
+  <Card title="Python" icon="code" href="/sdk/python">安装并调用 Python SDK。</Card>
+  <Card title="Java" icon="code" href="/sdk/java">安装并调用 Java SDK。</Card>
+  <Card title="Node.js" icon="code" href="/sdk/nodejs">安装并调用 Node.js SDK。</Card>
+  <Card title="抽取与解析组件" icon="panels-top-left" href="/sdk/frontend-components/extraction-parsing">展示原文与文档处理结果。</Card>
+  <Card title="人机协同组件" icon="users" href="/sdk/frontend-components/human-review">查看并处理指定审核任务。</Card>
+</CardGroup>

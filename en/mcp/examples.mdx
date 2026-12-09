@@ -1,6 +1,6 @@
 ---
 title: "Examples and troubleshooting"
-description: "Extract fields, upload files, create apps, and manage asynchronous tasks with ADP MCP v2."
+description: "Extract fields, upload files, create apps, and manage asynchronous tasks with ADP MCP."
 icon: "message-square"
 ---
 
@@ -140,10 +140,10 @@ Extraction with request-specific `fields` is synchronous only and does not suppo
 
 <AccordionGroup>
 <Accordion title="ADP tools do not appear in the client">
-Save the configuration and reconnect. For Node.js, check Node.js 20+, `npx`, the launch command, and the client's MCP startup logs. For HTTP, select Streamable HTTP and use the full v2 URL for your authorization method. See the relevant connection guide for setup.
+Save the configuration and reconnect. For Node.js, check Node.js 20+, `npx`, the launch command, and the client's MCP startup logs. For HTTP, select Streamable HTTP and use the full URL for your authorization method. See the relevant connection guide for setup.
 </Accordion>
 <Accordion title="Tool calls fail authentication after connecting">
-The API Key and server address must belong to the same region. Supply the complete key through the environment variable or `X-API-KEY` header. For OAuth, complete browser authorization and use a valid token. When moving to the full v2 URL for your authorization method, update or replace the connection and authorize again. Tokens issued for the older resource address cannot be reused for the new one. See [OAuth 2.0 setup](/en/mcp/http-oauth).
+The API Key and server address must belong to the same region. Supply the complete key through the environment variable or `X-API-KEY` header. For OAuth, complete browser authorization and use a valid token. When moving to the full URL for your authorization method, update or replace the connection and authorize again. Tokens issued for the older resource address cannot be reused for the new one. See [OAuth 2.0 setup](/en/mcp/http-oauth).
 </Accordion>
 <Accordion title="Why can hosted HTTP not read a local path or chat attachment?">
 The hosted service cannot read paths on your computer. Use a downloadable HTTP(S) URL, or have a client that can read the attachment and send HTTP requests complete the authorized upload. An MCP connection alone does not give the client upload capabilities. Use [Node.js](/en/mcp/nodejs) to read local files directly.
@@ -155,6 +155,6 @@ If you have a `task_ref`, continue querying it with `get_task`. A synchronous ti
 Call `get_credits` for the account credit summary. Read `usage` in a processing result for that request's usage; use `get_task` to check an asynchronous task again. Page counts, credit totals, or line items may not yet be complete. Refer to your bill for final charges.
 </Accordion>
 <Accordion title="My old configuration lists task and other older tools. How do I migrate?">
-Follow the current [Node.js](/en/mcp/nodejs), [HTTP API Key](/en/mcp/http-api-key), or [HTTP OAuth 2.0](/en/mcp/http-oauth) guide to establish a v2 connection and refresh the tool list. Current task management uses `get_task` and `cancel_task`. Check [Tool reference](/en/mcp/tools) and the definitions returned by your connection for inputs.
+Follow the current [Node.js](/en/mcp/nodejs), [HTTP API Key](/en/mcp/http-api-key), or [HTTP OAuth 2.0](/en/mcp/http-oauth) guide to establish a connection and refresh the tool list. Current task management uses `get_task` and `cancel_task`. Check [Tool reference](/en/mcp/tools) and the definitions returned by your connection for inputs.
 </Accordion>
 </AccordionGroup>

@@ -1,12 +1,12 @@
 ---
 title: "托管 HTTP：OAuth 2.0"
-description: "在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接托管 MCP v2。"
+description: "在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接托管 MCP。"
 icon: "shield-check"
 ---
 
 <span className="mcp-docs-page" />
 
-通过浏览器登录 ADP 并授权，让兼容 MCP OAuth 的客户端以您的账号使用托管 MCP v2。无需在客户端填写 ADP API Key，也无需安装本地 MCP 服务。
+通过浏览器登录 ADP 并授权，让兼容 MCP OAuth 的客户端以您的账号使用托管 MCP。无需在客户端填写 ADP API Key，也无需安装本地 MCP 服务。
 
 ## 准备条件
 
@@ -20,9 +20,9 @@ icon: "shield-check"
 
 ### 在客户端中授权
 
-选择账号所属区域的 **OAuth MCP v2 地址**。
+选择账号所属区域的 **OAuth MCP 地址**。
 
-| 区域 | OAuth MCP v2 地址 |
+| 区域 | OAuth MCP 地址 |
 | --- | --- |
 | 中国大陆 | `https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2` |
 | 全球 | `https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2` |
@@ -53,9 +53,9 @@ OAuth 使用上表的专用地址。API Key 使用的 `/mcp/v2` 地址不适用�
 | `scope` | `adp.mcp.access` |
 | `code_challenge_method` | `S256`；授权请求携带 `code_challenge`，换取令牌时携带对应 `code_verifier` |
 | `grant_type` | 换取令牌时使用 `authorization_code`；取得刷新令牌后可用 `refresh_token` 刷新 |
-| `resource` | 对应区域的完整 OAuth MCP v2 地址，包括 `/web/agentic_doc_processor/laiye/mcp/v2` |
+| `resource` | 对应区域的完整 OAuth MCP 地址，包括 `/web/agentic_doc_processor/laiye/mcp/v2` |
 
-授权请求和令牌请求都传入相同的 `resource`。手动调用 MCP 时，使用 `Authorization: Bearer <access_token>`。不能将另一地区或旧 `/mcp` 入口签发的令牌直接用于 v2；更换连接地址后需重新授权。
+授权请求和令牌请求都传入相同的 `resource`。手动调用 MCP 时，使用 `Authorization: Bearer <access_token>`。不能将另一地区或旧 `/mcp` 入口签发的令牌直接用于当前接入地址；更换连接地址后需重新授权。
 
 客户端应按 OAuth 流程生成并校验 `state`，并妥善保存 PKCE 校验值与令牌。发现或注册失败时，请检查客户端对 MCP OAuth 的支持与已登记的回调设置。
 

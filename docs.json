@@ -599,6 +599,34 @@
             ]
           },
           {
+            "tab": "SDK",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "en/products/adp-sdk"
+                ]
+              },
+              {
+                "group": "Server SDKs",
+                "icon": "code",
+                "pages": [
+                  "en/sdk/python",
+                  "en/sdk/java",
+                  "en/sdk/nodejs"
+                ]
+              },
+              {
+                "group": "Frontend components",
+                "icon": "panels-top-left",
+                "pages": [
+                  "en/sdk/frontend-components/extraction-parsing",
+                  "en/sdk/frontend-components/human-review"
+                ]
+              }
+            ]
+          },
+          {
             "tab": "MCP",
             "groups": [
               {

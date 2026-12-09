@@ -32,7 +32,7 @@ Local MCP access requires Node.js 20 or later.
 ```json
 {"mcpServers":{"adp":{"command":"npx","args":["-y","@laiye-adp/mcp@2.0.0"],"env":{"ADP_API_KEY":"<your-global-key>","ADP_ACCEPT_LANGUAGE":"en"}}}}
 ```
-Store your API Key in the client's credential settings. For OAuth 2.0 and file upload setup, see [ADP MCP Server](/en/products/adp-mcp).
+Store your API Key in the client's credential settings. For OAuth 2.0 and file upload setup, see [ADP MCP](/en/products/adp-mcp).
 
 ### Capability matrix
 
@@ -49,13 +49,13 @@ Store your API Key in the client's credential settings. For OAuth 2.0 and file u
 
 For multiple local files, include them in one `upload_file` files array when practical. The tool starts their uploads concurrently and returns individual results. Each Node.js result retains index, the original input file_path, and the original local file_name so files with the same name in different directories remain distinguishable. If the filename cannot be determined, file_name may be empty; locate the item by file_path and index. Use status to read each successful item's data.download_url and continue processing. Handle only failed items according to error; when acceptance_unknown=true, first confirm whether the item was accepted instead of blindly retrying the batch. Hosted connections still map files and grants by client_ref. Prepare 1–20 independent grants per `prepare_file_upload` call and split larger sets into preparation batches. The host may start each file's HTTP upload concurrently but must use that file's own headers and form_fields. Automatic concurrent scheduling depends on host support. Uploads do not consume parsing or extraction processing slots and have no separate upload-concurrency business allowance; file-size, storage-capacity, file-count, connection, and service-resource constraints still apply.
 
-MCP v2 parsing, extraction, and classification take files through `file_url` only. Upload local files first, then pass each successful item's `data.download_url` as `file_url`. Use an existing downloadable HTTP(S) address directly when available.
+MCP parsing, extraction, and classification take files through `file_url` only. Upload local files first, then pass each successful item's `data.download_url` as `file_url`. Use an existing downloadable HTTP(S) address directly when available.
 
 In MCP, use `create_app` to save reusable rules. For an extraction app, pass `app_name` and `extract_fields`. The default `engine_type` is `extract`. Use the returned `app_id` with `extract_document`. To identify document types and their pages, reuse a suitable classification app owned by the current account. To create one, pass `app_name`, `engine_type=classify`, and `classify_types` with a `category_key` and `type_name` for each category.
 
 Pass the classification app's `app_id` and one file's `file_url` to `classify_document`. Results list each document type and its original page numbers, along with unclassified pages. For multiple files, call once per file and group the results by input file. With `wait=false`, pass the returned `task_ref` to `get_task` to query the background task.
 
-MCP v2 uses `get_task` to query and `cancel_task` to cancel document tasks. Pass either `task_ref` or `task_id` plus `task_type`. Only unclaimed queued asynchronous tasks can be cancelled. The CLI uses `query` and `cancel` in the matching document group, for example `adp extract query --file tasks.json --watch --json`. One-off field extraction is synchronous and cannot be queried or cancelled. Current CLI and MCP v2 do not provide workflow commands or tools.
+MCP uses `get_task` to query and `cancel_task` to cancel document tasks. Pass either `task_ref` or `task_id` plus `task_type`. Only unclaimed queued asynchronous tasks can be cancelled. The CLI uses `query` and `cancel` in the matching document group, for example `adp extract query --file tasks.json --watch --json`. One-off field extraction is synchronous and cannot be queried or cancelled. Current CLI and MCP do not provide workflow commands or tools.
 
 ## Region and credentials
 

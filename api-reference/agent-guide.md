@@ -32,7 +32,7 @@ adp config set --region cn --lang zh
 ```json
 {"mcpServers":{"adp":{"command":"npx","args":["-y","@laiye-adp/mcp@2.0.0"],"env":{"ADP_API_KEY":"<your-china-key>","ADP_ACCEPT_LANGUAGE":"zh"}}}}
 ```
-将 API Key 保存到客户端的凭据配置。OAuth 2.0 和文件上传的接入步骤见 [ADP MCP Server](/products/adp-mcp)。
+将 API Key 保存到客户端的凭据配置。OAuth 2.0 和文件上传的接入步骤见 [ADP MCP](/products/adp-mcp)。
 
 ### 三端能力矩阵
 
@@ -49,13 +49,13 @@ adp config set --region cn --lang zh
 
 多份本地文件尽量放入一次 `upload_file` 的 `files` 数组，工具会并行发起上传并逐项返回结果。Node.js 返回的每项保留 index、原样输入的 file_path 和原本地文件名 file_name，便于区分同名不同路径的文件。无法确定文件名时 file_name 可为空，仍可用 file_path 和 index 定位。按 status 读取成功项的 data.download_url，继续后续处理；只对失败项按 error 处理，acceptance_unknown=true 时先核实是否已受理，不盲目重试整批。托管连接仍用 client_ref 对应文件与授权，通过 `prepare_file_upload` 一次准备 1～20 份独立授权，超过 20 份时由宿主分批准备；宿主可并行发起每份文件的 HTTP 上传，但必须分别使用对应授权的 headers 和 form_fields。自动并行调度取决于宿主支持。上传不占用解析、抽取的处理并发额度，也没有单独的上传并发业务额度，仍受文件大小、存储容量、文件数量、连接与服务资源约束。
 
-MCP v2 的文档解析、抽取和分类仅通过 `file_url` 提供文件。本地文件先上传，再将成功项的 `data.download_url` 作为 `file_url`；已有可下载的 HTTP(S) 文件地址时可直接使用。
+MCP 的文档解析、抽取和分类仅通过 `file_url` 提供文件。本地文件先上传，再将成功项的 `data.download_url` 作为 `file_url`；已有可下载的 HTTP(S) 文件地址时可直接使用。
 
 在 MCP 中，用 `create_app` 保存要复用的规则。抽取应用传 `app_name` 和 `extract_fields`，`engine_type` 默认为 `extract`，将返回的 `app_id` 传给 `extract_document`。需要识别材料文种和页码时，先复用当前账号已有的合适分类应用。如果需要创建分类应用，传 `app_name`、`engine_type=classify` 和 `classify_types`，为每个类别填写 `category_key` 和 `type_name`。
 
 将分类应用的 `app_id` 和一份文件的 `file_url` 传给 `classify_document`。结果列出每份材料的文种和原始页码，以及未分类页。多个文件逐份调用，按输入文件汇总。`wait=false` 提交后台任务后，用返回的 `task_ref` 调用 `get_task`。
 
-MCP v2 使用 `get_task` 查询、`cancel_task` 取消文档任务，每次选择 `task_ref` 或 `task_id` 加 `task_type` 一组标识。只支持取消尚未被领取的排队异步任务。CLI 在对应业务组使用 `query`、`cancel`，例如 `adp extract query --file tasks.json --watch --json`。一次性字段抽取同步返回，不能查询或取消；当前 CLI 和 MCP v2 不提供工作流命令或工具。
+MCP 使用 `get_task` 查询、`cancel_task` 取消文档任务，每次选择 `task_ref` 或 `task_id` 加 `task_type` 一组标识。只支持取消尚未被领取的排队异步任务。CLI 在对应业务组使用 `query`、`cancel`，例如 `adp extract query --file tasks.json --watch --json`。一次性字段抽取同步返回，不能查询或取消；当前 CLI 和 MCP 不提供工作流命令或工具。
 
 ## 区域、凭据与调用前检查
 

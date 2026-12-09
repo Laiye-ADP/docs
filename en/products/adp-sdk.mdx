@@ -1,0 +1,63 @@
+---
+title: "Install the ADP SDK"
+sidebarTitle: "Download and install"
+description: "Install the Python, Java, Node.js SDKs and frontend components, and choose an integration approach."
+icon: "download"
+---
+
+ADP provides Python, Java, and Node.js server SDKs and frontend components for document viewing and review. The server SDKs provide methods for document processing, application management, file uploads, and human review. The components display source documents, link results to the source, and support review tasks.
+
+## Before you start
+
+1. Confirm your account region and obtain an API Key using the [API authentication guide](/en/products/adp-api).
+2. Prepare the runtime for your server: Python 3.10+, Java 17+, or Node.js 22+.
+3. For an existing application, obtain an application ID accessible to your account. The review component uses a collaboration task ID.
+
+Keep the API Key in your business service, not in browser code. Use the same region for the key, application, and service URL.
+
+## Install
+
+<CodeGroup>
+
+```bash Python
+python -m pip install laiye-adp-sdk
+```
+
+```bash Java
+mvn install:install-file "-Dfile=adp-sdk-2.0.0.jar" "-DpomFile=adp-sdk-2.0.0.pom"
+```
+
+```bash Node.js
+npm install @laiye-adp/sdk
+```
+
+```bash Frontend components
+npm install @laiye-adp/web-components
+```
+
+</CodeGroup>
+
+Before installing Java, download `adp-sdk-2.0.0.jar` and `adp-sdk-2.0.0.pom` from [GitHub Releases](https://github.com/laiye-ai/adp-sdk-java/releases/tag/v2.0.0) into the same directory. Run the command to install them into the local Maven repository, then add the dependency to your project. See [Java SDK installation](/en/sdk/java) for the complete steps.
+
+The frontend components use native Custom Elements and work with plain HTML, React, or Vue. Their build environment requires Node.js 22 or later.
+
+## GitHub repositories
+
+- [Python](https://github.com/laiye-ai/adp-sdk-python)
+- [Java](https://github.com/laiye-ai/adp-sdk-java)
+- [Node.js](https://github.com/laiye-ai/adp-sdk-nodejs)
+- [Frontend components](https://github.com/laiye-ai/adp-web-components)
+
+## Choose an integration approach
+
+For a straightforward component integration, mount the SDK's unified `/adp-sdk` viewer endpoint in your business service, then load the document or review task from the component. You can configure this path. The service is responsible for user authentication, task permissions, and source-file access.
+
+Alternatively, call server SDK methods directly and design your own endpoints, result conversion, and review workflow. The components accept normalized data; adapt raw API responses to the component contract first. Neither approach requires an API Key in the browser.
+
+<CardGroup cols={2}>
+  <Card title="Python" icon="code" href="/en/sdk/python">Install and call the Python SDK.</Card>
+  <Card title="Java" icon="code" href="/en/sdk/java">Install and call the Java SDK.</Card>
+  <Card title="Node.js" icon="code" href="/en/sdk/nodejs">Install and call the Node.js SDK.</Card>
+  <Card title="Extraction and parsing component" icon="panels-top-left" href="/en/sdk/frontend-components/extraction-parsing">Display source documents and processing results.</Card>
+  <Card title="Human review component" icon="users" href="/en/sdk/frontend-components/human-review">Display and process a review task.</Card>
+</CardGroup>

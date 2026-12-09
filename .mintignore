@@ -12,6 +12,7 @@ tmp/
 output/
 internal/
 laiye-adp-mcp-nodejs/
+laiye-adp-mcp-nodejs-v2/
 laiye-adp-api-skill/
 adp-cli/
 adp-cli-python-skill/
@@ -21,5 +22,6 @@ laiye-adp-codex-plugin/
 
 # Error-reference maintenance metadata is not public documentation.
 scripts/data/
+scripts/download-index-images.js
 scripts/generate-error-codes.py
 scripts/error_code_examples.py
