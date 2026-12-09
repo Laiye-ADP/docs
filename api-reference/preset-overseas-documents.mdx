@@ -3,7 +3,7 @@ title: "海外发票和收据"
 description: "使用 ADP 预置应用抽取海外发票和收据字段。"
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
+文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
 ## 概述
 
@@ -32,8 +32,8 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 | `file_name` | string | 可选 | 文件名（含扩展名）。使用 Base64，或无法从 URL 判断文件名时传入。 |
 | `enable_multi_ticket` | boolean | 可选 | 是否将同一文件中的多张票据拆分为独立结果，默认为 `true`。仅高速版（国际通用）和东南亚版支持，该参数只对本次调用生效。 |
 | `enable_field_value_translation` | boolean | 可选 | 是否仅为本次调用开启字段值翻译。不传时使用应用已保存的配置，且传入该参数不会修改应用配置。翻译目标语言由 `accept-language` 请求头决定。 |
-| `enable_highlight` | boolean | 可选 | 仅高速版/东南亚版：本次调用原文定位开关，省略/null沿用应用。 |
-| `enable_confidence` | boolean | 可选 | 仅高速版/东南亚版：本次调用置信度开关，省略/null沿用应用。 |
+| `enable_highlight` | boolean | 可选 | 仅高速版/东南亚版：本次调用原文定位开关，省略/null 沿用应用。 |
+| `enable_confidence` | boolean | 可选 | 仅高速版/东南亚版：本次调用置信度开关，省略/null 沿用应用。 |
 
 ## 结果增强配置
 
@@ -87,7 +87,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 | `amount_due` | 应付金额 | 发票和收据 |
 | `supplier_bank_name` | 供应商开户行 | 发票和收据 |
 | `supplier_account_number` | 供应商账号 | 发票和收据 |
-| `line_items` | 商品/服务明细表格（表格，行数据在table_values） | 发票和收据 |
+| `line_items` | 商品/服务明细表格（表格，行数据在 table_values） | 发票和收据 |
 | `receipt_number` | 收据号码 | 收据 |
 | `receipt_date` | 收据日期 | 收据 |
 | `total_amount_inc_tax` | 总金额（含税） | 收据 |
@@ -121,7 +121,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 
 ## 旧单应用多票结果
 
-启用enable_multi_ticket后，extraction_result按invoice_tickets/receipt_tickets分组，每组object_values是对应票据。tickets提供同一批票据的平铺形式；两者是兼容投影，选择一份消费即可，不是抽取或计费两次。ticket_count是票据数，page_labels说明每页所属票据；非多票结果中这些属性可为null。分类后抽取的结果按应用分组，读取 `extraction_result`。
+启用 enable_multi_ticket 后，extraction_result 按 invoice_tickets/receipt_tickets 分组，每组 object_values 是对应票据。tickets 提供同一批票据的平铺形式；两者是兼容投影，选择一份消费即可，不是抽取或计费两次。ticket_count 是票据数，page_labels 说明每页所属票据；非多票结果中这些属性可为 null。分类后抽取的结果按应用分组，读取 `extraction_result`。
 ```json
 {
   "code": "success",

@@ -1,16 +1,35 @@
 ---
 title: "获取应用 ID"
-description: "通过接口查询、在工作台获取，或直接使用预置模板的应用 ID。"
+description: "通过接口查询或在工作台获取已有应用的 ID。"
 icon: "app-window"
 ---
 
-应用 ID 用于指定要运行哪个应用。建议优先通过接口查询，也可以在工作台查看。使用标准模板时，可直接复制下方预置应用的 ID。
+应用 ID 用于指定要运行哪个应用。建议优先通过接口查询，也可以在工作台查看。如需直接使用预置模板，请查看[模板市场](/api-reference/template-market#直接使用预置模板)。
+
+<Info>
+**首次使用，请先准备应用。** 新账号尚未创建或添加应用时，查询“我的应用”可能返回空列表，这不代表接口调用失败。
+
+- **自己创建应用：** 根据业务需要创建[抽取应用](/api-reference/adp-api/application-management/create-extraction-application)或[分类应用](/api-reference/adp-api/application-management/create-classification-application)，保存创建接口返回的 `app_id`。自定义工作流需在工作台创建、调试并发布。
+- **复用现成模板：** 先到[模板市场](/api-reference/template-market)查看是否有符合单据类型、抽取字段或业务流程需求的模板，将模板添加到“我的应用”后，再获取应用 ID。通过 API 添加工作流模板时，可直接保存返回的 `application_id`。
+
+已有应用后，可按下面两种方式查找应用 ID。
+</Info>
+
+## 应用 ID 的字段对应关系
+
+应用 ID 在不同接口中的字段名可能不同，请按实际响应读取，不要将中文显示名称作为请求字段。
+
+| 获取方式 | 读取字段 | 运行时传入 |
+| --- | --- | --- |
+| 查询应用列表 | 列表项的 `id` | 抽取、解析、分类使用 `app_id`；工作流使用 `application_id` |
+| 创建抽取或分类应用 | `data.app_id` | `app_id` |
+| 从模板创建工作流应用 | `data.application_id` | `application_id` |
+
+`template_key` 用于选择模板，不可替代上述应用 ID。
 
 ## 方式一：通过接口查询
 
 通过[查询应用列表](/api-reference/adp-api/application-management/list-applications)统一查询抽取、解析、分类和工作流应用，从返回列表中读取目标应用的 `id`。查询分类应用时，按接口说明设置能力筛选。
-
-查询可直接使用的预置应用时，在[查询应用列表](/api-reference/adp-api/application-management/list-applications)中设置 `active_template_only=true`，保留 `with_extra` 默认值。模板查询返回的 `template_key` 用于创建应用，不能替代运行时的应用 ID。
 
 ## 方式二：在工作台获取
 
@@ -25,28 +44,3 @@ icon: "app-window"
 </Frame>
 
 自定义工作流需先在工作台创建、调试并发布，再获取应用 ID 进行调用。
-
-## 直接使用预置模板
-
-如果预置字段已满足需求，可以直接使用下列应用 ID。点击 ID 旁的复制图标即可复制完整内容。表中应用标签用于文档中的场景分类；账号内实际标签以应用列表返回为准。可用应用以所在区域和账号权限下的查询结果为准。
-
-| 应用名称 | 应用描述 | 应用标签 | 应用 ID |
-| --- | --- | --- | --- |
-| 国内通用票据 | 识别国内财务票据并按需验真。 | 文档抽取、国内票据 | `ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7` <button type="button" className="app-id-copy" data-copy-app-id="ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7" aria-label="复制国内通用票据应用 ID" title="复制应用 ID">⧉</button> |
-| 采购订单 | 抽取采购订单信息与商品明细。 | 文档抽取、采购 | `ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5` <button type="button" className="app-id-copy" data-copy-app-id="ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5" aria-label="复制采购订单应用 ID" title="复制应用 ID">⧉</button> |
-| 文档解析 | 读取文档文字、表格和页面结构。 | 文档解析 | `ootb_k7m2x9p4v1n8w3q6r5t0y2b4` <button type="button" className="app-id-copy" data-copy-app-id="ootb_k7m2x9p4v1n8w3q6r5t0y2b4" aria-label="复制文档解析应用 ID" title="复制应用 ID">⧉</button> |
-| 海外发票（国际通用） | 抽取海外发票和收据，支持多页多票。 | 文档抽取、海外票据 | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` <button type="button" className="app-id-copy" data-copy-app-id="ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2" aria-label="复制海外发票（国际通用）应用 ID" title="复制应用 ID">⧉</button> |
-| 海外发票（东南亚） | 抽取东南亚发票和收据，包含预扣税信息。 | 文档抽取、东南亚票据 | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` <button type="button" className="app-id-copy" data-copy-app-id="ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8" aria-label="复制海外发票（东南亚）应用 ID" title="复制应用 ID">⧉</button> |
-| 银行卡 | 抽取银行卡中的预置字段。 | 文档抽取、卡证 | `ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8` <button type="button" className="app-id-copy" data-copy-app-id="ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8" aria-label="复制银行卡应用 ID" title="复制应用 ID">⧉</button> |
-| 港澳通行证 | 抽取港澳通行证中的预置字段。 | 文档抽取、卡证 | `ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c` <button type="button" className="app-id-copy" data-copy-app-id="ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c" aria-label="复制港澳通行证应用 ID" title="复制应用 ID">⧉</button> |
-| 组织机构代码证 | 抽取组织机构代码证中的预置字段。 | 文档抽取、卡证 | `ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4` <button type="button" className="app-id-copy" data-copy-app-id="ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4" aria-label="复制组织机构代码证应用 ID" title="复制应用 ID">⧉</button> |
-| 身份证 | 抽取身份证中的预置字段。 | 文档抽取、卡证 | `ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5` <button type="button" className="app-id-copy" data-copy-app-id="ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5" aria-label="复制身份证应用 ID" title="复制应用 ID">⧉</button> |
-| 户口本 | 抽取户口本中的预置字段。 | 文档抽取、卡证 | `ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7` <button type="button" className="app-id-copy" data-copy-app-id="ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7" aria-label="复制户口本应用 ID" title="复制应用 ID">⧉</button> |
-| 护照-中国 | 抽取护照-中国中的预置字段。 | 文档抽取、卡证 | `ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4` <button type="button" className="app-id-copy" data-copy-app-id="ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4" aria-label="复制护照-中国应用 ID" title="复制应用 ID">⧉</button> |
-| 行驶证 | 抽取行驶证中的预置字段。 | 文档抽取、卡证 | `ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1` <button type="button" className="app-id-copy" data-copy-app-id="ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1" aria-label="复制行驶证应用 ID" title="复制应用 ID">⧉</button> |
-| 开户许可证 | 抽取开户许可证中的预置字段。 | 文档抽取、卡证 | `ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b` <button type="button" className="app-id-copy" data-copy-app-id="ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b" aria-label="复制开户许可证应用 ID" title="复制应用 ID">⧉</button> |
-| 驾驶证 | 抽取驾驶证中的预置字段。 | 文档抽取、卡证 | `ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b` <button type="button" className="app-id-copy" data-copy-app-id="ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b" aria-label="复制驾驶证应用 ID" title="复制应用 ID">⧉</button> |
-| 营业执照 | 抽取营业执照中的预置字段。 | 文档抽取、卡证 | `ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b` <button type="button" className="app-id-copy" data-copy-app-id="ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b" aria-label="复制营业执照应用 ID" title="复制应用 ID">⧉</button> |
-| 车辆合格证 | 抽取车辆合格证中的预置字段。 | 文档抽取、卡证 | `ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c` <button type="button" className="app-id-copy" data-copy-app-id="ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c" aria-label="复制车辆合格证应用 ID" title="复制应用 ID">⧉</button> |
-
-抽取和解析接口使用 `app_id`；工作流运行使用 `application_id`，填写方式见对应接口。需要调整模板配置时，请先添加为自己的应用，再使用该应用的 ID。

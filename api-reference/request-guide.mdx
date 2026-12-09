@@ -58,9 +58,9 @@ HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功�
 | --- | --- | --- | --- | --- |
 | 单应用抽取 | `DocumentExtractData` | `extract` | 数字 `status`：`4` 成功；读取 `extraction_result` | [查询抽取任务](/api-reference/adp-api/document-extraction/query-document-extract-task) |
 | 文档解析 | `DocumentRecognizeData` | `recognize` | 数字 `status`：`4` 成功；读取 `doc_recognize_result` | [查询解析任务](/api-reference/adp-api/document-parsing/query-document-recognize-task) |
-| 独立分类 | `AppDocClassifyResponse` | `classify` | 字符串 `status`：`success` 成功；读取 `segments`、`unclassified_pages` | [查询分类任务](/api-reference/adp-api/document-classification/query-classification-task) |
+| 独立分类 | `AppDocClassifyResponse` | `classify` | 字符串 `status`：`success` 成功；读取 `segments`、`unclassified_pages` | [查询分类结果](/api-reference/adp-api/document-classification/query-classification-task) |
 | 分类后抽取 | `AppDocRoutedResponse` | `routed_extract` | 字符串 `status`：区分 `success`、`partial_success`、`failed`；按应用读取 `extraction_result` | [查询分类后抽取任务](/api-reference/adp-api/routed-extraction/query-routed-task) |
-| 文档转图片 | `DocumentConvertData` | 暂无统一标签 | 没有统一 `status`；读取 `img_detail_list` 或电子表格结构，不能将空结果直接当作成功 | [查询文档转图片任务](/api-reference/adp-api/document-conversion/query-document-convert-task) |
+| 文档转图片 | `DocumentConvertData` | 暂无统一标签 | 没有统一 `status`；读取 `img_detail_list` 或电子表格结构，不能将空结果直接当作成功 | [查询文档转图片结果](/api-reference/adp-api/document-conversion/query-document-convert-task) |
 
 `response_type` 由支持该字段的服务版本返回，固定标识所调用能力，不表示任务完成。旧版本响应可能缺少该字段；为兼容这些响应，Schema 将其保留为可选，缺失时仍按调用接口识别类型，不推断或补造标签。抽取、解析的创建回执也使用对应标签，但仍须查询状态与最终结果。转换响应暂不纳入此标签约定。
 

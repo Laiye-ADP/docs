@@ -1,0 +1,46 @@
+---
+title: "将模板添加到我的应用"
+sidebarTitle: "将模板添加到我的应用"
+description: "从工作流模板创建并发布应用，取得当前账号可运行的应用 ID。"
+openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/applications/create-from-template"
+---
+
+选择模板后，通过本页 POST 接口将其添加为当前账号的工作流应用。接口会完成创建与发布，返回可用于后续运行的应用 ID。
+
+<Info>
+当前接口文档明确支持财务应付、费用报销、财务报表三个工作流模板。抽取模板的统一添加接口尚未收录到现有规范，不能将抽取模板的 `template_key` 直接传给此接口。
+</Info>
+
+## 选择模板
+
+| 模板应用名称 | `template_key` |
+| --- | --- |
+| 财务应付 | `finance_payable` |
+| 费用报销 | `expense_reimbursement` |
+| 财务报表 | `financial_report_extraction` |
+
+需要查看工作流模板的可用状态时，可调用[查询业务工作流模板](/api-reference/adp-api/workflows/list-business-workflow-templates)。
+
+## 添加应用
+
+将所选模板的 `template_key` 传给本页接口，例如：
+
+```json
+{
+  "template_key": "finance_payable"
+}
+```
+
+接口为当前 API Key 所属账号创建并发布应用。如果账号已有该模板的可运行应用，会复用已有应用；重复调用不会为同一模板再创建一个可运行副本。
+
+## 保存应用 ID 并运行
+
+保存响应中的 `data.application_id`，随后使用该 ID 调用[运行工作流（同步）](/api-reference/adp-api/workflows/run-doc-flow-app)或[运行工作流（异步）](/api-reference/adp-api/workflows/create-doc-flow-run-task)。`data.template_version` 表示应用使用的模板版本，复用已有应用时保留其版本。
+
+创建成功后即可使用返回的 ID，无需再次查询。后续需要查找已有应用时，参见[获取应用 ID](/api-reference/get-application-id)。需要调整工作流时，请在工作台修改、测试并重新发布。
+
+## 在工作台添加其他模板
+
+登录 [ADP 中国区](https://adp.laiye.com/?utm_source=apidoc)或 [ADP 全球区](https://adp-global.laiye.com/?utm_source=apidoc)，进入模板市场，选择模板并添加到“我的应用”，再按[获取应用 ID](/api-reference/get-application-id)中的方式取得 ID。
+
+如果预置配置已满足需求，也可以使用[预置模板 ID](/api-reference/template-market#直接使用预置模板)直接调用对应能力，无需先修改模板配置。

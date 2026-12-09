@@ -3,7 +3,7 @@ title: "文档分类"
 description: "创建独立分类应用，将文档页面映射到预设类别并返回对应页码。"
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
+文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
 文档分类根据独立分类应用中的类别定义识别文档内容，返回各类别对应的原始页码，并单独列出未分类页。一个页面可以同时命中多个类别。
 
@@ -11,5 +11,5 @@ description: "创建独立分类应用，将文档页面映射到预设类别并
 
 1. **[创建独立分类应用](/api-reference/adp-api/application-management/create-extraction-application?request-schema=classification&playground=open)。** 填写应用名称，在 `classify_types` 中定义要识别的类别。保存返回的 `app_id`，用于后续分类请求。
 2. **维护类别。** 使用[修改应用](/api-reference/adp-api/application-management/update-extraction-application)更新类别定义。查找已有分类应用时，在[查询应用列表](/api-reference/adp-api/application-management/list-applications)中按独立分类应用筛选。
-3. **选择调用方式。** 需要立即取得结果时调用[文档分类（同步）](/api-reference/adp-api/document-classification/classify-document)；页数较多或不希望阻塞请求时调用[创建分类任务](/api-reference/adp-api/document-classification/create-classification-task)。
-4. **查询异步结果。** 使用创建任务返回的 `task_id` 调用[查询分类任务](/api-reference/adp-api/document-classification/query-classification-task)，直到任务成功或失败。
+3. **选择调用方式。** 需要立即取得结果时调用[文档分类（同步）](/api-reference/adp-api/document-classification/classify-document)；页数较多或不希望阻塞请求时调用[文档分类（异步）](/api-reference/adp-api/document-classification/create-classification-task)。
+4. **查询异步结果。** 使用创建任务返回的 `task_id` 调用[查询分类结果](/api-reference/adp-api/document-classification/query-classification-task)，直到任务成功或失败。

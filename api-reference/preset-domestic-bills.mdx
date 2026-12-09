@@ -3,7 +3,7 @@ title: "国内通用票据"
 description: "使用 ADP 预置应用抽取国内通用票据字段。"
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
+文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
 ## 概述
 
@@ -67,7 +67,7 @@ curl --request POST \\
     | 中文名 | Field Name | Type |
     | --- | --- | --- |
     | 发票消费类型 | `expense_category` | 文本 |
-    | GP号码 | `gp_number` | 文本 |
+    | GP 号码 | `gp_number` | 文本 |
     | 印刷序号 | `print_serial_number` | 文本 |
     | 旅客姓名 | `passenger_name` | 文本 |
     | 身份证件号码 | `passenger_id` | 文本 |
@@ -94,7 +94,7 @@ curl --request POST \\
     | 填开日期 | `issue_date` | 文本 |
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="海关报关单 (custom_declaration_form)">
@@ -141,7 +141,7 @@ curl --request POST \\
     | 运输工具名称及航次号 | `transport_vehicle_and_voyage_number` | 文本 |
     | 征免性质 | `levy_exemption_nature` | 文本 |
     | 页码（当前页数/总页数） | `invoice_page_number` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
     | 地址 | `invoice_address` | 文本 |
     | 总金额/价税合计小写 | `total_amount` | 文本 |
     | 申请单位编号 | `applicant_unit_number` | 文本 |
@@ -152,7 +152,7 @@ curl --request POST \\
     | 大写金额/价税合计 | `total_amount_in_words` | 文本 |
     | 报关单编号 | `customs_declaration_number` | 文本 |
     | 收款国库名称 | `treasury_name` | 文本 |
-    | 收款国库ID号 | `treasury_id` | 文本 |
+    | 收款国库 ID 号 | `treasury_id` | 文本 |
     | 缴款单位开户银行 | `payer_bank_name` | 文本 |
     | 缴款单位账号 | `payer_bank_account` | 文本 |
     | 缴款单位名称 | `payer_name` | 文本 |
@@ -228,7 +228,7 @@ curl --request POST \\
     | 征免性质 | `levy_exemption_nature` | 文本 |
     | 页码（当前页数/总页数） | `invoice_page_number` | 文本 |
     | 开票日期 | `issue_date` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
     | 地址 | `invoice_address` | 文本 |
     | 总金额/价税合计小写 | `total_amount` | 文本 |
     | 申请单位编号 | `applicant_unit_number` | 文本 |
@@ -239,7 +239,7 @@ curl --request POST \\
     | 大写金额/价税合计 | `total_amount_in_words` | 文本 |
     | 报关单编号 | `customs_declaration_number` | 文本 |
     | 收款国库名称 | `treasury_name` | 文本 |
-    | 收款国库ID号 | `treasury_id` | 文本 |
+    | 收款国库 ID 号 | `treasury_id` | 文本 |
     | 缴款单位开户银行 | `payer_bank_name` | 文本 |
     | 缴款单位账号 | `payer_bank_account` | 文本 |
     | 缴款单位名称 | `payer_name` | 文本 |
@@ -277,7 +277,7 @@ curl --request POST \\
     | 发票标题 | `invoice_title` | 文本 |
     | 发票消费类型 | `expense_category` | 文本 |
     | 子类型（国际国内标识） | `domestic_international_type` | 文本 |
-    | GP单号 | `gp_number` | 文本 |
+    | GP 单号 | `gp_number` | 文本 |
     | 发票号码 | `invoice_number` | 文本 |
     | 二维码信息 | `qr_code` | 文本 |
     | 旅客姓名 | `passenger_name` | 文本 |
@@ -311,7 +311,7 @@ curl --request POST \\
     | 填开日期 | `issue_date` | 文本 |
     | 购买方名称 | `buyer_name` | 文本 |
     | 购买方纳税人识别号 | `buyer_tax_id` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="电子发票机动车销售统一发票 (electronic_motor_vehicle_sale_invoice)">
@@ -325,7 +325,7 @@ curl --request POST \\
     | 开票日期 | `issue_date` | 文本 |
     | 发动机号码 | `vehicle_engine_number` | 文本 |
     | 发票联次 | `invoice_copy_type` | 文本 |
-    | 发票第X联 | `invoice_copy_number` | 文本 |
+    | 发票第 X 联 | `invoice_copy_number` | 文本 |
     | 全电发票号码（税控码区内） | `invoice_evat_number` | 文本 |
     | 进口证明书号 | `vehicle_import_certificate_number` | 文本 |
     | 消费/服务类型 | `expense_category` | 文本 |
@@ -362,7 +362,7 @@ curl --request POST \\
     | 厂牌型号 | `vehicle_model` | 文本 |
     | 产地 | `vehicle_origin` | 文本 |
     | 车辆类型 | `vehicle_type` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="电子发票铁路电子客票 (electronic_train_ticket)">
@@ -393,7 +393,7 @@ curl --request POST \\
     | 备注信息 | `remarks` | 文本 |
     | 是否为退票费 | `is_refund_fee` | 文本 |
     | 是否为改签费 | `is_change_fee` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="电子发票二手车销售统一发票 (electronic_used_car_purchase_invoice)">
@@ -405,7 +405,7 @@ curl --request POST \\
     | 消费/服务类型 | `expense_category` | 文本 |
     | 省市 | `invoice_location` | 文本 |
     | 发票联次 | `invoice_copy_type` | 文本 |
-    | 发票第X联 | `invoice_copy_number` | 文本 |
+    | 发票第 X 联 | `invoice_copy_number` | 文本 |
     | 购车发票代码 | `invoice_code` | 文本 |
     | 发票号码 | `invoice_number` | 文本 |
     | 全电发票号码（税控码区内） | `invoice_evat_number` | 文本 |
@@ -444,7 +444,7 @@ curl --request POST \\
     | 开票人 | `issuer_name` | 文本 |
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="财政票据 (fiscal_paper)">
@@ -464,7 +464,7 @@ curl --request POST \\
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
     | 发票号码 | `invoice_number` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -493,7 +493,7 @@ curl --request POST \\
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
     | 发票号码 | `invoice_number` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -524,7 +524,7 @@ curl --request POST \\
     | 税额合计 | `tax_amount` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
     | 二维码 | `qr_code` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -557,7 +557,7 @@ curl --request POST \\
     | 起始站 | `departure_station` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
     | 消费/服务类型 | `expense_category` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="通用机打电子发票 (machine_printed_invoice)">
@@ -581,7 +581,7 @@ curl --request POST \\
     | 税额合计 | `tax_amount` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
     | 二维码 | `qr_code` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
     | 价税合计大写 | `total_amount_in_words` | 文本 |
     | 销售方地址、电话 | `seller_address_phone` | 文本 |
     | 销售方开户行及账号 | `seller_bank_account` | 文本 |
@@ -629,7 +629,7 @@ curl --request POST \\
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
     | 校验码 | `verification_code` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
     | 条码信息 | `barcode` | 文本 |
     | 金额信息 | `amount_details` | 文本 |
 
@@ -652,7 +652,7 @@ curl --request POST \\
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
     | 校验码 | `verification_code` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
     | 条码信息 | `barcode` | 文本 |
     | 金额信息 | `amount_details` | 文本 |
 
@@ -668,7 +668,7 @@ curl --request POST \\
     | 开票日期 | `issue_date` | 文本 |
     | 发动机号码 | `vehicle_engine_number` | 文本 |
     | 发票联次 | `invoice_copy_type` | 文本 |
-    | 发票第X联 | `invoice_copy_number` | 文本 |
+    | 发票第 X 联 | `invoice_copy_number` | 文本 |
     | 全电发票号码（税控码区内） | `invoice_evat_number` | 文本 |
     | 进口证明书号 | `vehicle_import_certificate_number` | 文本 |
     | 消费/服务类型 | `expense_category` | 文本 |
@@ -705,7 +705,7 @@ curl --request POST \\
     | 厂牌型号 | `vehicle_model` | 文本 |
     | 产地 | `vehicle_origin` | 文本 |
     | 车辆类型 | `vehicle_type` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="其他发票 (other)">
@@ -720,7 +720,7 @@ curl --request POST \\
     | 发票号码 | `invoice_number` | 文本 |
     | 二维码 | `qr_code` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="通用定额发票 (quota_invoice)">
@@ -737,7 +737,7 @@ curl --request POST \\
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
     | 开票日期 | `issue_date` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="船票 (shipping_invoice)">
@@ -750,7 +750,7 @@ curl --request POST \\
     | 开票日期 | `issue_date` | 文本 |
     | 时间 | `time` | 文本 |
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="完税证明 (tax_clearance_certificate)">
@@ -767,7 +767,7 @@ curl --request POST \\
     | 备注 | `remarks` | 文本 |
     | 税务机关 | `tax_authority_name` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -798,7 +798,7 @@ curl --request POST \\
     | 燃油附加费 | `fuel_surcharge` | 文本 |
     | 总金额 | `total_amount` | 文本 |
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="火车票退票费 (ticket_refund_fee)">
@@ -814,7 +814,7 @@ curl --request POST \\
     | 发票抬头 | `vat_invoice_title` | 文本 |
     | 发票消费类型 | `vat_invoice_goods_type_list` | 文本 |
     | 发票日期（YYYY-MM-DD） | `vat_invoice_format_date` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `invoice_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `invoice_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="纸质铁路票 (train_ticket)">
@@ -834,12 +834,12 @@ curl --request POST \\
     | 乘客身份证 | `passenger_id` | 文本 |
     | 乘客名称 | `passenger_name` | 文本 |
     | 发票代码 | `invoice_code` | 文本 |
-    | 火车票ID | `train_ticket_id` | 文本 |
+    | 火车票 ID | `train_ticket_id` | 文本 |
     | 火车票红色编码 | `train_ticket_red_code` | 文本 |
     | 备注信息 | `remarks` | 文本 |
     | 是否为退票费 | `is_refund_fee` | 文本 |
     | 是否为改签费 | `is_change_fee` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="网约车行程单 (travel_transport)">
@@ -853,7 +853,7 @@ curl --request POST \\
     | 行程结束日期 | `trip_end_date` | 文本 |
     | 总金额 | `total_amount` | 文本 |
     | 行程人手机号 | `passenger_phone` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -889,7 +889,7 @@ curl --request POST \\
     | 备注 | `remarks` | 文本 |
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -915,7 +915,7 @@ curl --request POST \\
     | 消费/服务类型 | `expense_category` | 文本 |
     | 省市 | `invoice_location` | 文本 |
     | 发票联次 | `invoice_copy_type` | 文本 |
-    | 发票第X联 | `invoice_copy_number` | 文本 |
+    | 发票第 X 联 | `invoice_copy_number` | 文本 |
     | 购车发票代码 | `invoice_code` | 文本 |
     | 发票号码 | `invoice_number` | 文本 |
     | 全电发票号码（税控码区内） | `invoice_evat_number` | 文本 |
@@ -954,7 +954,7 @@ curl --request POST \\
     | 开票人 | `issuer_name` | 文本 |
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
   <Accordion title="增值税普通发票 (vat_common_invoice)">
@@ -992,11 +992,11 @@ curl --request POST \\
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 省市 | `invoice_location` | 文本 |
-    | 发票第X联 | `invoice_copy_number` | 文本 |
+    | 发票第 X 联 | `invoice_copy_number` | 文本 |
     | 抵扣联/发票联/记账联 | `invoice_copy_type` | 文本 |
     | 机器编号 | `machine_code` | 文本 |
     | 二维码信息 | `qr_code` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -1047,11 +1047,11 @@ curl --request POST \\
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 省市 | `invoice_location` | 文本 |
-    | 发票第X联 | `invoice_copy_number` | 文本 |
+    | 发票第 X 联 | `invoice_copy_number` | 文本 |
     | 抵扣联/发票联/记账联 | `invoice_copy_type` | 文本 |
     | 机器编号 | `machine_code` | 文本 |
     | 二维码信息 | `qr_code` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -1102,11 +1102,11 @@ curl --request POST \\
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 省市 | `invoice_location` | 文本 |
-    | 发票第X联 | `invoice_copy_number` | 文本 |
+    | 发票第 X 联 | `invoice_copy_number` | 文本 |
     | 抵扣联/发票联/记账联 | `invoice_copy_type` | 文本 |
     | 机器编号 | `machine_code` | 文本 |
     | 二维码信息 | `qr_code` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -1157,11 +1157,11 @@ curl --request POST \\
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 省市 | `invoice_location` | 文本 |
-    | 发票第X联 | `invoice_copy_number` | 文本 |
+    | 发票第 X 联 | `invoice_copy_number` | 文本 |
     | 抵扣联/发票联/记账联 | `invoice_copy_type` | 文本 |
     | 机器编号 | `machine_code` | 文本 |
     | 二维码信息 | `qr_code` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -1206,7 +1206,7 @@ curl --request POST \\
     | 复核 | `reviewer_name` | 文本 |
     | 收款人 | `payee_name` | 文本 |
     | 省市 | `invoice_location` | 文本 |
-    | 发票第X联 | `invoice_copy_number` | 文本 |
+    | 发票第 X 联 | `invoice_copy_number` | 文本 |
     | 行业属性 | `invoice_industry_category` | 文本 |
     | 发票抬头 | `invoice_title` | 文本 |
     | 机器编号 | `machine_code` | 文本 |
@@ -1216,7 +1216,7 @@ curl --request POST \\
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 发票类型 | `invoice_type` | 文本 |
     | 消费/服务类型 | `expense_category` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -1258,7 +1258,7 @@ curl --request POST \\
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 二维码信息 | `qr_code` | 文本 |
     | 页码（总页数/当前页数） | `invoice_page_number` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -1312,7 +1312,7 @@ curl --request POST \\
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 二维码信息 | `qr_code` | 文本 |
     | 页码（总页数/当前页数） | `invoice_page_number` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -1375,11 +1375,11 @@ curl --request POST \\
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 省市 | `invoice_location` | 文本 |
-    | 发票第X联 | `invoice_copy_number` | 文本 |
+    | 发票第 X 联 | `invoice_copy_number` | 文本 |
     | 抵扣联/发票联/记账联 | `invoice_copy_type` | 文本 |
     | 机器编号 | `machine_code` | 文本 |
     | 二维码信息 | `qr_code` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -1418,7 +1418,7 @@ curl --request POST \\
     | 机打号码 | `machine_printed_number` | 文本 |
     | 二维码信息 | `qr_code` | 文本 |
     | 条形码信息 | `barcode` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
     **表格字段**
 
@@ -1446,7 +1446,7 @@ curl --request POST \\
     | 发票所在地 | `invoice_location` | 文本 |
     | 发票监制章存在性判断 | `supervision_seal_present` | 文本 |
     | 发票专用章存在性判断 | `invoice_seal_present` | 文本 |
-    | 发票所在PDF文件页码（图片默认为1） | `source_pdf_page_number` | 文本 |
+    | 发票所在 PDF 文件页码（图片默认为 1） | `source_pdf_page_number` | 文本 |
 
   </Accordion>
 </AccordionGroup>

@@ -15,34 +15,26 @@ title: "文档分类"
 
 ### 1. 创建分类应用
 
-先明确需要识别的文档类别，例如合同、发票和采购订单，并为每个类别写清识别要求。
+先确定要识别的类别，例如合同、发票和采购订单。为每个类别填写名称和说明，写清哪些材料属于这一类，避免类别含义重叠。
 
-调用[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)，设置 `ai_function=1426`，通过 `classify_types` 定义类别。保存返回的 `app_id`，后续提交文档时使用它选择该分类应用。
+### 2. 测试并调整类别
 
-### 2. 维护类别
+用实际材料测试分类效果，检查是否有分错或无法归类的页面。业务新增材料类型时，补充相应类别；相近类别容易混淆时，完善说明后再测试。
 
-业务新增文档类型，或分类效果需要优化时，通过[修改应用配置](/api-reference/adp-api/application-management/update-extraction-application)调整类别定义。建议用实际材料测试，检查类别之间是否容易混淆。
+### 3. 提交文件
 
-需要重新查找分类应用时，调用[查询应用列表](/api-reference/adp-api/application-management/list-applications)，并明确设置 `ai_function=1426`。
+选择已配置的分类应用并提交文件。系统按照该应用的类别定义识别内容，保留每类材料在原文件中的页码。
 
-### 3. 选择处理方式
+接入业务系统时，可以按需要选择处理方式：
 
-| 处理方式 | 适用场景 | 调用入口 |
-| --- | --- | --- |
-| 同步分类 | 希望提交文件后直接等待分类结果 | [文档分类（同步）](/api-reference/adp-api/document-classification/classify-document) |
-| 异步分类 | 文件页数较多，或希望先提交、稍后查看结果 | [创建分类任务](/api-reference/adp-api/document-classification/create-classification-task) |
+| 处理方式 | 适用场景 |
+| --- | --- |
+| 同步 | 提交文件后等待本次处理完成，直接取得结果 |
+| 异步 | 文件页数较多，先提交任务，再查看进度与结果 |
 
-提交文件时使用前面获取的 `app_id`。同步方式在本次请求中返回处理结果；异步方式先返回任务编号 `task_id`，需要继续查询进度。
+### 4. 查看结果
 
-### 4. 查询异步结果
-
-使用[创建分类任务](/api-reference/adp-api/document-classification/create-classification-task)返回的 `task_id`，调用[查询分类任务](/api-reference/adp-api/document-classification/query-classification-task)。
-
-- **等待或运行中**：稍后继续查询。
-- **成功**：读取分类结果，查看每种类别对应的页码和未分类页。
-- **失败或已取消**：停止等待；失败时查看原因，处理后再决定是否重新提交。
-
-查询异步结果时，应使用创建异步任务返回的编号；同步分类返回的任务编号不用于此查询。
+处理完成后，查看各类材料的页码，以及未能归类的页面。对未分类或分类不准确的材料，先检查类别说明，再决定是否调整配置并重新处理。
 
 ## 理解分类结果
 
@@ -50,6 +42,11 @@ title: "文档分类"
 
 ## API 接入
 
-- [文档分类 API 接入](/api-reference/adp-api/document-classification/overview)
-- [分类后抽取](/api-reference/adp-api/routed-extraction/extract-routed-document)
-- [文件格式与处理限制](/guide/file-limits)
+业务人员先确定类别和识别要求，开发人员可按以下顺序接入：
+
+1. 调用[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)，设置 `ai_function=1426`，用 `classify_types` 定义类别，保存返回的 `app_id`。
+2. 类别需要调整时，调用[修改应用配置](/api-reference/adp-api/application-management/update-extraction-application)。重新查找应用时，调用[查询应用列表](/api-reference/adp-api/application-management/list-applications)，并显式传入 `ai_function=1426`。
+3. 通过[文档分类（同步）](/api-reference/adp-api/document-classification/classify-document)直接取得结果，或通过[文档分类（异步）](/api-reference/adp-api/document-classification/create-classification-task)提交任务。
+4. 异步调用后，保存返回的 `task_id`，调用[查询分类结果](/api-reference/adp-api/document-classification/query-classification-task)。等待或运行中时继续查询；成功后读取结果；失败或取消后停止等待，并检查原因。同步分类返回的任务编号不用于此查询。
+
+分类后还需要提取字段时，参见[分类后抽取](/api-reference/adp-api/routed-extraction/extract-routed-document)。文件要求见[文件格式与处理限制](/guide/file-limits)。

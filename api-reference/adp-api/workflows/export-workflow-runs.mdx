@@ -19,9 +19,9 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/runs
 | report_mode | 格式 | 结果 |
 | --- | --- | --- |
 | merged | excel/word/markdown/html/json | 合并为一份文件 |
-| per_run | excel/word/markdown/html/json | 每个运行一份文件，打包ZIP |
+| per_run | excel/word/markdown/html/json | 每个运行一份文件，打包 ZIP |
 | task_data | excel/json | 单个任务的已保存业务数据，不含附件 |
-| task_package | word/markdown/html | 单个任务报告与获准附件组成的ZIP |
+| task_package | word/markdown/html | 单个任务报告与获准附件组成的 ZIP |
 
 ## 选择运行与筛选
 
@@ -29,7 +29,7 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/runs
 
 这两种模式单次最多选择 200 个运行，超出时返回错误。`merged` 模式的合并文件最多包含 500,000 行抽取结果。
 
-node_ids、node_types、variable_filters仅用于通用模式，variable_filters按运行输入变量匹配并支持点路径。primary_key_variable选择输入变量作为导出主键；max_text_length默认10000、范围1～30000。
+node_ids、node_types、variable_filters 仅用于通用模式，variable_filters 按运行输入变量匹配并支持点路径。primary_key_variable 选择输入变量作为导出主键；max_text_length 默认 10000、范围 1～30000。
 
 ## 单任务导出
 
@@ -57,4 +57,4 @@ node_ids、node_types、variable_filters仅用于通用模式，variable_filters
 }
 ```
 
-结果包含file_id、download_url、filename、file_size、format、report_mode及运行统计。下载链接为临时链接，有效期以部署配置为准；不要将链接视为永久存储地址。
+结果包含 file_id、download_url、filename、file_size、format、report_mode 及运行统计。下载链接为临时链接，有效期以部署配置为准；不要将链接视为永久存储地址。

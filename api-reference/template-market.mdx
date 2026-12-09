@@ -1,0 +1,59 @@
+---
+title: "查询模板列表"
+sidebarTitle: "查询模板列表"
+openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates"
+description: "查询可用模板，将适合的模板添加为自己的应用。"
+---
+
+ADP 模板市场提供海外发票与收据、国内通用票据、采购订单、送货单、卡证等抽取模板，以及财务应付、费用报销、财务报表等工作流模板。您可以复用预设字段和处理流程，将合适的模板添加到“我的应用”。
+
+## 查询模板列表
+
+通过本页顶部的 GET 接口查询当前环境的抽取模板列表。中国区请求地址为：
+
+```http
+GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates
+```
+
+响应包含模板名称、说明、模板标识 `template_key` 等信息。需要查看可用的输出字段时，传入 `with_output_schema=true`。参数与响应结构见本页接口说明。
+
+`template_key` 是模板标识，不是运行应用时使用的应用 ID。
+
+当前规范中的此接口返回抽取模板；工作流模板使用[查询业务工作流模板](/api-reference/adp-api/workflows/list-business-workflow-templates)。统一返回全部模板的接口能力仍需确认。
+
+查询后可按需要选择：
+
+- **直接运行预置配置：** 使用下方表格中的预置应用 ID 调用对应能力。
+- **保存为自己的应用：** 进入[将模板添加到我的应用](/api-reference/add-template-application)，按模板类型通过接口或工作台添加，再使用账号应用 ID 运行。
+
+## 直接使用预置模板
+
+查询可直接使用的预置应用时，在[查询应用列表](/api-reference/adp-api/application-management/list-applications)中设置 `active_template_only=true`，保留 `with_extra` 默认值。模板查询返回的 `template_key` 用于创建应用，不能替代运行时的应用 ID。
+
+
+如果预置字段已满足需求，可以直接使用下列应用 ID。点击 ID 旁的复制图标即可复制完整内容。可用应用以所在区域和账号权限下的查询结果为准。
+
+| 模板应用名称 | 模板类型 | APP_ID |
+| --- | --- | --- |
+| 国内通用票据 | 抽取 | <span className="app-id-value"><code>ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7" aria-label="复制国内通用票据应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 采购订单 | 抽取 | <span className="app-id-value"><code>ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5" aria-label="复制采购订单应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 送货单 | 抽取 | <span style={{color: "#dc2626"}}>待补充（API 待新增）</span> |
+| 文档解析 | 解析 | <span className="app-id-value"><code>ootb_k7m2x9p4v1n8w3q6r5t0y2b4</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_k7m2x9p4v1n8w3q6r5t0y2b4" aria-label="复制文档解析应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 海外发票（国际通用） | 抽取 | <span className="app-id-value"><code>ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2" aria-label="复制海外发票（国际通用）应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 海外发票（东南亚） | 抽取 | <span className="app-id-value"><code>ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8" aria-label="复制海外发票（东南亚）应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 银行卡 | 抽取 | <span className="app-id-value"><code>ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8" aria-label="复制银行卡应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 港澳通行证 | 抽取 | <span className="app-id-value"><code>ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c" aria-label="复制港澳通行证应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 组织机构代码证 | 抽取 | <span className="app-id-value"><code>ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4" aria-label="复制组织机构代码证应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 身份证 | 抽取 | <span className="app-id-value"><code>ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5" aria-label="复制身份证应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 户口本 | 抽取 | <span className="app-id-value"><code>ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7" aria-label="复制户口本应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 护照-中国 | 抽取 | <span className="app-id-value"><code>ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4" aria-label="复制护照-中国应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 行驶证 | 抽取 | <span className="app-id-value"><code>ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1" aria-label="复制行驶证应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 开户许可证 | 抽取 | <span className="app-id-value"><code>ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b" aria-label="复制开户许可证应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 驾驶证 | 抽取 | <span className="app-id-value"><code>ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b" aria-label="复制驾驶证应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 营业执照 | 抽取 | <span className="app-id-value"><code>ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b" aria-label="复制营业执照应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 车辆合格证 | 抽取 | <span className="app-id-value"><code>ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c" aria-label="复制车辆合格证应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 财务应付 | 工作流 | <span className="app-id-value"><code>wftp_app_n8q4v2m7x5p1r9t6c3a0b8d2</code><button type="button" className="app-id-copy" data-copy-app-id="wftp_app_n8q4v2m7x5p1r9t6c3a0b8d2" aria-label="复制财务应付应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 费用报销 | 工作流 | <span className="app-id-value"><code>wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1</code><button type="button" className="app-id-copy" data-copy-app-id="wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1" aria-label="复制费用报销应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| 财务报表 | 工作流 | <span className="app-id-value"><code>wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6</code><button type="button" className="app-id-copy" data-copy-app-id="wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6" aria-label="复制财务报表应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+
+抽取和解析接口使用 `app_id`；工作流运行使用 `application_id`，填写方式见对应接口。需要调整模板配置时，请先添加为自己的应用，再使用该应用的 ID。

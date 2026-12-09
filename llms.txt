@@ -11,48 +11,56 @@
 
 - [ADP 介绍](https://adp-doc.laiye.com/guide/introduction.md): 了解来也 ADP，从业务场景出发，选择适合您的文档处理能力。
 - [鉴权说明](https://adp-doc.laiye.com/guide/authentication.md): 了解连接 ADP 时如何确认账号身份，以及各接入方式支持的授权方式。
-- [文件格式与处理限制](https://adp-doc.laiye.com/guide/file-limits.md): 了解 ADP 统一的文件输入方式、支持后缀与处理限制。
+- [文件格式与处理限制](https://adp-doc.laiye.com/guide/file-limits.md): 了解 ADP 统一的文件上传方式、支持后缀与处理限制。
 - [速率、并发与超时](https://adp-doc.laiye.com/guide/rate-limits.md): 了解同时处理数量、排队数量，以及批量处理时如何安排任务。
 - [海外发票](https://adp-doc.laiye.com/guide/extraction/overseas-invoices.md): 从海外发票与收据中抽取交易信息，配置多票拆分、翻译与结果增强。
 - [国内通用票据](https://adp-doc.laiye.com/guide/extraction/domestic-bills.md): 识别国内财务票据，并按需执行发票验真。
+- [国内常见卡证](https://adp-doc.laiye.com/guide/extraction/cards.md): 自动识别常见卡证类别，提取对应的身份、账户、企业或车辆信息。
 - [采购订单](https://adp-doc.laiye.com/guide/extraction/purchase-orders.md): 识别采购订单要素和商品明细，为采购录入、对账与履约核对准备数据。
 - [送货单](https://adp-doc.laiye.com/guide/extraction/delivery-notes.md): 使用独立的送货单开箱即用模板，整理交付信息与货品明细。
-- [卡证](https://adp-doc.laiye.com/guide/extraction/cards.md): 自动识别常见卡证类别，提取对应的身份、账户、企业或车辆信息。
-- [自定义抽取应用](https://adp-doc.laiye.com/guide/extraction/custom-applications.md): 配置企业专属字段、抽取要求与结果增强，并通过测试和评测持续优化。
-- [财务应付](https://adp-doc.laiye.com/guide/workflows/finance-payable.md): 归集整套付款材料，按业务规则交叉核对并输出审核依据。
-- [费用报销](https://adp-doc.laiye.com/guide/workflows/expense-reimbursement.md): 按费用类型核对报销材料、行程、费用标准和票据。
-- [财务报表](https://adp-doc.laiye.com/guide/workflows/financial-statements.md): 抽取财报基础信息及三大报表，统一报表口径和科目数据。
+- [收货单](https://adp-doc.laiye.com/guide/extraction/receiving-notes.md)
+- [自定义文档抽取](https://adp-doc.laiye.com/guide/extraction/custom-applications.md): 当现有模板的字段与业务需求差异较大时，自定义需要抽取的信息，创建适合业务的文档抽取应用。
+- [财务应付](https://adp-doc.laiye.com/guide/workflows/finance-payable.md): 审核向供应商等外部单位支付的采购款、服务费和项目款，核对付款依据与合同约定。
+- [费用报销](https://adp-doc.laiye.com/guide/workflows/expense-reimbursement.md): 审核向内部员工报销的差旅、招待等费用，核对报销凭证与企业制度。
+- [财务报表](https://adp-doc.laiye.com/guide/workflows/financial-statements.md): 从企业财报中提取资产负债表、利润表和现金流量表的科目与金额，减少手工整理。
 - [自定义工作流](https://adp-doc.laiye.com/guide/workflows/custom-workflows.md): 按企业业务搭建文档处理流程，在工作台调试并发布后，通过 API 运行。
 - [文档分类](https://adp-doc.laiye.com/guide/classification.md)
 - [文档解析](https://adp-doc.laiye.com/guide/parsing.md): 将文档中的文字、表格和页面结构整理成可阅读、可复用的内容。
 - [人机协同](https://adp-doc.laiye.com/guide/collaboration.md): 将需要关注的文档交给人工复核，核对并修正自动抽取结果。
-- [ADP Skills](https://adp-doc.laiye.com/products/adp-skills.md): 安装独立的 ADP 文档处理 Skill，让支持终端与文件访问的智能体调用 CLI 完成文档任务。
-- [n8n-nodes-adp](https://adp-doc.laiye.com/products/n8n-nodes-adp.md): 在 n8n 中使用 Laiye ADP 节点，构建端到端的发票与文档自动化工作流
-- [飞书插件文档](https://adp-doc.laiye.com/products/feishu-plugin-documentation.md): ADP 飞书字段捷径插件说明文档
+- [先分类后抽取](https://adp-doc.laiye.com/guide/advanced-cases/classify-then-extract.md)
+- [先拆分后抽取](https://adp-doc.laiye.com/guide/advanced-cases/split-then-extract.md)
+- [抽取配置自主优化](https://adp-doc.laiye.com/guide/advanced-cases/extraction-optimization.md)
+- [在飞书多维表格使用](https://adp-doc.laiye.com/products/feishu-plugin-documentation.md): ADP 飞书字段捷径插件说明文档
+- [在 Workbuddy 使用](https://adp-doc.laiye.com/products/integrations/workbuddy.md)
+- [在豆包工作使用](https://adp-doc.laiye.com/products/integrations/doubao-work.md)
+- [在千问办公使用](https://adp-doc.laiye.com/products/integrations/qianwen.md)
+- [在 n8n 使用](https://adp-doc.laiye.com/products/n8n-nodes-adp.md): 在 n8n 中使用 Laiye ADP 节点，构建端到端的发票与文档自动化工作流
 - [API 认证](https://adp-doc.laiye.com/products/adp-api.md): 获取账号 API Key，用于调用 ADP 接口。
-- [获取应用 ID](https://adp-doc.laiye.com/api-reference/get-application-id.md): 通过接口查询、在工作台获取，或直接使用预置模板的应用 ID。
+- [查询模板列表](https://adp-doc.laiye.com/api-reference/template-market.md): 查询可用模板，将适合的模板添加为自己的应用。
+- [将模板添加到我的应用](https://adp-doc.laiye.com/api-reference/add-template-application.md): 从工作流模板创建并发布应用，取得当前账号可运行的应用 ID。
+- [获取应用 ID](https://adp-doc.laiye.com/api-reference/get-application-id.md): 通过接口查询或在工作台获取已有应用的 ID。
 - [常见错误](https://adp-doc.laiye.com/api-reference/error-codes.md): 按 HTTP、业务码与任务状态分层处理错误，查找修复方法与安全重试边界。
 - [文件上传](https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/upload-doc-flow-file.md)
 - [获取文件信息](https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/get-doc-flow-file.md)
 - [文档转图片（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/convert-document.md)
-- [创建文档转图片异步任务](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/create-document-convert-task.md)
-- [查询文档转图片任务](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/query-document-convert-task.md): 使用转换任务 ID 查询页面图片或电子表格结构。
+- [文档转图片（异步）](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/create-document-convert-task.md)
+- [查询文档转图片结果](https://adp-doc.laiye.com/api-reference/adp-api/document-conversion/query-document-convert-task.md): 使用转换任务 ID 查询页面图片或电子表格结构。
 - [文档抽取（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/extract-document.md): 使用一个指定应用同步抽取文档字段。
-- [提交抽取任务（异步）](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/create-document-extract-task.md): 使用一个指定应用创建文档抽取异步任务。
+- [文档抽取（异步）](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/create-document-extract-task.md): 使用一个指定应用创建文档抽取异步任务。
 - [查询抽取结果](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/query-document-extract-task.md): 查询单应用文档抽取异步任务的状态与结果。
 - [运行工作流（同步）](https://adp-doc.laiye.com/api-reference/adp-api/workflows/run-doc-flow-app.md)
-- [提交运行任务（异步）](https://adp-doc.laiye.com/api-reference/adp-api/workflows/create-doc-flow-run-task.md)
-- [查询运行结果](https://adp-doc.laiye.com/api-reference/adp-api/workflows/query-doc-flow-run-task.md)
+- [运行工作流（异步）](https://adp-doc.laiye.com/api-reference/adp-api/workflows/create-doc-flow-run-task.md)
+- [查询工作流结果](https://adp-doc.laiye.com/api-reference/adp-api/workflows/query-doc-flow-run-task.md)
 - [文档分类](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/overview.md): 创建独立分类应用，将文档页面映射到预设类别并返回对应页码。
 - [文档分类（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/classify-document.md): 使用独立分类应用同步识别文档各页所属类别。
-- [创建分类任务](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/create-classification-task.md): 创建独立文档分类异步任务。
-- [查询分类任务](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/query-classification-task.md): 查询异步文档分类任务的状态与结果。
+- [文档分类（异步）](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/create-classification-task.md): 创建独立文档分类异步任务。
+- [查询分类结果](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/query-classification-task.md): 查询异步文档分类任务的状态与结果。
 - [文档解析（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/recognize-document.md): 同步解析文档，并按可用性返回用量详情。
-- [创建文档解析异步任务](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/create-document-recognize-task.md)
-- [查询文档解析任务结果](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/query-document-recognize-task.md): 使用解析任务 ID 查询状态与解析结果。
+- [文档解析（异步）](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/create-document-recognize-task.md)
+- [查询解析结果](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/query-document-recognize-task.md): 使用解析任务 ID 查询状态与解析结果。
 - [创建抽取应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-extraction-application.md): 创建高速版或经典版自定义抽取应用，获取应用 ID。
 - [创建分类应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-classification-application.md): 创建独立分类应用，定义需要识别的文档类别。
-- [创建工作流应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-workflow-application-from-template.md): 从财务应付、费用报销或金融财报模板创建并发布当前账号的工作流应用，返回可直接运行的应用 ID。
+- [创建工作流应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-workflow-application-from-template.md): 从财务应付、费用报销或财务报表模板创建并发布当前账号的工作流应用，返回可直接运行的应用 ID。
 - [AI 生成抽取字段配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/generate-extraction-field-config.md): 从一个样例文件生成高速自定义抽取字段配置。
 - [发布抽取配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/publish-application-version.md): 发布高速自定义抽取应用的配置版本。
 - [删除抽取配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-application-configuration.md)

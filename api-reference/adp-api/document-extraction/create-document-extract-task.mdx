@@ -1,14 +1,27 @@
 ---
-title: "提交抽取任务（异步）"
-sidebarTitle: "提交抽取任务（异步）"
+title: "文档抽取（异步）"
+sidebarTitle: "文档抽取（异步）"
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task
 description: 使用一个指定应用创建文档抽取异步任务。
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
+文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
-提交应用身份和一个文件来源，接口立即返回 `task_id`；随后调用[查询文档抽取任务结果](/api-reference/adp-api/document-extraction/query-document-extract-task)获取状态和抽取结果。高速自定义抽取不进入人机协同。
+传入应用 ID（`app_id`）和一个文件来源，接口立即返回 `task_id`；随后调用[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)获取状态和抽取结果。高速自定义抽取不进入人机协同。
 
 [完整参数适用范围与原生文件示例](/api-reference/adp-api/document-extraction/extract-document)
 
-任务status为0/1/2/4/5/6，分别为未知/就绪/运行中/成功/失败/取消或拒绝。海外发票多票返回可能同时包含tickets和按类型分组的extraction_result；它们表示同批结果，不要重复入账。
+## 查询任务状态
+
+使用返回的 `task_id` 调用[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)。提交成功仅表示已受理，仍需检查查询结果的 `data.status`。
+
+| 状态值 | 含义 |
+| --- | --- |
+| `0` | 未知 |
+| `1` | 就绪 |
+| `2` | 运行中 |
+| `4` | 成功，可读取抽取结果 |
+| `5` | 失败 |
+| `6` | 取消或拒绝 |
+
+海外发票多票结果可能同时包含 `tickets` 和按类型分组的 `extraction_result`，两者表示同一批处理结果，不要重复入账。

@@ -1,12 +1,12 @@
 ---
 title: "业务工作流模板接入"
 sidebarTitle: "业务工作流模板接入"
-description: "查询财务应付、费用报销和金融财报模板，推荐先创建并发布应用再运行，也可直接使用模板固定 ID 运行。"
+description: "查询财务应付、费用报销和财务报表模板，推荐先创建并发布应用再运行，也可直接使用模板固定 ID 运行。"
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
+文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
-ADP 提供财务应付、费用报销和金融财报三个业务工作流模板。推荐先从模板创建并发布工作流应用，保存创建结果中的应用 ID，再上传材料和运行。也可以使用下方的备选方式，直接传入模板固定 ID 运行，由服务自动创建或复用可运行的账号应用。
+ADP 提供财务应付、费用报销和财务报表三个业务工作流模板。推荐先从模板创建并发布工作流应用，保存创建结果中的应用 ID，再上传材料和运行。也可以使用下方的备选方式，直接传入模板固定 ID 运行，由服务自动创建或复用可运行的账号应用。
 
 ## 模板目录
 
@@ -14,7 +14,7 @@ ADP 提供财务应付、费用报销和金融财报三个业务工作流模板�
 | --- | --- | --- | --- |
 | 财务应付 | 工作流 | `finance_payable` | 识别付款申请、合同、发票、入库、结算和验收材料，审核并交付应付业务结果。 |
 | 费用报销 | 工作流 | `expense_reimbursement` | 识别报销申请、票据、出差审批、网约车行程和餐饮小票，按费用类型审核。 |
-| 金融财报 | 工作流 | `financial_report_extraction` | 拆分财报，提取基础信息、利润表、资产负债表和现金流量表，并汇总结果。 |
+| 财务报表 | 工作流 | `financial_report_extraction` | 拆分财报，提取基础信息、利润表、资产负债表和现金流量表，并汇总结果。 |
 
 ## 查询工作流模板
 
@@ -73,9 +73,9 @@ Content-Type: application/json
 | --- | --- |
 | [同步运行](/api-reference/adp-api/workflows/run-doc-flow-app) | `POST /open/agentic_engine/laiye/v1/app/run` |
 | [创建异步运行任务](/api-reference/adp-api/workflows/create-doc-flow-run-task) | `POST /open/agentic_engine/laiye/v1/app/run/create/task` |
-| [查询运行结果](/api-reference/adp-api/workflows/query-doc-flow-run-task) | `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}` |
+| [查询工作流结果](/api-reference/adp-api/workflows/query-doc-flow-run-task) | `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}` |
 
-以下以已创建的金融财报应用为例。将 `application_id` 替换为创建接口返回的值，文件信息替换为实际材料后，把相同的 JSON 请求体提交到同步或异步运行接口：
+以下以已创建的财务报表应用为例。将 `application_id` 替换为创建接口返回的值，文件信息替换为实际材料后，把相同的 JSON 请求体提交到同步或异步运行接口：
 
 ```json
 {
@@ -104,9 +104,9 @@ Content-Type: application/json
 | --- | --- |
 | 财务应付 | `wftp_app_n8q4v2m7x5p1r9t6c3a0b8d2` |
 | 费用报销 | `wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1` |
-| 金融财报 | `wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6` |
+| 财务报表 | `wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6` |
 
-以下金融财报示例使用可访问的 HTTP(S) 文件地址，可提交到 `POST /open/agentic_engine/laiye/v1/app/run` 或 `POST /open/agentic_engine/laiye/v1/app/run/create/task`：
+以下财务报表示例使用可访问的 HTTP(S) 文件地址，可提交到 `POST /open/agentic_engine/laiye/v1/app/run` 或 `POST /open/agentic_engine/laiye/v1/app/run/create/task`：
 
 ```json
 {

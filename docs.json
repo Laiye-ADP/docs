@@ -28,14 +28,14 @@
         "navbar": {
           "links": [
             {
-              "href": "https://laiye-tech.feishu.cn/share/base/form/shrcn4jagFj6q2ZdER4T9hGS3Ug",
-              "label": "使用反馈"
+              "href": "https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=ad3s1b13-53b1-4268-9c89-4e3c2747e783",
+              "label": "技术支持"
             }
           ],
           "primary": {
             "type": "button",
             "label": "ADP 工作台",
-            "href": "https://adp.laiye.com"
+            "href": "https://adp.laiye.com/?utm_source=apidoc"
           }
         },
         "footer": {
@@ -72,9 +72,10 @@
                     "pages": [
                       "guide/extraction/overseas-invoices",
                       "guide/extraction/domestic-bills",
+                      "guide/extraction/cards",
                       "guide/extraction/purchase-orders",
                       "guide/extraction/delivery-notes",
-                      "guide/extraction/cards",
+                      "guide/extraction/receiving-notes",
                       "guide/extraction/custom-applications"
                     ]
                   },
@@ -95,11 +96,21 @@
                 ]
               },
               {
+                "group": "复杂案例实践",
+                "pages": [
+                  "guide/advanced-cases/classify-then-extract",
+                  "guide/advanced-cases/split-then-extract",
+                  "guide/advanced-cases/extraction-optimization"
+                ]
+              },
+              {
                 "group": "集成与拓展",
                 "pages": [
-                  "products/adp-skills",
-                  "products/n8n-nodes-adp",
-                  "products/feishu-plugin-documentation"
+                  "products/feishu-plugin-documentation",
+                  "products/integrations/workbuddy",
+                  "products/integrations/doubao-work",
+                  "products/integrations/qianwen",
+                  "products/n8n-nodes-adp"
                 ]
               }
             ]
@@ -111,6 +122,15 @@
                 "group": "前置工作",
                 "pages": [
                   "products/adp-api",
+                  {
+                    "group": "模板市场",
+                    "icon": "layout-grid",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/template-market",
+                      "api-reference/add-template-application"
+                    ]
+                  },
                   "api-reference/get-application-id",
                   "api-reference/error-codes"
                 ]
@@ -365,13 +385,13 @@
           "links": [
             {
               "href": "https://laiye-tech.feishu.cn/share/base/form/shrcnnA0Lmscjyixef5SprTTKke",
-              "label": "Feedback"
+              "label": "Technical Support"
             }
           ],
           "primary": {
             "type": "button",
             "label": "ADP Console",
-            "href": "https://adp-global.laiye.com"
+            "href": "https://adp-global.laiye.com/?utm_source=apidoc"
           }
         },
         "footer": {

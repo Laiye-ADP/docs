@@ -5,6 +5,6 @@ openapi: "/api-reference/preset-cards.yaml POST /open/agentic_doc_processor/{ten
 description: "使用预制应用同步抽取，并按可用性返回用量详情。"
 ---
 
-支持格式、单文件大小、页数及单次文件数见[文件格式与处理限制](/guide/file-limits)。
+文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
 本预制应用复用[同步抽取接口](/api-reference/adp-api/document-extraction/extract-document)。支持这些字段的服务版本可在成功响应中返回顶层 `usage`，只包含响应发出时已有的用量详情。缺失不等于 0，已记录积分分项不是最终扣费。
