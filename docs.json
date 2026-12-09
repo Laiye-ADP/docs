@@ -283,27 +283,20 @@
                 ]
               },
               {
-                "group": "快速开始",
+                "group": "后端 SDK",
+                "icon": "code",
                 "pages": [
-                  {
-                    "group": "SDK 集成",
-                    "icon": "code",
-                    "expanded": true,
-                    "pages": [
-                      "sdk/python",
-                      "sdk/java",
-                      "sdk/nodejs"
-                    ]
-                  },
-                  {
-                    "group": "前端组件",
-                    "icon": "panels-top-left",
-                    "expanded": true,
-                    "pages": [
-                      "sdk/frontend-components/extraction-parsing",
-                      "sdk/frontend-components/human-review"
-                    ]
-                  }
+                  "sdk/python",
+                  "sdk/java",
+                  "sdk/nodejs"
+                ]
+              },
+              {
+                "group": "前端组件",
+                "icon": "panels-top-left",
+                "pages": [
+                  "sdk/frontend-components/extraction-parsing",
+                  "sdk/frontend-components/human-review"
                 ]
               }
             ]
