@@ -4,17 +4,17 @@ description: "查看 ADP MCP 的共同业务工具、两种上传方式、解析
 icon: "wrench"
 ---
 
-<span className="mcp-docs-page" />
+<span className="mcp-docs-page mcp-tools-page" />
 
-Node.js 版和托管 HTTP 版提供相同的主要业务能力，文件上传方式不同。接入后通过 `tools/list` 获取当前连接的工具与参数定义；工具调用名和参数名不随显示语言变化。首次使用时调用 `get_adp_guide`，需要已有应用时再调用 `list_apps`。
+STDIO 连接和 HTTP 连接提供相同的主要业务能力，文件上传方式不同。接入后通过 `tools/list` 获取当前连接的工具与参数定义；工具调用名和参数名不随显示语言变化。首次使用时调用 `get_adp_guide`，需要已有应用时再调用 `list_apps`。
 
-## 共同业务工具
+## 工具列表
 
-下表列出中国大陆与全球两个区域共有的业务工具。Node.js 的 `upload_file` 和托管 HTTP 的 `prepare_file_upload` 在后文单独说明。
+下表列出中国大陆与全球两个区域共有的业务工具。STDIO 连接的 `upload_file` 和HTTP 连接的 `prepare_file_upload` 在后文单独说明。
 
 {/* mcp-tool-catalog:start */}
 
-| 工具 | 必填参数 | 用途 |
+| 工具名称 | 必填参数 | 用途 |
 | --- | --- | --- |
 | `get_adp_guide` | 无 | 当前对话首次使用 ADP 时，查阅指南选择全文解析、字段抽取、文档分类或复用应用。还可了解支持的文件格式、批量任务的同步与异步处理、并发与限流、积分使用和反馈提交方式。 |
 | `parse_document` | `file_url` | 读取一份文件的正文、表格和页面结构。 |
@@ -27,12 +27,16 @@ Node.js 版和托管 HTTP 版提供相同的主要业务能力，文件上传方
 | `get_app` | `app_id` | 查询抽取应用的详细配置和字段定义。 |
 | `get_task` | `task_ref` 或 `task_id` + `task_type` | 查询文档任务的状态和可用结果。 |
 | `cancel_task` | `task_ref` 或 `task_id` + `task_type` | 取消仍在排队且尚未被领取的文档任务。 |
-| `get_credits` | 无 | 查询当前授权账号的积分汇总，返回总积分、已用积分、已过期积分和剩余积分。适合回答“账号还剩多少积分”。要查某次文档处理的用量，读取任务结果中的 `usage`，异步任务可用 `get_task` 续查。 |
-| `submit_user_feedback` | `feedback_type` + `content` | 当用户明确要求或同意向 ADP 提交使用问题、功能需求或改进建议时调用。提交反馈类型、问题摘要和相关业务背景，返回提交状态及接口提供的反馈编号。托管版接收文字反馈。Node.js 版仅在用户明确授权后附带指定的运行日志、抽取配置或运行文件，并可在摘要中写入用于跟进的联系方式。 |
+| `get_credits` | 无 | 查询当前授权账号的积分情况、账号类型和支持的并发数，积分情况包括总积分、已用积分、已过期积分和剩余积分。要查某次文档处理的用量，读取任务结果中的 `usage`，异步任务可用 `get_task` 续查。 |
+| `submit_user_feedback` | `feedback_type` + `content` | 当用户明确要求或同意向 ADP 提交使用问题、功能需求或改进建议时调用。提交反馈类型、问题摘要和相关业务背景，返回提交状态及接口提供的反馈编号。HTTP 连接接收文字反馈。STDIO 连接仅在用户明确授权后附带指定的运行日志、抽取配置或运行文件，并可在摘要中写入用于跟进的联系方式。 |
 
 {/* mcp-tool-catalog:end */}
 
-## Node.js 本地上传
+## 文件上传
+
+<span id="node-js-本地上传" />
+
+### STDIO 本地上传
 
 调用 `upload_file`，在 `files[].file_path` 中填写运行 MCP 的机器可读取的本地绝对路径或 `file:///` 地址：
 
@@ -47,9 +51,11 @@ Node.js 版和托管 HTTP 版提供相同的主要业务能力，文件上传方
 
 工具并行上传，按原始 `file_path`、`file_name` 和从 0 开始的 `index` 逐项返回。成功项的 `data.download_url` 可传给文档处理工具。部分成功时顶层 `status` 为 `partial_success`，保留成功项，仅处理失败项；如果 `error.acceptance_unknown=true`，先核实是否已受理，再决定是否重试。
 
-工具不设置固定的文件数量或上传并发上限。上传仍受单文件大小、账号存储容量、文件数量以及实际连接和服务资源约束。文件较多时，按本机资源安排批次。[Node.js 接入](/mcp/nodejs)包含运行环境与凭证配置。
+工具不设置固定的文件数量或上传并发上限。上传仍受单文件大小、账号存储容量、文件数量以及实际连接和服务资源约束。文件较多时，按本机资源安排批次。[STDIO 连接](/mcp/nodejs)包含运行环境与凭证配置。
 
-## 托管 HTTP 上传
+<span id="托管-http-上传" />
+
+### HTTP 上传
 
 `prepare_file_upload` 只准备短期上传授权，实际文件由支持读取文件和发送 HTTP 请求的客户端或 Agent 宿主上传。已有可供 ADP 下载的 HTTP(S) 文件地址时，可直接使用，无需准备授权。
 
@@ -63,24 +69,33 @@ Node.js 版和托管 HTTP 版提供相同的主要业务能力，文件上传方
 {"files": [{"client_ref": "invoice-1"}, {"client_ref": "invoice-2"}]}
 ```
 
-宿主可以并行上传，需逐项向 Agent 提供结果。保留成功项的文件地址，单独处理失败项；上传结果未知时先核实。连接 MCP 不代表客户端具备文件上传能力；托管服务无法读取用户电脑上的路径。
+宿主可以并行上传，需逐项向 Agent 提供结果。保留成功项的文件地址，单独处理失败项；上传结果未知时先核实。连接 MCP 不代表客户端具备文件上传能力；HTTP 连接的服务端无法读取用户电脑上的路径。
 
 两种上传方式均不占用文档解析、抽取的处理并发额度。文件要求见[文件格式与处理限制](/guide/file-limits)，处理并发见[速率、并发与超时](/guide/rate-limits)。
 
-## 选择抽取输入
+<span id="选择抽取输入" />
 
-`extract_document` 每次处理一份文件，选择一种输入方式：
+## 选择抽取方式
 
-| 方式 | 必填输入 | 行为 |
+根据是否已有合适的应用、抽取规则是否需要复用，选择以下三种方式。每次调用 `extract_document` 处理一份文件。
+
+| 抽取方式 | 适用场景 | 调用流程与必填内容 |
 | --- | --- | --- |
-| 已有应用 | `app_id`、`file_url` | 按预置或自定义应用的规则抽取，支持同步或异步 |
-| 本次指定字段 | `file_url`、`fields` | 同步返回本次字段值，无需创建应用 |
+| 已有抽取应用 | 已有预置或自定义应用，字段和规则符合本次需求 | 调用 `extract_document`，必填 `app_id`、`file_url` |
+| 无应用，一次性抽取 | 临时从文件中提取几个字段，之后不需要保存和复用这套规则 | 调用 `extract_document`，必填 `file_url`、`fields`，每个字段必填 `name` |
+| 无应用，创建应用后抽取 | 暂无合适应用，后续需要持续处理同类文档、复用相同字段和规则 | 先调用 `create_app`，必填 `app_name`、`extract_fields`；创建成功后，使用返回的应用 ID 调用 `extract_document`，必填 `app_id`、`file_url` |
 
-本次字段使用 `fields[].name`，可加 `field_type`、`prompt`，表格使用 `sub_fields`。支持 1～20 个字段。省略 `app_id`、`wait`、`wait_timeout_seconds`、`file_name`、`pages` 等应用抽取选项；不要混入另一种输入方式。
+**已有抽取应用：** 不清楚应用 ID 时，可先用 `list_apps` 查找。抽取时不传 `fields`，由应用配置决定提取哪些信息，支持同步或异步调用。
 
-用 `create_app` 保存抽取规则时，字段定义改用 `extract_fields[].field_key`、`field_name`、`field_type`，表格列放在 `sub_fields`。创建分类应用时传 `engine_type=classify` 与 `classify_types`。完整参数示例见[使用示例](/mcp/examples)。
+**无应用，一次性抽取：** `fields` 支持 1～20 个字段，每个字段通过 `name` 指定名称，可用 `field_type`、`prompt` 补充类型和抽取要求，表格列使用 `sub_fields`。此方式仅支持同步返回，不保存应用；省略 `app_id`、`wait`、`wait_timeout_seconds`、`file_name`、`pages` 等应用抽取选项。
 
-## 解析模式与来源位置
+**无应用，创建应用后抽取：** 创建时选择 `engine_type=extract`（默认值），在 `extract_fields` 中为每个字段填写 `field_key`、`field_name`、`field_type`；表格列放在 `sub_fields` 中。创建应用只保存配置，不会自动处理文件。拿到应用 ID 后，再按“已有抽取应用”的方式提交文件，后续可重复使用该 ID。
+
+注意两类字段定义不同：一次性抽取使用 `fields[].name`，创建应用使用 `extract_fields[].field_name` 和 `field_key`，不要混用。完整示例见[使用示例](/mcp/examples)。
+
+<span id="解析模式与来源位置" />
+
+## 如何选择解析模式？
 
 `parse_document` 的 `recognize_mode` 可选以下值：
 
@@ -113,23 +128,37 @@ Node.js 版和托管 HTTP 版提供相同的主要业务能力，文件上传方
 
 同步超时可能无法确认是否已受理。不要自动改成异步重新提交，也不要盲目重复上传或处理；已有 `task_ref` 时继续查询原任务。多份独立文档可由支持并行工具调用的客户端并发提交，需按文件保留对应关系。
 
-## 读取结果和用量
+<span id="读取结果和用量" />
+
+## 读取结果
 
 | 工具或结果 | 读取方式 |
 | --- | --- |
 | `parse_document` | 读取正文、表格和页面结构；开启来源位置后可核对原文 |
 | `extract_document` | 按实际返回的字段作答，缺失值如实说明 |
 | `classify_document` | `data.segments[]` 列出材料类别和原文件页码；`data.unclassified_pages` 列出本次未匹配类别的页码 |
-| 应用管理 | 保存返回的应用 ID，检查配置或操作结果；删除应用前确认用户意图 |
 | `get_task` | 检查任务状态和可用结果，保留原始 `task_ref` |
-| `get_credits` | 查询账号总积分、已用、已过期和剩余积分 |
 
 分类每次处理一份 PDF、PNG 或 JPEG。结果页码从 1 开始，`pages` 限定的是原文档页码。多份文件分别汇总，避免混淆页码。
 
 单次处理的 `usage` 可包含处理页数 `num_pages`、已记录积分合计 `credits_consumed` 和积分分项 `billing_breakdown`。异步任务可用 `get_task` 续查。记录尚未齐全时可能缺少字段，最终扣费以账单为准。
 
+## 查询账号与额度
+
+调用 `get_credits`，无需传入参数，即可查询当前授权账号的积分情况、账号类型和支持的并发数。
+
+| 查询内容 | 用途 |
+| --- | --- |
+| 积分情况 | 查看总积分、已用积分、已过期积分和剩余积分，了解可用额度 |
+| 账号类型 | 确认当前账号所属类型 |
+| 支持的并发数 | 了解账号可同时处理的任务数量，合理安排批量任务 |
+
+可以直接向客户端提问：“请查询我的账号类型、剩余积分，以及支持的并发数。”具体以工具返回的账号信息为准。并发与队列的区别见[默认并发](/guide/rate-limits#默认并发)。
+
+账号积分汇总与单次任务用量不同：查询某次文档处理消耗的积分，请查看该任务结果中的 `usage`。
+
 ## 提交反馈
 
 仅在用户明确要求或同意向 ADP 提交反馈时调用 `submit_user_feedback`。传 `feedback_type`（`issue` 或 `suggestion`）和 `content`，检查返回的提交状态及接口提供的反馈编号；`allow_follow_up` 控制是否允许联系跟进。
 
-托管 HTTP 接收文字反馈。Node.js 可用 `attachment_paths` 附上用户明确同意提交的本地文件，并设 `attachments_authorized: true`；最多 5 个附件，每个不超过 50 MiB。提交附件前核对具体文件，不能自动附带日志、配置或原始文档。
+HTTP 连接接收文字反馈。STDIO 连接可用 `attachment_paths` 附上用户明确同意提交的本地文件，并设 `attachments_authorized: true`；最多 5 个附件，每个不超过 50 MiB。提交附件前核对具体文件，不能自动附带日志、配置或原始文档。

@@ -59,7 +59,8 @@
                 "group": "通用说明",
                 "pages": [
                   "guide/file-limits",
-                  "guide/rate-limits"
+                  "guide/rate-limits",
+                  "guide/get-application-id"
                 ]
               },
               {
@@ -131,7 +132,14 @@
                       "api-reference/add-template-application"
                     ]
                   },
-                  "api-reference/get-application-id",
+                  {
+                    "group": "应用 ID",
+                    "icon": "app-window",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/adp-api/application-management/list-applications"
+                    ]
+                  },
                   "api-reference/error-codes"
                 ]
               },
@@ -334,8 +342,15 @@
                 "group": "接入配置",
                 "pages": [
                   "mcp/nodejs",
-                  "mcp/http-api-key",
-                  "mcp/http-oauth"
+                  {
+                    "group": "HTTP 连接",
+                    "icon": "globe",
+                    "expanded": false,
+                    "pages": [
+                      "mcp/http-api-key",
+                      "mcp/http-oauth"
+                    ]
+                  }
                 ]
               },
               {
@@ -757,6 +772,10 @@
     {
       "source": "/api-reference/troubleshooting",
       "destination": "/api-reference/request-guide"
+    },
+    {
+      "source": "/api-reference/get-application-id",
+      "destination": "/guide/get-application-id"
     }
   ],
   "background": {

@@ -1,12 +1,12 @@
 ---
-title: "托管 HTTP：OAuth 2.0"
-description: "在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接托管 MCP。"
+title: "OAuth 2.0 认证"
+description: "在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接ADP MCP HTTP 服务。"
 icon: "shield-check"
 ---
 
 <span className="mcp-docs-page" />
 
-通过浏览器登录 ADP 并授权，让兼容 MCP OAuth 的客户端以您的账号使用托管 MCP。无需在客户端填写 ADP API Key，也无需安装本地 MCP 服务。
+通过浏览器登录 ADP 并授权，让兼容 MCP OAuth 的客户端以您的账号使用ADP MCP HTTP 服务。无需在客户端填写 ADP API Key，也无需安装本地 MCP 服务。
 
 ## 准备条件
 
@@ -14,7 +14,7 @@ icon: "shield-check"
 - 支持 **Streamable HTTP** 和 MCP OAuth 授权的客户端。
 - 客户端能够完成 OAuth 客户端登记和回调。如果需要手动配置，准备已登记的 `client_id` 及其对应的回调 URI。
 
-是否能自动完成客户端登记取决于客户端及服务端的支持。客户端不能完成该流程时，可按下方高级配置接入，或使用 [API Key 接入](/mcp/http-api-key)。
+是否能自动完成客户端登记取决于客户端及服务端的支持。客户端不能完成该流程时，可按下方高级配置接入，或使用 [API Key 认证](/mcp/http-api-key)。
 
 ## 配置连接
 
@@ -90,12 +90,12 @@ https://example.com/report.pdf
 
 本地文件需要由客户端或宿主读取并上传。先用 `prepare_file_upload` 获取授权：单文件传 `{}`，多文件通过 `files` 一次最多准备 20 份。宿主再按各份授权执行实际 HTTP 上传，成功后使用各份响应中的 `data.download_url`。OAuth 授权与上传授权都不会自动把电脑上的文件传给 ADP。
 
-详见[托管 HTTP 上传](/mcp/tools#托管-http-上传)和[使用示例](/mcp/examples)。
+详见[HTTP 上传](/mcp/tools#托管-http-上传)和[使用示例](/mcp/examples)。
 
 ## 限制与注意事项
 
-- 工具能力与同区域的托管 API Key 接入一致，应用和数据仍受授权账号的权限约束。OAuth 不会额外授予业务权限。
-- 客户端必须支持所需的授权、回调和令牌管理流程；不能完成 OAuth 时，可使用 [API Key 接入](/mcp/http-api-key)。
-- 托管服务不能读取本地路径。客户端不支持实际上传时，请使用可下载地址，或选择 [Node.js 本地接入](/mcp/nodejs)。
+- 工具能力与同区域的HTTP 连接（API Key 认证）一致，应用和数据仍受授权账号的权限约束。OAuth 不会额外授予业务权限。
+- 客户端必须支持所需的授权、回调和令牌管理流程；不能完成 OAuth 时，可使用 [API Key 认证](/mcp/http-api-key)。
+- HTTP 连接的服务端不能读取本地路径。客户端不支持实际上传时，请使用可下载地址，或选择 [STDIO 连接](/mcp/nodejs)。
 - 文档处理可能消耗积分。解析、按应用抽取和分类默认同步返回；后台调用使用 `wait=false`，随后用原 `task_ref` 查询。一次性 `fields` 抽取仅支持同步，超时后请核实结果再决定是否重提。
 - 文件、并发和请求速率要求见[文件限制](/guide/file-limits)与[速率、并发与超时](/guide/rate-limits)。

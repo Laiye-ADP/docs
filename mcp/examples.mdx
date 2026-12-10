@@ -6,7 +6,7 @@ icon: "message-square"
 
 <span className="mcp-docs-page" />
 
-完成 [Node.js 本地接入](/mcp/nodejs)、[HTTP API Key 接入](/mcp/http-api-key)或 [HTTP OAuth 2.0 接入](/mcp/http-oauth)后，可以直接向客户端描述任务。首次使用时，通过 `get_adp_guide` 了解处理方式，需要已有应用时再调用 `list_apps`。
+完成 [STDIO 连接](/mcp/nodejs)、[HTTP 连接：API Key 认证](/mcp/http-api-key)或 [HTTP 连接：OAuth 2.0 认证](/mcp/http-oauth)后，可以直接向客户端描述任务。首次使用时，通过 `get_adp_guide` 了解处理方式，需要已有应用时再调用 `list_apps`。
 
 ## 用自然语言描述任务
 
@@ -19,7 +19,7 @@ icon: "message-square"
 | 查询进度 | “继续查询刚才提交的任务，完成后按文件整理结果。” |
 | 查询积分 | “查询我的 ADP 账号还剩多少积分。” |
 
-本地路径需能由运行 Node.js MCP 的机器读取。托管 HTTP 使用可供 ADP 下载的 HTTP(S) 文件地址；客户端上传文件的要求见对应接入页。
+本地路径需能由运行 STDIO 服务的机器读取。HTTP 连接使用可供 ADP 下载的 HTTP(S) 文件地址；客户端上传文件的要求见对应接入页。
 
 ## 按本次指定的字段抽取
 
@@ -40,7 +40,7 @@ icon: "message-square"
 
 ## 上传多份本地文件
 
-Node.js 版可在一次 `upload_file` 调用中上传多份文件：
+STDIO 连接可在一次 `upload_file` 调用中上传多份文件：
 
 ```json
 {
@@ -69,7 +69,7 @@ Node.js 版可在一次 `upload_file` 调用中上传多份文件：
 }
 ```
 
-用从 0 开始的 `index` 和原始 `file_path` 对应文件，避免混淆不同目录中的同名文件。成功项继续使用各自的 `data.download_url`，仅处理失败项。如果错误中包含 `acceptance_unknown=true`，先核实是否已受理，再决定是否重试。托管上传使用 `client_ref` 对应文件与授权，详见[托管 HTTP 上传](/mcp/tools#托管-http-上传)。
+用从 0 开始的 `index` 和原始 `file_path` 对应文件，避免混淆不同目录中的同名文件。成功项继续使用各自的 `data.download_url`，仅处理失败项。如果错误中包含 `acceptance_unknown=true`，先核实是否已受理，再决定是否重试。HTTP 上传使用 `client_ref` 对应文件与授权，详见[HTTP 上传](/mcp/tools#托管-http-上传)。
 
 ## 保存可复用的抽取规则
 
@@ -140,13 +140,13 @@ Node.js 版可在一次 `upload_file` 调用中上传多份文件：
 
 <AccordionGroup>
 <Accordion title="客户端没有显示 ADP 工具">
-保存配置后重新连接。Node.js 版检查 Node.js 20+、`npx` 和启动命令是否可用，并检查客户端的 MCP 启动日志。HTTP 版检查连接类型为 Streamable HTTP，并使用所选授权方式对应的完整地址。配置入口见对应接入页。
+保存配置后重新连接。使用 STDIO 连接时，检查 Node.js 20+、`npx` 和启动命令是否可用，并检查客户端的 MCP 启动日志。使用 HTTP 连接时，检查连接类型为 Streamable HTTP，并使用所选授权方式对应的完整地址。配置入口见对应接入页。
 </Accordion>
 <Accordion title="连接后调用提示认证失败">
-API Key 需与服务地址属于同一区域，并完整填入环境变量或 `X-API-KEY` 请求头。OAuth 需完成浏览器授权并使用有效令牌。切换到所选授权方式对应的完整地址时，删除或更新旧连接并重新授权；旧地址签发的令牌不能直接用于新的资源地址，详见 [OAuth 2.0 接入](/mcp/http-oauth)。
+API Key 需与服务地址属于同一区域，并完整填入环境变量或 `X-API-KEY` 请求头。OAuth 需完成浏览器授权并使用有效令牌。切换到所选授权方式对应的完整地址时，删除或更新旧连接并重新授权；旧地址签发的令牌不能直接用于新的资源地址，详见 [OAuth 2.0 认证](/mcp/http-oauth)。
 </Accordion>
-<Accordion title="为什么 HTTP 版不能读取本地路径或对话附件？">
-托管服务无法读取电脑路径。请使用可下载的 HTTP(S) 地址，或让能够读取附件并发送 HTTP 请求的客户端完成授权上传。仅连接 MCP 并不保证客户端具备上传能力。需要直接读取本地文件时，使用 [Node.js 版](/mcp/nodejs)。
+<Accordion title="为什么 HTTP 连接不能读取本地路径或对话附件？">
+HTTP 连接的服务端无法读取电脑路径。请使用可下载的 HTTP(S) 地址，或让能够读取附件并发送 HTTP 请求的客户端完成授权上传。仅连接 MCP 并不保证客户端具备上传能力。需要直接读取本地文件时，使用 [STDIO 连接](/mcp/nodejs)。
 </Accordion>
 <Accordion title="超时或暂时没有结果，应重新提交吗？">
 有 `task_ref` 时继续用 `get_task` 查询。同步超时可能无法确认请求是否已受理，不要自动改成异步重新提交，也不要整批重传。保留原请求信息，按错误提示核实状态后处理。后续较长任务可在提交时选择异步。
@@ -155,6 +155,6 @@ API Key 需与服务地址属于同一区域，并完整填入环境变量或 `X
 调用 `get_credits` 查询账号积分汇总。单次处理的用量查看结果中的 `usage`，异步任务可用 `get_task` 续查。处理页数、积分合计或分项可能尚未齐全，最终扣费以账单为准。
 </Accordion>
 <Accordion title="旧配置里还有 task 等工具，如何迁移？">
-按当前 [Node.js](/mcp/nodejs)、[HTTP API Key](/mcp/http-api-key)或 [HTTP OAuth 2.0](/mcp/http-oauth)步骤建立连接，并重新获取工具列表。当前任务管理使用 `get_task` 和 `cancel_task`，具体参数以[工具参考](/mcp/tools)和当前连接返回的定义为准。
+按当前 [STDIO 连接](/mcp/nodejs)、[HTTP 连接：API Key 认证](/mcp/http-api-key)或 [HTTP 连接：OAuth 2.0 认证](/mcp/http-oauth)步骤建立连接，并重新获取工具列表。当前任务管理使用 `get_task` 和 `cancel_task`，具体参数以[工具参考](/mcp/tools)和当前连接返回的定义为准。
 </Accordion>
 </AccordionGroup>

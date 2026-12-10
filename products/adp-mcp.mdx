@@ -1,7 +1,7 @@
 ---
 title: "ADP MCP"
 sidebarTitle: "概述与接入选择"
-description: "了解 ADP MCP，选择 Node.js API Key、托管 HTTP API Key 或 OAuth 2.0 接入。"
+description: "了解 ADP MCP，选择 STDIO 或 HTTP 连接，并配置相应的认证方式。"
 icon: "plug"
 ---
 
@@ -9,34 +9,36 @@ icon: "plug"
 
 ADP MCP 让支持 MCP（Model Context Protocol，模型上下文协议）的 AI 客户端与智能体调用 ADP 的文档解析、字段抽取、文档分类和应用管理能力。连接后，您可以在对话中描述任务，让客户端调用工具并整理结果。
 
-ADP MCP 提供 **Node.js 版**和**托管 HTTP 版**。Node.js 版通过 STDIO 连接，使用 API Key；托管版通过 Streamable HTTP 连接，支持 API Key 和 OAuth 2.0。
+ADP MCP 支持 **STDIO 连接**和 **HTTP 连接**两种方式。STDIO 在本机运行 MCP 服务，使用 API Key 认证；HTTP 通过远程服务地址连接，支持 API Key 和 OAuth 2.0 两种认证方式。
 
-Node.js 版 GitHub 仓库：[laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp)。
+STDIO 连接的服务端代码仓库：[laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp)。
 
 <span id="接入准备" />
 <span id="安装配置" />
 <span id="agent/客户端连接示例" />
 
-## 选择接入方式
+## 选择连接方式
 
-| 接入路径 | 客户端要求 | 选择依据 |
+| 连接与认证方式 | 客户端要求 | 选择依据 |
 | --- | --- | --- |
-| [Node.js · API Key](/mcp/nodejs) | 能启动本地进程，Node.js 20+ | 直接上传本地文件，或复用 CLI 凭证 |
-| [托管 HTTP · API Key](/mcp/http-api-key) | 支持 Streamable HTTP 和自定义请求头 | 免安装本地 MCP，使用已有 API Key |
-| [托管 HTTP · OAuth 2.0](/mcp/http-oauth) | 支持 Streamable HTTP 和 MCP OAuth | 免安装本地 MCP，通过浏览器登录授权 |
+| [STDIO 连接 · API Key](/mcp/nodejs) | 能启动本地进程，Node.js 20+ | 直接上传本地文件，或复用 CLI 凭证 |
+| [HTTP 连接 · API Key](/mcp/http-api-key) | 支持 Streamable HTTP 和自定义请求头 | 免安装本地 MCP，使用已有 API Key |
+| [HTTP 连接 · OAuth 2.0](/mcp/http-oauth) | 支持 Streamable HTTP 和 MCP OAuth | 免安装本地 MCP，通过浏览器登录授权 |
 
-Node.js 版的授权方式是 API Key。复用 CLI 凭证属于可选配置，不要求安装 CLI。托管 HTTP 的 API Key 和 OAuth 使用不同的 MCP 地址，请按对应接入页配置。
+STDIO 连接使用 API Key 认证，运行环境要求为 Node.js 20+。复用 CLI 凭证属于可选配置，不要求安装 CLI。HTTP 连接的 API Key 和 OAuth 使用不同的 MCP 地址，请按对应接入页配置。
 
+<div className="mcp-connection-cards">
 <CardGroup cols={3}>
-  <Card title="Node.js · API Key" icon="terminal" href="/mcp/nodejs">准备 Node.js，配置启动命令和 API Key。</Card>
-  <Card title="HTTP · API Key" icon="key" href="/mcp/http-api-key">选择账号区域，配置远程地址和请求头。</Card>
-  <Card title="HTTP · OAuth 2.0" icon="log-in" href="/mcp/http-oauth">添加 OAuth 地址，在浏览器中登录并授权。</Card>
+  <Card title="STDIO 连接 · API Key" icon="terminal" href="/mcp/nodejs">准备 Node.js，配置启动命令和 API Key。</Card>
+  <Card title="HTTP 连接 · API Key" icon="key" href="/mcp/http-api-key">选择账号区域，配置远程地址和请求头。</Card>
+  <Card title="HTTP 连接 · OAuth 2.0" icon="log-in" href="/mcp/http-oauth">添加 OAuth 地址，在浏览器中登录并授权。</Card>
 </CardGroup>
+</div>
 
 ## 准备账号与文件
 
 1. 确认 ADP 账号所属区域。API Key、应用和服务地址应属于同一区域，见[鉴权说明](/guide/authentication)。
-2. 确认客户端支持所选连接方式。托管服务不能直接读取您电脑上的路径；客户端上传需满足[托管 HTTP 上传](/mcp/tools#托管-http-上传)的条件。
+2. 确认客户端支持所选连接方式。HTTP 连接的服务端不能直接读取您电脑上的路径；客户端上传需满足[HTTP 上传](/mcp/tools#托管-http-上传)的条件。
 3. 准备文件或可供 ADP 下载的 HTTP(S) 地址，检查[文件格式与处理限制](/guide/file-limits)。
 
 ## 验证连接

@@ -13,6 +13,7 @@
 - [鉴权说明](https://adp-doc.laiye.com/guide/authentication.md): 了解连接 ADP 时如何确认账号身份，以及各接入方式支持的授权方式。
 - [文件格式与处理限制](https://adp-doc.laiye.com/guide/file-limits.md): 了解 ADP 统一的文件上传方式、支持后缀与处理限制。
 - [速率、并发与超时](https://adp-doc.laiye.com/guide/rate-limits.md): 了解同时处理数量、排队数量，以及批量处理时如何安排任务。
+- [获取应用 ID](https://adp-doc.laiye.com/guide/get-application-id.md): 通过 API、MCP、CLI 或 ADP 工作台获取应用 ID。
 - [海外发票](https://adp-doc.laiye.com/guide/extraction/overseas-invoices.md): 从海外发票与收据中抽取交易信息，配置多票拆分、翻译与结果增强。
 - [国内通用票据](https://adp-doc.laiye.com/guide/extraction/domestic-bills.md): 识别国内财务票据，并按需执行发票验真。
 - [国内常见卡证](https://adp-doc.laiye.com/guide/extraction/cards.md): 自动识别常见卡证类别，提取对应的身份、账户、企业或车辆信息。
@@ -38,7 +39,7 @@
 - [API 认证](https://adp-doc.laiye.com/products/adp-api.md): 获取账号 API Key，用于调用 ADP 接口。
 - [查询模板列表](https://adp-doc.laiye.com/api-reference/template-market.md): 查询可用模板，将适合的模板添加为自己的应用。
 - [将模板添加到我的应用](https://adp-doc.laiye.com/api-reference/add-template-application.md): 从工作流模板创建并发布应用，取得当前账号可运行的应用 ID。
-- [获取应用 ID](https://adp-doc.laiye.com/api-reference/get-application-id.md): 通过接口查询或在工作台获取已有应用的 ID。
+- [获取应用列表](https://adp-doc.laiye.com/api-reference/adp-api/application-management/list-applications.md): 查询当前账号权限范围内的应用，按能力、创建人和已发布配置筛选。
 - [常见错误](https://adp-doc.laiye.com/api-reference/error-codes.md): 按 HTTP、业务码与任务状态分层处理错误，查找修复方法与安全重试边界。
 - [文件上传](https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/upload-doc-flow-file.md)
 - [获取文件信息](https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/get-doc-flow-file.md)
@@ -86,10 +87,10 @@
 - [Node.js SDK](https://adp-doc.laiye.com/sdk/nodejs.md): 使用 Node.js SDK 调用 ADP，并对接文档组件。
 - [抽取与解析组件](https://adp-doc.laiye.com/sdk/frontend-components/extraction-parsing.md): 在业务页面展示原文、解析结果和抽取字段，并支持双向定位。
 - [人机协同组件](https://adp-doc.laiye.com/sdk/frontend-components/human-review.md): 加载审核任务，查看原文和抽取字段，修改并提交审核。
-- [ADP MCP](https://adp-doc.laiye.com/products/adp-mcp.md): 了解 ADP MCP，选择 Node.js API Key、托管 HTTP API Key 或 OAuth 2.0 接入。
-- [Node.js 版](https://adp-doc.laiye.com/mcp/nodejs.md): 通过 STDIO 和 API Key 连接 ADP MCP，上传本地文件并处理文档。
-- [托管 HTTP：API Key](https://adp-doc.laiye.com/mcp/http-api-key.md): 使用 API Key 通过 Streamable HTTP 连接 ADP MCP，无需安装本地 MCP 服务。
-- [托管 HTTP：OAuth 2.0](https://adp-doc.laiye.com/mcp/http-oauth.md): 在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接托管 MCP。
+- [ADP MCP](https://adp-doc.laiye.com/products/adp-mcp.md): 了解 ADP MCP，选择 STDIO 或 HTTP 连接，并配置相应的认证方式。
+- [STDIO 连接](https://adp-doc.laiye.com/mcp/nodejs.md): 通过 STDIO 和 API Key 连接 ADP MCP，上传本地文件并处理文档。
+- [API Key 认证](https://adp-doc.laiye.com/mcp/http-api-key.md): 使用 API Key 通过 Streamable HTTP 连接 ADP MCP，无需安装本地 MCP 服务。
+- [OAuth 2.0 认证](https://adp-doc.laiye.com/mcp/http-oauth.md): 在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接ADP MCP HTTP 服务。
 - [工具与文件处理](https://adp-doc.laiye.com/mcp/tools.md): 查看 ADP MCP 的共同业务工具、两种上传方式、解析选项和任务结果。
 - [使用示例与常见问题](https://adp-doc.laiye.com/mcp/examples.md): 通过 ADP MCP 抽取字段、上传文件、创建应用和管理异步任务，并排查连接问题。
 - [ADP CLI](https://adp-doc.laiye.com/products/adp-cli.md): 安装 ADP 官方 CLI，在终端、脚本或 Agent 中解析文档、抽取字段和分类材料。

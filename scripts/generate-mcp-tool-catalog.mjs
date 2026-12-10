@@ -60,8 +60,8 @@ const descriptions = {
   get_app: ['查询抽取应用的详细配置和字段定义。', 'Get the configuration and field definitions of an extraction application.'],
   get_task: ['查询文档任务的状态和可用结果。', 'Get the status and available results of a document task.'],
   cancel_task: ['取消仍在排队且尚未被领取的文档任务。', 'Cancel a queued document task that has not yet been claimed.'],
-  get_credits: ['查询当前授权账号的积分汇总，返回总积分、已用积分、已过期积分和剩余积分。适合回答“账号还剩多少积分”。要查某次文档处理的用量，读取任务结果中的 `usage`，异步任务可用 `get_task` 续查。', 'Query total, used, expired, and remaining credits for the currently authorized account. Use it to answer how many credits remain. For the usage of a specific document request, read `usage` in the task result. Use `get_task` to check an asynchronous task again.'],
-  submit_user_feedback: ['当用户明确要求或同意向 ADP 提交使用问题、功能需求或改进建议时调用。提交反馈类型、问题摘要和相关业务背景，返回提交状态及接口提供的反馈编号。托管版接收文字反馈。Node.js 版仅在用户明确授权后附带指定的运行日志、抽取配置或运行文件，并可在摘要中写入用于跟进的联系方式。', 'Submit an ADP issue, feature request, or improvement suggestion when the user explicitly asks or agrees to do so. Include the feedback type, summary, and relevant business context. Returns the submission status and any feedback ID provided by the service. The hosted tool accepts text. The Node.js tool attaches specified run logs, extraction configuration, or files only with explicit user authorization. Follow-up contact details can be included in the summary.'],
+  get_credits: ['查询当前授权账号的积分情况、账号类型和支持的并发数，积分情况包括总积分、已用积分、已过期积分和剩余积分。要查某次文档处理的用量，读取任务结果中的 `usage`，异步任务可用 `get_task` 续查。', 'Query total, used, expired, and remaining credits for the currently authorized account. Use it to answer how many credits remain. For the usage of a specific document request, read `usage` in the task result. Use `get_task` to check an asynchronous task again.'],
+  submit_user_feedback: ['当用户明确要求或同意向 ADP 提交使用问题、功能需求或改进建议时调用。提交反馈类型、问题摘要和相关业务背景，返回提交状态及接口提供的反馈编号。HTTP 连接接收文字反馈。STDIO 连接仅在用户明确授权后附带指定的运行日志、抽取配置或运行文件，并可在摘要中写入用于跟进的联系方式。', 'Submit an ADP issue, feature request, or improvement suggestion when the user explicitly asks or agrees to do so. Include the feedback type, summary, and relevant business context. Returns the submission status and any feedback ID provided by the service. The hosted tool accepts text. The Node.js tool attaches specified run logs, extraction configuration, or files only with explicit user authorization. Follow-up contact details can be included in the summary.'],
 };
 
 function requiredInput(schema, lang, name, inputRules = rules) {
@@ -165,7 +165,7 @@ for (const [lang, page] of [['zh', 'mcp/tools.mdx'], ['en', 'en/mcp/tools.mdx']]
     throw new Error(`Expected one ordered pair of catalog markers: ${page}`);
   }
   const header = lang === 'zh'
-    ? '| 工具 | 必填参数 | 用途 |'
+    ? '| 工具名称 | 必填参数 | 用途 |'
     : '| Tool | Required inputs | Use |';
   const rows = operations.map(({ name, inputSchema }) =>
     `| \`${name}\` | ${requiredInput(inputSchema, lang, name)} | ${descriptions[name][lang === 'zh' ? 0 : 1]} |`);

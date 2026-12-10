@@ -1,10 +1,10 @@
 ---
 title: "获取应用 ID"
-description: "通过接口查询或在工作台获取已有应用的 ID。"
+description: "通过 API、MCP、CLI 或 ADP 工作台获取应用 ID。"
 icon: "app-window"
 ---
 
-应用 ID 用于指定要运行哪个应用。建议优先通过接口查询，也可以在工作台查看。如需直接使用预置模板，请查看[模板市场](/api-reference/template-market#直接使用预置模板)。
+应用 ID 用于指定要运行哪个应用。可根据接入方式，通过 API、MCP、CLI 查询，或在工作台查看。如需直接使用预置模板，请查看[模板市场](/api-reference/template-market#直接使用预置模板)。
 
 <Info>
 **首次使用，请先准备应用。** 新账号尚未创建或添加应用时，查询“我的应用”可能返回空列表，这不代表接口调用失败。
@@ -12,7 +12,7 @@ icon: "app-window"
 - **自己创建应用：** 根据业务需要创建[抽取应用](/api-reference/adp-api/application-management/create-extraction-application)或[分类应用](/api-reference/adp-api/application-management/create-classification-application)，保存创建接口返回的 `app_id`。自定义工作流需在工作台创建、调试并发布。
 - **复用现成模板：** 先到[模板市场](/api-reference/template-market)查看是否有符合单据类型、抽取字段或业务流程需求的模板，将模板添加到“我的应用”后，再获取应用 ID。通过 API 添加工作流模板时，可直接保存返回的 `application_id`。
 
-已有应用后，可按下面两种方式查找应用 ID。
+已有应用后，可按下面四种方式查找应用 ID。
 </Info>
 
 ## 应用 ID 的字段对应关系
@@ -31,7 +31,33 @@ icon: "app-window"
 
 通过[查询应用列表](/api-reference/adp-api/application-management/list-applications)统一查询抽取、解析、分类和工作流应用，从返回列表中读取目标应用的 `id`。查询分类应用时，按接口说明设置能力筛选。
 
-## 方式二：在工作台获取
+## 方式二：通过 MCP 工具查询
+
+连接 ADP MCP 并完成授权后，可以直接在 AI 客户端中提出需求，例如：
+
+> 请查询我可用的抽取应用，列出应用名称和应用 ID，帮我找到用于采购合同的应用。
+
+客户端可调用 `list_apps` 工具查询应用列表，并按应用类型或来源筛选。找到目标应用后，保留其应用 ID，用于后续文档处理。同名应用请结合来源和配置确认，避免选错。
+
+连接方式见 [MCP 接入说明](/products/adp-mcp)，工具说明见 [MCP 工具与文件处理](/mcp/tools)。
+
+## 方式三：通过 CLI 命令查询
+
+安装 ADP CLI 并完成[账号配置](/cli/setup)后，在终端运行以下命令查询应用列表：
+
+```bash
+adp apps list --json
+```
+
+也可以按应用名称缩小范围，例如查找“采购合同”：
+
+```bash
+adp apps list --name "采购合同" --json
+```
+
+在返回的 `data.list` 中找到目标应用并读取应用 ID。列表有分页，未找到时可使用 `--offset` 和 `--limit` 继续查询；也可用 `--type` 筛选抽取、解析或分类应用。更多用法见 [CLI 查找和查看应用](/cli/apps#查找和查看应用)。
+
+## 方式四：在工作台获取
 
 登录 [ADP 中国区](https://adp.laiye.com/?utm_source=apidoc)或 [ADP 全球区](https://adp-global.laiye.com/?utm_source=apidoc)，找到目标应用，点击卡片右上角的“…”并打开“查看 API”，复制应用 ID。
 
