@@ -1,16 +1,16 @@
 ---
 title: "OAuth 2.0 认证"
-description: "在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接ADP MCP HTTP 服务。"
+description: "在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接 ADP MCP HTTP 服务。"
 icon: "shield-check"
 ---
 
 <span className="mcp-docs-page" />
 
-通过浏览器登录 ADP 并授权，让兼容 MCP OAuth 的客户端以您的账号使用ADP MCP HTTP 服务。无需在客户端填写 ADP API Key，也无需安装本地 MCP 服务。
+通过浏览器登录 ADP 并授权，让兼容 MCP OAuth 的客户端以您的账号使用 ADP MCP HTTP 服务。无需在客户端填写 ADP API Key，也无需安装本地 MCP 服务。
 
-## 准备条件
+## 接入准备
 
-- 一个 ADP 账号，并确认账号位于中国大陆还是全球区域。
+- 一个 ADP 账号，并确认账号位于中国区还是全球区。
 - 支持 **Streamable HTTP** 和 MCP OAuth 授权的客户端。
 - 客户端能够完成 OAuth 客户端登记和回调。如果需要手动配置，准备已登记的 `client_id` 及其对应的回调 URI。
 
@@ -24,8 +24,8 @@ icon: "shield-check"
 
 | 区域 | OAuth MCP 地址 |
 | --- | --- |
-| 中国大陆 | `https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2` |
-| 全球 | `https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2` |
+| 中国区 | `https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2` |
+| 全球区 | `https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2` |
 
 1. 在客户端添加远程 MCP 服务，选择 Streamable HTTP 并填写上表地址。
 2. 选择登录或授权，按客户端提示打开浏览器。
@@ -38,7 +38,7 @@ OAuth 使用上表的专用地址。API Key 使用的 `/mcp/v2` 地址不适用�
 
 自行开发客户端或手动配置时，使用已登记的公共客户端 `client_id`，并确保 `redirect_uri` 与登记值完全一致。使用 Authorization Code 授权及 PKCE（`S256`）；令牌端点客户端认证方式为 `none`，不填写客户端密钥。
 
-| 配置项 | 中国大陆 | 全球 |
+| 配置项 | 中国区 | 全球区 |
 | --- | --- | --- |
 | 授权地址 | `https://adp.laiye.com/laiye/oauth/authorize` | `https://adp-global.laiye.com/laiye/oauth/authorize` |
 | 令牌地址 | `https://adp.laiye.com/laiye/oauth/token` | `https://adp-global.laiye.com/laiye/oauth/token` |
@@ -71,7 +71,9 @@ OAuth 使用上表的专用地址。API Key 使用的 `/mcp/v2` 地址不适用�
 
 仅在浏览器中打开 MCP 地址，不能证明已完成连接。出现登录、回调或权限问题时，参见[排查说明](/mcp/examples#常见问题)。
 
-## 处理首份文件
+查询成功但应用列表为空，不代表连接失败。需要使用已有应用时，可参考[获取应用 ID](/guide/get-application-id)准备应用；下面的文档解析示例无需提供应用 ID。
+
+## 处理第一份文件
 
 准备一份可供 ADP 下载的 HTTP(S) 文件地址，在客户端中输入：
 
@@ -94,7 +96,7 @@ https://example.com/report.pdf
 
 ## 限制与注意事项
 
-- 工具能力与同区域的HTTP 连接（API Key 认证）一致，应用和数据仍受授权账号的权限约束。OAuth 不会额外授予业务权限。
+- 工具能力与同区域的 HTTP 连接（API Key 认证）一致，应用和数据仍受授权账号的权限约束。OAuth 不会额外授予业务权限。
 - 客户端必须支持所需的授权、回调和令牌管理流程；不能完成 OAuth 时，可使用 [API Key 认证](/mcp/http-api-key)。
 - HTTP 连接的服务端不能读取本地路径。客户端不支持实际上传时，请使用可下载地址，或选择 [STDIO 连接](/mcp/nodejs)。
 - 文档处理可能消耗积分。解析、按应用抽取和分类默认同步返回；后台调用使用 `wait=false`，随后用原 `task_ref` 查询。一次性 `fields` 抽取仅支持同步，超时后请核实结果再决定是否重提。

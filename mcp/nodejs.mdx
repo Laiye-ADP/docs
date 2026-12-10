@@ -6,7 +6,7 @@ icon: "terminal"
 
 <span className="mcp-docs-page" />
 
-STDIO 连接由 MCP 客户端启动本地进程，通过 **STDIO** 连接，使用 **API Key** 授权。适合客户端可以启动本地命令、并需要读取本地文件的场景。
+客户端在本机启动 ADP MCP 服务，通过标准输入输出（**STDIO**）与其通信，并使用 **API Key** 完成账号认证。适合客户端可以启动本地命令、并需要读取本地文件的场景。
 
 GitHub 仓库：[laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp)。
 
@@ -95,9 +95,9 @@ GitHub 仓库：[laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp)。
 
 1. 确认客户端工具列表出现 `get_adp_guide`、`list_apps` 等工具。
 2. 在对话中输入：“请查询我可以使用的 ADP 应用。”
-3. 确认客户端调用 `list_apps` 并返回应用列表。成功后即可提供文件，验证文档处理。
+3. 确认客户端调用 `list_apps` 并成功返回。查询成功但列表为空，不代表连接失败；可参考[获取应用 ID](/guide/get-application-id)准备应用，或先使用文档解析验证文件处理。
 
-## 处理第一份本地文件
+## 处理第一份文件
 
 例如：“从 `D:/Documents/invoice.pdf` 抽取发票信息，并整理返回的字段。”客户端可按以下步骤完成任务。
 
@@ -136,7 +136,7 @@ GitHub 仓库：[laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp)。
 </Step>
 <Step title="抽取并读取结果">
 
-调用 `extract_document`，传入所选应用与上传得到的文件地址。默认在同一次调用中返回处理结果。
+调用 `extract_document`，传入所选应用与上传得到的文件地址。默认等待处理完成并返回结果；处理较长文档时，可按[异步调用说明](/mcp/tools#同步、异步与取消)提交后台任务。
 
 ```json
 {

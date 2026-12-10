@@ -8,9 +8,9 @@ icon: "key"
 
 在支持远程 MCP 地址和自定义请求头的客户端中，使用 API Key 连接 ADP MCP。无需安装 Node.js 或本地 MCP 服务。
 
-## 准备条件
+## 接入准备
 
-- 一个 ADP 账号，以及该账号所在区域的 API Key。可在工作台「我的账号 → API Key」获取：[中国大陆](https://adp.laiye.com/?from=getkey&utm_source=apidoc)、[全球](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc)。
+- 一个 ADP 账号，以及该账号所在区域的 API Key。可在工作台「我的账号 → API Key」获取：[中国区](https://adp.laiye.com/?from=getkey&utm_source=apidoc)、[全球区](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc)。
 - 支持 **Streamable HTTP** 和自定义请求头的 MCP 客户端。
 - 一份可供 ADP 下载的 HTTP(S) 文件地址；处理本地文件时，客户端或 Agent 宿主还需能够读取文件并发送 HTTP 上传请求。
 
@@ -20,10 +20,10 @@ icon: "key"
 
 | 区域 | MCP 地址 |
 | --- | --- |
-| 中国大陆 | `https://adp.laiye.com/mcp/v2` |
-| 全球 | `https://adp-global.laiye.com/mcp/v2` |
+| 中国区 | `https://adp.laiye.com/mcp/v2` |
+| 全球区 | `https://adp-global.laiye.com/mcp/v2` |
 
-在使用 `mcpServers` 的客户端中，将以下内容合并到 MCP 配置。示例连接中国大陆，全球账号请替换 `url`。
+在使用 `mcpServers` 的客户端中，将以下内容合并到 MCP 配置。示例连接中国区，全球区账号请替换 `url`。
 
 ```json
 {
@@ -69,7 +69,7 @@ icon: "key"
 }
 ```
 
-全球账号将 `url` 改为 `https://adp-global.laiye.com/mcp/v2`。配置格式见 [VS Code MCP 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)。
+全球区账号将 `url` 改为 `https://adp-global.laiye.com/mcp/v2`。配置格式见 [VS Code MCP 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)。
 
 </Accordion>
 
@@ -83,7 +83,9 @@ icon: "key"
 
 查询成功后即可验证文件处理。连接失败时，先检查 API Key 是否完整、是否与服务地址属于同一区域，再查看[排查说明](/mcp/examples#常见问题)。
 
-## 处理首份文件
+查询成功但应用列表为空，不代表连接失败。需要使用已有应用时，可参考[获取应用 ID](/guide/get-application-id)准备应用；下面的文档解析示例无需提供应用 ID。
+
+## 处理第一份文件
 
 ### 使用文件地址
 

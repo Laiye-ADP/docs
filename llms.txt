@@ -90,7 +90,7 @@
 - [ADP MCP](https://adp-doc.laiye.com/products/adp-mcp.md): 了解 ADP MCP，选择 STDIO 或 HTTP 连接，并配置相应的认证方式。
 - [STDIO 连接](https://adp-doc.laiye.com/mcp/nodejs.md): 通过 STDIO 和 API Key 连接 ADP MCP，上传本地文件并处理文档。
 - [API Key 认证](https://adp-doc.laiye.com/mcp/http-api-key.md): 使用 API Key 通过 Streamable HTTP 连接 ADP MCP，无需安装本地 MCP 服务。
-- [OAuth 2.0 认证](https://adp-doc.laiye.com/mcp/http-oauth.md): 在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接ADP MCP HTTP 服务。
+- [OAuth 2.0 认证](https://adp-doc.laiye.com/mcp/http-oauth.md): 在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接 ADP MCP HTTP 服务。
 - [工具与文件处理](https://adp-doc.laiye.com/mcp/tools.md): 查看 ADP MCP 的共同业务工具、两种上传方式、解析选项和任务结果。
 - [使用示例与常见问题](https://adp-doc.laiye.com/mcp/examples.md): 通过 ADP MCP 抽取字段、上传文件、创建应用和管理异步任务，并排查连接问题。
 - [ADP CLI](https://adp-doc.laiye.com/products/adp-cli.md): 安装 ADP 官方 CLI，在终端、脚本或 Agent 中解析文档、抽取字段和分类材料。

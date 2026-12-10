@@ -6,7 +6,7 @@ icon: "message-square"
 
 <span className="mcp-docs-page" />
 
-完成 [STDIO 连接](/mcp/nodejs)、[HTTP 连接：API Key 认证](/mcp/http-api-key)或 [HTTP 连接：OAuth 2.0 认证](/mcp/http-oauth)后，可以直接向客户端描述任务。首次使用时，通过 `get_adp_guide` 了解处理方式，需要已有应用时再调用 `list_apps`。
+完成 [STDIO 连接](/mcp/nodejs)、[HTTP 连接：API Key 认证](/mcp/http-api-key)或 [HTTP 连接：OAuth 2.0 认证](/mcp/http-oauth)后，可以直接向客户端描述任务。客户端可通过 `get_adp_guide` 了解处理方式，需要查找已有应用时调用 `list_apps`。下面的 JSON 是工具调用参数，供开发人员自行编排时参考；在对话客户端中可直接使用自然语言。
 
 ## 用自然语言描述任务
 
@@ -36,7 +36,7 @@ icon: "message-square"
 }
 ```
 
-此方式使用 `file_url` 和 `fields[].name`，同步返回结果。省略 `app_id`、`wait`、`file_name` 和 `pages`。使用已有应用抽取时，传 `app_id` 和 `file_url`，不传 `fields`；两种输入方式见[工具参考](/mcp/tools)。
+此方式使用 `file_url` 和 `fields[].name`，同步返回结果。省略 `app_id`、`wait`、`file_name` 和 `pages`。使用已有应用抽取时，传 `app_id` 和 `file_url`，不传 `fields`；三种使用场景见[选择抽取方式](/mcp/tools#选择抽取方式)：已有应用、一次性抽取、创建应用后抽取。其中，创建应用后仍按已有应用的请求形式调用。
 
 ## 上传多份本地文件
 
@@ -149,7 +149,7 @@ API Key 需与服务地址属于同一区域，并完整填入环境变量或 `X
 HTTP 连接的服务端无法读取电脑路径。请使用可下载的 HTTP(S) 地址，或让能够读取附件并发送 HTTP 请求的客户端完成授权上传。仅连接 MCP 并不保证客户端具备上传能力。需要直接读取本地文件时，使用 [STDIO 连接](/mcp/nodejs)。
 </Accordion>
 <Accordion title="超时或暂时没有结果，应重新提交吗？">
-有 `task_ref` 时继续用 `get_task` 查询。同步超时可能无法确认请求是否已受理，不要自动改成异步重新提交，也不要整批重传。保留原请求信息，按错误提示核实状态后处理。后续较长任务可在提交时选择异步。
+有 `task_ref` 时继续用 `get_task` 查询。同步超时可能无法确认请求是否已受理，不要自动改成异步重新提交，也不要整批重传。没有任务标识时，保留调用时间、所用应用和错误信息，结合客户端日志核实，必要时联系页面顶部的技术支持。后续较长任务可在提交时选择异步。
 </Accordion>
 <Accordion title="如何查询余额和某次处理消耗的积分？">
 调用 `get_credits` 查询账号积分汇总。单次处理的用量查看结果中的 `usage`，异步任务可用 `get_task` 续查。处理页数、积分合计或分项可能尚未齐全，最终扣费以账单为准。
