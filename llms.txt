@@ -27,6 +27,8 @@
 - [自定义工作流](https://adp-doc.laiye.com/guide/workflows/custom-workflows.md): 按企业业务搭建文档处理流程，在工作台调试并发布后，通过 API 运行。
 - [文档分类](https://adp-doc.laiye.com/guide/classification.md): 根据业务目标，选择拆分混合材料、仅识别类别，或分类后继续抽取字段。
 - [文档解析](https://adp-doc.laiye.com/guide/parsing.md): 将文档中的文字、表格和页面结构整理成可阅读、可复用的内容。
+- [文档预处理](https://adp-doc.laiye.com/guide/document-preprocessing.md): 定位页面中的文字、表格和图片，将目标区域裁成独立文件，供后续解析或抽取。
+- [业务审核](https://adp-doc.laiye.com/guide/business-review.md)
 - [人机协同](https://adp-doc.laiye.com/guide/collaboration.md): 将需要关注的文档交给人工复核，核对并修正自动抽取结果。
 - [先分类后抽取](https://adp-doc.laiye.com/guide/advanced-cases/classify-then-extract.md): 以零散的差旅报销附件为例，先识别文件类型，再匹配应用抽取整份文件。
 - [先拆分后抽取](https://adp-doc.laiye.com/guide/advanced-cases/split-then-extract.md): 以国际贸易到货资料为例，先识别混合 PDF 中各单据的页码，再按页码匹配应用抽取。
@@ -62,6 +64,8 @@
 - [文档解析（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/recognize-document.md): 同步解析文档，并按可用性返回用量详情。
 - [文档解析（异步）](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/create-document-recognize-task.md)
 - [查询解析结果](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/query-document-recognize-task.md): 使用解析任务 ID 查询状态与解析结果。
+- [版面分析](https://adp-doc.laiye.com/api-reference/adp-api/document-preprocessing/layout-analysis.md)
+- [区域裁剪](https://adp-doc.laiye.com/api-reference/adp-api/document-preprocessing/region-crop.md)
 - [创建抽取应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-extraction-application.md): 创建高速版或经典版自定义抽取应用，获取应用 ID。
 - [创建分类应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-classification-application.md): 创建独立分类应用，定义需要识别的文档类别。
 - [创建工作流应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-workflow-application-from-template.md): 从财务应付、费用报销或财务报表模板创建并发布当前账号的工作流应用，返回可直接运行的应用 ID。
@@ -71,6 +75,12 @@
 - [查询应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/get-application-configuration.md): 管理抽取和独立分类应用，支持高速字段格式与配置版本。
 - [修改应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/update-extraction-application.md): 修改抽取或独立分类应用的基础信息与配置。
 - [删除应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-extraction-application.md)
+- [创建审核规则](https://adp-doc.laiye.com/api-reference/adp-api/business-review/create-rule.md)
+- [修改审核规则](https://adp-doc.laiye.com/api-reference/adp-api/business-review/update-rule.md)
+- [删除审核规则](https://adp-doc.laiye.com/api-reference/adp-api/business-review/delete-rule.md)
+- [查看审核规则](https://adp-doc.laiye.com/api-reference/adp-api/business-review/get-rule.md)
+- [运行审核（同步）](https://adp-doc.laiye.com/api-reference/adp-api/business-review/run-sync.md)
+- [运行审核（异步）](https://adp-doc.laiye.com/api-reference/adp-api/business-review/run-async.md)
 - [创建协同规则](https://adp-doc.laiye.com/api-reference/adp-api/collaboration/create-collaboration-rule.md): 为抽取应用创建转人工审核的触发规则。
 - [查询协同规则](https://adp-doc.laiye.com/api-reference/adp-api/collaboration/get-collaboration-rule.md): 根据应用 ID 查询人机协同规则。
 - [更新协同规则](https://adp-doc.laiye.com/api-reference/adp-api/collaboration/update-collaboration-rule.md): 更新抽取应用的人工审核触发规则及启停配置。

@@ -15,18 +15,6 @@ icon: "app-window"
 已有应用后，可按下面四种方式查找应用 ID。
 </Info>
 
-## 应用 ID 的字段对应关系
-
-应用 ID 在不同接口中的字段名可能不同，请按实际响应读取，不要将中文显示名称作为请求字段。
-
-| 获取方式 | 读取字段 | 运行时传入 |
-| --- | --- | --- |
-| 查询应用列表 | 列表项的 `id` | 抽取、解析、分类使用 `app_id`；工作流使用 `application_id` |
-| 创建抽取或分类应用 | `data.app_id` | `app_id` |
-| 从模板创建工作流应用 | `data.application_id` | `application_id` |
-
-`template_key` 用于选择模板，不可替代上述应用 ID。
-
 ## 方式一：通过接口查询
 
 通过[查询应用列表](/api-reference/adp-api/application-management/list-applications)统一查询抽取、解析、分类和工作流应用，从返回列表中读取目标应用的 `id`。查询分类应用时，按接口说明设置能力筛选。

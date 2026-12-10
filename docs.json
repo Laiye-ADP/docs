@@ -93,6 +93,8 @@
                   },
                   "guide/classification",
                   "guide/parsing",
+                  "guide/document-preprocessing",
+                  "guide/business-review",
                   "guide/collaboration"
                 ]
               },
@@ -220,6 +222,15 @@
                     ],
                     "expanded": false,
                     "icon": "file-text"
+                  },
+                  {
+                    "group": "文档预处理",
+                    "icon": "scan",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/adp-api/document-preprocessing/layout-analysis",
+                      "api-reference/adp-api/document-preprocessing/region-crop"
+                    ]
                   }
                 ]
               },
@@ -254,6 +265,31 @@
                       "api-reference/adp-api/application-management/get-application-configuration",
                       "api-reference/adp-api/application-management/update-extraction-application",
                       "api-reference/adp-api/application-management/delete-extraction-application"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "审核规则",
+                "pages": [
+                  {
+                    "group": "规则管理",
+                    "icon": "list-checks",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/adp-api/business-review/create-rule",
+                      "api-reference/adp-api/business-review/update-rule",
+                      "api-reference/adp-api/business-review/delete-rule",
+                      "api-reference/adp-api/business-review/get-rule"
+                    ]
+                  },
+                  {
+                    "group": "运行审核",
+                    "icon": "play",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/adp-api/business-review/run-sync",
+                      "api-reference/adp-api/business-review/run-async"
                     ]
                   }
                 ]
