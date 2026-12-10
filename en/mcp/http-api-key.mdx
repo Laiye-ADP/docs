@@ -16,6 +16,8 @@ Use an API Key to connect to ADP MCP from a client that supports remote MCP endp
 
 ## Configure the connection
 
+See [client quick setup](/en/products/adp-mcp#client-quick-setup) and choose **HTTP · API Key** for client-specific configuration or commands. The examples below also cover the generic format and editor compatibility.
+
 Choose the endpoint for your account region and send the API Key in the `X-API-KEY` header.
 
 | Region | MCP endpoint |
@@ -45,6 +47,8 @@ Configuration fields vary by client. In a graphical setup form, select Streamabl
 <Accordion title="VS Code: complete .vscode/mcp.json example">
 
 This configuration uses VS Code's editor-managed MCP client. Add it to `.vscode/mcp.json` and enter the API Key in the password prompt when starting the server. Merge `servers` and `inputs` if the file already contains other servers.
+
+Current Copilot uses the `mcpServers` format in `.mcp.json`; see [client quick setup](/en/products/adp-mcp#client-quick-setup). The `${input:...}` variables below are not forwarded to current Copilot.
 
 ```json
 {

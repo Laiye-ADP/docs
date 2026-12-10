@@ -1,9 +1,11 @@
 ---
 title: "ADP MCP"
 sidebarTitle: "Overview"
-description: "Choose Node.js with an API Key, hosted HTTP with an API Key, or hosted HTTP with OAuth 2.0."
+description: "Quickly configure ADP MCP in Cursor, Claude Code, Claude, VS Code, ChatGPT, Codex, Windsurf, and other clients."
 icon: "plug"
 ---
+
+import McpClients from "/snippets/mcp/clients-en.mdx";
 
 <span className="mcp-docs-page" />
 
@@ -12,6 +14,18 @@ ADP MCP lets AI clients and agents that support the Model Context Protocol call 
 ADP MCP is available as a **Node.js server** and a **hosted HTTP service**. Node.js connects over STDIO with an API Key. Hosted HTTP connects over Streamable HTTP with an API Key or OAuth 2.0.
 
 Node.js GitHub repository: [laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp).
+
+## Client quick setup
+
+Choose your client to copy its configuration or open a setup link. These examples use the **Global** service. For a Mainland China account, replace `https://adp-global.laiye.com` with `https://adp.laiye.com`, including the server URL opened by a setup link.
+
+<McpClients />
+
+<Note>
+Replace `YOUR_ADP_API_KEY` with your [ADP API Key](/en/products/adp-api) and keep it in personal credentials or configuration. STDIO connections require Node.js 20+ and `npx`; the key's region is detected automatically.
+
+OAuth requires compatible client registration and callbacks. If authorization fails, use an API Key or STDIO. Setup links open client configuration; save it and then [verify the connection](#verify-the-connection).
+</Note>
 
 <span id="nodejs-recommended" />
 <span id="hosted-http" />

@@ -1,9 +1,11 @@
 ---
 title: "ADP MCP"
-sidebarTitle: "概述与接入选择"
-description: "了解 ADP MCP，选择 STDIO 或 HTTP 连接，并配置相应的认证方式。"
+sidebarTitle: "概述与快速接入"
+description: "按 Cursor、Claude Code、Claude、VS Code、ChatGPT、Codex、Windsurf 等客户端快速配置 ADP MCP。"
 icon: "plug"
 ---
+
+import McpClients from "/snippets/mcp/clients-zh.mdx";
 
 <span className="mcp-docs-page" />
 
@@ -12,6 +14,18 @@ ADP MCP 让支持 MCP（Model Context Protocol，模型上下文协议）的 AI 
 ADP MCP 支持 **STDIO 连接**和 **HTTP 连接**两种方式。STDIO 在本机运行 MCP 服务，使用 API Key 认证；HTTP 通过远程服务地址连接，支持 API Key 和 OAuth 2.0 两种认证方式。
 
 STDIO 连接的服务端代码仓库：[laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp)。
+
+## 客户端快捷配置
+
+选择客户端，复制对应配置或打开快捷设置。以下示例连接**中国大陆**；全球账号请将 `https://adp.laiye.com` 替换为 `https://adp-global.laiye.com`，包括快捷链接打开后的服务器地址。
+
+<McpClients />
+
+<Note>
+将 `YOUR_ADP_API_KEY` 替换为自己的 [ADP API Key](/guide/authentication)，并保存在个人凭证或配置中。STDIO 接入需要 Node.js 20+ 和 `npx`，可自动识别 Key 所属区域。
+
+OAuth 需要客户端完成登记和回调；无法授权时可改用 API Key 或 STDIO 连接。快捷链接只打开客户端配置，保存后仍需[验证连接](#验证连接)。
+</Note>
 
 <span id="接入准备" />
 <span id="安装配置" />

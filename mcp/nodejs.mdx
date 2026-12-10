@@ -20,6 +20,8 @@ GitHub 仓库：[laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp)。
 
 ## 配置客户端
 
+Cursor、Claude Code、Claude Desktop、VS Code、Codex 和 Windsurf 的专属配置见[客户端快捷配置](/products/adp-mcp#客户端快捷配置)，选择对应的 **STDIO · API Key** 选项。
+
 以下配置固定使用 `@laiye-adp/mcp@2.0.0`。已有其他 MCP 服务时，将 ADP 配置合并到现有配置中。
 
 <Tabs>
@@ -47,7 +49,7 @@ GitHub 仓库：[laiye-ai/adp-mcp](https://github.com/laiye-ai/adp-mcp)。
 </Tab>
 <Tab title="VS Code">
 
-在项目的 `.vscode/mcp.json` 中添加以下配置。API Key 通过密码输入框填写。
+以下为编辑器管理的 `.vscode/mcp.json` 兼容配置，API Key 通过密码输入框填写。新版 Copilot 使用 `.mcp.json` 的 `mcpServers` 格式，见[客户端快捷配置](/products/adp-mcp#客户端快捷配置)；此处的输入变量不会转发到新版 Copilot。
 
 ```json
 {

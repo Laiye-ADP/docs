@@ -128,6 +128,13 @@ def _field(spec: dict, name: str, schemas: list[dict], required: bool) -> str:
 def _unions(spec: dict, node: dict) -> list[str]:
     node = _resolve(spec, node)
     result = []
+    # An unconstrained then branch makes this condition equivalent to if OR else.
+    # Keep its alternative requirements visible without expanding the API UI.
+    if "if" in node and "else" in node and node.get("then", True) in (True, {}):
+        requirements = [_fields(spec, node[key])[1] for key in ("if", "else")]
+        if all(requirements):
+            result.append("anyOf(" + " | ".join("+".join(sorted(items))
+                                              for items in requirements) + ")")
     for union in ("oneOf", "anyOf"):
         if union in node:
             choices = []

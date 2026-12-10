@@ -87,7 +87,7 @@
 - [Node.js SDK](https://adp-doc.laiye.com/sdk/nodejs.md): 使用 Node.js SDK 调用 ADP，并对接文档组件。
 - [抽取与解析组件](https://adp-doc.laiye.com/sdk/frontend-components/extraction-parsing.md): 在业务页面展示原文、解析结果和抽取字段，并支持双向定位。
 - [人机协同组件](https://adp-doc.laiye.com/sdk/frontend-components/human-review.md): 加载审核任务，查看原文和抽取字段，修改并提交审核。
-- [ADP MCP](https://adp-doc.laiye.com/products/adp-mcp.md): 了解 ADP MCP，选择 STDIO 或 HTTP 连接，并配置相应的认证方式。
+- [ADP MCP](https://adp-doc.laiye.com/products/adp-mcp.md): 按 Cursor、Claude Code、Claude、VS Code、ChatGPT、Codex、Windsurf 等客户端快速配置 ADP MCP。
 - [STDIO 连接](https://adp-doc.laiye.com/mcp/nodejs.md): 通过 STDIO 和 API Key 连接 ADP MCP，上传本地文件并处理文档。
 - [API Key 认证](https://adp-doc.laiye.com/mcp/http-api-key.md): 使用 API Key 通过 Streamable HTTP 连接 ADP MCP，无需安装本地 MCP 服务。
 - [OAuth 2.0 认证](https://adp-doc.laiye.com/mcp/http-oauth.md): 在支持 MCP OAuth 的客户端中登录 ADP 并授权，连接 ADP MCP HTTP 服务。
@@ -187,7 +187,7 @@
 - [Node.js SDK](https://adp-doc.laiye.com/en/sdk/nodejs.md): Call ADP and connect document components with the Node.js SDK.
 - [Extraction and parsing component](https://adp-doc.laiye.com/en/sdk/frontend-components/extraction-parsing.md): Display source documents, parsing results, and extracted fields with linked highlighting.
 - [Human review component](https://adp-doc.laiye.com/en/sdk/frontend-components/human-review.md): Load a review task, compare extracted fields with the source document, and submit the review.
-- [ADP MCP](https://adp-doc.laiye.com/en/products/adp-mcp.md): Choose Node.js with an API Key, hosted HTTP with an API Key, or hosted HTTP with OAuth 2.0.
+- [ADP MCP](https://adp-doc.laiye.com/en/products/adp-mcp.md): Quickly configure ADP MCP in Cursor, Claude Code, Claude, VS Code, ChatGPT, Codex, Windsurf, and other clients.
 - [Node.js](https://adp-doc.laiye.com/en/mcp/nodejs.md): Connect to ADP MCP over STDIO with an API key, upload local files, and process documents.
 - [Hosted HTTP: API Key](https://adp-doc.laiye.com/en/mcp/http-api-key.md): Connect to ADP MCP over Streamable HTTP with an API Key, without installing a local MCP server.
 - [Hosted HTTP: OAuth 2.0](https://adp-doc.laiye.com/en/mcp/http-oauth.md): Sign in to ADP and authorize an MCP OAuth client to connect to hosted MCP.

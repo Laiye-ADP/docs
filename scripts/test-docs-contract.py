@@ -153,6 +153,44 @@ class DocsContractTests(unittest.TestCase):
                 self.assertEqual(contract.document_response_bindings(spec), EXPECTED)
                 self.assertEqual(contract.check_document_response_routing(spec), 15)
 
+    def test_document_extract_input_compatibility(self):
+        identities = [
+            {"app_id": "test-app"},
+            {"app_key": "test-key", "app_secret": "test-secret"},
+            {"app_id": None, "app_key": "test-key", "app_secret": "test-secret"},
+            {"app_id": "test-app", "app_key": "test-key", "app_secret": "test-secret"},
+        ]
+        files = [
+            {"file_url": "https://files.example.com/test.pdf"},
+            {"file_base64": "JVBERi0xLjQK"},
+            {"file_url": "https://files.example.com/test.pdf", "file_base64": "JVBERi0xLjQK"},
+        ]
+        invalid_identities = [
+            {}, {"app_id": None}, {"app_id": ""}, {"app_id": " "},
+            {"app_key": "test-key"}, {"app_secret": "test-secret"},
+            {"app_key": "test-key", "app_secret": " "},
+        ]
+        invalid_files = [
+            {}, {"file_url": None}, {"file_url": ""}, {"file_url": " "},
+            {"file_base64": None}, {"file_base64": ""}, {"file_base64": " "},
+        ]
+        for language, main_spec in self.specs.items():
+            overseas_path = (ROOT / ("en" if language == "en" else "")
+                             / "api-reference/preset-overseas-documents.yaml")
+            overseas_spec = yaml.safe_load(overseas_path.read_text(encoding="utf-8"))
+            for name, spec in (("main", main_spec), ("overseas", overseas_spec)):
+                validator = instance_validator(spec, spec["components"]["schemas"]["DocumentExtractRequest"])
+                for identity in identities:
+                    for source in files:
+                        with self.subTest(language=language, spec=name, identity=identity, source=source):
+                            self.assertTrue(validator.is_valid({**identity, **source}))
+                for identity in invalid_identities:
+                    with self.subTest(language=language, spec=name, invalid_identity=identity):
+                        self.assertFalse(validator.is_valid({**identity, **files[0]}))
+                for source in invalid_files:
+                    with self.subTest(language=language, spec=name, invalid_source=source):
+                        self.assertFalse(validator.is_valid({**identities[0], **source}))
+
     def test_mcp_public_catalog_keeps_regional_tools_in_discovery(self):
         for name in ("mcp/tools.mdx", "en/mcp/tools.mdx"):
             text = (ROOT / name).read_text(encoding="utf-8")

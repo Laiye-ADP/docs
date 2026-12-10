@@ -1,0 +1,369 @@
+<Tabs sync={false}>
+
+<Tab title="Cursor">
+
+[在 Cursor 中打开 OAuth 配置](https://cursor.com/install-mcp?name=adp&config=eyJ1cmwiOiJodHRwczovL2FkcC5sYWl5ZS5jb20vd2ViL2FnZW50aWNfZG9jX3Byb2Nlc3Nvci9sYWl5ZS9tY3AvdjIifQ%3D%3D)
+
+也可以打开项目的 `.cursor/mcp.json` 或全局的 `~/.cursor/mcp.json`，合并以下一种配置。OAuth 方式保存后按提示登录 ADP。
+
+<CodeGroup>
+
+```json HTTP · OAuth 2.0
+{
+  "mcpServers": {
+    "adp": {
+      "url": "https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2"
+    }
+  }
+}
+```
+
+```json HTTP · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "url": "https://adp.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "YOUR_ADP_API_KEY"
+      }
+    }
+  }
+}
+```
+
+```json STDIO · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@laiye-adp/mcp@2.0.0"
+      ],
+      "env": {
+        "ADP_API_KEY": "YOUR_ADP_API_KEY",
+        "ADP_ACCEPT_LANGUAGE": "zh"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+[Cursor 配置参考](https://cursor.com/guides/coding-agent-mcp)
+
+</Tab>
+
+<Tab title="Claude Code">
+
+在终端添加 ADP，然后进入 Claude Code，运行 `/mcp` 查看连接。示例使用用户级配置；将 `YOUR_ADP_API_KEY` 替换为自己的 Key。
+
+<CodeGroup>
+
+```bash HTTP · API Key
+claude mcp add --transport http --scope user adp https://adp.laiye.com/mcp/v2 --header "X-API-KEY: YOUR_ADP_API_KEY"
+```
+
+```bash STDIO · API Key
+claude mcp add --scope user --env "ADP_API_KEY=YOUR_ADP_API_KEY" "ADP_ACCEPT_LANGUAGE=zh" --transport stdio adp -- npx -y @laiye-adp/mcp@2.0.0
+```
+
+</CodeGroup>
+
+当前建议先使用 API Key：Claude Code 的 OAuth 回调与 ADP 的客户端登记要求可能不兼容。添加命令成功只表示配置已保存，仍需在 `/mcp` 中确认工具可用。
+
+[Claude Code 配置参考](https://code.claude.com/docs/en/mcp)
+
+</Tab>
+
+<Tab title="Claude">
+
+远程接入在 Claude 的 **Customize → Connectors → + Add → Add custom connector** 中添加；部分界面会显示 **Settings → Connectors**。组织账号可能需要管理员先开放入口。
+
+<Tabs sync={false}>
+
+<Tab title="HTTP · OAuth 2.0">
+
+名称填 `ADP`，服务器地址填下面的 URL，登录方式选择 OAuth。若询问客户端身份，选择 **Automatic registration (DCR)**，随后在浏览器登录 ADP 并授权。
+
+```text
+https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2
+```
+
+</Tab>
+
+<Tab title="HTTP · API Key">
+
+名称填 `ADP`，服务器地址填下面的 URL。登录方式选择 **API key**，发送方式选择 **Custom header**，请求头名称填 `X-API-KEY`，值填自己的 ADP API Key。
+
+```text
+https://adp.laiye.com/mcp/v2
+```
+
+</Tab>
+
+<Tab title="STDIO · API Key">
+
+仅适用于 Claude Desktop。打开 **Settings → Developer → Edit Config**，将下列内容合并到 `claude_desktop_config.json`，然后完全退出并重新启动应用。Windows 文件位于 `%APPDATA%\Claude\claude_desktop_config.json`。
+
+```json
+{
+  "mcpServers": {
+    "adp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@laiye-adp/mcp@2.0.0"
+      ],
+      "env": {
+        "ADP_API_KEY": "YOUR_ADP_API_KEY",
+        "ADP_ACCEPT_LANGUAGE": "zh"
+      }
+    }
+  }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+[Claude 连接器配置参考](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
+
+</Tab>
+
+<Tab title="VS Code">
+
+[在 VS Code 中打开 OAuth 配置](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522adp%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fadp.laiye.com%252Fweb%252Fagentic_doc_processor%252Flaiye%252Fmcp%252Fv2%2522%257D)
+
+也可以在命令面板运行 **MCP: Add Server**，选择 HTTP 并输入服务器地址。手动配置时，新版 Copilot 使用项目的 `.mcp.json` 或全局的 `~/.copilot/mcp-config.json`；选择以下一种配置。
+
+<CodeGroup>
+
+```json HTTP · OAuth 2.0
+{
+  "mcpServers": {
+    "adp": {
+      "type": "http",
+      "url": "https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2"
+    }
+  }
+}
+```
+
+```json HTTP · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "type": "http",
+      "url": "https://adp.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "YOUR_ADP_API_KEY"
+      }
+    }
+  }
+}
+```
+
+```json STDIO · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@laiye-adp/mcp@2.0.0"
+      ],
+      "env": {
+        "ADP_API_KEY": "YOUR_ADP_API_KEY",
+        "ADP_ACCEPT_LANGUAGE": "zh"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+如果使用编辑器管理的 `.vscode/mcp.json`，顶层字段为 `servers`，不是 `mcpServers`；兼容示例见 [HTTP API Key](/mcp/http-api-key) 和 [Node.js](/mcp/nodejs)。OAuth 按提示完成浏览器授权；API Key 配置中的占位符需要替换。
+
+[VS Code 配置参考](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+
+</Tab>
+
+<Tab title="ChatGPT">
+
+打开 [ChatGPT Plugins](https://chatgpt.com/plugins)，点击加号 → **Add custom MCP server**。填写：
+
+- 名称：`ADP`
+- 服务器地址：下面的 OAuth URL
+- 授权方式：**OAuth**
+
+```text
+https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2
+```
+
+按页面提示完成登录授权，并创建为插件（**Create as a plugin**）。安装后在新对话中通过 `@` 选择 ADP。能否创建自定义 MCP 取决于账号和工作区权限。
+
+这里使用远程 OAuth 接入。ChatGPT 网页不能直接运行本地 `npx`，也不要将 API Key 地址配成“无认证”。
+
+[ChatGPT 自定义 MCP 配置参考](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+
+</Tab>
+
+<Tab title="Codex">
+
+使用 API Key 时，先在启动 Codex 的终端设置 `ADP_API_KEY`。
+
+<CodeGroup>
+
+```powershell PowerShell
+$env:ADP_API_KEY = "YOUR_ADP_API_KEY"
+```
+
+```bash Bash
+export ADP_API_KEY="YOUR_ADP_API_KEY"
+```
+
+</CodeGroup>
+
+在 `~/.codex/config.toml` 中加入以下一种配置。`env_http_headers` 的值是环境变量名；同名 `adp` 配置只保留一份。
+
+<CodeGroup>
+
+```toml HTTP · API Key
+[mcp_servers.adp]
+url = "https://adp.laiye.com/mcp/v2"
+env_http_headers = { "X-API-KEY" = "ADP_API_KEY" }
+```
+
+```toml STDIO · API Key
+[mcp_servers.adp]
+command = "npx"
+args = ["-y", "@laiye-adp/mcp@2.0.0"]
+env_vars = ["ADP_API_KEY"]
+env = { ADP_ACCEPT_LANGUAGE = "zh" }
+```
+
+</CodeGroup>
+
+<Accordion title="使用 OAuth">
+
+客户端能够完成 ADP 的 OAuth 登记与回调时，可改用下面的命令，无需设置 API Key。已有同名配置时，先在 Codex 的 MCP 设置中移除旧条目。
+
+```bash
+codex mcp add adp --url https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2
+codex mcp login adp
+```
+
+登记或回调失败时，使用上方的 API Key 配置。
+
+</Accordion>
+
+保存后重新打开 Codex，在 MCP 设置或 `/mcp` 中查看 ADP 的连接状态。
+
+[Codex MCP 配置参考](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+</Tab>
+
+<Tab title="Windsurf">
+
+在 **Cascade → MCP 设置**中打开原始配置。传统配置文件为 `~/.codeium/windsurf/mcp_config.json`，以当前客户端打开的实际文件为准。选择以下一种配置：
+
+<CodeGroup>
+
+```json HTTP · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "serverUrl": "https://adp.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "YOUR_ADP_API_KEY"
+      }
+    }
+  }
+}
+```
+
+```json STDIO · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@laiye-adp/mcp@2.0.0"
+      ],
+      "env": {
+        "ADP_API_KEY": "YOUR_ADP_API_KEY",
+        "ADP_ACCEPT_LANGUAGE": "zh"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+保存后刷新 MCP 服务列表，在 Cascade 对话中启用 ADP 工具。Windsurf 远程配置使用 `serverUrl`；不要直接套用 Cursor 的 `url` 字段。
+
+[Windsurf 配置格式参考](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-windsurf.md)
+
+</Tab>
+
+<Tab title="其他客户端">
+
+选择支持 **Streamable HTTP** 的远程连接，按账号区域填写 URL。OAuth 选择浏览器授权；API Key 通过 `X-API-KEY` 请求头发送。下面的 JSON 仅适用于使用 `mcpServers` 和 `url` 字段的客户端，其他客户端请按其设置界面填写。
+
+<CodeGroup>
+
+```json HTTP · OAuth 2.0
+{
+  "mcpServers": {
+    "adp": {
+      "url": "https://adp.laiye.com/web/agentic_doc_processor/laiye/mcp/v2"
+    }
+  }
+}
+```
+
+```json HTTP · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "url": "https://adp.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "YOUR_ADP_API_KEY"
+      }
+    }
+  }
+}
+```
+
+```json STDIO · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@laiye-adp/mcp@2.0.0"
+      ],
+      "env": {
+        "ADP_API_KEY": "YOUR_ADP_API_KEY",
+        "ADP_ACCEPT_LANGUAGE": "zh"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+详细要求见 [OAuth 接入](/mcp/http-oauth)、[API Key 接入](/mcp/http-api-key)和 [STDIO 接入](/mcp/nodejs)。
+
+</Tab>
+
+</Tabs>

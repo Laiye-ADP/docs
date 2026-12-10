@@ -16,6 +16,8 @@ icon: "key"
 
 ## 配置连接
 
+按客户端复制配置或命令，见[客户端快捷配置](/products/adp-mcp#客户端快捷配置)中的 **HTTP · API Key**。下方同时列出通用格式和编辑器兼容示例。
+
 选择账号所在区域的地址，并通过 `X-API-KEY` 请求头传入 API Key。
 
 | 区域 | MCP 地址 |
@@ -45,6 +47,8 @@ icon: "key"
 <Accordion title="VS Code：完整 .vscode/mcp.json 示例">
 
 以下是 VS Code 编辑器管理的 MCP 配置。将其加入项目的 `.vscode/mcp.json`，启动时通过密码输入框提供 API Key。已有配置时合并 `servers` 和 `inputs`。
+
+新版 Copilot 使用 `.mcp.json` 的 `mcpServers` 格式，见[客户端快捷配置](/products/adp-mcp#客户端快捷配置)；此处的 `${input:...}` 不会转发到新版 Copilot。
 
 ```json
 {

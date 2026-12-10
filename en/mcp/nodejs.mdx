@@ -20,6 +20,8 @@ To connect directly to a remote service, use [Hosted HTTP: API key](/en/mcp/http
 
 ## Configure your client
 
+See [client quick setup](/en/products/adp-mcp#client-quick-setup) for Cursor, Claude Code, Claude Desktop, VS Code, Codex, and Windsurf. Choose the **STDIO · API Key** option for your client.
+
 These configurations use the fixed version `@laiye-adp/mcp@2.0.0`. If you already have MCP servers configured, merge the ADP entry into your existing configuration.
 
 <Tabs>
@@ -47,7 +49,7 @@ Save the configuration, then restart or reconnect ADP MCP in your client.
 </Tab>
 <Tab title="VS Code">
 
-Add this configuration to `.vscode/mcp.json` in your project. VS Code prompts for the API key in a password input.
+This is the compatibility format for editor-managed `.vscode/mcp.json`, with a password prompt for the API key. Current Copilot uses the `mcpServers` format in `.mcp.json`; see [client quick setup](/en/products/adp-mcp#client-quick-setup). The input variables below are not forwarded to current Copilot.
 
 ```json
 {
