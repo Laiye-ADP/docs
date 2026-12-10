@@ -348,3 +348,11 @@ body:has(.mcp-tools-page) [data-table-wrapper] .base-ui-disable-scrollbar {
   grid-row: 2;
   margin-top: .75rem;
 }
+
+[data-testid="api-input-tenant_name"] input[readonly] { background: #f4f4f5 !important; color: #71717a !important; cursor: not-allowed; }
+.dark [data-testid="api-input-tenant_name"] input[readonly] { background: #27272a !important; color: #a1a1aa !important; }
+
+/* Keep the language selector while hiding its optional-field removal control. */
+[data-testid="api-input-accept-language"] button:has(svg use[href$="-Trash"]) {
+  display: none !important;
+}

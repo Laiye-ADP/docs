@@ -1,9 +1,9 @@
 ---
-title: 创建分类后抽取异步任务
-description: 创建分类后抽取异步任务。
+title: 智能匹配抽取（异步）
+description: 提交文件和候选抽取应用，后台完成应用匹配与字段抽取。
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task
 ---
 
 文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
-提交候选应用 ID 和一个文件来源，接口立即返回 `task_id`；随后调用[查询分类后抽取任务](/api-reference/adp-api/routed-extraction/query-routed-task)获取任务状态及按应用分组的抽取结果。
+提交候选应用 ID 和一个文件来源，接口立即返回 `task_id`；随后调用[查询智能匹配抽取结果](/api-reference/adp-api/routed-extraction/query-routed-task)获取任务状态及按应用分组的抽取结果。

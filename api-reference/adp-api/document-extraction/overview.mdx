@@ -1,6 +1,6 @@
 ---
 title: "自定义抽取应用"
-description: "创建自定义抽取应用并抽取业务字段，或提供多个候选应用执行分类后抽取。"
+description: "创建自定义抽取应用并抽取业务字段，或提供多个候选应用执行智能匹配抽取。"
 ---
 
 文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
@@ -14,8 +14,8 @@ description: "创建自定义抽取应用并抽取业务字段，或提供多个
 1. **准备字段配置。** 高速自定义抽取应用可以直接定义 `extract_fields`，也可以先调用[生成抽取字段配置](/api-reference/adp-api/application-management/generate-extraction-field-config)，从一个样例文件生成初始字段。
 2. **创建应用。** 调用[创建应用](/api-reference/adp-api/application-management/create-extraction-application)，选择应用类型并保存返回的 `app_id`。后续可通过[修改应用](/api-reference/adp-api/application-management/update-extraction-application)调整字段与开关。
 3. **按需发布配置。** 创建或修改高速自定义抽取应用后，可调用[发布抽取配置版本](/api-reference/adp-api/application-management/publish-application-version)发布指定版本；发布不是必需步骤。
-4. **提交文档。** 已知目标应用时，调用[文档抽取（同步）](/api-reference/adp-api/document-extraction/extract-document)或[创建文档抽取异步任务](/api-reference/adp-api/document-extraction/create-document-extract-task)。需要从多个候选应用中自动选择时，调用[分类后抽取（同步）](/api-reference/adp-api/routed-extraction/extract-routed-document)或[创建分类后抽取异步任务](/api-reference/adp-api/routed-extraction/create-routed-task)。
-5. **查询异步结果。** 单应用任务使用[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)，路由任务使用[查询分类后抽取任务](/api-reference/adp-api/routed-extraction/query-routed-task)。
+4. **提交文档。** 已知目标应用时，调用[文档抽取（同步）](/api-reference/adp-api/document-extraction/extract-document)或[创建文档抽取异步任务](/api-reference/adp-api/document-extraction/create-document-extract-task)。需要从多个候选应用中自动选择时，调用[智能匹配抽取（同步）](/api-reference/adp-api/routed-extraction/extract-routed-document)或[智能匹配抽取（异步）](/api-reference/adp-api/routed-extraction/create-routed-task)。
+5. **查询异步结果。** 单应用任务使用[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)，智能匹配抽取任务使用[查询智能匹配抽取结果](/api-reference/adp-api/routed-extraction/query-routed-task)。
 
 ## 复用文档解析结果
 

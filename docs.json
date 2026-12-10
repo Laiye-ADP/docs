@@ -181,6 +181,16 @@
                     ]
                   },
                   {
+                    "group": "智能匹配抽取",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/adp-api/routed-extraction/extract-routed-document",
+                      "api-reference/adp-api/routed-extraction/create-routed-task",
+                      "api-reference/adp-api/routed-extraction/query-routed-task"
+                    ],
+                    "icon": "route"
+                  },
+                  {
                     "group": "工作流",
                     "icon": "workflow",
                     "expanded": false,
@@ -191,7 +201,7 @@
                     ]
                   },
                   {
-                    "group": "文档分类",
+                    "group": "文档拆分与分类",
                     "root": "api-reference/adp-api/document-classification/overview",
                     "pages": [
                       "api-reference/adp-api/document-classification/classify-document",

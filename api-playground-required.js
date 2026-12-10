@@ -135,9 +135,24 @@
       : BLOCKED_REASON.zh;
   }
 
+  // Public-cloud playground uses a fixed tenant. Keep the value in form state
+  // and use readOnly (not disabled), so it remains part of the request.
+  function lockPublicTenant() {
+    document.querySelectorAll('[data-testid="api-input-tenant_name"] input').forEach(input => {
+      if (input.value !== 'laiye') {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'laiye');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (!input.readOnly) input.readOnly = true;
+      if (input.getAttribute('aria-readonly') !== 'true') input.setAttribute('aria-readonly', 'true');
+    });
+  }
+
   function updateSendButtons() {
     scheduled = false;
 
+    lockPublicTenant();
     const isBlocked = missingRequiredFields().length > 0;
 
     Array.from(document.querySelectorAll('button'))

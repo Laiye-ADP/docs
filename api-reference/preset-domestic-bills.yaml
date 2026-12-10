@@ -134,13 +134,13 @@ components:
       type: apiKey
       in: header
       name: X-API-KEY
-      description: ADP OpenAPI 密钥。
+      description: "[如何获取 API Key？](/products/adp-api)"
   parameters:
     TenantName:
       name: tenant_name
       in: path
       required: true
-      description: 租户路由名称。公共云示例使用 laiye；专属部署或已分配租户应使用该环境提供的名称，未知名称返回 HTTP 404。它不是用户 ID、API Key 或区域选择参数。请求必须显式填入路径值，laiye 是公共云示例值，不表示可以省略该路径段。
+      description: 公共云固定填写 laiye；专属部署使用该环境提供的租户名称。
       schema:
         type: string
         minLength: 1
@@ -908,7 +908,7 @@ components:
             type: integer
             const: 1
     DocumentExtractResponse:
-      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或路由抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。已升级服务返回 response_type=extract；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
+      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或智能匹配抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。已升级服务返回 response_type=extract；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - $ref: '#/components/schemas/AdpOpenErrorEnvelope'

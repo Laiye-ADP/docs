@@ -201,7 +201,7 @@ console.log(result.data);
 保存抽取 `data.task_id` 和 `data.metadata.collaboration_task_id`。后者查询 `/collaboration/task/{task_id}`，并作为修正 `file_task_id`，非抽取ID/task_number/data_id。`task_state`:1等待/2待审核/3自动通过/4人工完成/5失败/6取消，仅2可提交。
 修正例 `{"file_task_id":"<review-id>","collaboration_result":[{"field_name":"Number","field_type":"string","field_values":["corrected"]}]}`。表格 `table_values`:行→单元格，值用 `[{"field_value":"corrected","references":[]}]`。整表替换需保留全部行/field_key/references；提交即完成，错误也先回查。用原抽取ID读最终 `output_result`。
 
-### 5. 独立分类与分类后抽取
+### 5. 独立分类与智能匹配抽取
 
 分类创建 `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`。`/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`；读 `segments[].category_key/category_name/pages`、`unclassified_pages`。
 路由 `/app/doc/extract/routed/create/task`: `app_ids`=1～10个1425/1423/1424，名称trim后不区分大小写唯一，按名/描述选择；查询 `/app/doc/extract/routed/query/task/{task_id}`。三个临时开关位于 `model_params`，不是顶层。`extraction_result[].object_values[]` 按应用分组；`partial_success` 逐实例核对。

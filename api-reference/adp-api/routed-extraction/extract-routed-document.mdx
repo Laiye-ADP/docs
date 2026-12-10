@@ -1,5 +1,5 @@
 ---
-title: 分类后抽取（同步）
+title: 智能匹配抽取（同步）
 description: 在一次请求中按候选应用分类，再使用匹配的应用抽取字段。
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed
 ---
@@ -7,3 +7,26 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
 提交 1～10 个候选应用 ID 和一个文件来源。接口按候选应用的名称和描述给文档分类，用匹配的应用抽取，并按应用分组返回结果。一次请求即可完成分类和抽取。只需要文档类别和页码时，可使用[文档分类](/api-reference/adp-api/document-classification/classify-document)。
+
+## 调用准备
+
+1. 准备 1～10 个候选抽取应用，明确各应用的名称、描述及抽取字段。支持高速版自定义抽取、海外发票（国际通用模式）和海外发票（东南亚模式）；候选应用 ID 不可重复，应用名称去除首尾空格后也不可重复（不区分大小写）。
+2. 通过[获取应用 ID](/guide/get-application-id)查找候选应用，将 ID 填入 `app_ids`。
+3. 提供 `file_url` 或 `file_base64`，两者必须且只能填写一个。本接口支持 PDF、PNG、JPEG，单文件最大 100 MB、最多 260 页。
+
+接口根据候选应用的名称与描述进行匹配，无需另建分类应用，也无需再次调用单应用抽取接口。若已确定要使用哪个应用，可直接调用[文档抽取（同步）](/api-reference/adp-api/document-extraction/extract-document)。
+
+## 何时填写处理页码
+
+- **分类后抽取**：每次提交一份独立文件和候选应用 ID，不设置 `model_params.pages`，系统匹配应用并抽取整份文件。
+- **拆分后抽取**：先获取混合文件中各份材料的原始页码，再提交原文件和对应的 `model_params.pages`，仅处理选中的材料。例如 `[3, 4]` 表示处理原文件第 3～4 页。
+
+`model_params.pages` 是可选的处理范围，不是拆分或分类的模式开关，也不是填写期望返回的页码。
+
+## 读取结果
+
+- `data.extraction_result` 按命中的应用分组；每组的 `app_id` 表示实际使用的应用，`object_values` 包含各份文档的页码与抽取结果。
+- 检查 `data.status` 和各文档实例的 `status`；`partial_success` 表示部分成功，需分别处理失败实例。
+- 检查 `unclassified_pages` 中未匹配的页面；任务成功不代表所有页面均已匹配并完成抽取。
+
+需要后台处理时，使用[智能匹配抽取（异步）](/api-reference/adp-api/routed-extraction/create-routed-task)，再[查询智能匹配抽取结果](/api-reference/adp-api/routed-extraction/query-routed-task)。

@@ -59,7 +59,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 | --- | --- | --- | --- |
 | 高速版（国际通用） | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | `1423` | 推荐选项，适用于国际通用的海外发票和收据。 |
 | 东南亚版 | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | `1424` | 面向东南亚发票和收据，额外提供付款方国家、预扣税及行级预扣税字段。 |
-| [高速版自定义抽取](/api-reference/adp-api/document-extraction/overview) | 创建应用后获取 | `1425` | 可用于分类后抽取，按自定义字段生成结果。 |
+| [高速版自定义抽取](/api-reference/adp-api/document-extraction/overview) | 创建应用后获取 | `1425` | 可用于智能匹配抽取，按自定义字段生成结果。 |
 
 ## 返回字段
 
@@ -113,15 +113,15 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 | `line_items_wht_tax` | 行预扣税税金 | 东南亚版 |
 
 
-## 按次覆盖与分类后抽取
+## 按次覆盖与智能匹配抽取
 
 单应用抽取时，将 `enable_highlight`、`enable_field_value_translation` 和 `enable_confidence` 放在请求顶层。传入 `true` 或 `false` 仅对本次调用生效，省略或传入 `null` 时沿用应用配置。
 
-使用[分类后抽取](/api-reference/adp-api/routed-extraction/extract-routed-document)时，将这三个开关与 `pages` 一起放入 `model_params`。候选应用可混用高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。填写这些应用的 `app_id`。
+使用[智能匹配抽取](/api-reference/adp-api/routed-extraction/extract-routed-document)时，将这三个开关与 `pages` 一起放入 `model_params`。候选应用可混用高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。填写这些应用的 `app_id`。
 
 ## 旧单应用多票结果
 
-启用 enable_multi_ticket 后，extraction_result 按 invoice_tickets/receipt_tickets 分组，每组 object_values 是对应票据。tickets 提供同一批票据的平铺形式；两者是兼容投影，选择一份消费即可，不是抽取或计费两次。ticket_count 是票据数，page_labels 说明每页所属票据；非多票结果中这些属性可为 null。分类后抽取的结果按应用分组，读取 `extraction_result`。
+启用 enable_multi_ticket 后，extraction_result 按 invoice_tickets/receipt_tickets 分组，每组 object_values 是对应票据。tickets 提供同一批票据的平铺形式；两者是兼容投影，选择一份消费即可，不是抽取或计费两次。ticket_count 是票据数，page_labels 说明每页所属票据；非多票结果中这些属性可为 null。智能匹配抽取的结果按应用分组，读取 `extraction_result`。
 ```json
 {
   "code": "success",

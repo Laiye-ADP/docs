@@ -52,15 +52,13 @@ components:
       type: apiKey
       in: header
       name: X-API-KEY
-      description: 在对应区域 ADP 平台的「我的 API」中获取账号 API Key。工作流与文档处理使用同一请求头，无需另取工作流 Key。发送
-        X-API-KEY，不要使用 Authorization Bearer 替代；鉴权错误与排查见[连通性与鉴权自检](/api-reference/troubleshooting)。
+      description: '[如何获取 API Key？](/products/adp-api)'
   parameters:
     TenantName:
       name: tenant_name
       in: path
       required: true
-      description: 租户路由名称。公共云示例使用 laiye；专属部署或已分配租户应使用该环境提供的名称，未知名称返回 HTTP 404。它不是用户
-        ID、API Key 或区域选择参数。请求必须显式填入路径值，laiye 是公共云示例值，不表示可以省略该路径段。
+      description: 公共云固定填写 laiye；专属部署使用该环境提供的租户名称。
       schema:
         type: string
         minLength: 1
