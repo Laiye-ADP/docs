@@ -1,0 +1,582 @@
+openapi: 3.1.0
+info:
+  title: Delivery notes
+  version: 1.0.0
+  description: Extract delivery details and line items with the preset delivery note application.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+- url: https://adp-global.laiye.com
+  description: Global region; use an API Key obtained from the Global platform
+- url: https://adp.laiye.com
+  description: China region; use an API Key obtained from the China platform
+tags:
+- name: Delivery note extraction
+  description: Extract delivery details and line items with the preset delivery note application.
+paths:
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract:
+    post:
+      tags:
+      - Delivery note extraction
+      summary: Extract delivery note (synchronous)
+      description: Submit one delivery note and read the extraction result in the same response.
+      operationId: extractDeliveryNote
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        $ref: '#/components/requestBodies/DocumentExtractRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/DocumentExtractSyncResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task:
+    post:
+      tags:
+      - Delivery note extraction
+      summary: Create a delivery note extraction task
+      description: Submit a delivery note and receive the extraction task ID.
+      operationId: createDeliveryNoteExtractTask
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        $ref: '#/components/requestBodies/DocumentExtractRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskCreateResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}:
+    get:
+      tags:
+      - Delivery note extraction
+      summary: Get delivery note extraction task results
+      description: Use the task ID to check status and retrieve extraction results.
+      operationId: queryDeliveryNoteExtractTask
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+  parameters:
+    TenantName:
+      name: tenant_name
+      in: path
+      required: true
+      description: Tenant routing name. Use laiye for the public cloud examples. For a dedicated deployment or an assigned tenant, use the tenant name supplied with
+        that environment; an unknown name returns HTTP 404. This is not a user ID, API Key or region selector. The path value must be sent explicitly; laiye is the
+        public cloud example value and does not omit the path segment.
+      schema:
+        type: string
+        minLength: 1
+        x-default: laiye
+      example: laiye
+    TaskId:
+      name: task_id
+      in: path
+      required: true
+      description: Task ID.
+      schema:
+        type: string
+    AcceptLanguage:
+      name: accept-language
+      in: header
+      required: false
+      description: Field name language. Use zh for Chinese or en for English. Does not change the request host or the API Key's region.
+      schema:
+        type: string
+        enum:
+        - zh
+        - en
+        default: en
+  examples:
+    file_url:
+      summary: Use file URL
+      value:
+        app_id: ootb_adpgo8999_delivery_note
+        file_url: https://example.com/delivery-note.pdf
+        enable_highlight: true
+        enable_confidence: false
+    file_base64:
+      summary: Use file Base64
+      value:
+        app_id: ootb_adpgo8999_delivery_note
+        file_base64: BASE64_ENCODED_FILE
+        file_name: delivery-note.pdf
+  requestBodies:
+    DocumentExtractRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractRequest'
+          examples:
+            file_url:
+              $ref: '#/components/examples/file_url'
+            file_base64:
+              $ref: '#/components/examples/file_base64'
+  responses:
+    DocumentExtractSyncResponse:
+      description: Synchronous document extraction result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              response_type: extract
+              task_id: 5c67527045b1481fbd1d8d4c866decab
+              status: 4
+              extraction_result:
+              - field_key: delivery_note_number
+                field_name: Delivery note number
+                field_values:
+                - field_value: DN-20261201-001
+              - field_key: delivery_note_date
+                field_name: Delivery note date
+                field_values:
+                - field_value: '2026-12-01'
+              - field_key: line_items
+                field_name: Delivery line items
+                table_values:
+                - - field_key: line_items_material_code
+                    field_name: Material code
+                    field_values:
+                    - field_value: MAT-001
+                  - field_key: line_items_name
+                    field_name: Item name
+                    field_values:
+                    - field_value: Sealing gasket
+                  - field_key: line_items_delivered_quantity
+                    field_name: Delivered quantity
+                    field_values:
+                    - field_value: '12'
+                  - field_key: line_items_unit
+                    field_name: Unit of measure
+                    field_values:
+                    - field_value: pcs
+    DocumentExtractTaskQueryResponse:
+      description: Document extraction task query result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractTaskQueryResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              response_type: extract
+              task_id: 5c67527045b1481fbd1d8d4c866decab
+              status: 4
+              extraction_result:
+              - field_key: delivery_note_number
+                field_name: Delivery note number
+                field_values:
+                - field_value: DN-20261201-001
+              - field_key: delivery_note_date
+                field_name: Delivery note date
+                field_values:
+                - field_value: '2026-12-01'
+              - field_key: line_items
+                field_name: Delivery line items
+                table_values:
+                - - field_key: line_items_material_code
+                    field_name: Material code
+                    field_values:
+                    - field_value: MAT-001
+                  - field_key: line_items_name
+                    field_name: Item name
+                    field_values:
+                    - field_value: Sealing gasket
+                  - field_key: line_items_delivered_quantity
+                    field_name: Delivered quantity
+                    field_values:
+                    - field_value: '12'
+                  - field_key: line_items_unit
+                    field_name: Unit of measure
+                    field_values:
+                    - field_value: pcs
+    TaskCreateResponse:
+      description: Task creation result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/TaskCreateResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              response_type: extract
+              task_id: 5c67527045b1481fbd1d8d4c866decab
+    ValidationError:
+      description: Validation error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+  schemas:
+    DocumentExtractSyncResponse:
+      allOf:
+      - $ref: '#/components/schemas/DocumentExtractResponse'
+      - type: object
+        properties:
+          usage:
+            $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentExtractTaskQueryResponse:
+      allOf:
+      - $ref: '#/components/schemas/DocumentExtractResponse'
+      - type: object
+        properties:
+          recorded_credits:
+            type: number
+            minimum: 0
+            readOnly: true
+            description: Supporting deployments return this only for a successful task (data.status=4) when records are available. It is the sum of credits recorded
+              directly for the task in the current tenant and account, excluding charges recorded separately from the task. It can increase on later queries and is
+              not the final deduction. An omitted field does not mean zero; 0 means the available records sum to zero.
+          usage:
+            $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentTaskUsage:
+      type: object
+      minProperties: 1
+      readOnly: true
+      additionalProperties: false
+      description: Optional usage details for a successful task (data.status=4) on supporting deployments. Each member is optional and omitted when unavailable. The
+        response omits usage if no members are available.
+      properties:
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: Sum of currently available recorded credits for this result in the current tenant and account. It may be partial or appear on a later async
+            query. It can be returned without a billing breakdown and is neither an estimate nor the final deduction. If the async response also returns recorded_credits,
+            the two totals agree. An omitted field does not mean zero.
+        num_pages:
+          type: integer
+          minimum: 0
+          description: Number of pages in the task's processing range when reliable page coverage is available. This is not the number of pages successfully parsed,
+            the full document page count, or a billing unit count. Omitted when a reliable page count is unavailable, for example for native Excel results without
+            a physical page count.
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          propertyNames:
+            enum:
+            - recognition
+            - extraction
+            - split_classification
+            - collaboration
+            - invoice_verification
+          additionalProperties:
+            type: number
+            minimum: 0
+          description: Credits by category from available records directly associated with this result in the current tenant and account. Excludes separately recorded
+            child charges. The subtotal sum agrees with usage.credits_consumed or recorded_credits when those totals are present. Missing categories are not zero;
+            an explicit 0 is valid. Records may be partial, and later async task queries may show more. These are not rates, estimates, or final deductions.
+    AdpOpenError:
+      type: object
+      description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.
+      properties:
+        code:
+          type: string
+          enum:
+          - FILE_SOURCE_REQUIRED
+          - APPLICATION_NOT_AVAILABLE
+          - TASK_NOT_AVAILABLE
+        retryable:
+          type: boolean
+          const: false
+          enum:
+          - false
+          description: Correct the request or resource condition before a new attempt; never automatically replay the unchanged request.
+        fix:
+          type: string
+          minLength: 1
+          pattern: \S
+          description: Localized remediation guidance, not a stable enum or permission to resubmit a chargeable operation.
+      required:
+      - code
+      - retryable
+      - fix
+    AdpOpenErrorEnvelope:
+      type: object
+      description: Optional details for selected document Open API failures. Supporting service versions preserve the existing HTTP status and outer code/message/tips.
+        Older deployments and unsupported errors may omit error; absence is not success.
+      properties:
+        error:
+          $ref: '#/components/schemas/AdpOpenError'
+          readOnly: true
+    DocumentExtractRequest:
+      oneOf:
+      - title: Use file URL
+        type: object
+        additionalProperties: false
+        properties:
+          file_url:
+            example: https://example.com/delivery-note.pdf
+            type: string
+            format: uri
+            description: Downloadable HTTP or HTTPS file URL.
+          file_name:
+            type: string
+            description: File name. Provide it for Base64 input or when the name cannot be determined from the URL.
+          app_id:
+            example: ootb_adpgo8999_delivery_note
+            type: string
+            description: The preset delivery note application ID or the ID of an application created from this template.
+          enable_highlight:
+            type:
+            - boolean
+            - 'null'
+            description: Include source locations for extracted fields. Applies to this request only. Omit it or pass null to use the saved application setting.
+          enable_confidence:
+            type:
+            - boolean
+            - 'null'
+            description: Calculate field confidence scores. Applies to this request only. Omit it or pass null to use the saved application setting.
+          enable_field_value_translation:
+            type:
+            - boolean
+            - 'null'
+            description: Include translations alongside original values when available. Applies to this request only. Omit it or pass null to use the saved application
+              setting.
+        required:
+        - app_id
+        - file_url
+      - title: Use file Base64
+        type: object
+        additionalProperties: false
+        properties:
+          file_base64:
+            example: BASE64_ENCODED_FILE
+            type: string
+            description: Base64-encoded file content. Provide file_name with its extension for this input.
+          file_name:
+            type: string
+            description: File name. Provide it for Base64 input or when the name cannot be determined from the URL.
+          app_id:
+            example: ootb_adpgo8999_delivery_note
+            type: string
+            description: The preset delivery note application ID or the ID of an application created from this template.
+          enable_highlight:
+            type:
+            - boolean
+            - 'null'
+            description: Include source locations for extracted fields. Applies to this request only. Omit it or pass null to use the saved application setting.
+          enable_confidence:
+            type:
+            - boolean
+            - 'null'
+            description: Calculate field confidence scores. Applies to this request only. Omit it or pass null to use the saved application setting.
+          enable_field_value_translation:
+            type:
+            - boolean
+            - 'null'
+            description: Include translations alongside original values when available. Applies to this request only. Omit it or pass null to use the saved application
+              setting.
+        required:
+        - app_id
+        - file_base64
+        - file_name
+    SimpleResponse:
+      type: object
+      properties:
+        code:
+          oneOf:
+          - type: string
+          - type: integer
+        message:
+          type: string
+        tips:
+          type:
+          - string
+          - 'null'
+    HTTPValidationError:
+      type: object
+      properties:
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationErrorItem'
+      required:
+      - detail
+    ValidationErrorItem:
+      type: object
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        loc:
+          type: array
+          items:
+            oneOf:
+            - type: string
+            - type: integer
+        msg:
+          type: string
+        input: {}
+        ctx:
+          type: object
+          additionalProperties: true
+      required:
+      - type
+      - loc
+      - msg
+    TaskCreateResponse:
+      allOf:
+      - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
+      - type: object
+        properties:
+          data:
+            anyOf:
+            - type: object
+              properties:
+                response_type:
+                  type: string
+                  const: extract
+                  enum:
+                  - extract
+                  readOnly: true
+                  description: Fixed extraction tag from upgraded services. Optional for older responses; null is not valid.
+                task_id:
+                  type: string
+                metadata:
+                  type: object
+                  additionalProperties: true
+                  description: Document processing task metadata.
+            - enum:
+              - null
+    DocumentExtractResponse:
+      description: Delivery note extraction result. Read extraction_result when the task succeeds.
+      allOf:
+      - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
+      - type: object
+        properties:
+          data:
+            anyOf:
+            - type: object
+              additionalProperties: true
+              properties:
+                response_type:
+                  type: string
+                  const: extract
+                  enum:
+                  - extract
+                  readOnly: true
+                  description: Fixed extraction tag from upgraded services. Optional for older responses; null is not valid.
+                task_id:
+                  type: string
+                status:
+                  type: integer
+                  enum:
+                  - 0
+                  - 1
+                  - 2
+                  - 4
+                  - 5
+                  - 6
+                  description: 0=unknown, 1=ready, 2=running, 4=success, 5=failed, 6=cancelled or rejected.
+                message:
+                  type: string
+                extract_config_version:
+                  type: string
+                extraction_result:
+                  type: array
+                  description: Scalar fields and delivery line items, identified by field_key.
+                  items:
+                    $ref: '#/components/schemas/DeliveryNoteField'
+            - enum:
+              - null
+    DeliveryNoteCell:
+      type: object
+      properties:
+        field_key:
+          type: string
+          description: Stable field key.
+        field_name:
+          type: string
+          description: Display name of the field.
+        field_values:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryNoteValue'
+    DeliveryNoteField:
+      type: object
+      properties:
+        field_key:
+          type: string
+          description: Stable field key.
+        field_name:
+          type: string
+          description: Display name of the field.
+        field_values:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryNoteValue'
+          description: Values of a scalar field.
+        table_values:
+          type: array
+          description: The outer array contains line items, and each inner array contains the cells in one row. Rows from later pages are appended in document order.
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/DeliveryNoteCell'
+    DeliveryNoteValue:
+      type: object
+      properties:
+        field_value:
+          type: string
+          description: Extracted value. A missing value can be returned as an empty string.
+        field_value_translation:
+          type: string
+          description: Returned when translation is enabled and a translation is available. field_value retains the original value.
+        field_confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Use this score when confidence calculation is enabled. Ignore any default value returned when it is disabled.
+        references:
+          type: array
+          description: Available source information when source locations are enabled and a source can be identified.
+          items:
+            $ref: '#/components/schemas/DeliveryNoteReference'
+    DeliveryNoteReference:
+      type: object
+      properties:
+        search_text:
+          type: string
+          description: Text used to locate the value in the source document.
+        page_no:
+          type: integer
+          description: Source page number, starting at 1.
+        points:
+          type: array
+          description: Coordinate points for the source location.
+          items:
+            type: object
+            properties:
+              x:
+                type: number
+              y:
+                type: number

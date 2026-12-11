@@ -1,0 +1,8 @@
+---
+title: "创建送货单抽取异步任务"
+openapi: "/api-reference/preset-delivery-notes.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task"
+---
+
+请求体与[同步抽取](/api-reference/preset-delivery-notes/extract-delivery-note)相同。受理后保存 `data.task_id`，再调用[查询任务结果](/api-reference/preset-delivery-notes/query-delivery-note-extract-task)。
+
+查看[送货单](/api-reference/preset-delivery-notes)了解文件要求、预置字段和可配置选项。

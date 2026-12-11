@@ -1,0 +1,56 @@
+---
+title: "Delivery notes"
+description: "Extract delivery details and line items with the preset delivery note application."
+---
+
+The delivery note preset is available on the public cloud. Use it to extract delivery details and line items. For a multi-page note, the API combines the line items into one table in page and row order. Submit one delivery note per file.
+
+## Get an application ID
+
+Use the preset `app_id=ootb_adpgo8999_delivery_note`, or add the delivery note template and get your own application ID from **View API**. You can also [list applications](/en/api-reference/adp-api/application-management/list-applications) with `app_type=0` and `ai_function=1427`. Availability depends on your region and account permissions.
+
+Use the template key `delivery-note` to identify the template in the catalog. Use the application ID for the extraction request.
+
+## Endpoints
+
+1. [Extract delivery note (synchronous)](/en/api-reference/preset-delivery-notes/extract-delivery-note)
+1. [Create a delivery note extraction task](/en/api-reference/preset-delivery-notes/create-delivery-note-extract-task)
+1. [Get delivery note extraction task results](/en/api-reference/preset-delivery-notes/query-delivery-note-extract-task)
+
+The synchronous endpoint and the async task creation endpoint use the same request body. Provide `app_id` and one file source (`file_url` or `file_base64`). Include `file_name` with an extension for Base64 input or when the URL does not provide a usable filename. See [File formats and processing limits](/en/api-reference/file-limits).
+
+### Optional request switches
+
+Place these switches at the top level of the request body. Pass `true` or `false` to override the setting for this call only. Omit a switch or pass `null` to keep the saved setting.
+
+| Parameter | Purpose | Preset default |
+| --- | --- | --- |
+| `enable_highlight` | Include source locations for extracted fields. | `true` |
+| `enable_confidence` | Calculate field confidence scores. | `false` |
+| `enable_field_value_translation` | Include translations alongside original values when available. | `false` |
+
+## Read the result
+
+Read `data.extraction_result` when `data.status=4`. Read scalar values from `field_values`. In the `line_items` field, `table_values` contains rows and each row contains its cells. Match fields and columns by `field_key`. Preset dates use `YYYY-MM-DD`. An application with customized fields or formats uses its saved settings.
+
+## Preset fields
+
+| Field | Field key | Type |
+| --- | --- | --- |
+| Delivery note number | `delivery_note_number` | Text |
+| Delivery note date | `delivery_note_date` | Date |
+| Delivery date | `delivery_date` | Date |
+| Purchase order number | `po_number` | Text |
+| Supplier name | `supplier_name` | Text |
+| Shipper name | `shipper_name` | Text |
+| Receiving organization | `receiver_name` | Text |
+| Delivery address | `delivery_address` | Text |
+| Delivery line items | `line_items` | Table |
+| Line number | `line_items_line_number` | Table column |
+| Line purchase order number | `line_items_po_number` | Table column |
+| Material code | `line_items_material_code` | Table column |
+| Item name | `line_items_name` | Table column |
+| Additional item description | `line_items_description` | Table column |
+| Batch or lot number | `line_items_batch_number` | Table column |
+| Delivered quantity | `line_items_delivered_quantity` | Table column |
+| Unit of measure | `line_items_unit` | Table column |

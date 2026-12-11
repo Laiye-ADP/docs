@@ -179,7 +179,17 @@
                     "pages": [
                       "api-reference/adp-api/document-extraction/extract-document",
                       "api-reference/adp-api/document-extraction/create-document-extract-task",
-                      "api-reference/adp-api/document-extraction/query-document-extract-task"
+                      "api-reference/adp-api/document-extraction/query-document-extract-task",
+                      {
+                        "group": "送货单",
+                        "root": "api-reference/preset-delivery-notes",
+                        "pages": [
+                          "api-reference/preset-delivery-notes/extract-delivery-note",
+                          "api-reference/preset-delivery-notes/create-delivery-note-extract-task",
+                          "api-reference/preset-delivery-notes/query-delivery-note-extract-task"
+                        ],
+                        "expanded": false
+                      }
                     ]
                   },
                   {
@@ -523,6 +533,16 @@
                           "en/api-reference/preset-domestic-bills/query-domestic-bill-extract-task",
                           "en/api-reference/preset-domestic-bills/verify-domestic-invoice"
                         ]
+                      },
+                      {
+                        "group": "Delivery notes",
+                        "root": "en/api-reference/preset-delivery-notes",
+                        "pages": [
+                          "en/api-reference/preset-delivery-notes/extract-delivery-note",
+                          "en/api-reference/preset-delivery-notes/create-delivery-note-extract-task",
+                          "en/api-reference/preset-delivery-notes/query-delivery-note-extract-task"
+                        ],
+                        "expanded": false
                       },
                       {
                         "group": "Cards and certificates",

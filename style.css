@@ -38,16 +38,6 @@ button[data-api-required-blocked="true"] {
   white-space: nowrap;
 }
 
-/* Mark the delivery-note documentation as pending API support. */
-.delivery-api-pending,
-.delivery-api-pending *,
-body:has(.delivery-api-pending) #page-title,
-body:has(.delivery-api-pending) #description,
-body:has(.delivery-api-pending) header h1,
-body:has(.delivery-api-pending) header p {
-  color: #dc2626 !important;
-}
-
 /* Include code, strong text, table headers and list markers in the pending color. */
 .purchase-api-pending,
 .purchase-api-pending *,

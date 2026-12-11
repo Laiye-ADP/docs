@@ -1,0 +1,563 @@
+openapi: 3.1.0
+info:
+  title: 送货单
+  version: 1.0.0
+  description: 使用预置送货单应用抽取交付信息和货物明细。
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+- url: https://adp.laiye.com
+  description: 中国区，使用中国区平台获取的 API Key
+- url: https://adp-global.laiye.com
+  description: 全球区，使用全球区平台获取的 API Key
+tags:
+- name: 送货单抽取
+  description: 使用预置送货单应用抽取交付信息和货物明细。
+paths:
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract:
+    post:
+      tags:
+      - 送货单抽取
+      summary: 送货单抽取（同步）
+      description: 提交一份送货单并在本次响应中读取抽取结果。
+      operationId: extractDeliveryNote
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        $ref: '#/components/requestBodies/DocumentExtractRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/DocumentExtractSyncResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task:
+    post:
+      tags:
+      - 送货单抽取
+      summary: 创建送货单抽取异步任务
+      description: 提交送货单并返回抽取任务 ID。
+      operationId: createDeliveryNoteExtractTask
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        $ref: '#/components/requestBodies/DocumentExtractRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskCreateResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}:
+    get:
+      tags:
+      - 送货单抽取
+      summary: 查询送货单抽取任务结果
+      description: 使用任务 ID 查询状态和抽取结果。
+      operationId: queryDeliveryNoteExtractTask
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+      description: '[如何获取 API Key？](/products/adp-api)'
+  parameters:
+    TenantName:
+      name: tenant_name
+      in: path
+      required: true
+      description: 公共云固定填写 laiye；专属部署使用该环境提供的租户名称。
+      schema:
+        type: string
+        minLength: 1
+        x-default: laiye
+      example: laiye
+    TaskId:
+      name: task_id
+      in: path
+      required: true
+      description: 任务 ID。
+      schema:
+        type: string
+    AcceptLanguage:
+      name: accept-language
+      in: header
+      required: false
+      description: 选择返回字段名称的语言，zh 为中文，en 为英文。此请求头不会切换 API host 或改变 API Key 所属区域。
+      schema:
+        type: string
+        enum:
+        - zh
+        - en
+        default: zh
+  examples:
+    file_url:
+      summary: 使用文件 URL
+      value:
+        app_id: ootb_adpgo8999_delivery_note
+        file_url: https://example.com/delivery-note.pdf
+        enable_highlight: true
+        enable_confidence: false
+    file_base64:
+      summary: 使用文件 Base64
+      value:
+        app_id: ootb_adpgo8999_delivery_note
+        file_base64: BASE64_ENCODED_FILE
+        file_name: delivery-note.pdf
+  requestBodies:
+    DocumentExtractRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractRequest'
+          examples:
+            file_url:
+              $ref: '#/components/examples/file_url'
+            file_base64:
+              $ref: '#/components/examples/file_base64'
+  responses:
+    DocumentExtractSyncResponse:
+      description: 文档抽取同步结果。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              response_type: extract
+              task_id: 5c67527045b1481fbd1d8d4c866decab
+              status: 4
+              extraction_result:
+              - field_key: delivery_note_number
+                field_name: 送货单号
+                field_values:
+                - field_value: DN-20261201-001
+              - field_key: delivery_note_date
+                field_name: 送货单日期
+                field_values:
+                - field_value: '2026-12-01'
+              - field_key: line_items
+                field_name: 送货明细表格
+                table_values:
+                - - field_key: line_items_material_code
+                    field_name: 物料编码
+                    field_values:
+                    - field_value: MAT-001
+                  - field_key: line_items_name
+                    field_name: 货物名称
+                    field_values:
+                    - field_value: 密封垫片
+                  - field_key: line_items_delivered_quantity
+                    field_name: 本次送货数量
+                    field_values:
+                    - field_value: '12'
+                  - field_key: line_items_unit
+                    field_name: 计量单位
+                    field_values:
+                    - field_value: 件
+    DocumentExtractTaskQueryResponse:
+      description: 文档抽取异步任务查询结果。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractTaskQueryResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              response_type: extract
+              task_id: 5c67527045b1481fbd1d8d4c866decab
+              status: 4
+              extraction_result:
+              - field_key: delivery_note_number
+                field_name: 送货单号
+                field_values:
+                - field_value: DN-20261201-001
+              - field_key: delivery_note_date
+                field_name: 送货单日期
+                field_values:
+                - field_value: '2026-12-01'
+              - field_key: line_items
+                field_name: 送货明细表格
+                table_values:
+                - - field_key: line_items_material_code
+                    field_name: 物料编码
+                    field_values:
+                    - field_value: MAT-001
+                  - field_key: line_items_name
+                    field_name: 货物名称
+                    field_values:
+                    - field_value: 密封垫片
+                  - field_key: line_items_delivered_quantity
+                    field_name: 本次送货数量
+                    field_values:
+                    - field_value: '12'
+                  - field_key: line_items_unit
+                    field_name: 计量单位
+                    field_values:
+                    - field_value: 件
+    TaskCreateResponse:
+      description: 任务创建结果。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/TaskCreateResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              response_type: extract
+              task_id: 5c67527045b1481fbd1d8d4c866decab
+    ValidationError:
+      description: 参数校验错误。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+  schemas:
+    DocumentExtractSyncResponse:
+      allOf:
+      - $ref: '#/components/schemas/DocumentExtractResponse'
+      - type: object
+        properties:
+          usage:
+            $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentExtractTaskQueryResponse:
+      allOf:
+      - $ref: '#/components/schemas/DocumentExtractResponse'
+      - type: object
+        properties:
+          recorded_credits:
+            type: number
+            minimum: 0
+            readOnly: true
+            description: 支持该字段的服务版本仅在成功任务（data.status=4）且记录可用时返回。数值是当前租户和账号下与任务直接关联的已记录积分合计，不含另行记录在该任务之外的费用。后续查询可能增加，不是最终扣除积分。字段省略不等于 0；0 仅表示当前关联记录合计为 0。
+          usage:
+            $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentTaskUsage:
+      type: object
+      minProperties: 1
+      readOnly: true
+      additionalProperties: false
+      description: 支持该字段的服务版本仅在成功任务（data.status=4）中可能返回的用量详情。各成员均为可选，不可用时省略；无可用成员时省略 usage。
+      properties:
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: 当前租户和账号下，与本结果直接关联且可用的已记录积分合计。记录可能不完整，也可能在后续异步查询中出现。分项不可用时仍可返回合计；这不是预估费用或最终扣费。异步响应同时返回 recorded_credits 时，两个合计一致。缺失不等于 0。
+        num_pages:
+          type: integer
+          minimum: 0
+          description: 任务处理范围内有可靠记录的页数，不是成功解析页数、整份文档页数或计费单位数。无可靠页数时省略，例如没有物理页数的原生 Excel 结果。
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          propertyNames:
+            enum:
+            - recognition
+            - extraction
+            - split_classification
+            - collaboration
+            - invoice_verification
+          additionalProperties:
+            type: number
+            minimum: 0
+          description: 当前租户和账号下，与本结果直接关联且可用的已记录积分分项，不包含单独记录的子调用费用。响应返回 usage.credits_consumed 或 recorded_credits 时，分项之和与返回的合计一致。缺失分项不等于 0，明确记录的 0 有效。记录可能不完整，异步任务的后续查询可能补充。分项不是费率、预估费用或最终扣费。
+    AdpOpenError:
+      type: object
+      description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。
+      properties:
+        code:
+          type: string
+          enum:
+          - FILE_SOURCE_REQUIRED
+          - APPLICATION_NOT_AVAILABLE
+          - TASK_NOT_AVAILABLE
+        retryable:
+          type: boolean
+          const: false
+          enum:
+          - false
+          description: 须先修正请求或资源条件，再决定是否发起新请求；不要原样自动重试。
+        fix:
+          type: string
+          minLength: 1
+          pattern: \S
+          description: 本地化修复建议，不是稳定枚举，也不是重新提交收费操作的授权。
+      required:
+      - code
+      - retryable
+      - fix
+    AdpOpenErrorEnvelope:
+      type: object
+      description: 部分文档 Open API 失败的可选明细。支持该字段的服务版本保留既有 HTTP 状态和外层 code/message/tips；旧版本及未覆盖错误可能没有 error，缺失不代表成功。
+      properties:
+        error:
+          $ref: '#/components/schemas/AdpOpenError'
+          readOnly: true
+    DocumentExtractRequest:
+      oneOf:
+      - title: 使用文件 URL
+        type: object
+        additionalProperties: false
+        properties:
+          file_url:
+            example: https://example.com/delivery-note.pdf
+            type: string
+            format: uri
+            description: 可下载的 HTTP 或 HTTPS 文件 URL。
+          file_name:
+            type: string
+            description: 文件名（含扩展名）。使用文件 Base64，或无法从 URL 判断文件名时传入。
+          app_id:
+            example: ootb_adpgo8999_delivery_note
+            type: string
+            description: 预置送货单应用 ID，或从该模板创建的应用 ID。
+          enable_highlight:
+            type:
+            - boolean
+            - 'null'
+            description: 显示字段的原文位置。 仅对本次抽取生效。省略或传 null 沿用应用配置。
+          enable_confidence:
+            type:
+            - boolean
+            - 'null'
+            description: 计算字段置信度。 仅对本次抽取生效。省略或传 null 沿用应用配置。
+          enable_field_value_translation:
+            type:
+            - boolean
+            - 'null'
+            description: 有可用译文时，随原值一并返回。 仅对本次抽取生效。省略或传 null 沿用应用配置。
+        required:
+        - app_id
+        - file_url
+      - title: 使用文件 Base64
+        type: object
+        additionalProperties: false
+        properties:
+          file_base64:
+            example: BASE64_ENCODED_FILE
+            type: string
+            description: 文件的 Base64 编码。使用此方式时请提供带扩展名的 file_name。
+          file_name:
+            type: string
+            description: 文件名（含扩展名）。使用文件 Base64，或无法从 URL 判断文件名时传入。
+          app_id:
+            example: ootb_adpgo8999_delivery_note
+            type: string
+            description: 预置送货单应用 ID，或从该模板创建的应用 ID。
+          enable_highlight:
+            type:
+            - boolean
+            - 'null'
+            description: 显示字段的原文位置。 仅对本次抽取生效。省略或传 null 沿用应用配置。
+          enable_confidence:
+            type:
+            - boolean
+            - 'null'
+            description: 计算字段置信度。 仅对本次抽取生效。省略或传 null 沿用应用配置。
+          enable_field_value_translation:
+            type:
+            - boolean
+            - 'null'
+            description: 有可用译文时，随原值一并返回。 仅对本次抽取生效。省略或传 null 沿用应用配置。
+        required:
+        - app_id
+        - file_base64
+        - file_name
+    SimpleResponse:
+      type: object
+      properties:
+        code:
+          oneOf:
+          - type: string
+          - type: integer
+        message:
+          type: string
+        tips:
+          type:
+          - string
+          - 'null'
+    HTTPValidationError:
+      type: object
+      properties:
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationErrorItem'
+      required:
+      - detail
+    ValidationErrorItem:
+      type: object
+      properties:
+        loc:
+          type: array
+          items:
+            oneOf:
+            - type: string
+            - type: integer
+        msg:
+          type: string
+        type:
+          type: string
+      required:
+      - loc
+      - msg
+      - type
+    TaskCreateResponse:
+      allOf:
+      - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
+      - type: object
+        properties:
+          data:
+            anyOf:
+            - type: object
+              properties:
+                response_type:
+                  type: string
+                  const: extract
+                  enum:
+                  - extract
+                  readOnly: true
+                  description: 已升级服务返回的固定抽取标识。为兼容旧响应保留可选；null 不是合法标识。
+                task_id:
+                  type: string
+                metadata:
+                  type: object
+                  additionalProperties: true
+            - enum:
+              - null
+    DocumentExtractResponse:
+      description: 送货单的抽取结果。任务成功时读取 extraction_result。
+      allOf:
+      - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
+      - type: object
+        properties:
+          data:
+            anyOf:
+            - type: object
+              additionalProperties: true
+              properties:
+                response_type:
+                  type: string
+                  const: extract
+                  enum:
+                  - extract
+                  readOnly: true
+                  description: 已升级服务返回的固定抽取标识。为兼容旧响应保留可选；null 不是合法标识。
+                task_id:
+                  type: string
+                status:
+                  type: integer
+                  enum:
+                  - 0
+                  - 1
+                  - 2
+                  - 4
+                  - 5
+                  - 6
+                  description: 0=未知，1=就绪，2=运行中，4=成功，5=失败，6=取消或拒绝。
+                message:
+                  type: string
+                extract_config_version:
+                  type: string
+                extraction_result:
+                  type: array
+                  description: 普通字段和送货明细，使用 field_key 区分。
+                  items:
+                    $ref: '#/components/schemas/DeliveryNoteField'
+            - enum:
+              - null
+    DeliveryNoteCell:
+      type: object
+      properties:
+        field_key:
+          type: string
+          description: 稳定的字段键。
+        field_name:
+          type: string
+          description: 字段显示名称。
+        field_values:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryNoteValue'
+    DeliveryNoteField:
+      type: object
+      properties:
+        field_key:
+          type: string
+          description: 稳定的字段键。
+        field_name:
+          type: string
+          description: 字段显示名称。
+        field_values:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryNoteValue'
+          description: 普通字段的值列表。
+        table_values:
+          type: array
+          description: 外层为明细行，内层为同一行的单元格。续页明细按原文顺序合并。
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/DeliveryNoteCell'
+    DeliveryNoteValue:
+      type: object
+      properties:
+        field_value:
+          type: string
+          description: 抽取出的值。没有识别到值时可返回空字符串。
+        field_value_translation:
+          type: string
+          description: 开启字段值翻译且有可用译文时返回。field_value 保留原值。
+        field_confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: 开启置信度计算时使用。关闭时忽略返回的默认数值。
+        references:
+          type: array
+          description: 开启原文定位且取得来源信息时，提供可用的定位信息。
+          items:
+            $ref: '#/components/schemas/DeliveryNoteReference'
+    DeliveryNoteReference:
+      type: object
+      properties:
+        search_text:
+          type: string
+          description: 用于查找原文的文字。
+        page_no:
+          type: integer
+          description: 来源页码，从 1 开始。
+        points:
+          type: array
+          description: 来源位置的坐标点。
+          items:
+            type: object
+            properties:
+              x:
+                type: number
+              y:
+                type: number

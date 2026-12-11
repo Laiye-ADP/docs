@@ -615,7 +615,7 @@ paths:
       - name: ai_function
         in: query
         required: false
-        description: 按能力编号筛选。1425 表示高速版自定义抽取，1426 表示独立分类。省略时返回权限范围内的非独立分类应用。
+        description: 按能力编号筛选。1425 表示高速版自定义抽取，1426 表示独立分类，1427 表示送货单。省略时返回权限范围内的非独立分类应用。
         schema:
           type: integer
           examples:
@@ -624,6 +624,7 @@ paths:
           - 1424
           - 1425
           - 1426
+          - 1427
       - name: app_type
         in: query
         required: false

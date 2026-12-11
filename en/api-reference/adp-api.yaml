@@ -627,7 +627,7 @@ paths:
       - name: ai_function
         in: query
         required: false
-        description: Filter by capability code. 1425 selects high-speed custom extraction and 1426 selects standalone classification.
+        description: Filter by capability code. 1425 selects high-speed custom extraction, 1426 selects standalone classification, and 1427 selects delivery note extraction.
           Omit the filter to list accessible applications other than standalone classification applications.
         schema:
           type: integer
@@ -637,6 +637,7 @@ paths:
           - 1424
           - 1425
           - 1426
+          - 1427
       - name: app_type
         in: query
         required: false
