@@ -1,7 +1,10 @@
 ---
-title: "发布抽取配置版本"
-description: 发布高速自定义抽取应用的配置版本。
+title: "发布应用配置版本"
+description: "发布独立分类或高速版自定义抽取应用的配置版本。"
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish
 ---
 
-指定 `app_id`，并可选传入 `config_version`；省略版本时发布最新未发布版本，重复发布同一版本会返回相同版本信息。独立分类应用无需调用此接口。
+传入 `app_id` 和要发布的 `config_version`，通过响应中的 `data.published` 和 `data.config_version` 核对发布结果。重复指定当前已发布版本会返回相同版本信息。
+
+- **独立分类应用**优先使用已发布配置。从未发布时使用最新有效的已保存配置。[修改分类类别或页内分割开关](/api-reference/adp-api/application-management/update-extraction-application#修改分类应用的页内分割开关)后，已发布过的应用需要发布新版本，后续[文档分类](/api-reference/adp-api/document-classification/classify-document)才会采用新配置。省略版本时发布最新有效的已保存版本。
+- **高速版自定义抽取应用**省略版本时发布最新未发布版本，没有可发布版本时返回错误。

@@ -6,3 +6,9 @@ description: Update the basic information and configuration of an extraction or 
 ---
 
 Update fields or classification rules according to the application type. Field or switch changes for a high-speed custom extraction application create a new configuration version; omitted switches inherit the reference version, and a returned `config_version` does not mean it is published.
+
+## Change page segmentation for a classification application
+
+Send `app_id` and the boolean `enable_page_segmentation`. We recommend including `ai_function=1426`. Set the switch to `true` to enable or `false` to disable. Omitting it preserves the last saved value. Omit `classify_types` to keep the current categories. Supplying it replaces the full list.
+
+Changing the switch creates a configuration version. Check `data.config_version` and `data.enable_page_segmentation` in the response or [query the application configuration](/en/api-reference/adp-api/application-management/get-application-configuration). For a previously published application, [publish the new version](/en/api-reference/adp-api/application-management/publish-application-version) before classifying. See the [update example](/en/api-reference/adp-api/document-classification/overview#configure-page-segmentation).

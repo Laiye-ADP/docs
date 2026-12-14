@@ -1,7 +1,10 @@
 ---
-title: Publish extraction configuration
-description: Publish a configuration version for a high-speed custom extraction application.
+title: "Publish application configuration"
+description: "Publish a configuration version for standalone classification or high-speed custom extraction."
 openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish
 ---
 
-Provide `app_id` and optionally `config_version`. When the version is omitted, the latest unpublished version is published; publishing the same version again returns the same version information. Standalone classification applications do not use this endpoint.
+Pass `app_id` and the desired `config_version`. Check `data.published` and `data.config_version` in the response. Specifying the currently published version again returns the same version information.
+
+- **Standalone classification** uses the published version if available, otherwise the latest valid saved version. After [changing categories or page segmentation](/en/api-reference/adp-api/application-management/update-extraction-application#change-page-segmentation-for-a-classification-application) for a previously published application, publish the new version for subsequent [classification requests](/en/api-reference/adp-api/document-classification/classify-document). Omitting the version publishes the latest valid saved configuration.
+- **High-speed custom extraction** publishes the latest unpublished version when the version is omitted. It returns an error if no such version exists.

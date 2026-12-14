@@ -1,15 +1,87 @@
 ---
-title: "Document classification"
-description: "Create a standalone classification application that maps document pages to configured categories and returns their page numbers."
+title: "Document classification guide"
+description: "Classify whole pages or enable page segmentation to locate each matching object on a page."
 ---
 
-See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+A standalone classification application (`ai_function=1426`) uses the categories in `classify_types`. By default it classifies whole pages. Enable **page segmentation** to locate and classify separate objects on a page while keeping multi-page documents together.
 
-Document classification uses category definitions from a standalone classification application. Results contain the original page numbers for each category and list unclassified pages separately. A page can match more than one category.
+## Configure page segmentation
 
-## Integration flow
+Define 1–10 categories when you [create an application](/en/api-reference/adp-api/application-management/create-extraction-application?request-schema=classification&playground=open). To change an existing application, [list applications](/en/api-reference/adp-api/application-management/list-applications) with `ai_function=1426` and [update its configuration](/en/api-reference/adp-api/application-management/update-extraction-application#change-page-segmentation-for-a-classification-application).
 
-1. **[Create a standalone classification application](/en/api-reference/adp-api/application-management/create-extraction-application?request-schema=classification&playground=open).** Enter an application name and define the categories to recognize in `classify_types`. Save the returned `app_id` for subsequent classification requests.
-2. **Maintain categories.** Use [Update application](/en/api-reference/adp-api/application-management/update-extraction-application) to change category definitions. To find an existing application, filter [List applications](/en/api-reference/adp-api/application-management/list-applications) by the standalone classification application type.
-3. **Choose an invocation mode.** Use [Classify document (sync)](/en/api-reference/adp-api/document-classification/classify-document) when the result is needed immediately. For longer documents or non-blocking integration, use [Create classification task](/en/api-reference/adp-api/document-classification/create-classification-task).
-4. **Query asynchronous results.** Pass the returned `task_id` to [Query classification task](/en/api-reference/adp-api/document-classification/query-classification-task) until the task succeeds or fails.
+```json
+{
+  "app_id": "c59abf0e24d84789930a41e4de6e1c7b",
+  "ai_function": 1426,
+  "enable_page_segmentation": true
+}
+```
+
+- `enable_page_segmentation` is a top-level boolean in the application configuration. It defaults to `false` for new and existing applications. Omit it on update to keep its value or set it to `false` to disable it.
+- Segmentation uses the same category names and descriptions. Omit `classify_types` when changing only the switch. Supplying it replaces the entire category list.
+- [Query application configuration](/en/api-reference/adp-api/application-management/get-application-configuration) returns the latest saved version by default. Classification uses the published version if one exists. [Publish the new version](/en/api-reference/adp-api/application-management/publish-application-version) to apply changes to a published application. An application that has never been published uses its latest valid saved version.
+
+## Submit a file
+
+[Classify synchronously](/en/api-reference/adp-api/document-classification/classify-document) for immediate results or [create a task](/en/api-reference/adp-api/document-classification/create-classification-task) and [query the result](/en/api-reference/adp-api/document-classification/query-classification-task) with its `task_id`. Both accept the same request body and one file per request.
+
+```json
+{
+  "app_id": "c59abf0e24d84789930a41e4de6e1c7b",
+  "file_url": "https://files.example.com/materials.pdf"
+}
+```
+
+Use your application ID and a downloadable URL. Supply exactly one of `file_url` and `file_base64`. Omit `model_params.pages` to process all pages or select original page numbers. Leave the segmentation setting out of the classification request. See [File formats and processing limits](/en/api-reference/file-limits).
+
+## Read the result
+
+Consider a PDF with one purchase contract on pages 1–2, another contract on page 3, two invoices side by side on page 4, and an unrelated page 5. The application has two categories, Purchase Contract and Invoice.
+
+| Original pages | Segmentation off | Segmentation on |
+| --- | --- | --- |
+| 1–2 | One contract with `pages: [1, 2]` | One multi-page contract |
+| 3 | Another contract with `pages: [3]` | One single-page contract |
+| 4 | Invoice with `pages: [4]` | Two invoices, each with its own bounding box |
+| 5 | `unclassified_pages: [5]` | `unclassified_pages: [5]` |
+
+When `data.status` is `success`, read `data.granularity` and iterate over `data.segments`.
+
+- `page` means no segment has a region. This can occur even with segmentation enabled.
+- `mixed` means at least one segment has `page_regions`. A result can contain both whole pages and regions, or regions only.
+
+The following excerpt from `data` shows the result with segmentation enabled. Keep both invoices even though they share a category and page number.
+
+```json
+{
+  "config_version": "v2",
+  "granularity": "mixed",
+  "segments": [
+    { "category_key": "contract", "category_name": "Purchase Contract", "pages": [1, 2] },
+    { "category_key": "contract", "category_name": "Purchase Contract", "pages": [3] },
+    {
+      "category_key": "invoice",
+      "category_name": "Invoice",
+      "pages": [4],
+      "page_regions": [{ "page": 4, "bbox_2d": [60, 100, 460, 900] }]
+    },
+    {
+      "category_key": "invoice",
+      "category_name": "Invoice",
+      "pages": [4],
+      "page_regions": [{ "page": 4, "bbox_2d": [540, 100, 940, 900] }]
+    }
+  ],
+  "unclassified_pages": [5]
+}
+```
+
+Whole-page segments omit `page_regions`. A page may match multiple categories. Objects that match no category have no bounding box in the result. Only requested pages with no matching instance appear in `unclassified_pages`.
+
+## Convert coordinates to pixels
+
+`page_regions[].page` is the original 1-based page number, even when processing selected pages. In `bbox_2d`, `[x1, y1, x2, y2]` gives the top-left and bottom-right corners. The origin is the top left of the original page. The x coordinate increases to the right and y increases downwards. Each axis is normalized to 0–1000.
+
+Multiply each x by the page image width and each y by its height, then divide by 1000. On a 1200 × 1600 image, the first invoice’s `[60, 100, 460, 900]` maps to `[72, 160, 552, 1440]` in pixels.
+
+Use the returned page numbers and coordinates to split documents or crop images on the client. For application matching and field extraction, see [Classify and extract](/en/api-reference/adp-api/routed-extraction/extract-routed-document).

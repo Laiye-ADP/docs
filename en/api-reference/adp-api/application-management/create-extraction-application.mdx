@@ -6,3 +6,7 @@ description: Create a classic extraction, high-speed custom extraction, or stand
 ---
 
 Select the application type through `ai_function` and provide the corresponding `extract_fields` or `classify_types`. Field-value translation, source highlighting, and confidence evaluation are off by default for new high-speed custom extraction applications; publishing is optional.
+
+For standalone classification (`ai_function=1426`), define 1–10 categories in `classify_types`. Each needs a `category_key` and `type_name`. Supply an optional `description` to describe identifying features.
+
+Set `enable_page_segmentation` to `true` at the top level to locate separate objects using these categories. It defaults to `false`. Save `data.app_id` for [synchronous classification](/en/api-reference/adp-api/document-classification/classify-document) or [asynchronous classification](/en/api-reference/adp-api/document-classification/create-classification-task). Check `data.config_version` and `data.enable_page_segmentation`. See [page segmentation settings](/en/api-reference/adp-api/document-classification/overview#configure-page-segmentation) and [result examples](/en/api-reference/adp-api/document-classification/overview#read-the-result).

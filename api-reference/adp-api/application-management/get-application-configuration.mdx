@@ -6,3 +6,5 @@ description: 管理抽取和独立分类应用，支持高速字段格式与配�
 ---
 
 支持经典抽取、高速自定义抽取、海外发票与独立分类应用。
+
+查询分类应用时，从 `data.classify_types` 查看类别，从 `data.enable_page_segmentation` 查看[页内分割开关](/guide/classification#配置页内分割)。省略 `config_version` 时返回最新保存的配置。若要核对某次分类实际使用的配置，请传入该次分类结果中的 `data.config_version`。如需更改开关，参见[修改应用配置](/api-reference/adp-api/application-management/update-extraction-application#修改分类应用的页内分割开关)。

@@ -522,7 +522,7 @@ paths:
       tags:
       - 应用管理
       summary: 修改应用
-      description: 支持1406经典自定义抽取、1425高速自定义抽取与1426独立分类应用。 基础信息更新不新建版本；1425字段或开关修改生成新版本并继承未传开关。成功时始终返回config_version，不代表已发布。
+      description: 支持经典抽取（1406）、高速抽取（1425）和独立分类（1426）。基础信息变更不新建版本。修改高速抽取字段或开关、分类类别或页内分割开关会生成新版本。省略的开关沿用原值。返回 config_version 不表示已发布。
       operationId: updateExtractionApp
       security:
       - ApiKeyAuth: []
@@ -539,7 +539,7 @@ paths:
     post:
       tags: [应用管理]
       summary: 查询应用配置
-      description: 根据 app_id 查询抽取应用配置。查询高速版自定义抽取应用配置时，传入高速版应用的 app_id；不传 config_version 时返回最新配置版本。
+      description: 根据 app_id 和可选的 config_version 查询应用配置。独立分类默认返回最新保存的配置，可能与已发布版本不同。
       operationId: getExtractionAppConfig
       security:
         - ApiKeyAuth: []
@@ -593,6 +593,24 @@ paths:
                       pdf_pic_second_parsing: null
                       enable_stamp_recognition: null
                       enable_long_doc: false
+                classificationApp:
+                  summary: 已开启页内分割的分类应用
+                  value:
+                    code: success
+                    message: ''
+                    data:
+                      app_id: c59abf0e24d84789930a41e4de6e1c7b
+                      ai_function: 1426
+                      app_name: 业务材料分类
+                      description: ''
+                      config_version: v2
+                      enable_page_segmentation: true
+                      classify_types:
+                      - category_key: contract
+                        type_name: 采购合同
+                        description: 采购合同正文及签署页
+                      - category_key: invoice
+                        type_name: 发票
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-list:
@@ -1633,11 +1651,12 @@ paths:
                 $ref: '#/components/schemas/ClassificationTaskResult'
               examples:
                 example:
-                  summary: 分类结果示例
+                  summary: 仅返回整页实例
                   value:
                     code: success
                     message: ''
                     data:
+                      response_type: classify
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: success
                       app_id: c59abf0e24d84789930a41e4de6e1c7b
@@ -1660,9 +1679,56 @@ paths:
                       unclassified_pages:
                       - 5
                       message: ''
+                mixed:
+                  summary: 整页合同和同页的两张发票
+                  value:
+                    code: success
+                    message: ''
+                    data:
+                      response_type: classify
+                      task_id: f4b2d183c6254a83ab1a87bff9231e6e
+                      status: success
+                      app_id: c59abf0e24d84789930a41e4de6e1c7b
+                      config_version: v2
+                      granularity: mixed
+                      segments:
+                      - category_key: contract
+                        category_name: 采购合同
+                        pages:
+                        - 1
+                        - 2
+                      - category_key: contract
+                        category_name: 采购合同
+                        pages:
+                        - 3
+                      - category_key: invoice
+                        category_name: 发票
+                        pages:
+                        - 4
+                        page_regions:
+                        - page: 4
+                          bbox_2d:
+                          - 60
+                          - 100
+                          - 460
+                          - 900
+                      - category_key: invoice
+                        category_name: 发票
+                        pages:
+                        - 4
+                        page_regions:
+                        - page: 4
+                          bbox_2d:
+                          - 540
+                          - 100
+                          - 940
+                          - 900
+                      unclassified_pages:
+                      - 5
+                      message: ''
         '422':
           $ref: '#/components/responses/ValidationError'
-      description: 使用1426应用；单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。按文档实例返回类别和原始页码，同页可以匹配多个类别；未分类页单列，不生成拆分下载文件。异步状态pending/running/success/failed/cancelled；同步task_id不会自动形成可查询的异步任务。
+      description: 使用异步分类任务的 task_id 查询。status 为 pending、running、success、failed 或 cancelled。成功后的结果结构与同步分类相同，包含页内实例时 granularity 为 mixed。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/cancel/task/{task_id}:
     post:
       tags: [文档抽取]
@@ -1700,12 +1766,13 @@ paths:
                 $ref: '#/components/schemas/ClassificationTaskResult'
               examples:
                 example:
-                  summary: 分类结果示例
+                  summary: 任务已提交
                   value:
                     code: success
                     message: ''
                     tips: null
                     data:
+                      response_type: classify
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       app_id: c59abf0e24d84789930a41e4de6e1c7b
                       config_version: v1
@@ -1729,7 +1796,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 使用1426应用；单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。按文档实例返回类别和原始页码，同页可以匹配多个类别；未分类页单列，不生成拆分下载文件。异步状态pending/running/success/failed/cancelled；同步task_id不会自动形成可查询的异步任务。
+      description: 使用独立分类应用（1426），每次提交一个 PDF、PNG 或 JPEG，最大 100 MiB，原文件最多 260 页。按提交时的应用配置创建任务。保存 task_id 用于查询，结果粒度以成功后的响应为准。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify:
     post:
       tags:
@@ -1749,11 +1816,12 @@ paths:
                 $ref: '#/components/schemas/ClassificationTaskResult'
               examples:
                 example:
-                  summary: 分类结果示例
+                  summary: 仅返回整页实例
                   value:
                     code: success
                     message: ''
                     data:
+                      response_type: classify
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: success
                       app_id: c59abf0e24d84789930a41e4de6e1c7b
@@ -1776,6 +1844,53 @@ paths:
                       unclassified_pages:
                       - 5
                       message: ''
+                mixed:
+                  summary: 整页合同和同页的两张发票
+                  value:
+                    code: success
+                    message: ''
+                    data:
+                      response_type: classify
+                      task_id: f4b2d183c6254a83ab1a87bff9231e6e
+                      status: success
+                      app_id: c59abf0e24d84789930a41e4de6e1c7b
+                      config_version: v2
+                      granularity: mixed
+                      segments:
+                      - category_key: contract
+                        category_name: 采购合同
+                        pages:
+                        - 1
+                        - 2
+                      - category_key: contract
+                        category_name: 采购合同
+                        pages:
+                        - 3
+                      - category_key: invoice
+                        category_name: 发票
+                        pages:
+                        - 4
+                        page_regions:
+                        - page: 4
+                          bbox_2d:
+                          - 60
+                          - 100
+                          - 460
+                          - 900
+                      - category_key: invoice
+                        category_name: 发票
+                        pages:
+                        - 4
+                        page_regions:
+                        - page: 4
+                          bbox_2d:
+                          - 540
+                          - 100
+                          - 940
+                          - 900
+                      unclassified_pages:
+                      - 5
+                      message: ''
         '422':
           $ref: '#/components/responses/ValidationError'
       requestBody:
@@ -1794,12 +1909,12 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 使用1426应用；单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。按文档实例返回类别和原始页码，同页可以匹配多个类别；未分类页单列，不生成拆分下载文件。异步状态pending/running/success/failed/cancelled；同步task_id不会自动形成可查询的异步任务。
+      description: 使用独立分类应用（1426），每次提交一个 PDF、PNG 或 JPEG，最大 100 MiB，原文件最多 260 页。返回每份材料的类别与原始页码。应用开启页内分割后，匹配的页内对象还会返回位置。同步 task_id 不用于异步查询。
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
       - 应用管理
-      summary: 发布抽取配置版本
+      summary: 发布应用配置版本
       operationId: publishApplicationVersion
       security:
       - ApiKeyAuth: []
@@ -1831,7 +1946,7 @@ paths:
             example:
               app_id: 8f4b2c506df811f1a3d90242ac120002
               config_version: v1
-      description: 可选操作。传config_version发布指定版本；省略发布最新未发布版本。重复指定已发布版本仍返回原版本和published=true；无可发布目标时返回错误。抽取优先已发布配置，从未发布时使用最新有效草稿。1426不调用此接口。
+      description: 高速版自定义抽取和独立分类优先使用已发布版本，从未发布时使用最新有效的已保存配置。建议指定 config_version，重复指定当前发布版本会返回 published=true。
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -1875,7 +1990,7 @@ components:
       name: accept-language
       in: header
       required: false
-      description: 返回字段名称的语言：zh 为中文，en 为英文。不传时默认中文。
+      description: 返回字段名称的语言，zh 为中文，en 为英文，默认中文。此请求头不会切换 API host 或改变 API Key 所属区域。
       schema:
         type: string
         enum: [zh, en]
@@ -2086,6 +2201,7 @@ components:
               summary: 独立分类应用
               value:
                 ai_function: 1426
+                enable_page_segmentation: false
                 app_name: 业务材料分类
                 classify_types:
                 - category_key: contract
@@ -2219,6 +2335,12 @@ components:
                   description: 采购合同正文及签署页
                 - category_key: invoice
                   type_name: 发票
+            segmentationOnly:
+              summary: 仅开启页内分割，保留分类类别
+              value:
+                app_id: c59abf0e24d84789930a41e4de6e1c7b
+                ai_function: 1426
+                enable_page_segmentation: true
     AppConfigQueryRequest:
       required: true
       content:
@@ -2235,6 +2357,11 @@ components:
               value:
                 app_id: app_1425
                 config_version: v1
+            classification:
+              summary: 查询分类应用指定版本
+              value:
+                app_id: c59abf0e24d84789930a41e4de6e1c7b
+                config_version: v2
     FieldConfigGenerateRequest:
       required: true
       content:
@@ -2521,7 +2648,7 @@ components:
             $ref: '#/components/schemas/DocumentRecognizeTaskQueryResponse'
           example: *documentRecognizeResponseExample
     ExtractionAppResponse:
-      description: 抽取应用结果。
+      description: 抽取或分类应用创建结果。
       content:
         application/json:
           schema:
@@ -2539,6 +2666,24 @@ components:
                   app_code: purchase_contract
                   config_version: v1
                   app_label: null
+            classificationApp:
+              summary: 分类应用默认按页分类
+              value:
+                code: success
+                message: ''
+                data:
+                  app_id: c59abf0e24d84789930a41e4de6e1c7b
+                  ai_function: 1426
+                  app_name: 业务材料分类
+                  description: ''
+                  config_version: v1
+                  enable_page_segmentation: false
+                  classify_types:
+                  - category_key: contract
+                    type_name: 采购合同
+                    description: 采购合同正文及签署页
+                  - category_key: invoice
+                    type_name: 发票
     ExtractionAppDeleteResponse:
       description: 抽取应用删除结果。
       content:
@@ -2553,7 +2698,7 @@ components:
               success: true
               message: App deleted successfully
     ExtractionAppUpdateResponse:
-      description: 抽取应用修改结果。
+      description: 抽取或分类应用修改结果。
       content:
         application/json:
           schema:
@@ -2581,6 +2726,24 @@ components:
                   description: 采购合同正文及签署页，不包含发票或付款凭证
                   app_code: purchase_contract
                   config_version: v2
+            classificationApp:
+              summary: 已开启页内分割的分类应用
+              value:
+                code: success
+                message: ''
+                data:
+                  app_id: c59abf0e24d84789930a41e4de6e1c7b
+                  ai_function: 1426
+                  app_name: 业务材料分类
+                  description: ''
+                  config_version: v2
+                  enable_page_segmentation: true
+                  classify_types:
+                  - category_key: contract
+                    type_name: 采购合同
+                    description: 采购合同正文及签署页
+                  - category_key: invoice
+                    type_name: 发票
     ExtractionAppVersionDeleteResponse:
       description: 抽取应用配置版本删除结果。
       content:
@@ -6502,7 +6665,7 @@ components:
       additionalProperties: true
       properties:
         app_id:
-          description: 要发布配置版本的应用 ID；仅支持可发布配置版本的抽取应用。
+          description: 要发布的高速版自定义抽取应用或独立分类应用 ID。
           title: App Id
           type: string
         config_version:
@@ -6510,7 +6673,7 @@ components:
           - type: string
           - enum: [null]
           default: null
-          description: 要发布的配置版本。省略或传 null 时发布最新未发布版本；若不存在未发布版本则返回错误。显式传入已发布版本时幂等成功。
+          description: 指定要发布的版本。省略或传 null 时，独立分类发布最新有效的已保存版本，高速抽取发布最新未发布版本（不存在时返回错误）。重复指定当前发布版本会返回成功。
           title: Config Version
       required:
       - app_id
@@ -6769,19 +6932,19 @@ components:
           title: Config Version
           type: string
         granularity:
-          description: 分类粒度，当前固定为 page（页）。
-          const: page
+          description: 成功时，只要有一个实例包含 page_regions 就返回 mixed（包括全部为区域的情况），否则返回 page。
+          enum: [page, mixed]
           default: page
           title: Granularity
           type: string
         segments:
-          description: 按文档实例返回的分类结果；同一类别可出现多个不连续实例。
+          description: 每项表示一份匹配的材料。同一页的同类实例分别返回，整页和页内实例可以共存。
           items:
             $ref: '#/components/schemas/ClassificationSegment'
           title: Segments
           type: array
         unclassified_pages:
-          description: 未匹配任何类别的原始页码。
+          description: 处理范围内没有匹配到任何整页或页内实例的原始页码。
           items:
             type: integer
           title: Unclassified Pages
@@ -6809,17 +6972,41 @@ components:
           title: Category Name
           type: string
         pages:
-          description: 当前文档实例包含的原始页码。
+          description: 该实例在原文件中的页码，从 1 开始。区域实例也保留所属页码。
           items:
             type: integer
           title: Pages
           type: array
+        page_regions:
+          description: 仅页内实例返回。每个区域的 page 属于当前实例的 pages。整页实例省略此字段。
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ClassificationPageRegion'
       required:
       - category_key
       - category_name
       - pages
       title: ClassificationSegment
       type: object
+    ClassificationPageRegion:
+      type: object
+      required: [page, bbox_2d]
+      properties:
+        page:
+          description: 原文件页码，从 1 开始。
+          type: integer
+          minimum: 1
+        bbox_2d:
+          description: 原页上的矩形框 [x1, y1, x2, y2]，依次为左上角和右下角坐标。以左上角为原点，向右、向下分别按页宽、页高归一化到 0～1000。x1 < x2 且 y1 < y2。
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            type: integer
+            minimum: 0
+            maximum: 1000
+          example: [60, 100, 460, 900]
     AppDocClassifyRequest:
       additionalProperties: false
       description: 独立文档分类请求。file_url 与 file_base64 必须且只能提供一个。
@@ -6853,7 +7040,7 @@ components:
           title: File Name
           type: string
         model_params:
-          description: 文档分类参数，包括要处理的原始页码。
+          description: 可选的原始页码范围。页内分割由分类应用配置控制，调用时不能覆盖。
           $ref: '#/components/schemas/ClassificationModelParams'
       required:
       - app_id
@@ -6908,6 +7095,10 @@ components:
             $ref: '#/components/schemas/ClassificationCategory'
           title: Classify Types
           type: array
+        enable_page_segmentation:
+          description: 该配置版本是否开启页内分割。未设置时为 false。
+          type: boolean
+          default: false
       required:
       - app_id
       - app_name
@@ -6917,7 +7108,7 @@ components:
       type: object
     ClassificationAppUpdateRequest:
       additionalProperties: false
-      description: 除 app_id（以及可选的 ai_function）外，必须至少提交 app_name、description 或 classify_types 中的一项。
+      description: 除 app_id 和可选的 ai_function 外，至少提交 app_name、description、classify_types、enable_page_segmentation 中的一项。
       title: 修改独立分类应用
       properties:
         app_id:
@@ -6950,6 +7141,9 @@ components:
           minItems: 1
           type: array
           title: Classify Types
+        enable_page_segmentation:
+          description: 设置为 true 开启页内分割，false 关闭。省略时沿用上次保存的值。可单独修改，无需重复提交 classify_types。
+          type: boolean
       required:
       - app_id
       type: object
@@ -6985,6 +7179,10 @@ components:
           minItems: 1
           title: Classify Types
           type: array
+        enable_page_segmentation:
+          description: 是否开启页内分割，默认 false。开启后按 classify_types 识别同页的独立对象，返回各匹配对象在原页中的位置。
+          type: boolean
+          default: false
       required:
       - ai_function
       - app_name

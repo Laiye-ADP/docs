@@ -7,3 +7,5 @@ description: Manage extraction/classification apps, field formats and configurat
 ---
 
 Supports classic extraction, high-speed custom extraction, invoices and standalone classification.
+
+For a classification application, read `data.classify_types` for categories and `data.enable_page_segmentation` for the [page segmentation setting](/en/api-reference/adp-api/document-classification/overview#configure-page-segmentation). Omitting `config_version` returns the latest saved configuration. To inspect the exact settings used for a classification result, pass its `data.config_version`. To change the setting, [update the application configuration](/en/api-reference/adp-api/application-management/update-extraction-application#change-page-segmentation-for-a-classification-application).

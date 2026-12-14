@@ -530,9 +530,7 @@ paths:
       tags:
       - Application management
       summary: Update application
-      description: Supports 1406 classic custom extraction, 1425 high-speed custom extraction, and 1426 standalone classification.
-        Metadata-only updates keep the saved version. 1425 fields/switches create a version and inherit
-        omitted switches. Always returns config_version, which does not indicate publication.
+      description: Supports classic extraction (1406), high-speed extraction (1425) and standalone classification (1426). Changes to high-speed fields or switches, classification categories or page segmentation create a new version. Metadata changes alone do not. Omitted switches retain their values. The returned config_version identifies the saved version and does not indicate publication.
       operationId: updateExtractionApp
       security:
       - ApiKeyAuth: []
@@ -549,7 +547,7 @@ paths:
     post:
       tags: [Application management]
       summary: Get application configuration
-      description: Get an extraction application configuration by app_id. To get a high-speed custom extraction application configuration, pass the app_id of the high-speed application. If config_version is omitted, the latest configuration version is returned.
+      description: Query application settings by app_id and optional config_version. For classification, the latest saved version is returned by default and may differ from the published version.
       operationId: getExtractionAppConfig
       security:
         - ApiKeyAuth: []
@@ -603,6 +601,24 @@ paths:
                       pdf_pic_second_parsing: null
                       enable_stamp_recognition: null
                       enable_long_doc: false
+                classificationApp:
+                  summary: Classification application with page segmentation enabled
+                  value:
+                    code: success
+                    message: ''
+                    data:
+                      app_id: c59abf0e24d84789930a41e4de6e1c7b
+                      ai_function: 1426
+                      app_name: Business Document Classification
+                      description: ''
+                      config_version: v2
+                      enable_page_segmentation: true
+                      classify_types:
+                      - category_key: contract
+                        type_name: Purchase Contract
+                        description: Purchase contract body and signature pages.
+                      - category_key: invoice
+                        type_name: Invoice
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-list:
@@ -1658,11 +1674,12 @@ paths:
                 $ref: '#/components/schemas/ClassificationTaskResult'
               examples:
                 example:
-                  summary: Classification result example
+                  summary: Whole pages only
                   value:
                     code: success
                     message: ''
                     data:
+                      response_type: classify
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: success
                       app_id: c59abf0e24d84789930a41e4de6e1c7b
@@ -1685,11 +1702,56 @@ paths:
                       unclassified_pages:
                       - 5
                       message: ''
+                mixed:
+                  summary: Whole contracts and two invoices on one page
+                  value:
+                    code: success
+                    message: ''
+                    data:
+                      response_type: classify
+                      task_id: f4b2d183c6254a83ab1a87bff9231e6e
+                      status: success
+                      app_id: c59abf0e24d84789930a41e4de6e1c7b
+                      config_version: v2
+                      granularity: mixed
+                      segments:
+                      - category_key: contract
+                        category_name: Purchase Contract
+                        pages:
+                        - 1
+                        - 2
+                      - category_key: contract
+                        category_name: Purchase Contract
+                        pages:
+                        - 3
+                      - category_key: invoice
+                        category_name: Invoice
+                        pages:
+                        - 4
+                        page_regions:
+                        - page: 4
+                          bbox_2d:
+                          - 60
+                          - 100
+                          - 460
+                          - 900
+                      - category_key: invoice
+                        category_name: Invoice
+                        pages:
+                        - 4
+                        page_regions:
+                        - page: 4
+                          bbox_2d:
+                          - 540
+                          - 100
+                          - 940
+                          - 900
+                      unclassified_pages:
+                      - 5
+                      message: ''
         '422':
           $ref: '#/components/responses/ValidationError'
-      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MiB and 260 original pages. Returns categories and original
-        page numbers per document instance, including overlapping categories. Unmatched pages are separate; no split files.
-        Async states: pending/running/success/failed/cancelled. A sync task_id does not automatically create a queryable async task.'
+      description: Query an asynchronous classification task by task_id. The status is pending, running, success, failed or cancelled. Successful results use the same schema as synchronous classification. Results containing regions have granularity set to mixed.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/cancel/task/{task_id}:
     post:
       tags: [Document Extraction]
@@ -1727,12 +1789,13 @@ paths:
                 $ref: '#/components/schemas/ClassificationTaskResult'
               examples:
                 example:
-                  summary: Classification result example
+                  summary: Task accepted
                   value:
                     code: success
                     message: ''
                     tips: null
                     data:
+                      response_type: classify
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       app_id: c59abf0e24d84789930a41e4de6e1c7b
                       config_version: v1
@@ -1756,9 +1819,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MiB and 260 original pages. Returns categories and original
-        page numbers per document instance, including overlapping categories. Unmatched pages are separate; no split files.
-        Async states: pending/running/success/failed/cancelled. A sync task_id does not automatically create a queryable async task.'
+      description: Use a standalone classification application (1426). Submit one PDF, PNG or JPEG of up to 100 MiB and 260 original pages. The task uses the application configuration at submission. Save task_id for polling and read the final granularity on success.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify:
     post:
       tags:
@@ -1778,11 +1839,12 @@ paths:
                 $ref: '#/components/schemas/ClassificationTaskResult'
               examples:
                 example:
-                  summary: Classification result example
+                  summary: Whole pages only
                   value:
                     code: success
                     message: ''
                     data:
+                      response_type: classify
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: success
                       app_id: c59abf0e24d84789930a41e4de6e1c7b
@@ -1805,6 +1867,53 @@ paths:
                       unclassified_pages:
                       - 5
                       message: ''
+                mixed:
+                  summary: Whole contracts and two invoices on one page
+                  value:
+                    code: success
+                    message: ''
+                    data:
+                      response_type: classify
+                      task_id: f4b2d183c6254a83ab1a87bff9231e6e
+                      status: success
+                      app_id: c59abf0e24d84789930a41e4de6e1c7b
+                      config_version: v2
+                      granularity: mixed
+                      segments:
+                      - category_key: contract
+                        category_name: Purchase Contract
+                        pages:
+                        - 1
+                        - 2
+                      - category_key: contract
+                        category_name: Purchase Contract
+                        pages:
+                        - 3
+                      - category_key: invoice
+                        category_name: Invoice
+                        pages:
+                        - 4
+                        page_regions:
+                        - page: 4
+                          bbox_2d:
+                          - 60
+                          - 100
+                          - 460
+                          - 900
+                      - category_key: invoice
+                        category_name: Invoice
+                        pages:
+                        - 4
+                        page_regions:
+                        - page: 4
+                          bbox_2d:
+                          - 540
+                          - 100
+                          - 940
+                          - 900
+                      unclassified_pages:
+                      - 5
+                      message: ''
         '422':
           $ref: '#/components/responses/ValidationError'
       requestBody:
@@ -1823,14 +1932,12 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MiB and 260 original pages. Returns categories and original
-        page numbers per document instance, including overlapping categories. Unmatched pages are separate; no split files.
-        Async states: pending/running/success/failed/cancelled. A sync task_id does not automatically create a queryable async task.'
+      description: Use a standalone classification application (1426). Submit one PDF, PNG or JPEG of up to 100 MiB and 260 original pages. Returns categories and original pages for each instance. When enabled on the application, page segmentation also returns positions of matched objects. The synchronous task_id cannot be queried asynchronously.
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
       - Application management
-      summary: Publish extraction configuration
+      summary: Publish application configuration
       operationId: publishApplicationVersion
       security:
       - ApiKeyAuth: []
@@ -1862,9 +1969,7 @@ paths:
             example:
               app_id: 8f4b2c506df811f1a3d90242ac120002
               config_version: v1
-      description: Optional. Publish a specified config_version, or the latest unpublished version when omitted. Explicitly
-        repeating an already published version returns that version with published=true. No available target is an error. Extraction
-        prefers a published config, falling back to the latest valid draft when never published. Not for 1426.
+      description: High-speed custom extraction and standalone classification use the published version when available, otherwise the latest valid saved configuration. Specify config_version to publish a particular version. Repeating the current version returns published=true.
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -2119,6 +2224,7 @@ components:
               summary: Classification app
               value:
                 ai_function: 1426
+                enable_page_segmentation: false
                 app_name: Business Document Classification
                 classify_types:
                 - category_key: contract
@@ -2252,6 +2358,12 @@ components:
                   description: Purchase contract body and signature pages.
                 - category_key: invoice
                   type_name: Invoice
+            segmentationOnly:
+              summary: Enable page segmentation and keep existing categories
+              value:
+                app_id: c59abf0e24d84789930a41e4de6e1c7b
+                ai_function: 1426
+                enable_page_segmentation: true
     AppConfigQueryRequest:
       required: true
       content:
@@ -2268,6 +2380,11 @@ components:
               value:
                 app_id: app_1425
                 config_version: v1
+            classification:
+              summary: Query a classification application version
+              value:
+                app_id: c59abf0e24d84789930a41e4de6e1c7b
+                config_version: v2
     FieldConfigGenerateRequest:
       required: true
       content:
@@ -2554,7 +2671,7 @@ components:
             $ref: '#/components/schemas/DocumentRecognizeTaskQueryResponse'
           example: *documentRecognizeResponseExample
     ExtractionAppResponse:
-      description: Extraction application result.
+      description: Created extraction or classification application.
       content:
         application/json:
           schema:
@@ -2572,6 +2689,24 @@ components:
                   app_code: purchase_contract
                   config_version: v1
                   app_label: null
+            classificationApp:
+              summary: Classification application with default page-level results
+              value:
+                code: success
+                message: ''
+                data:
+                  app_id: c59abf0e24d84789930a41e4de6e1c7b
+                  ai_function: 1426
+                  app_name: Business Document Classification
+                  description: ''
+                  config_version: v1
+                  enable_page_segmentation: false
+                  classify_types:
+                  - category_key: contract
+                    type_name: Purchase Contract
+                    description: Purchase contract body and signature pages.
+                  - category_key: invoice
+                    type_name: Invoice
     ExtractionAppDeleteResponse:
       description: Extraction application deletion result.
       content:
@@ -2586,7 +2721,7 @@ components:
               success: true
               message: App deleted successfully
     ExtractionAppUpdateResponse:
-      description: Extraction application update result.
+      description: Updated extraction or classification application.
       content:
         application/json:
           schema:
@@ -2614,6 +2749,24 @@ components:
                   description: Purchase contracts and signature pages, excluding invoices
                   app_code: purchase_contract
                   config_version: v2
+            classificationApp:
+              summary: Classification application with page segmentation enabled
+              value:
+                code: success
+                message: ''
+                data:
+                  app_id: c59abf0e24d84789930a41e4de6e1c7b
+                  ai_function: 1426
+                  app_name: Business Document Classification
+                  description: ''
+                  config_version: v2
+                  enable_page_segmentation: true
+                  classify_types:
+                  - category_key: contract
+                    type_name: Purchase Contract
+                    description: Purchase contract body and signature pages.
+                  - category_key: invoice
+                    type_name: Invoice
     ExtractionAppVersionDeleteResponse:
       description: Extraction application configuration version deletion result.
       content:
@@ -6602,7 +6755,7 @@ components:
       additionalProperties: true
       properties:
         app_id:
-          description: ID of the extraction application whose configuration version will be published.
+          description: ID of the high-speed custom extraction or standalone classification application.
           title: App Id
           type: string
         config_version:
@@ -6610,7 +6763,7 @@ components:
           - type: string
           - enum: [null]
           default: null
-          description: Configuration version to publish. Omit or send null to publish the latest unpublished version; an error is returned if none exists. Supplying an already published version succeeds idempotently.
+          description: Version to publish. If omitted or null, classification uses the latest valid saved version. High-speed extraction uses the latest unpublished version and fails if none exists. Specifying the currently published version again succeeds.
           title: Config Version
       required:
       - app_id
@@ -6870,19 +7023,19 @@ components:
           title: Config Version
           type: string
         granularity:
-          description: Classification granularity. Currently always page.
-          const: page
+          description: On success, mixed means at least one segment has page_regions, even if all segments are regions. Otherwise the value is page.
+          enum: [page, mixed]
           default: page
           title: Granularity
           type: string
         segments:
-          description: Classification results by document instance. One category may appear in multiple noncontiguous instances.
+          description: One entry per matched instance. Multiple instances of the same category on a page have separate entries. Whole pages and regions can coexist.
           items:
             $ref: '#/components/schemas/ClassificationSegment'
           title: Segments
           type: array
         unclassified_pages:
-          description: Original page numbers that did not match any category.
+          description: Original page numbers in the requested range with no matching whole-page or region instances.
           items:
             type: integer
           title: Unclassified Pages
@@ -6910,17 +7063,41 @@ components:
           title: Category Name
           type: string
         pages:
-          description: Original page numbers in this document instance.
+          description: Original 1-based page numbers for this instance, including pages containing matching regions.
           items:
             type: integer
           title: Pages
           type: array
+        page_regions:
+          description: Only present for region instances. Each page belongs to this segment’s pages. Whole-page instances omit this field.
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ClassificationPageRegion'
       required:
       - category_key
       - category_name
       - pages
       title: ClassificationSegment
       type: object
+    ClassificationPageRegion:
+      type: object
+      required: [page, bbox_2d]
+      properties:
+        page:
+          description: Original page number, starting at 1.
+          type: integer
+          minimum: 1
+        bbox_2d:
+          description: Bounding box [x1, y1, x2, y2] from top left to bottom right on the original page. Coordinates increase right and down and are normalized to 0–1000 by page width and height. x1 < x2 and y1 < y2.
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            type: integer
+            minimum: 0
+            maximum: 1000
+          example: [60, 100, 460, 900]
     AppDocClassifyRequest:
       additionalProperties: false
       description: Standalone document classification request. Provide exactly one of file_url and file_base64.
@@ -6954,7 +7131,7 @@ components:
           title: File Name
           type: string
         model_params:
-          description: Classification parameters, including the original page numbers to process.
+          description: Optional original page selection. Page segmentation is set on the classification application and cannot be overridden here.
           $ref: '#/components/schemas/ClassificationModelParams'
       required:
       - app_id
@@ -7009,6 +7186,10 @@ components:
             $ref: '#/components/schemas/ClassificationCategory'
           title: Classify Types
           type: array
+        enable_page_segmentation:
+          description: Whether page segmentation is enabled for this configuration version. Defaults to false.
+          type: boolean
+          default: false
       required:
       - app_id
       - app_name
@@ -7018,7 +7199,7 @@ components:
       type: object
     ClassificationAppUpdateRequest:
       additionalProperties: false
-      description: In addition to app_id (and optional ai_function), provide at least one of app_name, description, or classify_types.
+      description: In addition to app_id and optional ai_function, provide at least one of app_name, description, classify_types or enable_page_segmentation.
       title: Update standalone classification application
       properties:
         app_id:
@@ -7051,6 +7232,9 @@ components:
           minItems: 1
           type: array
           title: Classify Types
+        enable_page_segmentation:
+          description: Set to true to enable page segmentation or false to disable it. Omit to keep the last saved value. Can be updated without resending classify_types.
+          type: boolean
       required:
       - app_id
       type: object
@@ -7086,6 +7270,10 @@ components:
           minItems: 1
           title: Classify Types
           type: array
+        enable_page_segmentation:
+          description: Enable page segmentation. Defaults to false. When enabled, classify independent objects on the same page using classify_types and return their positions.
+          type: boolean
+          default: false
       required:
       - ai_function
       - app_name

@@ -96,7 +96,7 @@ components:
       name: accept-language
       in: header
       required: false
-      description: 返回字段名称的语言：zh 为中文，en 为英文。不传时默认中文。
+      description: 返回字段名称的语言，zh 为中文，en 为英文，默认中文。此请求头不会切换 API host 或改变 API Key 所属区域。
       schema:
         type: string
         enum: [zh, en]

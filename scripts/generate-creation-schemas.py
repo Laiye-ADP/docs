@@ -37,6 +37,10 @@ for kind in ['extraction', 'classification']:
         elif isinstance(value, list):
             for child in value: collect(child)
     collect(operation)
+    response = spec['components']['responses']['ExtractionAppResponse']
+    response['description'] = '分类应用创建结果。' if kind == 'classification' else '抽取应用结果。'
+    examples = response['content']['application/json']['examples']
+    examples.pop('created' if kind == 'classification' else 'classificationApp')
     collect({'$ref': '#/components/schemas/AdpOpenError'})
     schemas = spec['components'].get('schemas', {})
     for name, title in [('HighSpeedExtractionAppCreateRequest', '创建【高速版】抽取应用（推荐）'), ('StandardExtractionAppCreateRequest', '创建【经典版】抽取应用')]:

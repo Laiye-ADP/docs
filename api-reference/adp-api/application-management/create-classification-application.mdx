@@ -5,8 +5,8 @@ openapi: /api-reference/create-classification-application.yaml POST /open/agenti
 description: "创建独立分类应用，定义需要识别的文档类别。"
 ---
 
-分类应用与抽取应用共用创建接口。将 `ai_function` 设置为 `1426`，填写应用名称，并通过 `classify_types` 定义类别。
+将 `ai_function` 设为 `1426`，填写应用名称，并通过 `classify_types` 定义 1～10 个类别。每个类别需要类别标识 `category_key` 和类别名称 `type_name`，可用 `description` 补充识别特征。
 
-每个类别包含类别标识 `category_key`、类别名称 `type_name` 和类别描述 `description`。保存返回的应用 ID，用于后续分类调用。
+应用默认按页分类。需要区分同页的独立材料时，在请求顶层设置 `enable_page_segmentation: true`。系统沿用这些类别，并返回每份匹配材料在原页的位置。详见[配置页内分割](/guide/classification#配置页内分割)和[读取分类结果](/guide/classification#读取分类结果)。
 
-功能说明见 [指南：文档分类](/guide/classification)，调用方式见[文档分类接口](/api-reference/adp-api/document-classification/classify-document)。
+保存返回的 `data.app_id` 用于[同步分类](/api-reference/adp-api/document-classification/classify-document)或[创建异步分类任务](/api-reference/adp-api/document-classification/create-classification-task)。通过 `data.enable_page_segmentation` 和 `data.config_version` 核对开关与版本。

@@ -25,7 +25,7 @@
 - [费用报销](https://adp-doc.laiye.com/guide/workflows/expense-reimbursement.md): 审核向内部员工报销的差旅、招待等费用，核对报销凭证与企业制度。
 - [财务报表](https://adp-doc.laiye.com/guide/workflows/financial-statements.md): 从企业财报中提取资产负债表、利润表和现金流量表的科目与金额，减少手工整理。
 - [自定义工作流](https://adp-doc.laiye.com/guide/workflows/custom-workflows.md): 按企业业务搭建文档处理流程，在工作台调试并发布后，通过 API 运行。
-- [文档分类](https://adp-doc.laiye.com/guide/classification.md): 根据业务目标，选择拆分混合材料、仅识别类别，或分类后继续抽取字段。
+- [文档分类](https://adp-doc.laiye.com/guide/classification.md): 按页拆分混合材料，定位同一页上的多个对象，或根据类别继续抽取字段。
 - [文档解析](https://adp-doc.laiye.com/guide/parsing.md): 将文档中的文字、表格和页面结构整理成可阅读、可复用的内容。
 - [文档预处理](https://adp-doc.laiye.com/guide/document-preprocessing.md): 定位页面中的文字、表格和图片，将目标区域裁成独立文件，供后续解析或抽取。
 - [业务审核](https://adp-doc.laiye.com/guide/business-review.md)
@@ -51,14 +51,17 @@
 - [文档抽取（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/extract-document.md): 使用一个指定应用同步抽取文档字段。
 - [文档抽取（异步）](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/create-document-extract-task.md): 使用一个指定应用创建文档抽取异步任务。
 - [查询抽取结果](https://adp-doc.laiye.com/api-reference/adp-api/document-extraction/query-document-extract-task.md): 查询单应用文档抽取异步任务的状态与结果。
+- [送货单](https://adp-doc.laiye.com/api-reference/preset-delivery-notes.md): 使用预置送货单应用抽取交付信息和货物明细。
+- [送货单抽取（同步）](https://adp-doc.laiye.com/api-reference/preset-delivery-notes/extract-delivery-note.md)
+- [创建送货单抽取异步任务](https://adp-doc.laiye.com/api-reference/preset-delivery-notes/create-delivery-note-extract-task.md)
+- [查询送货单抽取任务结果](https://adp-doc.laiye.com/api-reference/preset-delivery-notes/query-delivery-note-extract-task.md)
 - [智能匹配抽取（同步）](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/extract-routed-document.md): 在一次请求中按候选应用分类，再使用匹配的应用抽取字段。
 - [智能匹配抽取（异步）](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/create-routed-task.md): 提交文件和候选抽取应用，后台完成应用匹配与字段抽取。
 - [查询智能匹配抽取结果](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/query-routed-task.md): 查询智能匹配抽取任务的状态与结果。
 - [运行工作流（同步）](https://adp-doc.laiye.com/api-reference/adp-api/workflows/run-doc-flow-app.md)
 - [运行工作流（异步）](https://adp-doc.laiye.com/api-reference/adp-api/workflows/create-doc-flow-run-task.md)
 - [查询工作流结果](https://adp-doc.laiye.com/api-reference/adp-api/workflows/query-doc-flow-run-task.md)
-- [文档拆分与分类](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/overview.md): 创建独立分类应用，将文档页面映射到预设类别并返回对应页码。
-- [文档分类（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/classify-document.md): 使用独立分类应用同步识别文档各页所属类别。
+- [文档分类（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/classify-document.md): 返回每份材料的类别和原始页码，支持定位同页的多个对象。
 - [文档分类（异步）](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/create-classification-task.md): 创建独立文档分类异步任务。
 - [查询分类结果](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/query-classification-task.md): 查询异步文档分类任务的状态与结果。
 - [文档解析（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/recognize-document.md): 同步解析文档，并按可用性返回用量详情。
@@ -70,7 +73,7 @@
 - [创建分类应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-classification-application.md): 创建独立分类应用，定义需要识别的文档类别。
 - [创建工作流应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-workflow-application-from-template.md): 从财务应付、费用报销或财务报表模板创建并发布当前账号的工作流应用，返回可直接运行的应用 ID。
 - [AI 生成抽取字段配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/generate-extraction-field-config.md): 从一个样例文件生成高速自定义抽取字段配置。
-- [发布抽取配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/publish-application-version.md): 发布高速自定义抽取应用的配置版本。
+- [发布应用配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/publish-application-version.md): 发布独立分类或高速版自定义抽取应用的配置版本。
 - [删除抽取配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-application-configuration.md)
 - [查询应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/get-application-configuration.md): 管理抽取和独立分类应用，支持高速字段格式与配置版本。
 - [修改应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/update-extraction-application.md): 修改抽取或独立分类应用的基础信息与配置。
@@ -114,6 +117,7 @@
 - [在 Agent 中使用](https://adp-doc.laiye.com/cli/agents.md): 让智能体读取当前 CLI 指南、发现命令，在工作目录中处理文件并恢复已有任务。
 - [ADP API](https://adp-doc.laiye.com/en/products/adp-api.md): This document serves as the official standardized OpenAPI specification for Laiye ADP Platform. It exposes core intelligent capabilities including document parsing, structured document extraction, and intelligent workflow orchestration via standard APIs, enabling rapid integration with various enterprise business systems.
 - [File formats and processing limits](https://adp-doc.laiye.com/en/api-reference/file-limits.md): Check supported formats, file size, page count, and files per call by capability in ADP OpenAPI and MCP.
+- [Document classification guide](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/overview.md): Classify whole pages or enable page segmentation to locate each matching object on a page.
 - [Error codes and retries](https://adp-doc.laiye.com/en/api-reference/error-codes.md): Handle HTTP errors, business codes, and task states separately, with fixes and safe retry boundaries.
 - [Rate limits, concurrency, and timeouts](https://adp-doc.laiye.com/en/api-reference/rate-limits.md): Separate request rate, in-flight processing, and synchronous connection waits when submitting and polling tasks.
 - [Connectivity and authentication checks](https://adp-doc.laiye.com/en/api-reference/troubleshooting.md): Use existing read-only APIs to check the ADP host, API Key, and tenant without submitting chargeable processing tasks.
@@ -135,6 +139,10 @@
 - [Create domestic bill extraction task](https://adp-doc.laiye.com/en/api-reference/preset-domestic-bills/create-domestic-bill-extract-task.md)
 - [Query domestic bill extraction task](https://adp-doc.laiye.com/en/api-reference/preset-domestic-bills/query-domestic-bill-extract-task.md): Query a preset extraction task result and any recorded task credits.
 - [Verify a domestic invoice](https://adp-doc.laiye.com/en/api-reference/preset-domestic-bills/verify-domestic-invoice.md)
+- [Delivery notes](https://adp-doc.laiye.com/en/api-reference/preset-delivery-notes.md): Extract delivery details and line items with the preset delivery note application.
+- [Extract delivery note (synchronous)](https://adp-doc.laiye.com/en/api-reference/preset-delivery-notes/extract-delivery-note.md)
+- [Create a delivery note extraction task](https://adp-doc.laiye.com/en/api-reference/preset-delivery-notes/create-delivery-note-extract-task.md)
+- [Get delivery note extraction task results](https://adp-doc.laiye.com/en/api-reference/preset-delivery-notes/query-delivery-note-extract-task.md)
 - [Cards and certificates](https://adp-doc.laiye.com/en/api-reference/preset-cards.md): Use ADP preset applications to extract fields from cards and certificates.
 - [Extract card or certificate (sync)](https://adp-doc.laiye.com/en/api-reference/preset-cards/extract-card-document.md): Extract with this preset and return available usage details.
 - [Create card extraction task](https://adp-doc.laiye.com/en/api-reference/preset-cards/create-card-document-extract-task.md)
@@ -147,8 +155,7 @@
 - [Classify and extract (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/extract-routed-document.md): Classify documents and extract fields with the matching applications in one request.
 - [Create classify-and-extract task](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/create-routed-task.md): Create an asynchronous task to classify documents and extract fields with the matching apps.
 - [Query classify-and-extract task](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/query-routed-task.md): Query task status and grouped extraction results.
-- [Document classification](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/overview.md): Create a standalone classification application that maps document pages to configured categories and returns their page numbers.
-- [Classify document (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/classify-document.md): Classify document pages synchronously with a standalone classification application.
+- [Classify document (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/classify-document.md): Return categories and original page numbers, with optional bounding boxes for objects on a page.
 - [Create classification task](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/create-classification-task.md): Create an asynchronous standalone document classification task.
 - [Query classification task](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/query-classification-task.md): Query the status and result of an asynchronous classification task.
 - [Recognize document (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-parsing/recognize-document.md): Recognize a document synchronously and return available usage details.
@@ -181,7 +188,7 @@
 - [Query application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/get-application-configuration.md): Manage extraction/classification apps, field formats and configuration versions.
 - [Delete extraction application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-application-configuration.md)
 - [Generate extraction field configuration from a sample file](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/generate-extraction-field-config.md): Generate high-speed custom extraction field configuration from one sample file.
-- [Publish extraction configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/publish-application-version.md): Publish a configuration version for a high-speed custom extraction application.
+- [Publish application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/publish-application-version.md): Publish a configuration version for standalone classification or high-speed custom extraction.
 - [Human collaboration](https://adp-doc.laiye.com/en/api-reference/collaboration.md): Configure review triggers, retrieve pending tasks, and apply human corrections to document extraction results.
 - [Create collaboration rule](https://adp-doc.laiye.com/en/api-reference/adp-api/collaboration/create-collaboration-rule.md): Create conditions that route extraction results to human review.
 - [Get collaboration rule](https://adp-doc.laiye.com/en/api-reference/adp-api/collaboration/get-collaboration-rule.md): Retrieve human review rules by application ID.

@@ -6,3 +6,9 @@ description: 修改抽取或独立分类应用的基础信息与配置。
 ---
 
 根据应用类型更新字段或分类规则。高速自定义抽取应用的字段或开关变更会生成新配置版本；省略的开关沿用参考版本，返回 `config_version` 不表示已发布。
+
+## 修改分类应用的页内分割开关
+
+仅修改开关时，传入 `app_id` 和布尔值 `enable_page_segmentation`，建议同时指定 `ai_function=1426`。传 `true` 开启，传 `false` 关闭，省略时保留上次保存的值。无需重复提交 `classify_types`，传入时会替换全部类别。
+
+开关值变化会生成新配置版本。检查返回的 `data.config_version` 和 `data.enable_page_segmentation`，也可通过[查询应用配置](/api-reference/adp-api/application-management/get-application-configuration)核对。应用已发布过时，请[发布新版本](/api-reference/adp-api/application-management/publish-application-version)后再调用分类。参见[仅修改开关的请求示例](/guide/classification#配置页内分割)。

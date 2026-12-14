@@ -214,7 +214,6 @@
                   },
                   {
                     "group": "文档拆分与分类",
-                    "root": "api-reference/adp-api/document-classification/overview",
                     "pages": [
                       "api-reference/adp-api/document-classification/classify-document",
                       "api-reference/adp-api/document-classification/create-classification-task",
@@ -258,7 +257,7 @@
                     ]
                   },
                   {
-                    "group": "抽取配置版本管理",
+                    "group": "应用配置版本管理",
                     "icon": "history",
                     "expanded": false,
                     "pages": [
@@ -490,6 +489,7 @@
                         "pages": [
                           "en/api-reference/agent-guide",
                           "en/api-reference/file-limits",
+                          "en/api-reference/adp-api/document-classification/overview",
                           "en/api-reference/error-codes",
                           "en/api-reference/rate-limits",
                           "en/api-reference/troubleshooting",
@@ -573,7 +573,7 @@
                       },
                       {
                         "group": "Document classification",
-                        "root": "en/api-reference/adp-api/document-classification/overview",
+                        "expanded": false,
                         "pages": [
                           "en/api-reference/adp-api/document-classification/classify-document",
                           "en/api-reference/adp-api/document-classification/create-classification-task",
@@ -807,6 +807,10 @@
     "library": "lucide"
   },
   "redirects": [
+    {
+      "source": "/api-reference/adp-api/document-classification/overview",
+      "destination": "/guide/classification"
+    },
     {
       "source": "/api-reference/preset-overseas-invoices-fast",
       "destination": "/api-reference/preset-overseas-documents"

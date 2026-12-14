@@ -48,9 +48,13 @@ def preset_catalog(en: bool) -> list[dict]:
         app_id = next(value["value"]["app_id"] for value in examples.values()
                       if isinstance(value.get("value"), dict) and "app_id" in value["value"])
         result.append({"label": label, "app_id": app_id, "mode": "preset" if en else "内置"})
+    directory = ROOT / ("en/api-reference" if en else "api-reference")
+    delivery = yaml.safe_load((directory / "preset-delivery-notes.yaml").read_text(encoding="utf-8"))
+    result.append({"label": "[Delivery notes](/en/api-reference/preset-delivery-notes)" if en else "[送货单](/api-reference/preset-delivery-notes)",
+                   "app_id": delivery["components"]["examples"]["file_url"]["value"]["app_id"],
+                   "mode": "preset" if en else "内置"})
     result.append({"label": labels[2], "app_id": smoke_payload(en)["app_id"], "mode": "preset" if en else "内置"})
     # Read version labels/IDs from the public product table, not private config.
-    directory = ROOT / ("en/api-reference" if en else "api-reference")
     source = (directory / "preset-overseas-documents.mdx").read_text(encoding="utf-8")
     for label, app_id in re.findall(r"^\|\s*([^|]+?)\s*\|\s*`(ootb_[^`]+)`\s*\|", source, re.MULTILINE):
         result.append({"label": ("Overseas: " if en else "海外票据：") + label.strip(),
