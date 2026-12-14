@@ -187,8 +187,8 @@ Accounts payable `finance_payable`, expenses `expense_reimbursement`, financial 
 `{"template_key":"financial_report_extraction"}` → `data.application_id` + `data.release_version_id`.
 Creates/publishes or reuses an account app; call its returned ID A. Fixed template IDs cannot scope uploads.
 `POST /open/agentic_engine/laiye/files/upload` (`multipart/form-data`): `chunk=@report.pdf`, `application_id=A`, `sharing_scope=application`.
-Map successful `data.download_url/file_name/content_type` → `files[].url/name/mime_type`; let the client set boundary. Public URLs can populate files directly.
-`POST /open/agentic_engine/laiye/v1/app/run/create/task`: `{"application_id":"A","files":[{"url":"<download_url>","name":"report.pdf","mime_type":"application/pdf"}]}`.
+Let the client set the upload boundary. For sync and async runs, set `files[].url` to the returned `data.download_url` or an accessible public file URL. For an exact filename or MIME type, use `data.file_name` for `name` and `data.content_type` for `mime_type`.
+`POST /open/agentic_engine/laiye/v1/app/run/create/task`: `{"application_id":"A","files":[{"url":"<download_url>"}]}`.
 Optional: published `inputs`, version ID. `data.run_id` → `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}`; only `succeeded`: consume `output`; failure: inspect `error`; `paused` is not success.
 
 ### 3. Custom extraction
@@ -342,7 +342,7 @@ Concrete synthetic minimum examples; replace IDs, URLs, field names and values w
   "ExtractionFieldConfig":{"field_name":"Invoice number","field_type":"string"},
   "ClassificationCategory":{"category_key":"contract","type_name":"Contract","description":"Signed contract"},
   "RoutedExtractionModelParams":{"pages":[1],"enable_highlight":false,"enable_field_value_translation":false,"enable_confidence":false},
-  "DocFlowInputFile":{"url":"https://example.com/report.pdf","name":"report.pdf","mime_type":"application/pdf"},
+  "WorkflowInputFile":{"url":"https://example.com/report.pdf"},
   "CollaborationRuleItem":{"rule_dimension":"Invoice number","rule_setting":"equals INV-001"},
   "CollaborationResultField":{"field_name":"Invoice number","field_type":"string","field_values":["INV-001"]},
   "CollaborationResultField.table":{"field_name":"Items","field_type":"table","table_values":[[{"field_key":"item_name","field_name":"Item","field_values":[{"field_value":"Paper","references":[]}]}]]}
@@ -353,7 +353,8 @@ Position highlighting: standard/agentic/fast_vlm/agentic_v2 only. Header/footer 
 High-speed fields require field_key/field_name/field_type; types string/number/date/table. Table sub_fields: 1–30 columns, requiring field_key/field_name; field_type defaults to string, accepts string/number/date. extract_fields: 1–50. Keys `[A-Za-z0-9][A-Za-z0-9_]{0,63}` are case-insensitively unique across fields/tables/columns. Standard ai_function=1406 (not 0); ExtractionFieldConfig uses string/date/table, field_key optional. Advanced format/long_doc_config: omit, never guess.
 ClassificationCategory requires category_key/type_name: key starts with a letter and contains letters/digits/underscores (1–64); names are trimmed, 1–100 characters, case-insensitively unique and not UNCLASSIFIED. `ClassificationModelParams` contains only optional pages (1-based); `RoutedExtractionModelParams` adds the three nullable switches shown above, omitted/null inheriting saved settings.
 Standard creation explicitly uses ai_function=1406 (omitted defaults to 1406); app_name/extract_fields/parse_mode are required. parse_mode uses the six recognize_mode choices above, for example standard. ExtractionFieldConfig requires field_name/field_type; its table sub_fields require field_name (type string/date, default string). High-speed/classification creation explicitly uses 1425/1426; defaults in P are branch-specific, never a shared API default.
-DocFlowInputFile (EN: WorkflowInputFile) requires url/name/mime_type. Rule items require rule_dimension/rule_setting: rule_setting is a natural-language review trigger, not a published expression language. Corrections require field_name/field_type (string/date/table, matching the original) plus ordinary field_values or full table_values; use existing names/keys. References are optional locator arrays, possibly empty.
+Each `WorkflowInputFile` requires only `url`. The fields `name`, `mime_type`, `size`, and `metadata` are optional.
+Rule items require rule_dimension/rule_setting: rule_setting is a natural-language review trigger, not a published expression language. Corrections require field_name/field_type (string/date/table, matching the original) plus ordinary field_values or full table_values; use existing names/keys. References are optional locator arrays, possibly empty.
 WebhookEventType: doc_parse_completed/doc_extract_completed/collaboration_start/collaboration_success/collaboration_failed/collaboration_completed/collaboration_timeout. HTTPS only. Update requires webhook_id plus at least one of webhook_url/event_types/app_id; omitted app_id retains scope, null/[] clears it. Conversion URL: HTTPS ≤2048 chars; file limits apply to decoded Base64 bytes; scale>0, default 1; first/last pages≥1, last≥first. Export task_data/task_package requires one run_id and no node/variable filters; task_data format excel/json, task_package explicit word/markdown/html.
 Conversion creation returns task_id only. Conversion queries have no numeric task status: null data is not success, and a result object uses img_detail_list or spreadsheet file_type/view_type/spreadsheet_manifest_url. Check HTTP/business errors and impose a client polling deadline; if no usable result arrives, report unresolved, never invent a failed status or resubmit the processing POST.
 

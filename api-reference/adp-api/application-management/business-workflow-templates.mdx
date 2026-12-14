@@ -63,7 +63,9 @@ Content-Type: application/json
 
 本地文件先通过[文件上传](/api-reference/adp-api/workflow-files/upload-doc-flow-file)接口上传。使用 `multipart/form-data`，将文件放入 `chunk`，`application_id` 使用创建接口返回的值，`sharing_scope` 使用 `application`。
 
-将上传响应中的 `data.download_url` 填入运行请求的 `files[].url`，`data.file_name` 填入 `name`，`data.content_type` 填入 `mime_type`。每份材料对应一个文件项；已有可访问的公网 HTTP(S) 文件地址时，也可以直接填写 `url`、`name` 和 `mime_type`。
+每份材料对应 `files` 中的一项，**每项只需填写 `url`**。可以使用上传响应中的 `data.download_url`，也可以直接使用可访问的公网 HTTP(S) 文件地址。
+
+如果工作流依赖准确的文件名或 MIME 类型，建议显式填写相应的可选字段。上传过的文件可用 `data.file_name` 填写 `name`，用 `data.content_type` 填写 `mime_type`。
 
 ## 使用共用接口运行
 
@@ -82,9 +84,7 @@ Content-Type: application/json
   "application_id": "app_financial_report_001",
   "files": [
     {
-      "url": "https://example.com/annual-report.pdf",
-      "name": "annual-report.pdf",
-      "mime_type": "application/pdf"
+      "url": "https://example.com/annual-report.pdf"
     }
   ]
 }
@@ -92,7 +92,7 @@ Content-Type: application/json
 
 示例中的 `application_id` 表示上一步创建响应中的 `data.application_id`。按推荐流程接入财务应付和费用报销时，同样先创建应用，再使用创建结果中的应用 ID 和材料文件运行。
 
-`files` 每项必填 `url`、`name`、`mime_type`，可选 `size`、`metadata`。`inputs` 按目标工作流已发布版本的实际入参配置填写；不需要额外参数时可省略。`release_version_id` 可省略，由服务选择已发布版本。
+每个文件项还可提供 `size` 和 `metadata`。`inputs` 按目标工作流已发布版本的实际入参配置填写，无额外参数时可省略。省略 `release_version_id` 时，由服务选择已发布版本。
 
 同步接口等待执行结束后返回。异步接口返回 `data.run_id` 后，使用结果查询接口获取状态和结果。确认 HTTP 请求成功、顶层 `code` 成功，且 `data.status=succeeded` 后，读取 `data.output`；运行失败时查看 `data.error`。
 
@@ -106,7 +106,7 @@ Content-Type: application/json
 | 费用报销 | `wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1` |
 | 财务报表 | `wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6` |
 
-以下财务报表示例使用可访问的 HTTP(S) 文件地址，可提交到 `POST /open/agentic_engine/laiye/v1/app/run` 或 `POST /open/agentic_engine/laiye/v1/app/run/create/task`：
+以下财务报表示例同时提供了可选的文件名和 MIME 类型。可将请求体提交到 `POST /open/agentic_engine/laiye/v1/app/run` 或 `POST /open/agentic_engine/laiye/v1/app/run/create/task`。
 
 ```json
 {

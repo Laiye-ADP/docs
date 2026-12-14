@@ -2362,8 +2362,6 @@ components:
                   query: Analyze this purchase order
                 files:
                   - url: https://adp.laiye.com/web/agentic_doc_processor/laiye/file/2003c711818811f1a36200163e358400
-                    name: purchase-order.pdf
-                    mime_type: application/pdf
             workflowTemplate:
               summary: Run the accounts payable template directly (alternative, creates or reuses an application)
               value:
@@ -5897,6 +5895,7 @@ components:
           type: string
         files:
           type: array
+          description: Provide one entry per file. Each entry requires only `url`. If your workflow depends on the exact filename or MIME type, include `name` or `mime_type` as needed.
           items:
             $ref: '#/components/schemas/WorkflowInputFile'
         inputs:
@@ -5914,10 +5913,13 @@ components:
       properties:
         url:
           type: string
+          description: An accessible HTTP(S) file URL. You can use `data.download_url` from the upload response.
         name:
           type: string
+          description: Filename, such as `purchase-order.pdf`. You can use `data.file_name` from the upload response.
         mime_type:
           type: string
+          description: MIME type, such as `application/pdf`. You can use `data.content_type` from the upload response.
         size:
           type: integer
         metadata:
@@ -5926,7 +5928,7 @@ components:
             - 'null'
           additionalProperties: true
           description: Custom metadata passed with the file to the workflow.
-      required: [url, name, mime_type]
+      required: [url]
     WorkflowCancelRunRequest:
       type: object
       additionalProperties: false

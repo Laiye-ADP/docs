@@ -153,6 +153,24 @@ class DocsContractTests(unittest.TestCase):
                 self.assertEqual(contract.document_response_bindings(spec), EXPECTED)
                 self.assertEqual(contract.check_document_response_routing(spec), 15)
 
+    def test_workflow_run_file_requires_only_url(self):
+        run = "/open/agentic_engine/laiye/v1/app/run"
+        app = {"application_id": "test-app"}
+        file = {"url": "https://files.example.com/report.pdf"}
+        details = {"name": "report.pdf", "mime_type": "application/pdf"}
+        for language, spec in self.specs.items():
+            for path in (run, run + "/create/task"):
+                with self.subTest(language=language, path=path):
+                    body = contract.resolve(spec, spec["paths"][path]["post"]["requestBody"])
+                    validator = instance_validator(spec, body["content"]["application/json"]["schema"])
+                    validator.validate(app)
+                    validator.validate({**app, "files": [file]})
+                    validator.validate({**app, "files": [file, {**file, **details}]})
+                    self.assertFalse(validator.is_valid({**app, "files": [file, details]}))
+                    for key in details:
+                        validator.validate({**app, "files": [{**file, key: details[key]}]})
+                        self.assertFalse(validator.is_valid({**app, "files": [{**file, key: None}]}))
+
     def test_document_extract_input_compatibility(self):
         identities = [
             {"app_id": "test-app"},

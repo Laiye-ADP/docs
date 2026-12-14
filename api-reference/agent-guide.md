@@ -186,8 +186,8 @@ console.log(result.data);
 `{"template_key":"financial_report_extraction"}` → `data.application_id` + `data.release_version_id`.
 创建发布或复用应用，返回账号应用 ID 记为 A；模板固定 ID 不能用于应用范围上传。
 `POST /open/agentic_engine/laiye/files/upload` (`multipart/form-data`): `chunk=@report.pdf`, `application_id=A`, `sharing_scope=application`.
-上传成功映射 `data.download_url/file_name/content_type` → `files[].url/name/mime_type`；由客户端设 boundary。公网文件可直接填 files。
-`POST /open/agentic_engine/laiye/v1/app/run/create/task`: `{"application_id":"A","files":[{"url":"<download_url>","name":"report.pdf","mime_type":"application/pdf"}]}`.
+上传时由客户端设置 boundary。同步和异步运行时，`files[].url` 可填上传返回的 `data.download_url` 或可访问的公网文件地址。需要准确的文件名或 MIME 类型时，可将 `data.file_name` 填入 `name`，将 `data.content_type` 填入 `mime_type`。
+`POST /open/agentic_engine/laiye/v1/app/run/create/task`: `{"application_id":"A","files":[{"url":"<download_url>"}]}`.
 `inputs` 按已发布配置，无额外参数可省略；版本 ID 可省略。`data.run_id` → `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}`；仅 `succeeded` 读 `output`，失败读 `error`，`paused` 非成功。
 
 ### 3. 自定义抽取与临时开关
@@ -341,7 +341,7 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
   "ExtractionFieldConfig":{"field_name":"Invoice number","field_type":"string"},
   "ClassificationCategory":{"category_key":"contract","type_name":"Contract","description":"Signed contract"},
   "RoutedExtractionModelParams":{"pages":[1],"enable_highlight":false,"enable_field_value_translation":false,"enable_confidence":false},
-  "DocFlowInputFile":{"url":"https://example.com/report.pdf","name":"report.pdf","mime_type":"application/pdf"},
+  "DocFlowInputFile":{"url":"https://example.com/report.pdf"},
   "CollaborationRuleItem":{"rule_dimension":"Invoice number","rule_setting":"equals INV-001"},
   "CollaborationResultField":{"field_name":"Invoice number","field_type":"string","field_values":["INV-001"]},
   "CollaborationResultField.table":{"field_name":"Items","field_type":"table","table_values":[[{"field_key":"item_name","field_name":"Item","field_values":[{"field_value":"Paper","references":[]}]}]]}
@@ -352,7 +352,8 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 高速字段必填 field_key/field_name/field_type，类型string/number/date/table；table的sub_fields为1～30列，列必填field_key/field_name，field_type默认string，可选string/number/date。extract_fields为1～50个；key匹配`[A-Za-z0-9][A-Za-z0-9_]{0,63}`，全应用字段/表格/列不区分大小写唯一。标准版ai_function=1406（非0）；ExtractionFieldConfig用string/date/table，field_key可选。高级format/long_doc_config省略，不猜填。
 ClassificationCategory 必填 category_key/type_name：key 字母开头、字母数字下划线共 1～64 字符；名称去空白后 1～100 字符，应用内不区分大小写唯一且不能为 UNCLASSIFIED。ClassificationModelParams 仅可选 pages（从1开始）；RoutedExtractionModelParams 另含上例三个 nullable 开关，省略/null 继承。
 标准创建显式ai_function=1406（省略默认1406），必填app_name/extract_fields/parse_mode；parse_mode使用上方recognize_mode的六个值，例如standard。ExtractionFieldConfig必填field_name/field_type；表格sub_fields必填field_name，列类型string/date、默认string。高速/分类创建显式1425/1426，P里的默认值分支内生效，不是接口统一默认。
-DocFlowInputFile（EN名WorkflowInputFile）必填url/name/mime_type；规则项必填rule_dimension/rule_setting，rule_setting是触发复核的自然语言条件，不是已发布表达式语言。修正项必填field_name/field_type（string/date/table，与原字段一致），加普通field_values或完整table_values；用已有字段名/key。references为可选定位数组，可为空。
+每个 `DocFlowInputFile` 只需提供 `url`。`name`、`mime_type`、`size` 和 `metadata` 均为可选字段。
+规则项必填rule_dimension/rule_setting，rule_setting是触发复核的自然语言条件，不是已发布表达式语言。修正项必填field_name/field_type（string/date/table，与原字段一致），加普通field_values或完整table_values；用已有字段名/key。references为可选定位数组，可为空。
 WebhookEventType：doc_parse_completed/doc_extract_completed/collaboration_start/collaboration_success/collaboration_failed/collaboration_completed/collaboration_timeout；仅公网HTTPS。更新必填webhook_id，且webhook_url/event_types/app_id至少一个；app_id省略保留、null/[]清空。转换URL须HTTPS且≤2048字符，文件上限按Base64解码后的字节数校验；scale>0默认1；起止页≥1且末页≥起始页。导出task_data/task_package恰好一个run_id，无节点/变量筛选；task_data格式excel/json，task_package显式word/markdown/html。
 转换创建只返回task_id；转换查询没有数字任务status：data=null不能当成功，结果对象按img_detail_list或电子表格file_type/view_type/spreadsheet_manifest_url读取。检查HTTP/业务错误，并设客户端轮询截止时间；始终无可用结果则报告未确认，不编造失败状态、不重提处理POST。
 
