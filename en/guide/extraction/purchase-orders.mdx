@@ -29,16 +29,10 @@ ADP reads purchase orders from different suppliers and regions, even when layout
 
 ## Settings
 
-| Setting | API parameter | Purpose |
+| Setting | Parameter | Purpose |
 | --- | --- | --- |
-| <span style={{color: "#dc2626"}}>Translate field values</span> | <span style={{color: "#dc2626"}}><code>enable_field_value_translation</code></span> | <span style={{color: "#dc2626"}}>Translate extracted values so reviewers can check documents in other languages.</span> |
-| <span style={{color: "#dc2626"}}>Return parsing results</span> | <span style={{color: "#dc2626"}}><code>with_rec_result</code></span> | <span style={{color: "#dc2626"}}>Include recognized text and page content alongside the extracted fields.</span> |
+| Translate field values | `enable_field_value_translation` | Translate extracted values so reviewers can check documents in other languages. |
 
-The two settings are available in different places.
-
-- **Translate field values** is available in the workspace. API support is planned. Omit this parameter from purchase order requests for now.
-- **Return parsing results** is available through the API with `with_rec_result`. The workspace has no switch for this option.
-
-**Parsing results and source highlighting serve different purposes.** Parsing results include recognized text and page content alongside the extracted fields. Source highlighting lets you select a field and jump to its location in the original document. Enabling `with_rec_result` does not turn on source highlighting.
+For purchase orders, you can currently enable translation only in the ADP workspace.
 
 To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

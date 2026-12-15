@@ -38,13 +38,6 @@ button[data-api-required-blocked="true"] {
   white-space: nowrap;
 }
 
-/* Include code, strong text, table headers and list markers in the pending color. */
-.purchase-api-pending,
-.purchase-api-pending *,
-.purchase-api-pending li::marker {
-  color: #dc2626 !important;
-}
-
 /* Keep documentation tables compact and expose their horizontal scrollbar. */
 [data-table-wrapper] table {
   width: max-content !important;
