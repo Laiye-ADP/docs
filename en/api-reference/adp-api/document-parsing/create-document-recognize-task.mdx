@@ -1,7 +1,11 @@
 ---
-title: "Create document recognition task"
-sidebarTitle: "Create document recognition task"
+title: "Parse a document (async)"
+sidebarTitle: "Parse a document (async)"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/create/task"
 ---
 
-See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
+
+When selecting specific PDF pages, set `model_params.recognize_config.enable_pdf_parse` to `false` to avoid receiving additional pages. See [synchronous parsing](/en/api-reference/adp-api/document-parsing/recognize-document) for mode selection and a page selection example.
+
+Save `data.task_id` and use it to [query the parsing result](/en/api-reference/adp-api/document-parsing/query-document-recognize-task).

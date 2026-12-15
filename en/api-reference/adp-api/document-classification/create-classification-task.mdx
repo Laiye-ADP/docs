@@ -1,9 +1,9 @@
 ---
-title: Create classification task
-description: Create an asynchronous standalone document classification task.
-openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/create/task
+title: "Classify a document (async)"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/create/task"
+description: "Create an asynchronous standalone document classification task."
 ---
 
-See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
 
-Provide the standalone classification application `app_id` and one file source. The endpoint immediately returns a `task_id`; then use [Query classification task](/en/api-reference/adp-api/document-classification/query-classification-task) to retrieve the task status and result.
+Submit the `app_id` of a standalone classification application and one file source. The endpoint immediately returns a `task_id`. Use it to [query the task status and classification result](/en/api-reference/adp-api/document-classification/query-classification-task).

@@ -410,7 +410,11 @@ def check_pages(specs: dict[Path, dict]) -> dict:
         if target.startswith(("https://", "http://")):
             continue
         assert any((ROOT / (target + suffix)).is_file() for suffix in (".mdx", ".md")), f"Navigation page missing: {target}"
-    pages = [*ROOT.joinpath("guide").rglob("*.mdx"), *ROOT.joinpath("sdk").rglob("*.mdx"), *ROOT.joinpath("products").glob("*.mdx"), *ROOT.joinpath("mcp").glob("*.mdx"), *ROOT.joinpath("en/mcp").glob("*.mdx"), *ROOT.joinpath("cli").glob("*.mdx"), *ROOT.joinpath("en/cli").glob("*.mdx"), *ROOT.joinpath("api-reference").rglob("*.mdx"), *ROOT.joinpath("en/products").glob("*.mdx"), *ROOT.joinpath("en/api-reference").rglob("*.mdx"), ROOT / "api-reference/agent-guide.md", ROOT / "en/api-reference/agent-guide.md"]
+    pages = []
+    for directory in (ROOT, ROOT / "en"):
+        for section in ("guide", "sdk", "products", "mcp", "cli", "api-reference"):
+            pages.extend((directory / section).rglob("*.mdx"))
+        pages.append(directory / "api-reference/agent-guide.md")
     python_blocks = 0
     endpoint_pages = 0
     for page in pages:
@@ -454,12 +458,11 @@ def main() -> int:
         specs[path] = yaml.safe_load(path.read_text(encoding="utf-8"))
     for cn_path in ROOT.joinpath("api-reference").glob("*.yaml"):
         cn = specs[cn_path]
-        focused = cn_path.name in {"create-extraction-application.yaml", "create-classification-application.yaml"}
-        en = specs[ROOT / "en/api-reference" / ("adp-api.yaml" if focused else cn_path.name)]
-        if focused:
-            assert paths(cn) <= paths(en), f"Unknown focused endpoint: {cn_path.name}"
-        else:
-            assert paths(cn) == paths(en), f"CN/EN endpoint drift: {cn_path.name}"
+        en = specs[ROOT / "en/api-reference" / cn_path.name]
+        assert paths(cn) == paths(en), f"CN/EN endpoint drift: {cn_path.name}"
+        if cn_path.name in {"create-extraction-application.yaml", "create-classification-application.yaml"}:
+            for directory, focused in ((cn_path.parent, cn), (ROOT / "en/api-reference", en)):
+                assert paths(focused) <= paths(specs[directory / "adp-api.yaml"]), f"Unknown endpoint: {directory / cn_path.name}"
         for route, item in cn["paths"].items():
             for method, operation in item.items():
                 if method not in METHODS:

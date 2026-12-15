@@ -1,0 +1,103 @@
+---
+title: "API request guide"
+description: "Configure request headers, the base URL, and the tenant, then check the status and read the result."
+icon: "book-open"
+---
+
+## Authenticate requests
+
+Send your account API key in the `X-API-KEY` header with every ADP request, including workflows, document extraction, document parsing, application management, and credit queries.
+
+```http
+X-API-KEY: <your-api-key>
+```
+
+HTTP header names are case-insensitive. These examples use `X-API-KEY` consistently. The REST API does not accept `Authorization: Bearer` as a substitute. Keep API keys out of request URLs and logs.
+
+Workflow and document processing APIs share the same account API key within a region. To verify your initial configuration, set `ADP_API_KEY` in Bash and send this read-only cURL request. It does not upload files, create tasks, or query credits. You can skip this check in routine calls.
+
+```bash
+curl --silent --show-error --include --max-time 30 \
+  --header "X-API-KEY: $ADP_API_KEY" \
+  'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
+```
+
+A successful check returns HTTP 200 with `code=success`. Omitting the key can return HTTP 401 with `detail="Access key is required"`. An unrecognized key can return HTTP 404 with `detail="Accessor not found"`. Handle both cases. Authentication errors have no standard machine-readable code, and the `detail` text can change. See [Errors and retries](/en/api-reference/error-codes).
+
+## Base URL
+
+Use the base URL for the region where you obtained your API key. Each region has separate credentials.
+
+| Region | Get an API key | Base URL |
+| --- | --- | --- |
+| Global | [ADP Global](https://adp-global.laiye.com?from=getkey) | `https://adp-global.laiye.com` |
+| China | [ADP China](https://adp.laiye.com?from=getkey) | `https://adp.laiye.com` |
+
+Both language versions list both regions. The API playground defaults to Global on English pages and China on Chinese pages. Select the server that matches your key and set the base URL explicitly in your code. `Accept-Language` only selects the language of returned field names.
+
+Use an API key and application, file, and task IDs from the same region. If authentication fails or a resource cannot be found, verify their region before retrying. Avoid automatic retries in another region.
+
+Document processing requests in the Global region use this prefix.
+
+```text
+https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1
+```
+
+The `{tenant_name}` path segment identifies your tenant. For ADP public cloud, explicitly supply `laiye`. Do not substitute your username, company name, API key, or application ID. For a dedicated deployment or another assigned tenant, use only the value your administrator provided for the environment and tenant associated with your key. This segment is required even in generated clients. The example value is not applied automatically.
+
+Public workflow and file endpoints already include `laiye`. Use the full path on the endpoint page without an additional `tenant_name` parameter.
+
+After setup, [send the read-only request](#authenticate-requests) to check connectivity and authentication without submitting an extraction task.
+
+## Check the result
+
+HTTP 2xx confirms that the service received the request. To verify that the operation succeeded, check the HTTP status, parse the JSON, and inspect the top-level `code`. If it differs from the success value documented for the endpoint, use `message` and `tips` to handle the error. For extraction and parsing, also confirm that `data.status` indicates success before using the result.
+
+For HTTP 422, use `detail[].loc` to find the field to correct, then read `msg` in the same entry. For example, `["body", "files", 0, "url"]` points to the first file's URL.
+
+A successful [credit query](/en/api-reference/adp-api/account/get-user-payment) returns the account object directly. Read the root field `remaining_credits` without checking `code`. See [Errors and retries](/en/api-reference/error-codes) for details. Before processing batches, review [Rate limits, concurrency, and timeouts](/en/guide/rate-limits).
+
+### Choose the result model by endpoint
+
+These five APIs define separate response models. Choose the model based on the endpoint you called, even when some fields are empty. Save the originating API alongside each asynchronous `task_id` and use the matching query endpoint. Task IDs are specific to the API that created them.
+
+| API | `data` model | `data.response_type` | Status and result | Query endpoint |
+| --- | --- | --- | --- | --- |
+| Single-application extraction | `DocumentExtractData` | `extract` | Numeric `status=4` means success. Read `extraction_result`. | [Extraction results](/en/api-reference/adp-api/document-extraction/query-document-extract-task) |
+| Document parsing | `DocumentRecognizeData` | `recognize` | Numeric `status=4` means success. Read `doc_recognize_result`. | [Parsing results](/en/api-reference/adp-api/document-parsing/query-document-recognize-task) |
+| Standalone classification | `AppDocClassifyResponse` | `classify` | String `status=success` means success. Read `segments` and `unclassified_pages`. | [Classification results](/en/api-reference/adp-api/document-classification/query-classification-task) |
+| Classify and extract | `AppDocRoutedResponse` | `routed_extract` | Check the string `status` for `success`, `partial_success`, or `failed`. Read `extraction_result` by application. | [Classify and extract results](/en/api-reference/adp-api/routed-extraction/query-routed-task) |
+| Document conversion | `DocumentConvertData` | No standard label | No standard `status`. Read `img_detail_list` or the spreadsheet structure. An empty result cannot confirm success. | [Conversion results](/en/api-reference/adp-api/document-conversion/query-document-convert-task) |
+
+On supported versions, `response_type` identifies the API you called. It does not indicate completion. The field is optional for compatibility with older responses. If it is missing, rely on the endpoint and leave the label unset. Extraction and parsing task creation responses use the same labels as their results. You must still query the task for status and final results. Conversion responses currently fall outside this convention.
+
+Extraction and parsing use numeric states of `0` (unknown), `1` (ready), `2` (running), `4` (succeeded), `5` (failed), and `6` (cancelled or rejected). Standalone classification and classify and extract use `pending` and `running` for tasks in progress. Cancelled standalone classification tasks return `cancelled`. Keep numeric and string states separate. Neither `data=null` nor an empty result array identifies the API or proves processing succeeded.
+
+A classify and extract task can report `success` even when no candidate matched. Check both `extraction_result` and [`unclassified_pages`](/en/api-reference/adp-api/routed-extraction/query-routed-task).
+
+Two other endpoints have their own result conventions.
+
+- [Direct extraction](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast) returns the fields you specified in the same request. After checking `code=success`, read `data.extraction_result` directly without waiting for a numeric status.
+- [Asynchronous workflow runs](/en/api-reference/adp-api/workflows/create-doc-flow-run-task) return `data.run_id`. Use it to [query the run](/en/api-reference/adp-api/workflows/query-doc-flow-run-task). When `data.status=succeeded`, read `data.output`.
+
+## Submit files
+
+| API | File URL | Local file |
+| --- | --- | --- |
+| Single-application extraction, parsing, classification, classify and extract, or conversion | `file_url` | `file_base64` |
+| Direct extraction | `file.url` | `file.base64` |
+| Workflows | `files[].url` | [Upload a file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) and set `files[].url` to the returned `data.download_url`. |
+
+Choose one source per file. Use a URL that the service can download directly. Local paths and pages that require sign-in are unsuitable. For Base64 input, encode the original file bytes and preserve the extension in `file_name` where supported.
+
+Standard custom extraction can also [reuse a document parsing result](/en/api-reference/adp-api/document-extraction/overview#reuse-a-document-parsing-result) with `jobid://<parse_task_id>`.
+
+## Related guides
+
+- [Choose an API by task](/en/api-reference/choose-api) includes a complete example that extracts one field from a local file.
+- [API versioning and rollout windows](/en/api-reference/versioning) explains how to check versions and compatibility.
+- [Request logs and telemetry](/en/api-reference/data-and-telemetry) explains how to handle request records and diagnostic data.
+
+<Warning>
+  [Get workflow application details](/en/api-reference/adp-api/workflows/get-workflow-application) and [Export workflow runs](/en/api-reference/adp-api/workflows/export-workflow-runs) are in preview and intended for integration testing.
+</Warning>

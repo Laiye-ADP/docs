@@ -1,8 +1,10 @@
 ---
-title: "Query document-to-images task"
-sidebarTitle: "Query document-to-images task"
+title: "Get conversion results"
+sidebarTitle: "Get conversion results"
 openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/doc/convert/query/task/{task_id}"
-description: "Query page images or spreadsheet structure using a conversion task ID."
+description: "Retrieve page images or spreadsheet structure by conversion task ID."
 ---
 
-Use the `task_id` returned by [Create document-to-images task](/en/api-reference/adp-api/document-conversion/create-document-convert-task), not a recognition or extraction task ID. The `data` model is `DocumentConvertData`; read `img_detail_list` or spreadsheet structure. There is no common `status`: neither `data=null` nor an empty image list proves success or reliably distinguishes processing from failure. See [document-to-images limits](/en/api-reference/adp-api/document-conversion/convert-document) and [result models](/en/products/adp-api).
+Use the `task_id` returned by [asynchronous conversion](/en/api-reference/adp-api/document-conversion/create-document-convert-task). Parsing and extraction task IDs are incompatible. The `data` object follows `DocumentConvertData`. Read `img_detail_list` or the spreadsheet structure.
+
+Conversion has no standard `status` field. A response with `data=null` or an empty image list cannot confirm success or reliably distinguish a task in progress from a failed task. See [Conversion limitations](/en/api-reference/adp-api/document-conversion/convert-document) and [Result models by endpoint](/en/api-reference/request-guide#choose-the-result-model-by-endpoint).

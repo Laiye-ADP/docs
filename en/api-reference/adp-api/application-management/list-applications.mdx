@@ -1,25 +1,29 @@
 ---
-title: List applications
-sidebarTitle: List applications
-openapi: /en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-list
-description: List applications in the current account access scope, filtered by capability,
-  owner or published configuration.
+title: "List applications"
+sidebarTitle: "List applications"
+openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-list"
+description: "List applications you can access and filter by capability, creator, and published configuration."
 ---
 
-List applications in the current account access scope, filtered by capability, owner or published configuration.
+Choose an application from `data.list` and pass its `id` as `app_id` in your extraction, parsing, or classification request. To run a workflow, [list runnable workflow applications](/en/api-reference/adp-api/workflows/list-workflow-applications) to avoid selecting a draft.
 
-Select a capability from the `ai_function` dropdown. For example, `1425` selects high-speed custom extraction and `1426` selects standalone classification. Omitting the parameter lists accessible applications other than standalone classification applications. Account and deployment permissions apply to every filter.
+Use the `ai_function` dropdown to filter by capability. For example, `1425` selects high-speed custom extraction, `1426` selects standalone classification, and `1427` selects delivery notes. Omitting this parameter lists all accessible applications except standalone classification applications. Account and deployment permissions apply to every filter.
+
+<Warning>
+  The list can include credentials. When debugging, log only the `id`, `app_name`, and `ai_function` you need. Avoid saving or sharing the full response.
+</Warning>
 
 | Parameter | Default | Behavior |
 | --- | --- | --- |
-| `owner_only` | false | Only apps created by the current user |
-| `published_only` | false | Only apps with a published extraction config; not a general callable-state filter. Classification apps do not use extraction publication |
-| `with_output_schema` | false | Include the latest published extraction version ID and business field structure |
-| `active_template_only` | false | Active-template preset apps, intersected with other filters |
-| `offset` | 0 | Nonnegative offset, without a 1000 maximum |
-| `limit` | 20 | 1–1000 entries per page |
+| `owner_only` | false | Include only applications created by the current user. |
+| `published_only` | false | Include only applications with a published extraction configuration. Omit this filter for standalone classification. |
+| `with_output_schema` | false | Include the latest published extraction version ID and output field schema. |
+| `active_template_only` | false | Include only preset applications linked to active system templates that also meet the other filters. |
+| `offset` | 0 | Start at this nonnegative offset. Offsets above 1000 are allowed. |
+| `limit` | 20 | Return 1–1000 entries per page. |
 
-`published_version_id` is a published-record ID, not a name such as `v1`. `output_schema` contains business field keys, types and labels, without extraction prompts; it may be null without the corresponding version/fields. It is not the `field_values` response envelope and does not imply formatted values become JSON numbers.
+`published_version_id` identifies a publication record. It differs from a version name such as `v1`. The `output_schema` object contains business field IDs, types, and display names. It excludes extraction prompts and may be null if the version or fields are missing. The schema describes the fields inside the result, excluding wrappers such as `field_values`. Formatted strings do not automatically convert to JSON numbers.
+
 ```json
 {
   "published_version_id": "b2140f5fc6434e428caf35df0abf7862",

@@ -1,0 +1,45 @@
+---
+icon: "gauge"
+title: "Rate limits, concurrency, and timeouts"
+description: "Plan batch submissions, check how many tasks can run or wait, and handle timeouts."
+---
+
+When you submit a batch, some tasks can start immediately while others wait in a queue.
+
+## Default concurrency
+
+**Concurrency** is the number of tasks that can run at once. **Queue length** is the number of additional tasks that can wait for a processing slot.
+
+| Account type | Concurrent tasks | Queued tasks |
+| --- | --- | --- |
+| Standard | 2 | 10 |
+| Paid | 10 | 15 |
+
+For example, a standard account can have two tasks running and another ten waiting. Each task occupies one slot regardless of page count.
+
+### Check your concurrency limit
+
+Your account settings take precedence over the defaults. Before a batch run or after a plan change, ask your developer to [check account credits and concurrency](/en/api-reference/adp-api/account/get-user-payment). The `concurrency` field gives the processing limit. Queue length and available queue slots are separate and do not appear in this response.
+
+Tasks submitted through different integrations can share the same account limit. Extraction and parsing have separate counts. If you use an app shared by another account, the task may count against the app owner's limit.
+
+## Plan a batch
+
+When your endpoint supports asynchronous processing, submit a task, save its ID, and query its progress and result later. The same concurrency and queue limits apply.
+
+- **Submit in batches.** Size batches to fit your account's processing and queue limits.
+- **Track progress.** A successful submission means ADP accepted the task. It may still be waiting in the queue.
+- **Allow enough time.** Processing time varies with page count, document type, and the capability you use.
+- **Keep records.** Save each submission time and task ID so you can retrieve results and investigate issues.
+
+## Handle too many requests
+
+A rate limit controls how often you submit tasks or check progress within a time window. Concurrency controls how many tasks can run at once. If ADP reports too many requests, wait before trying again. For an automated integration, reduce both submission and polling frequency.
+
+## Handle a timeout
+
+A request can time out or lose its connection while the task continues. Check task progress or the run history in ADP before submitting again to avoid duplicate work and charges.
+
+For short documents, you can often wait for the result in the original request. This is **synchronous** processing. For batches, long documents, or workflows that require human review, choose **asynchronous** processing when available and retrieve the result later.
+
+See [Error handling and retries](/en/api-reference/error-codes) and [File formats and processing limits](/en/guide/file-limits).

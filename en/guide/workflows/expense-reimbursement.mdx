@@ -1,0 +1,60 @@
+---
+title: "Expense reimbursement"
+description: "Review employee travel and business entertainment claims against supporting documents and company policy."
+---
+
+Run the expense reimbursement workflow before reimbursing employees for business expenses. For a trip, compare transport and hotel invoices with the approved travel request and itinerary. Check that dates and locations match and that amounts fall within policy limits.
+
+The template covers employee claims. Add it to **My Apps**, then adjust the required documents, expense limits, review rules, and processing steps in the ADP workspace. Test your changes before use.
+
+## When to use this workflow
+
+- **Business travel.** Compare the request, transport and hotel receipts, and actual itinerary.
+- **Business entertainment.** Check meal and related expenses against the event type, headcount, and company policy.
+- **Shared finance services.** Use consistent checks and records across departments.
+
+For service fees and other expenses, configure the supporting documents and rules for that expense type. Travel and entertainment limits may not apply.
+
+## Example document sets
+
+Use these examples as a starting point and adjust them to match your reimbursement policy.
+
+| Expense or change | Documents to submit |
+| --- | --- |
+| Travel | Expense claim, corresponding invoices, and approved travel request |
+| Itinerary change | Approved change record |
+| Ride-hailing | Invoice and trip record from the ride-hailing service |
+| Taxi | Invoice, plus the trip purpose, pickup point, and destination if required |
+| Business entertainment | Expense claim, entertainment request, VAT invoice, and itemized restaurant receipt |
+
+## Run the workflow
+
+1. Add **Expense reimbursement** from the template marketplace to your apps.
+2. Configure the required documents, expense limits, submission deadlines, and review rules.
+3. Test a valid claim, an incomplete claim, and one over the limit. Check the results and publish the workflow.
+4. Submit the claim form, invoices, and supporting documents for one claim and start the workflow.
+5. When the run finishes, review the findings and investigate any exceptions.
+
+The workflow classifies and splits the documents, then extracts fields from claims, invoices, travel requests, itineraries, and receipts. It combines the data, applies checks by expense type, verifies eligible invoices, checks for previous submissions, and returns the findings.
+
+## Suggested review rules
+
+Choose and adjust the checks that apply to your organization.
+
+| Review area | What to check |
+| --- | --- |
+| Documents and invoices | Are the request and supporting documents complete? Is the invoice type eligible? |
+| People and itinerary | Do the claimant, traveler, dates, and locations match? |
+| Expense limits | Do the travel class, lodging costs, and entertainment expenses meet policy requirements? |
+| Amounts and deadlines | Do the totals add up? Did the employee submit the claim on time? |
+| Invoice verification | Did the invoice pass verification? Has anyone submitted it before? |
+
+## Review and export results
+
+Each rule returns **Pass**, **Exception**, or **Not applicable**. Expand a result to inspect the relevant source text. Export results as Markdown, Word, HTML, Excel, or JSON. The findings support finance review. Your organization still handles approval, reimbursement, and posting.
+
+## API integration
+
+To submit documents and retrieve results from your business system, follow [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates). Configure, test, and publish the app in ADP before using it in production.
+
+See [File formats and processing limits](/en/guide/file-limits).

@@ -1,0 +1,63 @@
+---
+title: "Accounts payable"
+description: "Check purchase, service, and project payments to suppliers against contracts and supporting documents."
+---
+
+Use the accounts payable workflow to review payments to suppliers and other external parties. For a purchase, compare the supplier, items, quantities, and amounts across the payment request, contract, invoice, and goods receipt. For a service or project payment, check settlement statements and acceptance records against the contract's pricing and payment terms.
+
+The template provides examples of external payment reviews. Add it to **My Apps**, then adjust the required documents, checks, and processing steps in the ADP workspace. Test the changes with your own records before using it.
+
+## When to use this workflow
+
+- **Purchases of goods.** Compare materials, quantities, and prices across contracts, goods receipts, and invoices to confirm what the supplier delivered.
+- **Services and projects.** Check that completed work, contract pricing, and acceptance records support the current payment.
+- **Shared finance services.** Apply consistent checks across departments and suppliers.
+
+## Example document sets
+
+Adapt these examples to the documents, checks, and steps your organization requires.
+
+| Payment type | Documents to submit |
+| --- | --- |
+| Goods | Payment request, contract, invoice, and goods receipt |
+| Services or project settlement | Payment request, contract, and invoice. Include a settlement statement for work-based or milestone pricing and an acceptance record if the contract requires one. |
+
+The payment request should identify the payer, supplier, receiving account, purpose, and amount requested. The contract should include the parties, pricing basis, and payment terms. Submit the documents for one transaction per run.
+
+## Run the workflow
+
+1. Add **Accounts payable** from the template marketplace to your apps.
+2. Adjust the document requirements, review rules, and steps to match your process.
+3. Test the workflow with sample documents and publish it once the results meet your requirements.
+4. Submit the complete set of documents for one payment and start the workflow.
+5. When the run finishes, review the findings and investigate any exceptions.
+
+The workflow classifies and splits the documents, then extracts fields from payment requests, contracts, invoices, goods receipts, settlement statements, and acceptance records. It combines the results, verifies eligible invoices, checks for previous submissions, and applies the payment review rules.
+
+![Accounts payable workflow showing document classification, splitting, per-document extraction, and combined results](/images/products/finance-payable-workflow.png)
+
+## Suggested review rules
+
+Choose and adjust the checks that apply to your organization.
+
+| Review area | What to check |
+| --- | --- |
+| Completeness | Are the contract, invoices, goods receipts, and acceptance records required for this transaction present? |
+| Parties and accounts | Do the parties and payee details agree across the request, contract, and invoice? |
+| Amount and pricing | Do the contract, settlement, and acceptance records support the amount requested? |
+| Delivery and dates | Is there evidence of receipt or acceptance? Are the dates in order and the payment terms satisfied? |
+| Invoice verification | Did eligible Chinese invoices pass verification? Has anyone submitted them before? |
+
+## Review and export results
+
+Inspect the fields extracted from each document. Each rule returns **Pass**, **Exception**, or **Not applicable**. Expand a check to see the rule, supporting evidence, and original text for review and recordkeeping.
+
+![Payment documents on the left and individual accounts payable review findings on the right](/images/products/finance-payable-review.png)
+
+Export results as Markdown, Word, HTML, Excel, or JSON. Use the findings and evidence in your business system to complete approval, posting, and payment.
+
+## API integration
+
+To submit documents and retrieve results from your business system, follow [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates). Configure, test, and publish the app in ADP before using it in production.
+
+See [File formats and processing limits](/en/guide/file-limits).

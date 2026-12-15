@@ -1,5 +1,7 @@
 ---
-title: "Error codes and retries"
+icon: "circle-alert"
+sidebarTitle: "Common errors"
+title: "Common errors"
 description: "Handle HTTP errors, business codes, and task states separately, with fixes and safe retry boundaries."
 ---
 
@@ -365,4 +367,4 @@ The Python `check_task(result, kind)` helper is optional and uses an existing pr
 | Why is concurrency exhaustion not always 429? | Request rate and processing concurrency differ. Reduce submission and polling frequency and limit in-flight tasks. Excess concurrency is not guaranteed to queue. |
 | Why reject HTML, null, arrays, or unknown codes? | These are not the example's expected success response. They can indicate an access-layer error, incorrect route, or contract change. Preserve redacted evidence; do not assume success or resubmit chargeable tasks. |
 
-See [connectivity and authentication checks](/en/api-reference/troubleshooting) and [rate limits, concurrency, and timeouts](/en/api-reference/rate-limits) for further diagnostics.
+See [connectivity and authentication checks](/en/api-reference/request-guide) and [rate limits, concurrency, and timeouts](/en/guide/rate-limits) for further diagnostics.

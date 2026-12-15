@@ -1,0 +1,331 @@
+openapi: 3.1.0
+info:
+  title: ADP API
+  version: 1.0.0
+  description: Laiye ADP OpenAPI reference for document extraction, recognition, and
+    conversion; extraction application management; webhooks; human collaboration;
+    credit usage; workflow discovery, runs, exports, and file management.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+- url: https://adp-global.laiye.com
+  description: Global region; use an API Key obtained from the Global platform
+- url: https://adp.laiye.com
+  description: China region; use an API Key obtained from the China platform
+paths:
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create:
+    post:
+      tags:
+      - Application management
+      summary: Create a classification application
+      description: Create a standalone classification application. Set ai_function
+        to 1426.
+      operationId: createExtractionApp
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassificationAppCreateRequest'
+            examples:
+              classificationApp:
+                summary: Classification app
+                value:
+                  ai_function: 1426
+                  app_name: Business Document Classification
+                  classify_types:
+                  - category_key: contract
+                    type_name: Purchase Contract
+                    description: Purchase contract body and signature pages.
+                  - category_key: invoice
+                    type_name: Invoice
+      responses:
+        '200':
+          description: Save data.app_id from the success response for subsequent calls.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SimpleResponse'
+                - type: object
+                  properties:
+                    data:
+                      description: The new standalone classification application.
+                      anyOf:
+                      - $ref: '#/components/schemas/ClassificationAppResponse'
+                      - enum:
+                        - null
+              examples:
+                classification:
+                  $ref: '#/components/examples/ClassificationAppConfig'
+        '422':
+          $ref: '#/components/responses/ApplicationNameValidationError'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+      description: Obtain the account API Key from My API in the ADP platform for
+        the selected region. Workflow and document-processing APIs use the same header;
+        no separate workflow Key is required. Send X-API-KEY, not Authorization Bearer.
+        See [Connectivity and authentication checks](/en/api-reference/troubleshooting)
+        for authentication errors and troubleshooting.
+  parameters:
+    TenantName:
+      name: tenant_name
+      in: path
+      required: true
+      description: Tenant routing name. Use laiye for the public cloud examples. For
+        a dedicated deployment or an assigned tenant, use the tenant name supplied
+        with that environment; an unknown name returns HTTP 404. This is not a user
+        ID, API Key or region selector. The path value must be sent explicitly; laiye
+        is the public cloud example value and does not omit the path segment.
+      schema:
+        type: string
+        minLength: 1
+        x-default: laiye
+      example: laiye
+  schemas:
+    ClassificationAppCreateRequest:
+      additionalProperties: false
+      title: Create standalone classification application
+      properties:
+        ai_function:
+          description: Application type. Use 1426 to create a standalone classification
+            application.
+          const: 1426
+          enum:
+          - 1426
+          default: 1426
+          title: Ai Function
+          type: integer
+        app_name:
+          description: Application name. The trimmed value must contain 1 to 50 characters.
+          maxLength: 50
+          minLength: 1
+          title: App Name
+          type: string
+        description:
+          description: Application description, up to 1,500 characters.
+          default: ''
+          maxLength: 1500
+          title: Description
+          type: string
+        enable_page_segmentation:
+          type: boolean
+          default: false
+          description: Where supported, set true to distinguish multiple documents
+            on the same page. By default, classification uses whole pages. Omit this
+            field if your environment does not support in-page splitting.
+        classify_types:
+          description: Classification category list containing 1–10 categories.
+          items:
+            $ref: '#/components/schemas/ClassificationCategory'
+          maxItems: 10
+          minItems: 1
+          title: Classify Types
+          type: array
+      required:
+      - ai_function
+      - app_name
+      - classify_types
+      type: object
+    ClassificationCategory:
+      additionalProperties: false
+      properties:
+        category_key:
+          description: Category key. Start with a letter and use only letters, digits,
+            and underscores; unique within the application.
+          pattern: ^[A-Za-z][A-Za-z0-9_]{0,63}$
+          title: Category Key
+          type: string
+        type_name:
+          description: Category name, 1–100 characters after trimming; case-insensitively
+            unique and cannot be UNCLASSIFIED.
+          maxLength: 100
+          minLength: 1
+          title: Type Name
+          type: string
+        description:
+          description: Category description explaining the document content represented
+            by this category.
+          anyOf:
+          - maxLength: 1500
+            type: string
+          - enum:
+            - null
+          default: null
+          title: Description
+      required:
+      - category_key
+      - type_name
+      title: ClassificationCategory
+      type: object
+    SimpleResponse:
+      type: object
+      properties:
+        code:
+          oneOf:
+          - type: string
+          - type: integer
+          description: Business code. A successful response is usually success or
+            200.
+        message:
+          type: string
+          description: Response message.
+        tips:
+          type:
+          - string
+          - 'null'
+          description: Details. Defaults to null.
+    ClassificationAppResponse:
+      properties:
+        app_id:
+          description: Standalone classification application ID.
+          title: App Id
+          type: string
+        ai_function:
+          description: Application type. Always 1426 for standalone classification.
+          const: 1426
+          default: 1426
+          title: Ai Function
+          type: integer
+        app_name:
+          description: Application name.
+          title: App Name
+          type: string
+        description:
+          description: Application description.
+          default: ''
+          title: Description
+          type: string
+        config_version:
+          description: Classification configuration version.
+          title: Config Version
+          type: string
+        enable_page_segmentation:
+          type: boolean
+          description: Whether in-page splitting is enabled for this version. Environments
+            without this feature may omit this field.
+        classify_types:
+          description: Classification categories configured for the application.
+          items:
+            $ref: '#/components/schemas/ClassificationCategory'
+          title: Classify Types
+          type: array
+      required:
+      - app_id
+      - app_name
+      - config_version
+      - classify_types
+      title: ClassificationAppResponse
+      type: object
+    HTTPValidationError:
+      type: object
+      description: Request validation error.
+      properties:
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationErrorItem'
+      required:
+      - detail
+    ValidationErrorItem:
+      type: object
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+          description: Validation error type.
+        loc:
+          type: array
+          description: Location of the invalid field in the request.
+          items:
+            oneOf:
+            - type: string
+            - type: integer
+        msg:
+          type: string
+          description: Human-readable validation error message.
+        input:
+          description: Input value that failed validation.
+        ctx:
+          type: object
+          additionalProperties: true
+          description: Additional context supplied by the validator.
+        url:
+          type: string
+          format: uri
+          description: Link to the validation error documentation.
+      required:
+      - type
+      - loc
+      - msg
+    AdpOpenError:
+      type: object
+      description: Selected non-retryable request failures. These nested codes are
+        separate from the outer business code; no name or message field is added.
+      properties:
+        code:
+          type: string
+          enum:
+          - FILE_SOURCE_REQUIRED
+          - APPLICATION_NOT_AVAILABLE
+          - TASK_NOT_AVAILABLE
+        retryable:
+          type: boolean
+          const: false
+          enum:
+          - false
+          description: Correct the request or resource condition before a new attempt;
+            never automatically replay the unchanged request.
+        fix:
+          type: string
+          minLength: 1
+          pattern: \S
+          description: Localized remediation guidance, not a stable enum or permission
+            to resubmit a chargeable operation.
+      required:
+      - code
+      - retryable
+      - fix
+  examples:
+    ClassificationAppConfig:
+      summary: Standalone classification application
+      value:
+        code: success
+        message: ''
+        tips: null
+        data:
+          app_id: c59abf0e24d84789930a41e4de6e1c7b
+          ai_function: 1426
+          app_name: Business document classification
+          description: ''
+          config_version: v1
+          classify_types:
+          - category_key: contract
+            type_name: Purchase contract
+            description: Purchase contract text and signature pages
+          - category_key: invoice
+            type_name: Invoice
+          enable_page_segmentation: false
+  responses:
+    ApplicationNameValidationError:
+      description: Provide the application name as a string.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: string_type
+              loc:
+              - body
+              - app_name
+              msg: Input should be a valid string

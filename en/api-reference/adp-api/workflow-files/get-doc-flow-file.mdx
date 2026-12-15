@@ -2,4 +2,9 @@
 title: "Get file information"
 sidebarTitle: "Get file information"
 openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/files/{file_id}"
+description: "Check a file’s name, size, type, and status using the ID returned at upload."
 ---
+
+Set the `file_id` path parameter to `data.id` from the [file upload](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) response. The result includes `id`, `file_name`, `file_size` (bytes), `content_type`, and `status`.
+
+This endpoint does not return a download URL. To run a workflow, set `files[].url` to `data.download_url` from the upload response. If you saved only the file ID, upload the original file again or provide another accessible URL.

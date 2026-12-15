@@ -1,53 +1,68 @@
 ---
-title: Extract document (sync)
-sidebarTitle: Extract document (sync)
-openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract
-description: Extract document fields synchronously with one specified application.
+title: "Extract a document (sync)"
+sidebarTitle: "Extract a document (sync)"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract"
+description: "Extract document fields synchronously with one specified application."
 ---
 
-See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+Submit an application ID (`app_id`) and one file source. The endpoint extracts the fields configured in the application and returns them in the same request.
 
-Provide an application identity and one file source. The endpoint completes extraction in the current request and returns the fields configured for that application; use it when the target application is known and an immediate result is required. Synchronous and asynchronous extraction share the same request structure, including the compatibility and capability-specific options below.
+## Before you start
 
-For Excel results, `data.spreadsheet_billing` contains equivalent-page processing metrics, not credits consumed. A missing or null field does not mean zero cost.
+[Get an application ID](/en/guide/get-application-id) for an extraction application and prepare an accessible file that meets the [file format and processing limits](/en/guide/file-limits). Send your API key in the `X-API-KEY` header.
 
-On supporting deployments, a successful response (`data.status=4`) may include top-level `usage` with a reliable processing-range page count, a recorded credit total (`usage.credits_consumed`), and subtotals (`usage.billing_breakdown`), as available.
+## Minimal request
 
-Deployments supporting this behavior wait a limited time for the credit records directly linked to this request to be saved. They do not wait for confirmation of the final deduction, change the existing charging rules, or estimate charges. If the wait times out or saving fails, successful extraction can still return results but may omit the credit total and subtotals. Missing amounts do not mean zero cost, and recorded amounts are not the final deduction. See [document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).
+Replace the application ID and file URL in this example request body. Provide just one of `file_url` or `file_base64`.
 
-## App identity and file input compatibility
-
-New integrations should send `app_id` and one file source (`file_url` or `file_base64`). A legacy `app_key`/`app_secret` pair is also accepted, and still requires the `X-API-KEY` header. `app_code` is not a credential. Avoid mixing app identities: a complete key/secret pair takes precedence over app_id.
-
-Legacy single-app requests with both usable URL and Base64 prioritize Base64; a request with no usable source fails. Send one source in new integrations. This compatibility does not apply to standalone classification or routing, which require exactly one file source. Unknown top-level fields may be ignored and do not activate new features.
 ```json
 {
-  "app_key": "YOUR_LEGACY_APP_KEY",
-  "app_secret": "YOUR_LEGACY_APP_SECRET",
-  "file_url": "https://files.example.com/materials.pdf"
+  "app_id": "YOUR_APP_ID",
+  "file_url": "https://files.example.com/invoice.pdf"
 }
 ```
 
-## model_params applicability
+## Check success and read the result
 
-| Parameter | Applicability and behavior |
-| --- | --- |
-| `scale` | Image-page conversion scale, default 1; not guaranteed to affect native XLSX/Markdown |
-| `pages` | Original pages; native Markdown has logical page 1 only |
-| `disable_collaboration` | Sync defaults to 1; 1425 forces 1 for sync/async and cannot enable human collaboration |
-| `keep_content` | Retain inline content when classic extraction returns large recognition results by URL; does not enable recognition output for 1425 |
-| `page_task_timeout_seconds` | Per-page large recognition result preparation/upload timeout, not inference or total extraction timeout |
-| `card_type` | Card-capable applications only; explicit top-level card_type wins |
-| `enable_multi_ticket` | Multi-ticket-capable apps only; explicit top-level value wins, default true when both omitted |
-| `temperature` / `top_p` / `max_tokens` | Accepted extra keys are not necessarily effective controls. Current 1425/1423/1424 do not use these keys to override call configuration; do not depend on their effect |
+1. Check the HTTP status and the top-level `code` to confirm the request succeeded.
+2. Check `data.status`. A value of `4` means processing succeeded.
+3. Read `data.extraction_result`. Use `field_key` to map each value to a business field and `field_name` as its display label.
 
-Single-app source-location, translation, confidence, and cross-page enhancement overrides are top-level. Routing places source-location, translation, and confidence switches inside `model_params`. Parameters do not grant unsupported application capabilities.
+For background processing, submit an [asynchronous extraction task](/en/api-reference/adp-api/document-extraction/create-document-extract-task) and save the task ID to query the result. For troubleshooting, see [Common errors](/en/api-reference/error-codes).
 
-## Native XLSX and Markdown
+## Application guides
 
-Do not apply classification/routing's PDF/PNG/JPEG-only restriction to all single-app extraction. Classic custom extraction, 1425 and 1423/1424 have native XLSX/Markdown entry points, subject to deployed version and capability authorization. Include the correct file_name extension for Base64 input.
+Set `app_id` to choose the application. The request and response structures on this page apply across applications. See the corresponding guide for use cases, fields, and supported settings.
 
-Markdown is one logical page for the complete source; select page 1 only. Separator lines do not create pages, and linked images are not fetched for separate recognition. XLSX processing units count visible sheets and embedded image instances; use spreadsheet_billing for the actual count. Results may include a native-preview manifest URL. 1425 does not return recognition output even with with_rec_result=true.
+- [Global invoices and receipts](/en/guide/extraction/overseas-invoices)
+- [Domestic general bills](/en/guide/extraction/domestic-bills)
+- [Purchase orders](/en/guide/extraction/purchase-orders)
+- [Cards and certificates](/en/guide/extraction/cards)
+- [Custom extraction applications](/en/guide/extraction/custom-applications)
+
+## Additional parameters (`model_params`)
+
+| Setting | Parameter | Behavior |
+| --- | --- | --- |
+| Page scale | `scale` | Scale for converting pages to images. Defaults to 1. May have no effect on native XLSX or Markdown files. |
+| Pages to process | `pages` | Original page numbers. Native Markdown has one logical page, page 1. |
+| Disable human review | `disable_collaboration` | Defaults to `1` for synchronous requests. High-speed custom extraction (`ai_function=1425`) enforces `1` for both synchronous and asynchronous requests. |
+| Keep parsed content | `keep_content` | Classic extraction can include inline content when it returns large parsing results by URL. High-speed custom extraction omits parsing results regardless of this setting. |
+| Page result timeout | `page_task_timeout_seconds` | Limits the wait for preparing and uploading each page of a large parsing result. It does not set a timeout for page processing or the entire extraction. |
+| Card type | `card_type` | Applies to applications with card type selection. An explicit top-level `card_type` takes precedence. |
+| Multiple tickets | `enable_multi_ticket` | Applies to applications that support multiple tickets. An explicit top-level value takes precedence. Defaults to `true` if both values are omitted. |
+| Generation settings | `temperature` / `top_p` / `max_tokens` | The API can accept these keys without applying them. For `ai_function` values `1425`, `1423`, and `1424`, these parameters cannot override the application configuration. |
+
+For single-application extraction, set per-request overrides for highlighting, translation, confidence, and cross-page enhancements at the top level. For classify and extract, set highlighting, translation, and confidence in `model_params`. Each application only supports its configured capabilities.
+
+## XLSX and Markdown files
+
+Standalone classification and classify and extract accept PDF, PNG, and JPEG files only. Single-application extraction also supports native XLSX and Markdown for classic custom extraction and applications with `ai_function` values `1425`, `1423`, or `1424`, depending on your service version and access. For Base64 input, supply a `file_name` with the correct extension.
+
+The service treats Markdown as one logical page. If you specify `pages`, select only page 1. Separators do not split the document, and the service does not fetch linked images for separate processing.
+
+For XLSX, processing units depend on visible worksheets and embedded image instances. Check `spreadsheet_billing` for the actual counts. The response may also include a URL for the spreadsheet preview manifest. High-speed custom extraction omits document parsing results even with `with_rec_result=true`.
+
 ```json
 {
   "app_id": "8f4b2c506df811f1a3d90242ac120002",
@@ -99,4 +114,45 @@ Markdown is one logical page for the complete source; select page 1 only. Separa
 }
 ```
 
-The example shows selected fields only. Manifest fields are usually empty strings for image/PDF input.
+The example shows selected fields. For regular images and PDFs, the preview manifest fields are usually empty strings.
+
+## Asynchronous processing and related endpoints
+
+Use `app_id` on this endpoint for global invoices and receipts, domestic general bills, purchase orders, cards and certificates, or custom extraction. Check the guide and API reference for the parameters your application supports.
+
+| Task | API reference |
+| --- | --- |
+| Submit a long-running extraction task | [Extract a document (async)](/en/api-reference/adp-api/document-extraction/create-document-extract-task) |
+| Retrieve an asynchronous result | [Get extraction results](/en/api-reference/adp-api/document-extraction/query-document-extract-task) |
+| Select an application by document type, then extract fields | [Classify and extract](/en/api-reference/adp-api/routed-extraction/extract-routed-document) |
+| Specify fields without creating an application | [Direct extraction](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast) |
+| Verify existing invoice details independently | [Verify a domestic invoice](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) |
+
+## Compatibility and usage
+
+<AccordionGroup>
+<Accordion title="Legacy application credentials and file input">
+
+For new integrations, provide `app_id` and either `file_url` or `file_base64`. Legacy callers can send an `app_key` and `app_secret` pair. The `X-API-KEY` header remains required. You cannot authenticate with `app_code`. Avoid mixing identifiers. A complete `app_key` and `app_secret` pair takes precedence over `app_id`.
+
+Legacy single-application requests use Base64 if both a valid URL and Base64 content are present. Requests without a usable file source fail. Send just one file source. Standalone classification and classify and extract strictly require exactly one source. The service may ignore unknown top-level fields, so their acceptance does not indicate support for a feature.
+
+```json
+{
+  "app_key": "YOUR_LEGACY_APP_KEY",
+  "app_secret": "YOUR_LEGACY_APP_SECRET",
+  "file_url": "https://files.example.com/materials.pdf"
+}
+```
+
+</Accordion>
+<Accordion title="Usage and recorded credits">
+
+For Excel files, `data.spreadsheet_billing` measures processing volume in equivalent pages. It does not report credits charged. Missing or `null` values do not imply zero cost.
+
+On supported versions, a successful response (`data.status=4`) may include an optional top-level `usage` field with the number of pages in scope, total recorded credits (`usage.credits_consumed`), and a breakdown (`usage.billing_breakdown`), when available.
+
+Some versions wait briefly for the service to save credit records tied directly to this request. The service does not wait for final charges, change billing rules, or estimate costs. If the wait times out or saving fails, a successful extraction can still return results without the total or breakdown. Missing amounts do not imply zero cost. Final charges may differ from recorded credits. See [Document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).
+
+</Accordion>
+</AccordionGroup>

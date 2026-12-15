@@ -1,0 +1,823 @@
+openapi: 3.1.0
+info:
+  title: ADP API
+  version: 1.0.0
+  description: Laiye ADP OpenAPI reference for document extraction, recognition, and
+    conversion; extraction application management; webhooks; human collaboration;
+    credit usage; workflow discovery, runs, exports, and file management.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+- url: https://adp-global.laiye.com
+  description: Global region; use an API Key obtained from the Global platform
+- url: https://adp.laiye.com
+  description: China region; use an API Key obtained from the China platform
+paths:
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create:
+    post:
+      tags:
+      - Application management
+      summary: Create an extraction application
+      description: Create a high-speed or standard extraction application.
+      operationId: createExtractionApp
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - $ref: '#/components/schemas/HighSpeedExtractionAppCreateRequest'
+              - $ref: '#/components/schemas/StandardExtractionAppCreateRequest'
+            examples:
+              highSpeedCustomExtractionApp:
+                summary: Create a high-speed extraction application (recommended)
+                value:
+                  app_name: Purchase contracts
+                  app_code: purchase_contract
+                  ai_function: 1425
+                  description: Purchase contracts and signature pages, excluding invoices
+                  extract_fields:
+                  - field_key: contract_no
+                    field_name: Contract No
+                    field_type: string
+                    field_prompt: Extract the contract number.
+                  - field_key: contract_amount
+                    field_name: Contract Amount
+                    field_type: number
+                    field_prompt: Extract the total contract amount.
+                    format:
+                      mode: preset
+                      preset: grouped_decimal
+                      decimal_places: 2
+                      rounding: half_up
+                  - field_key: signed_at
+                    field_name: Signed At
+                    field_type: date
+                    field_prompt: Extract the contract signing date.
+                    format:
+                      mode: preset
+                      preset: date_iso
+                  - field_key: purchase_items
+                    field_name: Purchase Items
+                    field_type: table
+                    sub_fields:
+                    - field_key: item_name
+                      field_name: Item Name
+                      field_type: string
+                      field_prompt: Extract the item name from each row.
+                    - field_key: item_amount
+                      field_name: Item Amount
+                      field_type: number
+                      field_prompt: Extract the amount from each row.
+                      format:
+                        mode: preset
+                        preset: grouped_decimal
+                        decimal_places: 2
+                        rounding: half_up
+                    - field_key: delivery_date
+                      field_name: Delivery Date
+                      field_type: date
+                      field_prompt: Extract the agreed delivery date from each row.
+                      format:
+                        mode: preset
+                        preset: date_iso
+                  - field_key: payment_schedule
+                    field_name: Payment Schedule
+                    field_type: table
+                    sub_fields:
+                    - field_key: payment_stage
+                      field_name: Payment Stage
+                      field_type: string
+                      field_prompt: Extract the payment stage from each row.
+                    - field_key: payment_amount
+                      field_name: Payment Amount
+                      field_type: number
+                      field_prompt: Extract the payable amount from each row.
+                      format:
+                        mode: preset
+                        preset: grouped_decimal
+                        decimal_places: 2
+                        rounding: half_up
+                    - field_key: payment_date
+                      field_name: Payment Date
+                      field_type: date
+                      field_prompt: Extract the agreed payment date from each row.
+                      format:
+                        mode: preset
+                        preset: date_iso
+                  enable_highlight: true
+                  enable_field_value_translation: false
+                  enable_confidence: true
+              standardCustomExtractionApp:
+                summary: Create a standard extraction application
+                value:
+                  ai_function: 1406
+                  app_name: Purchase order extraction app
+                  app_label:
+                  - purchase-order
+                  extract_fields:
+                  - field_name: Order number
+                    field_type: string
+                    field_prompt: Extract the purchase order number.
+                  - field_name: Order date
+                    field_type: date
+                    field_prompt: Extract the order date.
+                  parse_mode: standard
+                  enable_highlight: 1
+                  enable_pdf_parse: false
+                  pdf_pic_second_parsing: false
+                  enable_stamp_recognition: false
+                  enable_long_doc: false
+      responses:
+        '200':
+          description: Save data.app_id from the success response for subsequent calls.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SimpleResponse'
+                - type: object
+                  properties:
+                    data:
+                      description: The new extraction application.
+                      anyOf:
+                      - $ref: '#/components/schemas/ExtractionAppCreateData'
+                      - enum:
+                        - null
+              examples:
+                created:
+                  value:
+                    code: success
+                    message: ''
+                    tips: null
+                    data:
+                      app_id: 8f4b2c506df811f1a3d90242ac120002
+                      app_name: Purchase contracts
+                      description: Purchase contracts and signature pages, excluding
+                        invoices
+                      app_code: purchase_contract
+                      config_version: v1
+                      app_label: null
+        '422':
+          $ref: '#/components/responses/ApplicationNameValidationError'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+      description: Obtain the account API Key from My API in the ADP platform for
+        the selected region. Workflow and document-processing APIs use the same header;
+        no separate workflow Key is required. Send X-API-KEY, not Authorization Bearer.
+        See [Connectivity and authentication checks](/en/api-reference/troubleshooting)
+        for authentication errors and troubleshooting.
+  parameters:
+    TenantName:
+      name: tenant_name
+      in: path
+      required: true
+      description: Tenant routing name. Use laiye for the public cloud examples. For
+        a dedicated deployment or an assigned tenant, use the tenant name supplied
+        with that environment; an unknown name returns HTTP 404. This is not a user
+        ID, API Key or region selector. The path value must be sent explicitly; laiye
+        is the public cloud example value and does not omit the path segment.
+      schema:
+        type: string
+        minLength: 1
+        x-default: laiye
+      example: laiye
+  schemas:
+    HighSpeedExtractionAppCreateRequest:
+      type: object
+      additionalProperties: false
+      title: Create a high-speed extraction application (recommended)
+      properties:
+        ai_function:
+          type: integer
+          enum:
+          - 1425
+          default: 1425
+          description: Application type. Use 1425 to create a high-speed custom extraction
+            application.
+        app_name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: 1–50 characters after trimming; blank/null names are rejected.
+            Omit on update to retain.
+        app_label:
+          type: array
+          maxItems: 5
+          description: Application labels. Up to 5 labels.
+          items:
+            type: string
+        extract_fields:
+          type: array
+          minItems: 1
+          maxItems: 110
+          allOf:
+          - contains:
+              properties:
+                field_type:
+                  const: table
+              required:
+              - field_type
+            minContains: 0
+            maxContains: 10
+          - contains:
+              properties:
+                field_type:
+                  enum:
+                  - string
+                  - number
+                  - date
+              required:
+              - field_type
+            minContains: 0
+            maxContains: 100
+          description: Define up to 100 regular fields and 10 tables with up to 30
+            columns each. Put columns in the table's sub_fields. Each regular field,
+            table, and column needs a unique field_key.
+          items:
+            $ref: '#/components/schemas/HighSpeedExtractionFieldConfig'
+        enable_field_value_translation:
+          type: boolean
+          default: false
+          description: Field-value translation; off on create. On update, omitted/null
+            inherits the reference version; false disables.
+        description:
+          type:
+          - string
+          - 'null'
+          maxLength: 1500
+          description: Classification description. On update, omit to retain; empty
+            clears it.
+        app_code:
+          type:
+          - string
+          - 'null'
+          maxLength: 64
+          description: Optional business code, up to 64 characters without a character-pattern
+            restriction. Case-sensitive unique per tenant/owner. Omit on update to
+            retain; empty clears; unset returns null. Not an authentication credential.
+        enable_highlight:
+          type: boolean
+          default: false
+          description: Source locations; off on create. On update, omitted/null inherits
+            the reference version; false disables.
+        enable_confidence:
+          type: boolean
+          default: false
+          description: Field confidence evaluation; off on create. On update, omitted/null
+            inherits the reference version; false disables.
+      required:
+      - ai_function
+      - app_name
+      - extract_fields
+    HighSpeedExtractionFieldConfig:
+      type: object
+      additionalProperties: false
+      title: High-speed field
+      description: Keys are unique across scalars, tables and columns, ignoring case.
+        Names may repeat across tables or between a scalar and a column.
+      properties:
+        field_key:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{0,63}$
+          description: 1–64 characters, beginning with a letter or digit, followed
+            by letters, digits or underscores. 1425 keys are globally unique across
+            scalars/tables/columns, ignoring case.
+        field_name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Field name.
+        field_type:
+          type: string
+          enum:
+          - string
+          - number
+          - date
+          - table
+          description: 'Scalars/columns: text, number or date. Use table for the table
+            itself.'
+        field_prompt:
+          type: string
+          maxLength: 3000
+          description: Field extraction prompt.
+        sub_fields:
+          type: array
+          maxItems: 30
+          description: Table sub-fields. Fill this only when field_type is table,
+            and provide at least one valid sub-field. Do not pass this parameter for
+            ordinary fields.
+          items:
+            $ref: '#/components/schemas/HighSpeedExtractionSubFieldConfig'
+          examples:
+          - - field_key: item_name
+              field_name: Item name
+              field_type: string
+        format:
+          anyOf:
+          - $ref: '#/components/schemas/FieldFormat'
+          - enum:
+            - null
+          description: For number/date fields and columns, not a whole table. Omit
+            on update to retain a same-key/same-type format; null clears it.
+      required:
+      - field_key
+      - field_name
+      - field_type
+      allOf:
+      - if:
+          properties:
+            field_type:
+              const: table
+          required:
+          - field_type
+        then:
+          required:
+          - sub_fields
+          properties:
+            sub_fields:
+              minItems: 1
+    HighSpeedExtractionSubFieldConfig:
+      type: object
+      additionalProperties: false
+      properties:
+        field_key:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{0,63}$
+          description: 1–64 characters, beginning with a letter or digit, followed
+            by letters, digits or underscores. 1425 keys are globally unique across
+            scalars/tables/columns, ignoring case.
+        field_name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Sub-field name.
+        field_type:
+          type: string
+          enum:
+          - string
+          - number
+          - date
+          description: 'Scalars/columns: text, number or date. Use table for the table
+            itself.'
+          default: string
+        field_prompt:
+          type: string
+          maxLength: 3000
+          description: Sub-field extraction prompt.
+        format:
+          anyOf:
+          - $ref: '#/components/schemas/FieldFormat'
+          - enum:
+            - null
+          description: For number/date fields and columns, not a whole table. Omit
+            on update to retain a same-key/same-type format; null clears it.
+      required:
+      - field_key
+      - field_name
+      description: Keys are unique across scalars, tables and columns, ignoring case.
+        Names may repeat across tables or between a scalar and a column.
+    FieldFormat:
+      title: Field output format
+      oneOf:
+      - $ref: '#/components/schemas/NumberPresetFormat'
+      - $ref: '#/components/schemas/DatePresetFormat'
+      - $ref: '#/components/schemas/CustomFieldFormat'
+    NumberPresetFormat:
+      type: object
+      additionalProperties: false
+      title: Preset number format
+      required:
+      - mode
+      - preset
+      properties:
+        mode:
+          type: string
+          const: preset
+          description: Format mode. Always preset.
+        preset:
+          type: string
+          enum:
+          - integer
+          - decimal
+          - grouped_integer
+          - grouped_decimal
+          description: 'Number output format: integer, decimal, grouped integer, or
+            grouped decimal.'
+        decimal_places:
+          type: integer
+          minimum: 0
+          description: For decimal/grouped_decimal only; defaults to 2, may be 0.
+            Omit for integer presets.
+        rounding:
+          type: string
+          enum:
+          - half_up
+          - truncate
+          default: half_up
+          description: half_up rounds ties away from zero; truncate discards toward
+            zero.
+      allOf:
+      - if:
+          properties:
+            preset:
+              enum:
+              - integer
+              - grouped_integer
+        then:
+          not:
+            required:
+            - decimal_places
+    DatePresetFormat:
+      type: object
+      additionalProperties: false
+      title: Preset date and time format
+      required:
+      - mode
+      - preset
+      properties:
+        mode:
+          type: string
+          const: preset
+          description: Format mode. Always preset.
+        preset:
+          type: string
+          enum:
+          - date_iso
+          - date_slash
+          - date_cn
+          - datetime
+          description: YYYY-MM-DD / YYYY/MM/DD / YYYY年MM月DD日 / YYYY-MM-DD HH:mm:ss
+    CustomFieldFormat:
+      type: object
+      additionalProperties: false
+      title: Custom format instruction
+      required:
+      - mode
+      - instruction
+      properties:
+        mode:
+          type: string
+          const: custom
+          description: Format mode. Always custom.
+        instruction:
+          type: string
+          minLength: 1
+          description: Nonblank natural-language output requirements; validate with
+            representative samples.
+    StandardExtractionAppCreateRequest:
+      type: object
+      additionalProperties: false
+      title: Create a standard extraction application
+      properties:
+        ai_function:
+          type: integer
+          enum:
+          - 1406
+          default: 1406
+          description: Application type. Use 1406 to create a standard custom extraction
+            application. If omitted, the API handles the request as 1406 by default.
+        app_name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: 1–50 characters after trimming; blank/null names are rejected.
+            Omit on update to retain.
+        app_label:
+          type: array
+          maxItems: 5
+          description: Application labels. Up to 5 labels.
+          items:
+            type: string
+        extract_fields:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: Extraction field configuration list. Up to 20 fields.
+          items:
+            $ref: '#/components/schemas/ExtractionFieldConfig'
+        parse_mode:
+          type: string
+          enum:
+          - standard
+          - advance
+          - agentic
+          - fast_vlm
+          - agentic_v2
+          - thai_ocr
+          description: 'Parsing mode. Required for standard custom extraction applications.
+            Available parsing modes are:
+
+
+            - standard: Standard parsing for clear digital documents, balancing speed
+            and accuracy.
+
+            - advance: Enhanced parsing 1.0 for documents with stamps, signatures,
+            multiple tables, or moderately complex layouts.
+
+            - agentic: Smart parsing for documents with varied content and complex
+            layouts.
+
+            - fast_vlm: Enhanced parsing 2.0 for complex layouts, scanned documents,
+            and documents with multiple tables, improving parsing stability.
+
+            - agentic_v2: Smart parsing 2.0 for documents with complex layouts, tables,
+            and formulas.
+
+            - thai_ocr: Thai-first mode for predominantly Thai documents. Source location
+            highlighting and header/footer removal are not supported.
+
+            '
+        enable_highlight:
+          anyOf:
+          - type: boolean
+          - type: integer
+            enum:
+            - 0
+            - 1
+          description: Classic creation defaults to enabled; legacy 0/1 input remains
+            accepted. High-speed apps use booleans.
+        remove_header_footer:
+          type: boolean
+          default: false
+          description: Whether to remove recognized headers, footers, and page numbers
+            from parsing results. Disabled by default. Effective only in standard,
+            agentic, and agentic_v2 modes; other modes do not remove them. High-speed
+            applications do not support this parameter.
+        enable_pdf_parse:
+          type: boolean
+          default: false
+          description: Whether to prefer PDF text extraction. Use this for digital
+            PDFs with selectable text to improve processing speed and text stability.
+        pdf_pic_second_parsing:
+          type: boolean
+          default: false
+          description: Retained for compatibility with older requests. In newer versions,
+            this setting no longer controls image parsing independently. We recommend
+            omitting it.
+        enable_stamp_recognition:
+          type: boolean
+          default: false
+          description: Whether to enable stamp recognition. The service attempts to
+            recognize stamp information in the document. Stamp recognition capability
+            must be enabled.
+        enable_field_value_translation:
+          type: boolean
+          default: false
+          description: Whether to enable extracted value translation. Disabled by
+            default.
+        enable_long_doc:
+          type: boolean
+          default: false
+          description: Whether to enable long document support.
+        long_doc_config:
+          type: array
+          maxItems: 5
+          description: Long document configuration. Used only when enable_long_doc
+            is true.
+          items:
+            $ref: '#/components/schemas/LongDocConfig'
+        description:
+          type:
+          - string
+          - 'null'
+          maxLength: 1500
+          description: Classification description. On update, omit to retain; empty
+            clears it.
+        app_code:
+          type:
+          - string
+          - 'null'
+          maxLength: 64
+          description: Optional business code, up to 64 characters without a character-pattern
+            restriction. Case-sensitive unique per tenant/owner. Omit on update to
+            retain; empty clears; unset returns null. Not an authentication credential.
+      required:
+      - app_name
+      - extract_fields
+      - parse_mode
+    ExtractionFieldConfig:
+      type: object
+      additionalProperties: false
+      properties:
+        field_key:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{0,63}$
+          description: 1–64 characters, beginning with a letter or digit, followed
+            by letters, digits or underscores. 1425 keys are globally unique across
+            scalars/tables/columns, ignoring case.
+        field_name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Field name.
+        field_type:
+          type: string
+          enum:
+          - string
+          - date
+          - table
+          description: Field type. Use table for table fields.
+        field_prompt:
+          type: string
+          description: Field extraction prompt.
+          maxLength: 3000
+        sub_fields:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: Table sub-fields. When field_type is table, provide at least
+            one valid sub-field.
+          items:
+            $ref: '#/components/schemas/ExtractionSubFieldConfig'
+      required:
+      - field_name
+      - field_type
+    ExtractionSubFieldConfig:
+      type: object
+      additionalProperties: false
+      properties:
+        field_key:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9_]{0,63}$
+          description: 1–64 characters, beginning with a letter or digit, followed
+            by letters, digits or underscores. 1425 keys are globally unique across
+            scalars/tables/columns, ignoring case.
+        field_name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Sub-field name.
+        field_type:
+          type: string
+          enum:
+          - string
+          - date
+          description: Sub-field type. Nested tables are not supported inside a table.
+          default: string
+        field_prompt:
+          type: string
+          description: Sub-field extraction prompt.
+          maxLength: 3000
+      required:
+      - field_name
+    LongDocConfig:
+      type: object
+      additionalProperties: false
+      properties:
+        doc_type:
+          type: string
+          description: Document type.
+        doc_desc:
+          type: string
+          description: Document type description.
+      required:
+      - doc_type
+    SimpleResponse:
+      type: object
+      properties:
+        code:
+          oneOf:
+          - type: string
+          - type: integer
+          description: Business code. A successful response is usually success or
+            200.
+        message:
+          type: string
+          description: Response message.
+        tips:
+          type:
+          - string
+          - 'null'
+          description: Details. Defaults to null.
+    ExtractionAppCreateData:
+      type: object
+      properties:
+        app_id:
+          type: string
+          description: ID of the created application.
+        app_name:
+          type: string
+          description: Name of the created application.
+        app_label:
+          type:
+          - array
+          - 'null'
+          description: Application labels.
+          items:
+            type: string
+        config_version:
+          type: string
+          description: Initial configuration version.
+        description:
+          type:
+          - string
+          - 'null'
+          maxLength: 1500
+          description: Classification description. On update, omit to retain; empty
+            clears it.
+        app_code:
+          type:
+          - string
+          - 'null'
+          maxLength: 64
+          description: Optional business code, up to 64 characters without a character-pattern
+            restriction. Case-sensitive unique per tenant/owner. Omit on update to
+            retain; empty clears; unset returns null. Not an authentication credential.
+      required:
+      - app_id
+      - app_name
+      - app_label
+      - config_version
+    HTTPValidationError:
+      type: object
+      description: Request validation error.
+      properties:
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationErrorItem'
+      required:
+      - detail
+    ValidationErrorItem:
+      type: object
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+          description: Validation error type.
+        loc:
+          type: array
+          description: Location of the invalid field in the request.
+          items:
+            oneOf:
+            - type: string
+            - type: integer
+        msg:
+          type: string
+          description: Human-readable validation error message.
+        input:
+          description: Input value that failed validation.
+        ctx:
+          type: object
+          additionalProperties: true
+          description: Additional context supplied by the validator.
+        url:
+          type: string
+          format: uri
+          description: Link to the validation error documentation.
+      required:
+      - type
+      - loc
+      - msg
+    AdpOpenError:
+      type: object
+      description: Selected non-retryable request failures. These nested codes are
+        separate from the outer business code; no name or message field is added.
+      properties:
+        code:
+          type: string
+          enum:
+          - FILE_SOURCE_REQUIRED
+          - APPLICATION_NOT_AVAILABLE
+          - TASK_NOT_AVAILABLE
+        retryable:
+          type: boolean
+          const: false
+          enum:
+          - false
+          description: Correct the request or resource condition before a new attempt;
+            never automatically replay the unchanged request.
+        fix:
+          type: string
+          minLength: 1
+          pattern: \S
+          description: Localized remediation guidance, not a stable enum or permission
+            to resubmit a chargeable operation.
+      required:
+      - code
+      - retryable
+      - fix
+  responses:
+    ApplicationNameValidationError:
+      description: Provide the application name as a string.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: string_type
+              loc:
+              - body
+              - app_name
+              msg: Input should be a valid string

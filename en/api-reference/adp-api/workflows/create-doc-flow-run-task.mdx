@@ -1,11 +1,14 @@
 ---
-title: "Create workflow run task"
-sidebarTitle: "Create workflow run task"
+title: "Run a workflow (async)"
+sidebarTitle: "Run a workflow (async)"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/run/create/task"
+description: "Submit a workflow and save its run ID to check progress and retrieve the result later."
 ---
 
-See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
 
-In addition to published account application IDs, `application_id` accepts fixed workflow template IDs. The service creates and publishes an account application before creating the run task if no corresponding runnable application exists, or reuses an existing one.
+Use the same request body as for a [synchronous run](/en/api-reference/adp-api/workflows/run-doc-flow-app). Set `application_id` to the application `id` from [List runnable workflow applications](/en/api-reference/adp-api/workflows/list-workflow-applications).
 
-Omit `release_version_id` when running a template directly, then query the returned `data.run_id`. See [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates) for the fixed IDs and request example.
+You can also use a [fixed workflow template ID](/en/api-reference/adp-api/application-management/business-workflow-templates) and omit `release_version_id`. If the current account has no matching runnable application, the service creates and publishes one before submitting the task.
+
+After a successful submission, save `data.run_id` immediately and [query the run](/en/api-reference/adp-api/workflows/query-doc-flow-run-task) with that ID. At this point, `data.output` may be empty. Keep querying the original run while you wait. Each new submission starts a separate run.

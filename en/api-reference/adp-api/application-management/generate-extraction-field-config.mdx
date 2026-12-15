@@ -1,10 +1,12 @@
 ---
-title: Generate extraction field configuration from a sample file
+title: "Generate extraction field configuration from a sample file"
 sidebarTitle: "Generate field configuration"
-description: "Generate high-speed custom extraction field configuration from one sample file."
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/field-config/generate"
+description: "Generate a field configuration for high-speed custom extraction from a single sample file."
 ---
 
-See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+See [Supported files and processing limits](/en/guide/file-limits) for file formats, size limits, and page limits.
 
-Provide `file_url` or `file_base64` and optionally add field requirements through `prompt`. The endpoint only returns `extract_fields` for [creating](/en/api-reference/adp-api/application-management/create-extraction-application) or [updating](/en/api-reference/adp-api/application-management/update-extraction-application) an application; it does not create an application or save a configuration version.
+Provide either `file_url` or `file_base64`. Optionally describe the fields you want in `prompt`. The endpoint returns `extract_fields` for [creating](/en/api-reference/adp-api/application-management/create-extraction-application) or [updating](/en/api-reference/adp-api/application-management/update-extraction-application) an application. It does not create the application or save a configuration version.
+
+The result can contain up to 100 individual fields and 10 tables, with up to 30 columns per table. Each table stores its columns in `sub_fields`. Before submitting the configuration, check that every `field_key` is unique across all fields, tables, and columns in the application. Keys are case-insensitive.

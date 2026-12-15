@@ -1,0 +1,250 @@
+---
+title: "Cards and certificates"
+description: "Identify common Chinese cards and certificates and extract personal, bank account, business, or vehicle details."
+---
+
+ADP identifies the document type and extracts the corresponding fields automatically. You can upload documents without choosing a type for each one in the workspace. Use this template to register employees, collect customer details, organize business credentials, or record vehicle information.
+
+## Predefined fields
+
+Select a document type to see its fields. Type part of its name to filter the list.
+
+<div className="document-type-picker" lang="en" data-type-label="Document type" data-default-type="ID card">
+
+<div className="document-type-panel" data-document-type="Vehicle certificate of conformity">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Certificate of conformity number | `certificate_of_conformity_number` | Text | Vehicle certificate of conformity |
+| Issue date | `issuance_date` | Text | Vehicle certificate of conformity |
+| Vehicle manufacturer | `vehicle_manufacturer_enterprise_name` | Text | Vehicle certificate of conformity |
+| Vehicle brand | `vehicle_brand` | Text | Vehicle certificate of conformity |
+| Vehicle name | `vehicle_name` | Text | Vehicle certificate of conformity |
+| Chassis category | `chassis_category` | Text | Vehicle certificate of conformity |
+| Vehicle model | `vehicle_model` | Text | Vehicle certificate of conformity |
+| Chassis model | `chassis_model` | Text | Vehicle certificate of conformity |
+| Body color | `body_color` | Text | Vehicle certificate of conformity |
+| Vehicle identification number (VIN) or chassis number | `vehicle_identification_number_frame_number` | Text | Vehicle certificate of conformity |
+| Engine model | `engine_model` | Text | Vehicle certificate of conformity |
+| Engine number | `engine_number` | Text | Vehicle certificate of conformity |
+| Fuel type | `fuel_type` | Text | Vehicle certificate of conformity |
+| Emission standard | `emission_standard` | Text | Vehicle certificate of conformity |
+| Steering system | `steering_form` | Text | Vehicle certificate of conformity |
+| Number of tires | `tire_count` | Text | Vehicle certificate of conformity |
+| Tire specifications | `tire_specification` | Text | Vehicle certificate of conformity |
+| Front track width | `front_wheel_track` | Text | Vehicle certificate of conformity |
+| Rear track width | `rear_wheel_track` | Text | Vehicle certificate of conformity |
+| Wheelbase | `wheelbase` | Text | Vehicle certificate of conformity |
+| Axle load | `axle_load` | Text | Vehicle certificate of conformity |
+| Number of axles | `axis_number` | Text | Vehicle certificate of conformity |
+| Overall dimensions | `overall_dimensions` | Text | Vehicle certificate of conformity |
+| Number of spring leaves | `spring_leaf_count` | Text | Vehicle certificate of conformity |
+| Gross weight | `total_mass` | Text | Vehicle certificate of conformity |
+| Curb weight | `curb_mass` | Text | Vehicle certificate of conformity |
+| Maximum permissible fifth-wheel load | `semi_trailer_kingpin_max_allowed_total_mass` | Text | Vehicle certificate of conformity |
+| Gross towing weight | `towing_total_mass` | Text | Vehicle certificate of conformity |
+| Cab seating capacity | `cab_occupancy` | Text | Vehicle certificate of conformity |
+| Maximum design speed | `maximum_design_speed` | Text | Vehicle certificate of conformity |
+| Manufacture date | `vehicle_manufacture_date` | Text | Vehicle certificate of conformity |
+| Remarks | `remark` | Text | Vehicle certificate of conformity |
+| Manufacturer details | `vehicle_manufacturing_enterprise_info` | Text | Vehicle certificate of conformity |
+| Engine displacement | `displacement` | Text | Vehicle certificate of conformity |
+| Power | `power` | Text | Vehicle certificate of conformity |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Exit-entry permit for Hong Kong and Macao">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Name | `name` | Text | Exit-entry permit for Hong Kong and Macao |
+| Name in English | `english_name` | Text | Exit-entry permit for Hong Kong and Macao |
+| Date of birth | `date_of_birth` | Text | Exit-entry permit for Hong Kong and Macao |
+| Sex | `gender` | Text | Exit-entry permit for Hong Kong and Macao |
+| Validity period | `validity_period` | Text | Exit-entry permit for Hong Kong and Macao |
+| Issuing authority | `issuing_authority` | Text | Exit-entry permit for Hong Kong and Macao |
+| Document number | `certificate_number` | Text | Exit-entry permit for Hong Kong and Macao |
+| Place of issue | `issuance_place` | Text | Exit-entry permit for Hong Kong and Macao |
+| Machine-readable code | `document_machine_readable_code` | Text | Exit-entry permit for Hong Kong and Macao |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Household register">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Household type | `household_type` | Text | Household register |
+| Head of household | `householder_name` | Text | Household register |
+| Household number | `household_number` | Text | Household register |
+| Home address | `residential_address` | Text | Household register |
+| Name | `member_name` | Text | Household register |
+| Relationship to head of household | `relationship_with_head_of_household` | Text | Household register |
+| Previous names | `previous_names` | Text | Household register |
+| Sex | `gender` | Text | Household register |
+| Place of birth | `place_of_birth` | Text | Household register |
+| Ethnicity | `nationality` | Text | Household register |
+| Ancestral home | `hometown` | Text | Household register |
+| Date of birth | `date_of_birth` | Text | Household register |
+| Other address in the same city | `this_city_other_address` | Text | Household register |
+| Religion | `religious_belief` | Text | Household register |
+| National ID number | `id_number` | Text | Household register |
+| Height | `height` | Text | Household register |
+| Blood type | `blood_type` | Text | Household register |
+| Education level | `education_level` | Text | Household register |
+| Marital status | `marital_status` | Text | Household register |
+| Employer | `service_place` | Text | Household register |
+| Occupation | `occupation` | Text | Household register |
+| Date of entry in the register | `registration_date` | Text | Household register |
+| Number | `number` | Text | Household register |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Driver's license">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Driver's license number | `driver_license_number` | Text | Driver's license |
+| Name | `name` | Text | Driver's license |
+| Sex | `gender` | Text | Driver's license |
+| Nationality | `nationality` | Text | Driver's license |
+| Date of birth | `date_of_birth` | Text | Driver's license |
+| First license issue date | `first_license_issue_date` | Text | Driver's license |
+| Authorized vehicle classes | `driving_permit_type` | Text | Driver's license |
+| Validity start and end dates | `validity_period_start_end` | Text | Driver's license |
+| Issuing authority | `issuing_agency` | Text | Driver's license |
+| Home address | `residential_address` | Text | Driver's license |
+| File number | `file_number` | Text | Driver's license |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Account opening permit">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Approval number | `approval_number` | Text | Account opening permit |
+| Number | `number` | Text | Account opening permit |
+| Basic deposit account | `basic_deposit_account` | Text | Account opening permit |
+| Legal representative | `legal_representative` | Text | Account opening permit |
+| Bank name | `opening_bank` | Text | Account opening permit |
+| Account number | `account` | Text | Account opening permit |
+
+</div>
+
+<div className="document-type-panel" data-document-type="ID card">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Name | `name` | Text | ID card |
+| Sex | `gender` | Text | ID card |
+| Ethnicity | `ethnicity` | Text | ID card |
+| Date of birth | `birth_date` | Text | ID card |
+| Home address | `address` | Text | ID card |
+| National ID number | `id_number` | Text | ID card |
+| Issuing authority | `issuing_authority` | Text | ID card |
+| Validity period | `valid_period` | Text | ID card |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Vehicle registration">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| License plate number | `license_plate_number` | Text | Vehicle registration |
+| Vehicle type | `vehicle_type` | Text | Vehicle registration |
+| Owner | `all_people` | Text | Vehicle registration |
+| Vehicle use | `usage_nature` | Text | Vehicle registration |
+| Make and model | `brand_model` | Text | Vehicle registration |
+| Vehicle identification number (VIN) | `vehicle_identification_number` | Text | Vehicle registration |
+| Engine number | `engine_number` | Text | Vehicle registration |
+| Registration date | `registration_date` | Text | Vehicle registration |
+| Issue date | `issuance_date` | Text | Vehicle registration |
+| License plate number on supplementary page | `license_plate_number_supplement` | Text | Vehicle registration |
+| File number | `file_number` | Text | Vehicle registration |
+| Rated passenger capacity | `rated_passenger_capacity` | Text | Vehicle registration |
+| Gross weight | `total_mass` | Text | Vehicle registration |
+| Curb weight | `curb_weight` | Text | Vehicle registration |
+| Rated payload | `rated_load_capacity` | Text | Vehicle registration |
+| Overall dimensions | `overall_dimensions` | Text | Vehicle registration |
+| Maximum permitted towing weight | `towing_mass_total_mass` | Text | Vehicle registration |
+| Inspection record | `inspection_record` | Text | Vehicle registration |
+| Remarks | `remark` | Text | Vehicle registration |
+| Fuel type | `fuel_type` | Text | Vehicle registration |
+| Home address | `residential_address` | Text | Vehicle registration |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Bank card">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Card number | `card_number` | Text | Bank card |
+| Card issuer | `issuing_institution` | Text | Bank card |
+| Validity period | `validity_period` | Text | Bank card |
+| Card type | `card_type` | Text | Bank card |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Business license">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Unified social credit code | `unified_social_credit_code` | Text | Business license |
+| Duplicate copy indicator | `is_copy` | Text | Business license |
+| Name | `name` | Text | Business license |
+| Type | `type` | Text | Business license |
+| Business scope | `business_scope` | Text | Business license |
+| Registered capital | `registered_capital` | Text | Business license |
+| Operating period | `business_operation_period` | Text | Business license |
+| Business address | `business_place` | Text | Business license |
+| Form of organization | `composition_form` | Text | Business license |
+| Operator | `operator` | Text | Business license |
+| Registration date | `registration_date` | Text | Business license |
+| Date of entry in the register | `registration_date` | Text | Business license |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Chinese passport">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Type | `type` | Text | Chinese passport |
+| Country code | `country_code` | Text | Chinese passport |
+| Passport number | `passport_number` | Text | Chinese passport |
+| Name | `name` | Text | Chinese passport |
+| Name in Pinyin | `name_pinyin` | Text | Chinese passport |
+| Sex | `gender` | Text | Chinese passport |
+| Nationality | `nationality` | Text | Chinese passport |
+| Date of birth | `date_of_birth` | Text | Chinese passport |
+| Place of birth | `birth_place` | Text | Chinese passport |
+| Issue date | `issuance_date` | Text | Chinese passport |
+| Place of issue | `issuance_place` | Text | Chinese passport |
+| Validity period | `validity_period` | Text | Chinese passport |
+| Issuing authority | `issuing_authority` | Text | Chinese passport |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Organization code certificate">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Code | `code` | Text | Organization code certificate |
+| Organization name | `institution_name` | Text | Organization code certificate |
+| Organization type | `institution_type` | Text | Organization code certificate |
+| Legal representative | `legal_representative` | Text | Organization code certificate |
+| Address | `address` | Text | Organization code certificate |
+| Validity period | `validity_period` | Text | Organization code certificate |
+| Issuing authority | `issuing_organization` | Text | Organization code certificate |
+| Registration number | `registration_number` | Text | Organization code certificate |
+
+</div>
+
+</div>
+
+## Settings
+
+| Setting | API parameter | Purpose |
+| --- | --- | --- |
+| Translate field values | `enable_field_value_translation` | Translate extracted values so reviewers can check documents in other languages. |
+| Return parsing results | `with_rec_result` | Include recognized text and page content alongside the extracted fields. |
+
+To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

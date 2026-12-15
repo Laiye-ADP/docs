@@ -29,7 +29,7 @@ In `merged` and `per_run` modes, omit `run_ids` or pass `null` or an empty array
 
 Both modes accept up to 200 selected runs per export and return an error above that limit. A `merged` export can include up to 500,000 extraction result rows.
 
-node_ids, node_types and variable_filters are generic-mode filters; variable_filters matches run inputs and supports dotted paths. primary_key_variable selects an input variable as export key; max_text_length defaults to 10000 with a range of 1–30000.
+`node_ids`, `node_types`, and `variable_filters` apply only to these two modes. `variable_filters` matches run inputs and accepts dotted paths. Set `primary_key_variable` to the input variable to use as the export key. `max_text_length` defaults to 10000 and accepts values from 1 to 30000.
 
 ## Single-task export
 
@@ -57,4 +57,4 @@ Use `task_data` and `task_package` with an application the current account can a
 }
 ```
 
-The result includes file_id, download_url, filename, file_size, format, report_mode and run counts. Download URLs are temporary with deployment-dependent lifetime; do not treat them as permanent storage.
+The result includes `file_id`, `download_url`, `filename`, `file_size`, `format`, `report_mode`, and run counts. Download URLs expire according to your deployment settings. Save the file if you need a permanent copy.

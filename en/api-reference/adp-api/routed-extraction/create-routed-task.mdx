@@ -1,9 +1,9 @@
 ---
-title: Create classify-and-extract task
-description: Create an asynchronous task to classify documents and extract fields with the matching apps.
-openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task
+title: "Classify and extract (async)"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task"
+description: "Submit a file and candidate extraction applications for background classification and extraction."
 ---
 
-See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
 
-Provide candidate application IDs and one file source. The endpoint immediately returns a `task_id`; then use [Query classify-and-extract task](/en/api-reference/adp-api/routed-extraction/query-routed-task) to retrieve the status and extraction results grouped by application.
+Supply 1–10 candidate application IDs in `app_ids` and exactly one of `file_url` or `file_base64`. Once the service accepts the request, it returns `data.task_id`. Use this ID to [query the status and extraction results grouped by application](/en/api-reference/adp-api/routed-extraction/query-routed-task).

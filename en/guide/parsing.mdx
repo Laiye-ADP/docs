@@ -1,0 +1,43 @@
+---
+icon: "file-text"
+title: "Document parsing"
+description: "Turn text, tables, and page structure into readable content you can search and reuse."
+---
+
+Document parsing reads the body text, tables, and page structure of PDFs, scans, and other files. Use it to prepare content for a company knowledge base, document search, or a question-answering system.
+
+## When to use document parsing
+
+### Build a self-service knowledge base for employees
+
+An employee asks, “How much can I claim per night for a hotel in Shanghai?” The travel policy may describe eligibility in the main text and list city rates in an appendix. The finance team can parse both files and import the content by section. Keep eligibility rules, city tiers, and rates together, along with the policy version and original page numbers.
+
+The question-answering system can then retrieve the right section, look up the rate, and cite the source. When the policy changes, parse the new version and replace the affected sections and tables.
+
+### Find service records in the field
+
+A machine starts making an unusual noise again. A service engineer needs to know which parts the team replaced last time and whether the machine passed the follow-up test. File names alone rarely capture those details in a collection of scanned reports.
+
+Parse the reports, store the text and test tables alongside each source file in the service records system, and index the text for search. Engineers can search by equipment ID and symptom, compare past repairs and measurements, and check the original test conditions before planning an inspection.
+
+### Compare suppliers' technical proposals
+
+Suppliers may describe capacity, power consumption, and test conditions in different parts of their proposals. Parse each proposal, then organize the relevant paragraphs and tables by procurement criterion. Record the source page for each value.
+
+For example, two suppliers might quote “100 units per hour.” One figure may be rated capacity and the other a measurement under specific conditions. Reviewers can follow the page references, flag differences for clarification, and decide which figures are comparable.
+
+## Get started
+
+Choose a file that meets the [file requirements](/en/guide/file-limits), then decide when you need the result.
+
+| Scenario | What to do | API |
+| --- | --- | --- |
+| Read one file immediately | Submit the file and wait for the result in the same request. | [Parse a document synchronously](/en/api-reference/adp-api/document-parsing/recognize-document) |
+| Process a long document or a batch in the background | Save the returned `task_id` for each file. | [Create a parsing task](/en/api-reference/adp-api/document-parsing/create-document-recognize-task) |
+| Check an existing parsing task | Query with `task_id`. A value of `data.status=4` indicates success. | [Get the parsing result](/en/api-reference/adp-api/document-parsing/query-document-recognize-task) |
+
+After successful processing, read `data.doc_recognize_result`. Before importing content into a knowledge base, compare unclear scans, tables, and the reading order of multicolumn text with the original.
+
+## Choose between parsing and extraction
+
+Use parsing to capture the content of the entire document. For specific fields such as invoice numbers or contract amounts, use [document extraction](/en/guide/extraction).

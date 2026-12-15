@@ -1,5 +1,12 @@
 ---
-title: "Cancel workflow run"
-sidebarTitle: "Cancel workflow run"
+title: "Cancel a workflow run"
+sidebarTitle: "Cancel a workflow run"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/run/{run_id}/cancel"
+description: "Request cancellation of a pending, running, or paused workflow and check whether cancellation succeeded."
 ---
+
+Identify the run with the `data.run_id` returned when you started it. You can include a cancellation `reason` in the request body.
+
+Check `data.status`. Only `cancelled` confirms cancellation. For any other status, [query the original run](/en/api-reference/adp-api/workflows/query-doc-flow-run-task) and inspect `data.error`. You cannot cancel a run that has already ended.
+
+Cancelling a run does not undo completed actions. If the workflow submitted data to another system, check what that system processed before deciding whether to rerun.

@@ -1,0 +1,54 @@
+---
+icon: "files"
+title: "File formats and processing limits"
+description: "Check how to submit a file, which extensions ADP accepts, and the size and page limits for your task."
+---
+
+## Ways to submit files
+
+| Input | Example | Supported integrations | How it works |
+| --- | --- | --- | --- |
+| Local file | `invoice.pdf` | MCP (stdio), CLI | Upload a file from your device. |
+| File URL | `https://example.com/invoice.pdf` | API, server integrations, MCP (stdio and HTTP), CLI | Supply a public HTTP or HTTPS URL that downloads the original file directly. |
+| Base64 | `JVBERi0xLjQK…` | API, server integrations, MCP (stdio and HTTP), CLI | Your application encodes the file as text before submitting it. |
+
+### Get a file URL
+
+If you already have a public, direct download URL, submit it as is. For a local file, call [Upload a file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) first, then pass the returned URL to the processing task.
+
+### Read files from cloud storage
+
+ADP workflows can read Feishu Docs through an authorized connection.
+
+1. In the ADP workspace, open **Plugin Center**, connect Feishu, and grant access.
+2. In the workflow's **Upload file** node, select **Feishu Docs** as the file source.
+3. Run the workflow. ADP reads the file through the authorized connection and passes it to the next step.
+
+Use this connection for Feishu share links that require sign-in. Those links cannot serve as public download URLs.
+
+## Supported file formats
+
+| Type | File extensions |
+| --- | --- |
+| Images | `.jpeg`, `.jpg`, `.png`, `.bmp`, `.webp`, `.tiff` |
+| Office documents | `.xls`, `.xlsx`, `.doc`, `.docx`, `.ppt`, `.pptx` |
+| Other | `.pdf`, `.ofd`, `.md`, `.markdown`, `.html` |
+
+This table covers the platform as a whole. Check that your app accepts the format you plan to use.
+
+## File processing limits
+
+Each original file must meet both the size and page limits, even if you select only a few pages. The table shows default limits.
+
+| Capability | Maximum file size | Maximum original pages |
+| --- | --- | --- |
+| Document parsing, document to images (China only), Classic custom extraction | 200 MiB | 700 |
+| High-speed custom extraction | 100 MiB | 260 |
+| Generate fields from a sample | 100 MiB | 260. ADP uses up to the first 20 pages to generate fields. |
+| Global invoices and receipts, purchase orders | 200 MiB | 700 |
+| Domestic general bills (China only) | Depends on app settings | 260 for PDF, 20 for OFD |
+| Cards and certificates (China only) | 200 MiB | 700. Each call processes up to 5 pages. |
+| Document classification, classify and extract | 100 MiB | 260 |
+| Workflows | Depends on workflow settings | Depends on workflow settings |
+
+When ADP processes XLSX files by worksheet, each file can contain up to 30 visible worksheets. Each worksheet can have up to 1,000 rows and 500 columns. A Markdown file counts as one page.

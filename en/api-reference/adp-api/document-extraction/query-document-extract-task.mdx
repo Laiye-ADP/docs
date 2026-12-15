@@ -1,22 +1,22 @@
 ---
-title: Query document extraction result
-sidebarTitle: Query document extraction result
-openapi: /en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}
-description: Query the status and result of a single-application extraction task.
+title: "Get extraction results"
+sidebarTitle: "Get extraction results"
+openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}"
+description: "Query the status and result of a single-application extraction task."
 ---
 
-Use the `task_id` returned by [Create document extraction task](/en/api-reference/adp-api/document-extraction/create-document-extract-task). When processing completes, the response includes the configuration version used and the fields configured for the application.
+Use the `task_id` returned by [asynchronous extraction](/en/api-reference/adp-api/document-extraction/create-document-extract-task). Once processing finishes, the response includes the configuration version used and the fields configured for the application.
 
-[Parameter applicability and native-file examples](/en/api-reference/adp-api/document-extraction/extract-document)
+[Supported parameters and native file examples](/en/api-reference/adp-api/document-extraction/extract-document)
 
-Task status 0/1/2/4/5/6 means unknown/ready/running/success/failed/cancelled-or-rejected. Invoice multi-ticket results can include both tickets and type-grouped extraction_result, representing the same results; do not record them twice.
+The numeric `status` values are `0` (unknown), `1` (ready), `2` (running), `4` (succeeded), `5` (failed), and `6` (cancelled or rejected). For multiple global invoices or receipts, `tickets` and `extraction_result` grouped by type can both describe the same results. Record each invoice only once.
 
-The `data` model is `DocumentExtractData`. Recognized content, extraction results, and classification summaries can coexist; they are not a mutually exclusive union of API families. Do not switch models based on empty fields or query tasks created by another API family here. [Result models](/en/products/adp-api) follow the originating endpoint.
+The `data` object follows `DocumentExtractData`. Parsed content, extraction results, and classification summaries can coexist. Use the endpoint that created the task to select the result model, even when some fields are empty. Query tasks from other APIs at their own endpoints. See [Result models by endpoint](/en/api-reference/request-guide#choose-the-result-model-by-endpoint).
 
-On supporting deployments, a successful result (`data.status=4`) can include optional top-level `recorded_credits` and `usage`. Usage can include the processing-range page count, a recorded credit total, or subtotals. `usage.credits_consumed` and `recorded_credits` agree when both are present; neither is the final deduction. See [document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).
+On supported versions, a successful result (`data.status=4`) can include the optional top-level fields `recorded_credits` and `usage`. Usage may include the number of pages in scope, total recorded credits, or a breakdown. When both `usage.credits_consumed` and `recorded_credits` are present, their values match. The final charge may differ. See [Document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).
 
-## Cancel an unclaimed pending task
+## Cancel a queued task
 
-For unclaimed pending tasks, send `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}` with the same `X-API-KEY`. No request body is required. This applies to asynchronous tasks only.
+To cancel an asynchronous task before processing picks it up, send `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}` with the same `X-API-KEY` and no request body.
 
-Check `data.cancelled`; HTTP 200 alone does not prove cancellation. Claimed, running, or completed tasks are not cancelled, and `data.status` reports their current state. Repeating cancellation of an already cancelled task returns `true` for both `cancelled` and `already_cancelled`. After cancellation, this query returns `data.status=6`. Cancellation does not establish a refund, and recorded credits are not the final deduction.
+Check `data.cancelled` even if you receive HTTP 200. If the task has already been picked up, is running, or has finished, cancellation has no effect and `data.status` reports the current state. If you repeat a successful cancellation, both `cancelled` and `already_cancelled` are `true`. After cancellation, the query endpoint returns `data.status=6`. Cancellation does not confirm a refund. Recorded credits can differ from the final charge.

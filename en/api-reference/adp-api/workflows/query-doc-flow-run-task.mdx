@@ -1,5 +1,20 @@
 ---
-title: "Query workflow run result"
-sidebarTitle: "Query workflow run result"
+title: "Get workflow run results"
+sidebarTitle: "Get workflow run results"
 openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}"
+description: "Check workflow progress, business output, and error details by run ID."
 ---
+
+Set the `run_id` path parameter to the `data.run_id` from an [asynchronous run](/en/api-reference/adp-api/workflows/create-doc-flow-run-task) or a [rerun](/en/api-reference/adp-api/workflows/rerun-doc-flow-run-task). Check that `code` indicates a successful request, then follow the instructions for `data.status`.
+
+| `data.status` | Next action |
+| --- | --- |
+| `pending`, `running` | Wait and query again using the same `run_id`. Gradually increase the polling interval for longer runs. |
+| `paused` | Check the ADP workspace for pending actions. Complete them, then query again. |
+| `succeeded` | Stop polling. Read `data.output` and verify the fields you need. The result may be empty if the workflow has no configured output. |
+| `failed`, `timeout` | Stop polling. Check `data.error` and the run history before deciding whether to rerun. |
+| `cancelled` | The run was cancelled. Stop polling. |
+
+For troubleshooting, inspect each node's output in `data.node_outputs`. This field may be empty and its contents depend on the application configuration. Remove file URLs and business data before sharing diagnostic information.
+
+After the run ends, the top-level `usage` object may contain [recorded credits](/en/api-reference/adp-api/account/get-user-payment). A missing value does not imply zero usage.

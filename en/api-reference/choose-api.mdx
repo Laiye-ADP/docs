@@ -1,0 +1,73 @@
+---
+title: "Choose an API by task"
+sidebarTitle: "Choose an API by task"
+description: "Start with a file, select the right API for extraction, parsing, classification, or workflows, and learn which ID to send and how to verify the result."
+icon: "signpost"
+---
+
+To extract a few fields from one file, start with the [example below](#extract-one-field-from-a-local-file). You can skip creating an application. If you process the same type of document regularly, start with a preset template or a saved extraction configuration.
+
+## Choose a starting point
+
+| What do you want to do? | Start here | What you need |
+| --- | --- | --- |
+| Extract common invoice fields such as the invoice number or amount | [Domestic general bills](/en/api-reference/preset-domestic-bills) | Use the preset `app_id`. To check existing invoice details only, use [invoice verification](/en/api-reference/preset-domestic-bills/verify-domestic-invoice). |
+| Process purchase orders, delivery notes, cards, or other standard forms | [Template marketplace](/en/api-reference/template-market#use-preset-templates-directly) | Find the preset `app_id` for your document type. |
+| Specify fields for one request, such as a contract number | [Direct extraction](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast) | A file and a list of `fields`. |
+| Extract the same configured fields across a batch of files | [Single-application extraction](/en/api-reference/adp-api/document-extraction/extract-document) | [List extraction applications](/en/api-reference/adp-api/application-management/list-applications) and use the returned `id` as `app_id`. |
+| Read full text, tables, and their positions | [Document parsing](/en/api-reference/adp-api/document-parsing/recognize-document) | A parsing application's `app_id`. You can use the preset ID from the endpoint example. |
+| Convert a PDF into one image per page | [Document conversion](/en/api-reference/adp-api/document-conversion/convert-document) | A file. No application ID is required. |
+| Identify document types and their page numbers | [Standalone classification](/en/api-reference/adp-api/document-classification/overview) | A classification application's `app_id`. Filter by `ai_function=1426` when listing applications. |
+| Automatically select an application and extract fields | [Classify and extract](/en/api-reference/adp-api/routed-extraction/extract-routed-document) | A list of candidate extraction application IDs in `app_ids`. |
+| Run a published business workflow | [List runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) | Use `data.list[].id` as `application_id` when you [run the workflow](/en/api-reference/adp-api/workflows/run-doc-flow-app). |
+
+## Extract one field from a local file
+
+This Python 3 example extracts an invoice number from a local PDF. Running it sends a real extraction request and may consume credits. To check only your API key, start with the [read-only request](/en/api-reference/request-guide#authenticate-requests).
+
+1. [Get an API key](/en/products/adp-api) and set the `ADP_API_KEY` environment variable.
+2. Save a test invoice as `invoice.pdf` in your current directory. The example uses the Global endpoint. For another region, change both the [base URL](/en/api-reference/request-guide) and the API key.
+3. Run the example. It prints only whether it found an invoice number. The `numbers` list holds the extracted values.
+
+```python
+import base64
+import json
+import os
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+base_url = "https://adp-global.laiye.com"
+file_bytes = Path("invoice.pdf").read_bytes()
+payload = {
+    "file": {"base64": base64.b64encode(file_bytes).decode("ascii")},
+    "fields": [{"name": "Invoice number", "prompt": "Extract only the invoice number. Preserve leading zeros."}],
+}
+request = Request(
+    base_url + "/open/agentic_doc_processor/laiye/v1/app/doc/extract/direct-fast",
+    data=json.dumps(payload).encode("utf-8"),
+    headers={
+        "X-API-KEY": os.environ["ADP_API_KEY"],
+        "Content-Type": "application/json",
+    },
+)
+with urlopen(request, timeout=120) as response:
+    result = json.load(response)
+
+if result.get("code") != "success":
+    raise RuntimeError(f"Extraction failed with code {result.get('code')}")
+
+numbers = [
+    item["field_value"]
+    for field in result["data"]["extraction_result"]
+    if field["field_name"] == "Invoice number"
+    for item in field.get("field_values") or []
+    if item.get("field_value")
+]
+print("Invoice number extracted" if numbers else "Invoice number missing. Check the invoice and field instructions.")
+```
+
+## Next steps
+
+- **If the request fails**, check `detail[].loc` for the affected field on HTTP 422. For other cases, see [Errors and retries](/en/api-reference/error-codes).
+- **If processing takes time**, choose an asynchronous endpoint. Save the task ID and query the original task. See [Completion states and result models](/en/api-reference/request-guide#choose-the-result-model-by-endpoint).
+- **To check processing usage**, review [`usage` and account credits](/en/api-reference/adp-api/account/get-user-payment). Missing usage does not imply zero consumption.

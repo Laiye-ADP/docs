@@ -10,17 +10,18 @@
       const row = document.createElement('div');
       row.className = 'document-type-row';
       const label = document.createElement('label');
-      const typeLabel = root.dataset.typeLabel || '票据类型';
-      label.textContent = `${typeLabel}：`;
+      const english = root.lang === 'en';
+      const typeLabel = root.dataset.typeLabel || (english ? 'Bill type' : '票据类型');
+      label.textContent = english ? typeLabel : `${typeLabel}：`;
       label.htmlFor = `${id}-input`;
       const control = document.createElement('div');
       control.className = 'document-type-control';
       const input = document.createElement('input');
       input.type = 'text';
       input.id = `${id}-input`;
-      input.placeholder = `搜索并选择${typeLabel}`;
+      input.placeholder = english ? `Search for a ${typeLabel.toLowerCase()}` : `搜索并选择${typeLabel}`;
       input.setAttribute('role', 'combobox');
-      input.setAttribute('aria-label', `搜索并选择${typeLabel}`);
+      input.setAttribute('aria-label', input.placeholder);
       input.setAttribute('aria-autocomplete', 'list');
       input.setAttribute('aria-controls', id);
       input.autocomplete = 'off';
@@ -31,7 +32,7 @@
       list.setAttribute('aria-label', typeLabel);
       const empty = document.createElement('div');
       empty.className = 'document-type-empty';
-      empty.textContent = `没有匹配的${typeLabel}`;
+      empty.textContent = english ? `No matching ${typeLabel.toLowerCase()}s` : `没有匹配的${typeLabel}`;
       empty.setAttribute('role', 'status');
       let selected = 0, active = -1, visible = [];
       const options = panels.map((panel, index) => {

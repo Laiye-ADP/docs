@@ -1,0 +1,44 @@
+---
+title: "Delivery notes"
+description: "Extract shipment details and line items with the preset delivery note template."
+---
+
+The Delivery notes template extracts shipment details and line items from supplier delivery notes. Use the results to record incoming goods, reconcile supplier statements, and check order fulfillment.
+
+Add **Delivery notes** from the template marketplace and upload your files in **My Apps**. Submit one delivery note per file. If a note spans multiple pages, ADP combines its line items into one table in their original order.
+
+To connect your business system, see the [delivery note extraction API](/en/api-reference/preset-delivery-notes).
+
+## Predefined fields
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Delivery note number | `delivery_note_number` | Text | Delivery notes |
+| Delivery note date | `delivery_note_date` | Date | Delivery notes |
+| Delivery date | `delivery_date` | Date | Delivery notes |
+| Purchase order number | `po_number` | Text | Delivery notes |
+| Supplier name | `supplier_name` | Text | Delivery notes |
+| Shipper or delivery company | `shipper_name` | Text | Delivery notes |
+| Receiving company | `receiver_name` | Text | Delivery notes |
+| Delivery address | `delivery_address` | Text | Delivery notes |
+| Delivery line items | `line_items` | Table | Delivery notes |
+| ↳ Line number | `line_items_line_number` | Table column | Delivery notes |
+| ↳ Line item purchase order number | `line_items_po_number` | Table column | Delivery notes |
+| ↳ Material code | `line_items_material_code` | Table column | Delivery notes |
+| ↳ Product name | `line_items_name` | Table column | Delivery notes |
+| ↳ Additional product description | `line_items_description` | Table column | Delivery notes |
+| ↳ Lot or batch number | `line_items_batch_number` | Table column | Delivery notes |
+| ↳ Quantity delivered in this shipment | `line_items_delivered_quantity` | Table column | Delivery notes |
+| ↳ Unit of measure | `line_items_unit` | Table column | Delivery notes |
+
+## Settings
+
+| Setting | API parameter | Purpose |
+| --- | --- | --- |
+| Show source locations | `enable_highlight` | Keep the position of each field so reviewers can find the value in the original document. |
+| Calculate confidence scores | `enable_confidence` | Show a score for each field to help reviewers prioritize results to check. |
+| Translate field values | `enable_field_value_translation` | Translate extracted values so reviewers can check documents in other languages. |
+
+By default, the preset app includes source locations and leaves confidence scores and field value translation off. You can save these settings in the app or override them for a single synchronous extraction request or asynchronous task.
+
+See [File formats and processing limits](/en/guide/file-limits) for upload requirements.

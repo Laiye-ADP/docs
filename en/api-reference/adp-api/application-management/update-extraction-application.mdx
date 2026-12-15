@@ -1,8 +1,17 @@
 ---
-title: Update application
-sidebarTitle: Update application
-openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/update
-description: Update the basic information and configuration of an extraction or standalone classification application.
+title: "Update application configuration"
+sidebarTitle: "Update application configuration"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/update"
+description: "Edit the name, description, or configuration of an extraction or standalone classification application."
 ---
 
-Update fields or classification rules according to the application type. Field or switch changes for a high-speed custom extraction application create a new configuration version; omitted switches inherit the reference version, and a returned `config_version` does not mean it is published.
+To change only the name or description, send `app_id` and the fields to change. This does not create a configuration version.
+
+| Change | What to send |
+| --- | --- |
+| Standard extraction fields | Provide both `extract_fields` and `parse_mode`. Sending `parse_mode` alone leaves the parsing mode unchanged. |
+| High-speed extraction fields or options | Send the full field list when changing fields. The limits are 100 individual fields and 10 tables, with up to 30 columns per table. To change only options, send those options. Omitted options retain their values from the reference version. |
+| Standalone classification categories | Specify `ai_function: 1426`. A new `classify_types` list replaces the entire previous list. Include every category you want to keep. |
+| Splitting a page into regions | Where supported, you can change `enable_page_segmentation` by itself. Changing this setting creates a new version. |
+
+Check `data.config_version` after the update. If you have already published a version, [publish the new configuration](/en/api-reference/adp-api/application-management/publish-application-version) to use it for subsequent runs.

@@ -171,85 +171,92 @@ class DocsContractTests(unittest.TestCase):
                         validator.validate({**app, "files": [{**file, key: details[key]}]})
                         self.assertFalse(validator.is_valid({**app, "files": [{**file, key: None}]}))
 
-    def test_cn_classification_and_routing_require_one_file(self):
-        spec = self.specs["cn"]
-        url = {"file_url": "https://files.example.com/input.pdf"}
-        raw = {"file_base64": "JVBERi0xLjQK"}
-        for operation_id, identity in (
-            ("classifyDocument", {"app_id": "test-app"}),
-            ("createClassificationTask", {"app_id": "test-app"}),
-            ("extractRoutedDocument", {"app_ids": ["test-app"]}),
-            ("createRoutedExtractionTask", {"app_ids": ["test-app"]}),
-        ):
-            body = contract.resolve(spec, operations(spec)[operation_id]["requestBody"])
-            validator = instance_validator(spec, body["content"]["application/json"]["schema"])
-            with self.subTest(operation=operation_id):
-                for source in (url, raw, {**url, "file_base64": None}):
-                    validator.validate({**identity, **source})
-                for source in ({}, {**url, **raw}, {"file_url": " "}, {"file_base64": ""},
-                               {"file_url": None, "file_base64": None}):
-                    self.assertFalse(validator.is_valid({**identity, **source}))
+    def test_classification_and_routing_require_one_file(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                url = {"file_url": "https://files.example.com/input.pdf"}
+                raw = {"file_base64": "JVBERi0xLjQK"}
+                for operation_id, identity in (
+                    ("classifyDocument", {"app_id": "test-app"}),
+                    ("createClassificationTask", {"app_id": "test-app"}),
+                    ("extractRoutedDocument", {"app_ids": ["test-app"]}),
+                    ("createRoutedExtractionTask", {"app_ids": ["test-app"]}),
+                ):
+                    body = contract.resolve(spec, operations(spec)[operation_id]["requestBody"])
+                    validator = instance_validator(spec, body["content"]["application/json"]["schema"])
+                    with self.subTest(operation=operation_id):
+                        for source in (url, raw, {**url, "file_base64": None}):
+                            validator.validate({**identity, **source})
+                        for source in ({}, {**url, **raw}, {"file_url": " "}, {"file_base64": ""},
+                                       {"file_url": None, "file_base64": None}):
+                            self.assertFalse(validator.is_valid({**identity, **source}))
 
-    def test_cn_validation_examples_reference_real_query_parameters(self):
-        spec = self.specs["cn"]
-        for operation_id, operation in operations(spec).items():
-            response = contract.resolve(spec, operation["responses"].get("422", {}))
-            media = response.get("content", {}).get("application/json", {})
-            if "example" not in media:
-                continue
-            with self.subTest(operation=operation_id):
-                instance_validator(spec, media["schema"]).validate(media["example"])
-                params = [contract.resolve(spec, item) for item in operation.get("parameters", [])]
-                for error in media["example"]["detail"]:
-                    loc = error["loc"]
-                    if loc[0] == "query":
-                        self.assertIn(loc[1], [p["name"] for p in params if p["in"] == "query"])
+    def test_validation_examples_reference_real_query_parameters(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                for operation_id, operation in operations(spec).items():
+                    response = contract.resolve(spec, operation["responses"].get("422", {}))
+                    media = response.get("content", {}).get("application/json", {})
+                    if "example" not in media:
+                        continue
+                    with self.subTest(operation=operation_id):
+                        instance_validator(spec, media["schema"]).validate(media["example"])
+                        params = [contract.resolve(spec, item) for item in operation.get("parameters", [])]
+                        for error in media["example"]["detail"]:
+                            loc = error["loc"]
+                            if loc[0] == "query":
+                                self.assertIn(loc[1], [p["name"] for p in params if p["in"] == "query"])
 
-    def test_cn_high_speed_field_limits(self):
-        spec = self.specs["cn"]
-        schemas = spec["components"]["schemas"]
+    def test_high_speed_field_limits(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                schemas = spec["components"]["schemas"]
 
-        def field(key):
-            return {"field_name": key, "field_key": key, "field_type": "string"}
+                def field(key):
+                    return {"field_name": key, "field_key": key, "field_type": "string"}
 
-        def fields(text, tables, columns=1):
-            return [field(f"f{i}") for i in range(text)] + [
-                {**field(f"table{i}"), "field_type": "table",
-                 "sub_fields": [field(f"c{i}_{j}") for j in range(columns)]}
-                for i in range(tables)
-            ]
+                def fields(text, tables, columns=1):
+                    return [field(f"f{i}") for i in range(text)] + [
+                        {**field(f"table{i}"), "field_type": "table",
+                         "sub_fields": [field(f"c{i}_{j}") for j in range(columns)]}
+                        for i in range(tables)
+                    ]
 
-        for name in ("HighSpeedExtractionAppCreateRequest", "HighSpeedExtractionAppUpdateRequest"):
-            validator = instance_validator(spec, schemas[name]["properties"]["extract_fields"])
-            with self.subTest(model=name):
-                validator.validate(fields(51, 0))
-                validator.validate(fields(100, 10, 30))
-                for invalid in (fields(101, 0), fields(0, 11), fields(0, 1, 31)):
-                    self.assertFalse(validator.is_valid(invalid))
+                for name in ("HighSpeedExtractionAppCreateRequest", "HighSpeedExtractionAppUpdateRequest"):
+                    validator = instance_validator(spec, schemas[name]["properties"]["extract_fields"])
+                    with self.subTest(model=name):
+                        validator.validate(fields(51, 0))
+                        validator.validate(fields(100, 10, 30))
+                        for invalid in (fields(101, 0), fields(0, 11), fields(0, 1, 31)):
+                            self.assertFalse(validator.is_valid(invalid))
 
-    def test_cn_mixed_segments_are_specific_to_standalone_classification(self):
-        spec = self.specs["cn"]
-        schemas = spec["components"]["schemas"]
-        standalone = instance_validator(spec, schemas["AppDocClassifyResponse"])
-        routed = instance_validator(spec, schemas["AppDocRoutedResponse"])
-        region = {"page": 1, "bbox_2d": [20, 30, 950, 400]}
-        mixed = {**SYNTHETIC_DATA["AppDocClassifyResponse"], "granularity": "mixed",
-                 "segments": [{"category_key": "invoice", "category_name": "Invoice",
-                               "pages": [1], "page_regions": [region]}]}
-        standalone.validate(mixed)
-        region["bbox_2d"][2] = 1001
-        self.assertFalse(standalone.is_valid(mixed))
-        self.assertFalse(routed.is_valid({**SYNTHETIC_DATA["AppDocRoutedResponse"], "granularity": "mixed"}))
+    def test_mixed_segments_are_specific_to_standalone_classification(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                schemas = spec["components"]["schemas"]
+                standalone = instance_validator(spec, schemas["AppDocClassifyResponse"])
+                routed = instance_validator(spec, schemas["AppDocRoutedResponse"])
+                region = {"page": 1, "bbox_2d": [20, 30, 950, 400]}
+                mixed = {**SYNTHETIC_DATA["AppDocClassifyResponse"], "granularity": "mixed",
+                         "segments": [{"category_key": "invoice", "category_name": "Invoice",
+                                       "pages": [1], "page_regions": [region]}]}
+                standalone.validate(mixed)
+                region["bbox_2d"][2] = 1001
+                self.assertFalse(standalone.is_valid(mixed))
+                self.assertFalse(routed.is_valid({**SYNTHETIC_DATA["AppDocRoutedResponse"], "granularity": "mixed"}))
 
-    def test_cn_workflow_examples_distinguish_acceptance_and_result(self):
-        spec = self.specs["cn"]
-        for operation_id, status in (("createDocFlowRunTask", "running"),
-                                     ("rerunDocFlowRunTask", "pending"),
-                                     ("cancelDocFlowRunTask", "cancelled")):
-            response = contract.resolve(spec, operations(spec)[operation_id]["responses"]["200"])
-            data = response["content"]["application/json"]["example"]["data"]
-            self.assertEqual(data["status"], status)
-            self.assertIsNone(data.get("output"))
+    def test_workflow_examples_distinguish_acceptance_and_result(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                for operation_id, status in (("createDocFlowRunTask", "running"),
+                                             ("rerunDocFlowRunTask", "pending"),
+                                             ("cancelDocFlowRunTask", "cancelled")):
+                    if language == "en":
+                        operation_id = operation_id.replace("DocFlow", "Workflow")
+                    response = contract.resolve(spec, operations(spec)[operation_id]["responses"]["200"])
+                    data = response["content"]["application/json"]["example"]["data"]
+                    self.assertEqual(data["status"], status)
+                    self.assertIsNone(data.get("output"))
 
     def test_document_extract_input_compatibility(self):
         identities = [

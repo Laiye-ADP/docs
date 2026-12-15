@@ -69,7 +69,7 @@ paths:
         '404':
           description: The template is disabled or not visible, no workspace is available for the tenant, or the application has no usable published version.
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/TemplateValidationError'
         '500':
           description: Creation or publication failed. Inspect the error and query the application state.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract:
@@ -373,7 +373,7 @@ paths:
         '200':
           $ref: '#/components/responses/WebhookMutationResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/WebhookUrlValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/webhook/list:
     get:
       tags: [Webhook]
@@ -414,7 +414,7 @@ paths:
         '200':
           $ref: '#/components/responses/WebhookMutationResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/WebhookIdValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/webhook/delete:
     post:
       tags: [Webhook]
@@ -431,7 +431,7 @@ paths:
         '200':
           $ref: '#/components/responses/EmptyMutationResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/WebhookIdValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/webhook/logs:
     post:
       tags: [Webhook]
@@ -507,7 +507,7 @@ paths:
         '200':
           $ref: '#/components/responses/ExtractionAppResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/ApplicationNameValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/delete:
     post:
       tags: [Application management]
@@ -524,15 +524,13 @@ paths:
         '200':
           $ref: '#/components/responses/ExtractionAppDeleteResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/AppIdValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/update:
     post:
       tags:
       - Application management
       summary: Update application
-      description: Supports 1406 classic custom extraction, 1425 high-speed custom extraction, and 1426 standalone classification.
-        Metadata-only updates keep the saved version. 1425 fields/switches create a version and inherit
-        omitted switches. Always returns config_version, which does not indicate publication.
+      description: To rename an application or change its description, send app_id and the values to change. For Standard (1406), include parse_mode when changing extraction fields. For High-speed (1425), changing fields or options creates a version. Omitted options keep their values from the reference version. For standalone classification (1426), send the complete category list when updating classify_types. The returned config_version identifies the saved version. After publishing, check the version in the run result.
       operationId: updateExtractionApp
       security:
       - ApiKeyAuth: []
@@ -547,14 +545,15 @@ paths:
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/config:
     post:
-      tags: [Application management]
+      tags:
+      - Application management
       summary: Get application configuration
-      description: Get an extraction application configuration by app_id. To get a high-speed custom extraction application configuration, pass the app_id of the high-speed application. If config_version is omitted, the latest configuration version is returned.
+      description: Use app_id to retrieve the configuration of a Standard, High-speed, overseas invoice, or standalone classification application. If you omit config_version, the API returns the latest saved version. It may differ from the published version in use.
       operationId: getExtractionAppConfig
       security:
-        - ApiKeyAuth: []
+      - ApiKeyAuth: []
       parameters:
-        - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/TenantName'
       requestBody:
         $ref: '#/components/requestBodies/AppConfigQueryRequest'
       responses:
@@ -567,17 +566,19 @@ paths:
               examples:
                 standardConfig:
                   value:
-                    code: 200
-                    message: success
+                    code: success
+                    message: ''
+                    tips: null
                     data:
                       app_id: app_1406
                       app_name: Purchase order extraction app
-                      app_label: [purchase-order]
+                      app_label:
+                      - purchase-order
                       config_version: v1
                       extract_fields:
-                        - field_name: Order number
-                          field_type: string
-                          field_prompt: Extract the purchase order number.
+                      - field_name: Order number
+                        field_type: string
+                        field_prompt: Extract the purchase order number.
                       parse_mode: fast_vlm
                       enable_highlight: 0
                       enable_pdf_parse: true
@@ -586,25 +587,31 @@ paths:
                       enable_long_doc: false
                 highSpeedConfig:
                   value:
-                    code: 200
-                    message: success
+                    code: success
+                    message: ''
+                    tips: null
                     data:
                       app_id: app_1425
                       app_name: High-speed invoice extraction app
-                      app_label: [invoice, high-speed]
+                      app_label:
+                      - invoice
+                      - high-speed
                       config_version: v1
                       extract_fields:
-                        - field_name: Invoice number
-                          field_type: string
-                          field_prompt: Extract the unique invoice number from the invoice.
+                      - field_key: invoice_number
+                        field_name: Invoice number
+                        field_type: string
+                        field_prompt: Extract the unique invoice number from the invoice.
                       parse_mode: null
-                      enable_highlight: null
+                      enable_highlight: false
                       enable_pdf_parse: null
                       pdf_pic_second_parsing: null
                       enable_stamp_recognition: null
                       enable_long_doc: false
+                classificationConfig:
+                  $ref: '#/components/examples/ClassificationAppConfig'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/AppIdValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-list:
     get:
       tags:
@@ -719,7 +726,7 @@ paths:
         '200':
           $ref: '#/components/responses/AppListResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/ListValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/delete:
     post:
       tags: [Application management]
@@ -736,7 +743,7 @@ paths:
         '200':
           $ref: '#/components/responses/ExtractionAppVersionDeleteResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/AppIdValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/field-config/generate:
     post:
       tags: [Application management]
@@ -829,44 +836,45 @@ paths:
         '200':
           $ref: '#/components/responses/BusinessWorkflowTemplateListResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/PageSizeValidationError'
   /open/agentic_engine/laiye/v1/app/applications:
     get:
-      tags: [Workflow]
+      tags:
+      - Workflow
       summary: List runnable workflow applications
-      description: List published workflow applications visible to the current API Key. Results can be searched by name and paginated. Use the returned `id` as `application_id` when calling a run endpoint.
+      description: List published workflows available to the current API key. Find the application by name and use its `data.list[].id` as `application_id` when uploading files and running the workflow. The general application list can also include drafts.
       operationId: listWorkflowApplications
       security:
-        - ApiKeyAuth: []
+      - ApiKeyAuth: []
       parameters:
-        - name: search
-          in: query
-          required: false
-          description: Search by application name.
-          schema:
-            type: string
-        - name: offset
-          in: query
-          required: false
-          description: Pagination offset.
-          schema:
-            type: integer
-            default: 0
-            minimum: 0
-        - name: size
-          in: query
-          required: false
-          description: Number of applications per page.
-          schema:
-            type: integer
-            default: 20
-            minimum: 1
-            maximum: 100
+      - name: search
+        in: query
+        required: false
+        description: Search by application name.
+        schema:
+          type: string
+      - name: offset
+        in: query
+        required: false
+        description: Pagination offset.
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        description: Number of applications per page.
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
       responses:
         '200':
           $ref: '#/components/responses/WorkflowApplicationListResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/PageSizeValidationError'
   /open/agentic_engine/laiye/v1/app/applications/{application_id}:
     get:
       tags: [Workflow]
@@ -893,40 +901,42 @@ paths:
           $ref: '#/components/responses/ValidationError'
   /open/agentic_engine/laiye/v1/app/run:
     post:
-      tags: [Workflow]
+      tags:
+      - Workflow
       summary: Run workflow application (sync)
       description: |
-        Run the published workflow application version synchronously and wait for the result. The recommended flow is to create and publish an application from a business workflow template, then use `data.application_id` from the creation response.
+        Choose a [runnable workflow](/en/api-reference/adp-api/workflows/list-workflow-applications) and pass its `id` as `application_id`. For an application created from a template, use `data.application_id` from the creation response. This call waits for the workflow to finish. Read `data.output` when `data.status` is `succeeded`.
 
-        Alternative: pass a fixed template ID from the template list as `application_id`. ADP reuses the corresponding runnable application in the current account, or creates and publishes one before running it. This alternative works when `can_run=false`. Omit `release_version_id` so ADP selects the published version of the corresponding account application. See [Run a workflow template directly](/en/api-reference/adp-api/application-management/business-workflow-templates#alternative-run-a-workflow-template-directly).
+        You can also pass a fixed template ID from the template list as `application_id`, even when `can_run=false`. ADP reuses a runnable application under your account or creates and publishes one before running it. Omit `release_version_id` so ADP can select the published version. See [Run a workflow template directly](/en/api-reference/adp-api/application-management/business-workflow-templates#alternative-run-a-workflow-template-directly).
       operationId: runWorkflowApp
       security:
-        - ApiKeyAuth: []
+      - ApiKeyAuth: []
       requestBody:
         $ref: '#/components/requestBodies/WorkflowRunRequest'
       responses:
         '200':
           $ref: '#/components/responses/WorkflowRunResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/WorkflowFileValidationError'
   /open/agentic_engine/laiye/v1/app/run/create/task:
     post:
-      tags: [Workflow]
+      tags:
+      - Workflow
       summary: Create workflow run task
       description: |
-        Trigger a workflow run asynchronously and return `run_id` without waiting for execution to complete. The recommended flow is to create and publish an application from a business workflow template, then use `data.application_id` from the creation response.
+        Set `application_id` to the `id` of a [runnable workflow](/en/api-reference/adp-api/workflows/list-workflow-applications) or the `data.application_id` returned when you create an application from a template. Save `data.run_id` to [query the result](/en/api-reference/adp-api/workflows/query-doc-flow-run-task). The workflow may still be running when this call succeeds.
 
-        Alternative: pass a fixed template ID from the template list as `application_id`. ADP reuses the corresponding runnable application in the current account, or creates and publishes one before creating the run task. This alternative works when `can_run=false`. Omit `release_version_id` so ADP selects the published version of the corresponding account application. See [Run a workflow template directly](/en/api-reference/adp-api/application-management/business-workflow-templates#alternative-run-a-workflow-template-directly).
+        You can also pass a fixed template ID from the template list as `application_id`, even when `can_run=false`. ADP reuses a runnable application under your account or creates and publishes one before starting the task. Omit `release_version_id` so ADP can select the published version. See [Run a workflow template directly](/en/api-reference/adp-api/application-management/business-workflow-templates#alternative-run-a-workflow-template-directly).
       operationId: createWorkflowRunTask
       security:
-        - ApiKeyAuth: []
+      - ApiKeyAuth: []
       requestBody:
         $ref: '#/components/requestBodies/WorkflowRunRequest'
       responses:
         '200':
-          $ref: '#/components/responses/WorkflowRunResponse'
+          $ref: '#/components/responses/WorkflowRunCreatedResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/WorkflowFileValidationError'
   /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}:
     get:
       tags: [Workflow]
@@ -944,34 +954,36 @@ paths:
           $ref: '#/components/responses/ValidationError'
   /open/agentic_engine/laiye/v1/app/run/{run_id}/rerun:
     post:
-      tags: [Workflow]
+      tags:
+      - Workflow
       summary: Rerun workflow
-      description: Trigger a new workflow run from a historical run. The API reuses the original run's application, version, and inputs, and creates a new asynchronous run task.
+      description: Run the workflow again asynchronously with the original application, version, and inputs. Use the new `data.run_id` to query the result. Check for duplicate writes or notifications before rerunning.
       operationId: rerunWorkflowRunTask
       security:
-        - ApiKeyAuth: []
+      - ApiKeyAuth: []
       parameters:
-        - $ref: '#/components/parameters/RunId'
+      - $ref: '#/components/parameters/RunId'
       responses:
         '200':
-          $ref: '#/components/responses/WorkflowRunResponse'
+          $ref: '#/components/responses/WorkflowRerunResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_engine/laiye/v1/app/run/{run_id}/cancel:
     post:
-      tags: [Workflow]
+      tags:
+      - Workflow
       summary: Cancel workflow run
-      description: Cancel a pending, running, or paused workflow run. Succeeded, failed, cancelled, or timed-out runs cannot be cancelled.
+      description: Cancel a pending, running, or paused workflow. Check that `data.status` is `cancelled`. Completed operations remain in effect.
       operationId: cancelWorkflowRunTask
       security:
-        - ApiKeyAuth: []
+      - ApiKeyAuth: []
       parameters:
-        - $ref: '#/components/parameters/RunId'
+      - $ref: '#/components/parameters/RunId'
       requestBody:
         $ref: '#/components/requestBodies/WorkflowCancelRunRequest'
       responses:
         '200':
-          $ref: '#/components/responses/WorkflowRunResponse'
+          $ref: '#/components/responses/WorkflowCancelResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_engine/laiye/v1/app/runs/export:
@@ -989,15 +1001,16 @@ paths:
         '200':
           $ref: '#/components/responses/WorkflowRunExportResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/ApplicationIdValidationError'
   /open/agentic_engine/laiye/files/upload:
     post:
-      tags: [Workflow files]
+      tags:
+      - Workflow files
       summary: Upload file
-      description: Upload a file to engine storage and return the file ID and download URL.
+      description: Upload one file. Save `data.download_url` for use as `files[].url` in a workflow or `file_url` in a document request. Looking up the file ID returns metadata only.
       operationId: uploadWorkflowFile
       security:
-        - ApiKeyAuth: []
+      - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -1008,17 +1021,18 @@ paths:
         '200':
           $ref: '#/components/responses/FileUploadResponse'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/ChunkValidationError'
   /open/agentic_engine/laiye/files/{file_id}:
     get:
-      tags: [Workflow files]
+      tags:
+      - Workflow files
       summary: Get file information
-      description: Get file metadata by file ID.
+      description: Look up a file's name, size, type, and status by file ID. Save `data.download_url` when you upload the file. This endpoint omits the download URL.
       operationId: getWorkflowFile
       security:
-        - ApiKeyAuth: []
+      - ApiKeyAuth: []
       parameters:
-        - $ref: '#/components/parameters/FileId'
+      - $ref: '#/components/parameters/FileId'
       responses:
         '200':
           $ref: '#/components/responses/FileInfoResponse'
@@ -1073,7 +1087,7 @@ paths:
         '404':
           description: Invalid API key or inaccessible request.
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/RuleNameValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/collaboration/rules/{app_id}:
     get:
       tags:
@@ -1172,7 +1186,7 @@ paths:
         '404':
           description: Invalid API key or inaccessible request.
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/RuleNameValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/collaboration/rules/delete:
     post:
       tags:
@@ -1326,7 +1340,7 @@ paths:
         '404':
           description: Invalid API key or inaccessible request.
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/FileTaskValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/query/task/{task_id}:
     get:
       tags:
@@ -1475,7 +1489,7 @@ paths:
                       extraction_result: []
                       unclassified_pages: []
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/FileSourceValidationError'
       requestBody:
         required: true
         content:
@@ -1607,7 +1621,7 @@ paths:
                       unclassified_pages:
                       - 5
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/FileSourceValidationError'
       requestBody:
         required: true
         content:
@@ -1663,6 +1677,7 @@ paths:
                     code: success
                     message: ''
                     data:
+                      response_type: classify
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: success
                       app_id: c59abf0e24d84789930a41e4de6e1c7b
@@ -1685,11 +1700,11 @@ paths:
                       unclassified_pages:
                       - 5
                       message: ''
+                mixed:
+                  $ref: '#/components/examples/ClassificationWithRegions'
         '422':
           $ref: '#/components/responses/ValidationError'
-      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MiB and 260 original pages. Returns categories and original
-        page numbers per document instance, including overlapping categories. Unmatched pages are separate; no split files.
-        Async states: pending/running/success/failed/cancelled. A sync task_id does not automatically create a queryable async task.'
+      description: Query the status using the task_id returned when you created the task. On success, read the category and original page numbers in segments and check unclassified_pages. Some results also include page_regions where in-page splitting is available.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/cancel/task/{task_id}:
     post:
       tags: [Document Extraction]
@@ -1739,7 +1754,7 @@ paths:
                       granularity: page
                       status: pending
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/FileSourceValidationError'
       requestBody:
         required: true
         content:
@@ -1756,9 +1771,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MiB and 260 original pages. Returns categories and original
-        page numbers per document instance, including overlapping categories. Unmatched pages are separate; no split files.
-        Async states: pending/running/success/failed/cancelled. A sync task_id does not automatically create a queryable async task.'
+      description: Submit the app_id of a standalone classification application (1426) and one PDF, PNG, or JPEG file up to 100 MiB and 260 original pages. Save data.task_id to query the result.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify:
     post:
       tags:
@@ -1783,6 +1796,7 @@ paths:
                     code: success
                     message: ''
                     data:
+                      response_type: classify
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: success
                       app_id: c59abf0e24d84789930a41e4de6e1c7b
@@ -1805,8 +1819,10 @@ paths:
                       unclassified_pages:
                       - 5
                       message: ''
+                mixed:
+                  $ref: '#/components/examples/ClassificationWithRegions'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/FileSourceValidationError'
       requestBody:
         required: true
         content:
@@ -1823,14 +1839,12 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 'Use a 1426 app. One PDF/PNG/JPEG, at most 100 MiB and 260 original pages. Returns categories and original
-        page numbers per document instance, including overlapping categories. Unmatched pages are separate; no split files.
-        Async states: pending/running/success/failed/cancelled. A sync task_id does not automatically create a queryable async task.'
+      description: Use a standalone classification application (1426) to process one PDF, PNG, or JPEG file up to 100 MiB and 260 original pages. The response gives each document's category, original page numbers, and regions where available. The API creates no separate files. The synchronous task_id cannot be used for asynchronous queries.
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
       - Application management
-      summary: Publish extraction configuration
+      summary: Publish an application configuration version
       operationId: publishApplicationVersion
       security:
       - ApiKeyAuth: []
@@ -1852,7 +1866,7 @@ paths:
                   config_version: v1
                   published: true
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/AppIdValidationError'
       requestBody:
         required: true
         content:
@@ -1862,9 +1876,7 @@ paths:
             example:
               app_id: 8f4b2c506df811f1a3d90242ac120002
               config_version: v1
-      description: Optional. Publish a specified config_version, or the latest unpublished version when omitted. Explicitly
-        repeating an already published version returns that version with published=true. No available target is an error. Extraction
-        prefers a published config, falling back to the latest valid draft when never published. Not for 1426.
+      description: Pass app_id and config_version to publish a specific version such as v2. Publishing the current version again returns published=true. If you omit the version, an extraction application publishes the latest unpublished version or returns an error if none exists. Where standalone classification publishing is available, a 1426 application publishes its latest saved version.
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -1894,24 +1906,26 @@ components:
       name: run_id
       in: path
       required: true
-      description: Run ID.
+      description: The `data.run_id` returned by the workflow run endpoint. After a rerun, use the new run ID.
       schema:
         type: string
     FileId:
       name: file_id
       in: path
       required: true
-      description: File ID.
+      description: The `data.id` returned by the upload endpoint.
       schema:
         type: string
     AcceptLanguage:
       name: accept-language
       in: header
       required: false
-      description: Field name language. Use zh for Chinese or en for English. Does not change the request host or the API Key's region.
+      description: Use zh for Chinese field names or en for English (the default in this reference). This header does not change the host or the region of your API key.
       schema:
         type: string
-        enum: [zh, en]
+        enum:
+        - zh
+        - en
         default: en
   examples:
     DocumentRecognitionFileBase64:
@@ -1940,6 +1954,62 @@ components:
             enable_pdf_parse: true
             pdf_pic_second_parsing: false
             enable_stamp_recognition: false
+    ClassificationWithRegions:
+      summary: Two invoices on one page with in-page splitting enabled
+      value:
+        code: success
+        message: ''
+        data:
+          response_type: classify
+          task_id: b2140f5fc6434e428caf35df0abf7862
+          status: success
+          app_id: c59abf0e24d84789930a41e4de6e1c7b
+          config_version: v2
+          granularity: mixed
+          segments:
+          - category_key: invoice
+            category_name: Invoice
+            pages:
+            - 1
+            page_regions:
+            - page: 1
+              bbox_2d:
+              - 50
+              - 40
+              - 950
+              - 460
+          - category_key: invoice
+            category_name: Invoice
+            pages:
+            - 1
+            page_regions:
+            - page: 1
+              bbox_2d:
+              - 50
+              - 520
+              - 950
+              - 960
+          unclassified_pages: []
+          message: ''
+    ClassificationAppConfig:
+      summary: Standalone classification application
+      value:
+        code: success
+        message: ''
+        tips: null
+        data:
+          app_id: c59abf0e24d84789930a41e4de6e1c7b
+          ai_function: 1426
+          app_name: Business document classification
+          description: ''
+          config_version: v1
+          classify_types:
+          - category_key: contract
+            type_name: Purchase contract
+            description: Purchase contract text and signature pages
+          - category_key: invoice
+            type_name: Invoice
+          enable_page_segmentation: false
   requestBodies:
     DocumentFileRequest:
       required: true
@@ -2241,6 +2311,11 @@ components:
                 app_id: 8f4b2c506df811f1a3d90242ac120002
                 enable_highlight: true
                 enable_confidence: true
+            renameOnly:
+              summary: Rename the application only
+              value:
+                app_id: app_1406
+                app_name: Purchase order extraction
             classification:
               summary: Replace classification categories
               value:
@@ -2252,6 +2327,12 @@ components:
                   description: Purchase contract body and signature pages.
                 - category_key: invoice
                   type_name: Invoice
+            segmentation:
+              summary: Enable in-page splitting where supported
+              value:
+                app_id: c59abf0e24d84789930a41e4de6e1c7b
+                ai_function: 1426
+                enable_page_segmentation: true
     AppConfigQueryRequest:
       required: true
       content:
@@ -2263,6 +2344,10 @@ components:
               summary: Get high-speed custom extraction application configuration
               value:
                 app_id: app_1425
+            classificationConfig:
+              summary: Retrieve a standalone classification configuration
+              value:
+                app_id: c59abf0e24d84789930a41e4de6e1c7b
             highSpeedConfigVersion:
               summary: Get a specified high-speed configuration version
               value:
@@ -2432,19 +2517,11 @@ components:
               cancelled: true
               already_cancelled: false
     ValidationError:
-      description: Validation error.
+      description: Request validation failed. Use loc in detail to identify the parameter and follow msg to correct it before submitting again.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/HTTPValidationError'
-          example:
-            detail:
-              - type: greater_than
-                loc: [query, limit]
-                msg: Input should be greater than 0
-                input: 0
-                ctx:
-                  gt: 0
     DocumentExtractTaskCreateResponse:
       description: Extraction task creation result; not a completed processing result.
       content:
@@ -2552,7 +2629,7 @@ components:
             $ref: '#/components/schemas/DocumentRecognizeTaskQueryResponse'
           example: *documentRecognizeResponseExample
     ExtractionAppResponse:
-      description: Extraction application result.
+      description: Save data.app_id from the success response for subsequent calls.
       content:
         application/json:
           schema:
@@ -2570,6 +2647,8 @@ components:
                   app_code: purchase_contract
                   config_version: v1
                   app_label: null
+            classification:
+              $ref: '#/components/examples/ClassificationAppConfig'
     ExtractionAppDeleteResponse:
       description: Extraction application deletion result.
       content:
@@ -2807,22 +2886,40 @@ components:
               run_id: run_abc123
               status: succeeded
               output:
-                answer: Completed
+                result: Purchase order analysis complete
               error: null
               started_at: '2026-04-30T10:00:00Z'
               ended_at: '2026-04-30T10:00:15Z'
     FileUploadResponse:
-      description: File upload result.
+      description: Upload result with the file download URL.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/FileUploadResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              id: file_abc123
+              file_name: purchase-order.pdf
+              file_size: 102400
+              content_type: application/pdf
+              download_url: https://files.example.com/purchase-order.pdf
     FileInfoResponse:
       description: File information.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/FileInfoResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              id: file_abc123
+              file_name: purchase-order.pdf
+              file_size: 102400
+              content_type: application/pdf
+              status: active
     DocumentConvertTaskResponse:
       description: Asynchronous document conversion task creation result.
       content:
@@ -2913,6 +3010,21 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/WorkflowApplicationListResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              range:
+                offset: 0
+                size: 20
+                total: 1
+              list:
+              - id: app_abc123
+                name: Purchase order analysis
+                description: Analyze the uploaded purchase order
+                status: published
+                tags:
+                - Purchasing
     BusinessWorkflowTemplateListResponse:
       description: Business workflow templates and their run-readiness state for the current account.
       content:
@@ -2921,7 +3033,7 @@ components:
             $ref: '#/components/schemas/BusinessWorkflowTemplateListResponse'
           example:
             code: success
-            message: ""
+            message: ''
             tips: null
             data:
               range:
@@ -2929,53 +3041,311 @@ components:
                 size: 20
                 total: 3
               list:
-                - template_key: finance_payable
-                  name: 财务应付
-                  description: 识别付款申请、合同、发票、入库、结算和验收材料，完成财务应付审核与业务结果交付。
-                  template_version: 1.0.2
-                  application_id: wftp_app_n8q4v2m7x5p1r9t6c3a0b8d2
-                  is_added: true
-                  application_status: published
-                  can_run: true
-                - template_key: expense_reimbursement
-                  name: 费用报销
-                  description: 识别报销申请、票据、出差审批、网约车行程和餐饮小票，按差旅或业务招待类型分别审核。
-                  template_version: 1.0.1
-                  application_id: wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1
-                  is_added: true
-                  application_status: draft
-                  can_run: false
-                - template_key: financial_report_extraction
-                  name: 金融财报
-                  description: 拆分财务报告后，分别抽取基础信息、利润表、资产负债表和现金流量表，并在任务中集中查看结果。
-                  template_version: 1.0.26
-                  application_id: wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6
-                  is_added: false
-                  application_status: null
-                  can_run: false
+              - template_key: finance_payable
+                name: Accounts payable
+                description: Review payment requests, contracts, invoices, goods receipts, settlements, and acceptance records and deliver the review results.
+                template_version: 1.0.2
+                application_id: wftp_app_n8q4v2m7x5p1r9t6c3a0b8d2
+                is_added: true
+                application_status: published
+                can_run: true
+              - template_key: expense_reimbursement
+                name: Expense reimbursement
+                description: Review expense claims, receipts, travel approvals, ride records, and meal receipts for travel or business entertainment.
+                template_version: 1.0.1
+                application_id: wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1
+                is_added: true
+                application_status: draft
+                can_run: false
+              - template_key: financial_report_extraction
+                name: Financial statements
+                description: Split a financial report and extract general information, the income statement, balance sheet, and cash flow statement. View the results together in one task.
+                template_version: 1.0.26
+                application_id: wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6
+                is_added: false
+                application_status: null
+                can_run: false
     WorkflowApplicationResponse:
       description: Workflow application details.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/WorkflowApplicationResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              id: app_abc123
+              name: Purchase order analysis
+              description: Analyze the uploaded purchase order
+              status: published
+              tags:
+              - Purchasing
     WorkflowRunQueryResponse:
-      description: Result of querying an asynchronous workflow run.
+      description: Current workflow status and available results.
       content:
         application/json:
           schema:
             allOf:
-              - $ref: '#/components/schemas/WorkflowRunResponse'
-              - type: object
-                properties:
-                  usage:
-                    $ref: '#/components/schemas/WorkflowRunUsage'
+            - $ref: '#/components/schemas/WorkflowRunResponse'
+            - type: object
+              properties:
+                usage:
+                  $ref: '#/components/schemas/WorkflowRunUsage'
+          examples:
+            succeeded:
+              summary: Workflow completed with node outputs
+              value:
+                code: success
+                message: ''
+                data:
+                  run_id: run_xyz789
+                  status: succeeded
+                  output:
+                    result: Purchase order analysis complete
+                  node_outputs:
+                    start:
+                      status: succeeded
+                      output:
+                        query: Analyze this purchase order
+                  error: null
+                  started_at: '2026-04-30T10:00:00Z'
+                  ended_at: '2026-04-30T10:00:15Z'
+            running:
+              summary: Workflow still running
+              value:
+                code: success
+                message: ''
+                data:
+                  run_id: run_xyz789
+                  status: running
+                  output: null
+                  error: null
+                  started_at: '2026-04-30T10:00:00Z'
+                  ended_at: null
     WorkflowRunExportResponse:
       description: Workflow-run export result. Treat the download URL as a temporary sensitive link.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/WorkflowRunExportResponse'
+    ListValidationError:
+      description: Request validation error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: greater_than
+              loc:
+              - query
+              - limit
+              msg: Input should be greater than 0
+              input: 0
+              ctx:
+                gt: 0
+    ChunkValidationError:
+      description: Upload the file as multipart/form-data with its content in the chunk field.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: missing
+              loc:
+              - body
+              - chunk
+              msg: Field required
+    ApplicationIdValidationError:
+      description: The workflow application ID is missing.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: missing
+              loc:
+              - body
+              - application_id
+              msg: Field required
+    WorkflowFileValidationError:
+      description: A file is missing its url. Array indexes start at 0, so this example points to the first file.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: missing
+              loc:
+              - body
+              - files
+              - 0
+              - url
+              msg: Field required
+    AppIdValidationError:
+      description: The application ID is missing.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: missing
+              loc:
+              - body
+              - app_id
+              msg: Field required
+    WebhookUrlValidationError:
+      description: The callback URL is missing.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: missing
+              loc:
+              - body
+              - webhook_url
+              msg: Field required
+    WebhookIdValidationError:
+      description: The webhook ID is missing.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: missing
+              loc:
+              - body
+              - webhook_id
+              msg: Field required
+    RuleNameValidationError:
+      description: The review rule name is missing.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: missing
+              loc:
+              - body
+              - rule_name
+              msg: Field required
+    TemplateValidationError:
+      description: The workflow template identifier is missing.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: missing
+              loc:
+              - body
+              - template_key
+              msg: Field required
+    FileTaskValidationError:
+      description: The file task ID is missing.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: missing
+              loc:
+              - body
+              - file_task_id
+              msg: Field required
+    FileSourceValidationError:
+      description: Provide exactly one file source. Set file_url or file_base64 and remove the other field.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: value_error
+              loc:
+              - body
+              msg: Value error, exactly one of file_url or file_base64 must be provided
+    ApplicationNameValidationError:
+      description: Provide the application name as a string.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: string_type
+              loc:
+              - body
+              - app_name
+              msg: Input should be a valid string
+    PageSizeValidationError:
+      description: Provide an integer for the size pagination parameter.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: int_parsing
+              loc:
+              - query
+              - size
+              msg: Input should be a valid integer, unable to parse string as an integer
+    WorkflowRunCreatedResponse:
+      description: Run accepted. Use the returned run ID to query the status and result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WorkflowRunResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              run_id: run_xyz789
+              status: running
+              output: null
+              started_at: '2026-04-30T10:00:00Z'
+    WorkflowRerunResponse:
+      description: A new asynchronous run has started with a new run ID.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WorkflowRunResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              run_id: run_xyz790
+              status: pending
+              output: null
+              started_at: null
+    WorkflowCancelResponse:
+      description: Run status after the cancellation request. A status of cancelled confirms cancellation.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WorkflowRunResponse'
+          example:
+            code: success
+            message: ''
+            data:
+              run_id: run_xyz789
+              status: cancelled
+              output: null
+              error: Cancelled by the user
+              started_at: '2026-04-30T10:00:00Z'
+              ended_at: '2026-04-30T10:00:05Z'
   schemas:
     WorkflowRunUsage:
       type: object
@@ -4033,20 +4403,27 @@ components:
       properties:
         recognize_mode:
           type: string
-          enum: [standard, advance, agentic, fast_vlm, agentic_v2, thai_ocr]
-          default: standard
+          enum:
+          - standard
+          - advance
+          - agentic
+          - fast_vlm
+          - agentic_v2
+          - thai_ocr
           description: |
-            Parsing mode. Available values are:
+            If omitted, ADP uses the application's saved parsing mode or the environment default if no mode is saved. Pass a value explicitly to use a specific mode.
 
-            - standard: Standard parsing for clear digital documents, balancing speed and accuracy.
-            - advance: Enhanced parsing 1.0 for documents with stamps, signatures, multiple tables, or moderately complex layouts.
-            - agentic: Smart parsing for documents with varied content and complex layouts.
-            - fast_vlm: Enhanced parsing 2.0 for complex layouts, scanned documents, and documents with multiple tables, improving parsing stability.
-            - agentic_v2: Smart parsing 2.0 for documents with complex layouts, tables, and formulas.
-            - thai_ocr: Thai-first mode for predominantly Thai documents. Source location highlighting and header/footer removal are not supported.
+            - standard balances speed and accuracy for clear digital documents.
+            - advance (Enhanced 1.0) handles complex layouts with stamps, signatures, or multiple tables.
+            - agentic (Intelligent) handles a range of content types and complex layouts.
+            - fast_vlm (Enhanced 2.0) improves consistency for scans, complex layouts, and multiple tables.
+            - agentic_v2 (Intelligent 2.0) handles complex layouts, tables, and formulas.
+            - thai_ocr prioritizes Thai text. It does not support source highlighting or header and footer removal.
         enable_highlight:
           type: integer
-          enum: [0, 1]
+          enum:
+          - 0
+          - 1
           default: 1
           description: Whether to show source locations. 1 keeps source positions for text blocks and tables; 0 omits positions. Supported in standard, agentic, fast_vlm, and agentic_v2 modes. Not supported in advance or thai_ocr mode.
         remove_header_footer:
@@ -4060,7 +4437,7 @@ components:
         pdf_pic_second_parsing:
           type: boolean
           default: false
-          description: When PDF text first is enabled, whether to parse image regions in the PDF again.
+          description: Retained for compatibility with older requests. In newer versions, this setting no longer controls image parsing independently. We recommend omitting it.
         enable_stamp_recognition:
           type: boolean
           default: false
@@ -4811,8 +5188,7 @@ components:
           enum:
           - 1406
           default: 1406
-          description: Application type. Use 1406 to create a standard custom extraction application. If omitted, the API handles
-            the request as 1406 by default.
+          description: Application type. Use 1406 to create a standard custom extraction application. If omitted, the API handles the request as 1406 by default.
         app_name:
           type: string
           minLength: 1
@@ -4840,23 +5216,15 @@ components:
           - fast_vlm
           - agentic_v2
           - thai_ocr
-          description: 'Parsing mode. Required for standard custom extraction applications. Available parsing modes are:
-
+          description: |
+            Parsing mode. Required for standard custom extraction applications. Available parsing modes are:
 
             - standard: Standard parsing for clear digital documents, balancing speed and accuracy.
-
             - advance: Enhanced parsing 1.0 for documents with stamps, signatures, multiple tables, or moderately complex layouts.
-
             - agentic: Smart parsing for documents with varied content and complex layouts.
-
-            - fast_vlm: Enhanced parsing 2.0 for complex layouts, scanned documents, and documents with multiple tables, improving
-            parsing stability.
-
+            - fast_vlm: Enhanced parsing 2.0 for complex layouts, scanned documents, and documents with multiple tables, improving parsing stability.
             - agentic_v2: Smart parsing 2.0 for documents with complex layouts, tables, and formulas.
-
             - thai_ocr: Thai-first mode for predominantly Thai documents. Source location highlighting and header/footer removal are not supported.
-
-            '
         enable_highlight:
           anyOf:
           - type: boolean
@@ -4872,17 +5240,15 @@ components:
         enable_pdf_parse:
           type: boolean
           default: false
-          description: Whether to prefer PDF text extraction. Use this for digital PDFs with selectable text to improve processing
-            speed and text stability.
+          description: Whether to prefer PDF text extraction. Use this for digital PDFs with selectable text to improve processing speed and text stability.
         pdf_pic_second_parsing:
           type: boolean
           default: false
-          description: When PDF text extraction is enabled, whether to run secondary parsing on images inside the PDF.
+          description: Retained for compatibility with older requests. In newer versions, this setting no longer controls image parsing independently. We recommend omitting it.
         enable_stamp_recognition:
           type: boolean
           default: false
-          description: Whether to enable stamp recognition. The service attempts to recognize stamp information in the document.
-            Stamp recognition capability must be enabled.
+          description: Whether to enable stamp recognition. The service attempts to recognize stamp information in the document. Stamp recognition capability must be enabled.
         enable_field_value_translation:
           type: boolean
           default: false
@@ -4908,8 +5274,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique
-            per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
+          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
       required:
       - app_name
       - extract_fields
@@ -4939,8 +5304,28 @@ components:
         extract_fields:
           type: array
           minItems: 1
-          maxItems: 50
-          description: High-speed extraction field configuration list. Up to 50 fields. Every field must provide field_key.
+          maxItems: 110
+          allOf:
+          - contains:
+              properties:
+                field_type:
+                  const: table
+              required:
+              - field_type
+            minContains: 0
+            maxContains: 10
+          - contains:
+              properties:
+                field_type:
+                  enum:
+                  - string
+                  - number
+                  - date
+              required:
+              - field_type
+            minContains: 0
+            maxContains: 100
+          description: Define up to 100 regular fields and 10 tables with up to 30 columns each. Put columns in the table's sub_fields. Each regular field, table, and column needs a unique field_key.
           items:
             $ref: '#/components/schemas/HighSpeedExtractionFieldConfig'
         enable_field_value_translation:
@@ -4958,8 +5343,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique
-            per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
+          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
         enable_highlight:
           type: boolean
           default: false
@@ -4967,8 +5351,7 @@ components:
         enable_confidence:
           type: boolean
           default: false
-          description: Field confidence evaluation; off on create. On update, omitted/null inherits the reference version; false
-            disables.
+          description: Field confidence evaluation; off on create. On update, omitted/null inherits the reference version; false disables.
       required:
       - ai_function
       - app_name
@@ -5116,24 +5499,15 @@ components:
           - fast_vlm
           - agentic_v2
           - thai_ocr
-          description: 'Parsing mode. Required for standard custom extraction applications. High-speed custom extraction applications
-            do not support setting this parameter. Available parsing modes are:
+          description: |
+            Required when updating extract_fields for a Standard application. Omit it when changing only the name or description. High-speed applications do not support this parameter.
 
-
-            - standard: Standard parsing for clear digital documents, balancing speed and accuracy.
-
-            - advance: Enhanced parsing 1.0 for documents with stamps, signatures, multiple tables, or moderately complex layouts.
-
-            - agentic: Smart parsing for documents with varied content and complex layouts.
-
-            - fast_vlm: Enhanced parsing 2.0 for complex layouts, scanned documents, and documents with multiple tables, improving
-            parsing stability.
-
-            - agentic_v2: Smart parsing 2.0 for documents with complex layouts, tables, and formulas.
-
-            - thai_ocr: Thai-first mode for predominantly Thai documents. Source location highlighting and header/footer removal are not supported.
-
-            '
+            - standard balances speed and accuracy for clear digital documents.
+            - advance (Enhanced 1.0) handles complex layouts with stamps, signatures, or multiple tables.
+            - agentic (Intelligent) handles a range of content types and complex layouts.
+            - fast_vlm (Enhanced 2.0) improves consistency for scans, complex layouts, and multiple tables.
+            - agentic_v2 (Intelligent 2.0) handles complex layouts, tables, and formulas.
+            - thai_ocr prioritizes Thai text. It does not support source highlighting or header and footer removal.
         enable_highlight:
           anyOf:
           - type: boolean
@@ -5149,17 +5523,15 @@ components:
         enable_pdf_parse:
           type: boolean
           default: false
-          description: Whether to prefer PDF text extraction. Use this for digital PDFs with selectable text to improve processing
-            speed and text stability.
+          description: Whether to prefer PDF text extraction. Use this for digital PDFs with selectable text to improve processing speed and text stability.
         pdf_pic_second_parsing:
           type: boolean
           default: false
-          description: When PDF text extraction is enabled, whether to run secondary parsing on images inside the PDF.
+          description: Retained for compatibility with older requests. In newer versions, this setting no longer controls image parsing independently. We recommend omitting it.
         enable_stamp_recognition:
           type: boolean
           default: false
-          description: Whether to enable stamp recognition. The service attempts to recognize stamp information in the document.
-            Stamp recognition capability must be enabled.
+          description: Whether to enable stamp recognition. The service attempts to recognize stamp information in the document. Stamp recognition capability must be enabled.
         enable_field_value_translation:
           type: boolean
           default: false
@@ -5167,8 +5539,7 @@ components:
         enable_long_doc:
           type: boolean
           default: false
-          description: Whether to enable long document support. Standard custom extraction applications support this parameter.
-            High-speed custom extraction applications do not support setting this parameter.
+          description: Whether to enable long document support. Standard custom extraction applications support this parameter. High-speed custom extraction applications do not support setting this parameter.
         long_doc_config:
           type: array
           maxItems: 5
@@ -5186,12 +5557,12 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique
-            per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
+          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
       required:
       - app_id
-      - extract_fields
-      - parse_mode
+      dependentRequired:
+        extract_fields:
+        - parse_mode
     HighSpeedExtractionAppUpdateRequest:
       type: object
       additionalProperties: false
@@ -5207,8 +5578,7 @@ components:
           description: 1–50 characters after trimming; blank/null names are rejected. Omit on update to retain.
         config_version:
           type: string
-          description: Reference version for field/switch changes; latest saved version if omitted. Ignored for metadata-only
-            updates.
+          description: Reference version for field/switch changes; latest saved version if omitted. Ignored for metadata-only updates.
           default: ''
         app_label:
           type: array
@@ -5219,8 +5589,28 @@ components:
         extract_fields:
           type: array
           minItems: 1
-          maxItems: 50
-          description: High-speed extraction field configuration list. Up to 50 fields. Every field must provide field_key.
+          maxItems: 110
+          allOf:
+          - contains:
+              properties:
+                field_type:
+                  const: table
+              required:
+              - field_type
+            minContains: 0
+            maxContains: 10
+          - contains:
+              properties:
+                field_type:
+                  enum:
+                  - string
+                  - number
+                  - date
+              required:
+              - field_type
+            minContains: 0
+            maxContains: 100
+          description: Define up to 100 regular fields and 10 tables with up to 30 columns each. Put columns in the table's sub_fields. Each regular field, table, and column needs a unique field_key.
           items:
             $ref: '#/components/schemas/HighSpeedExtractionFieldConfig'
         enable_field_value_translation:
@@ -5240,8 +5630,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique
-            per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
+          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
         enable_highlight:
           type:
           - boolean
@@ -5253,12 +5642,10 @@ components:
           - boolean
           - 'null'
           default: null
-          description: Field confidence evaluation; off on create. On update, omitted/null inherits the reference version; false
-            disables.
+          description: Field confidence evaluation; off on create. On update, omitted/null inherits the reference version; false disables.
       required:
       - app_id
-      description: Supports metadata only, switches only, or full field replacement. Metadata keeps the version; field/switch
-        changes create a version and inherit omitted switches. Always returns config_version.
+      description: Supports metadata only, switches only, or full field replacement. Metadata keeps the version; field/switch changes create a version and inherit omitted switches. Always returns config_version.
     AppIdRequest:
       type: object
       additionalProperties: false
@@ -5615,7 +6002,8 @@ components:
             enum:
             - 0
             - 1
-          - enum: [null]
+          - enum:
+            - null
           description: 1425 returns actual booleans; classic apps retain 0/1 responses.
         remove_header_footer:
           type:
@@ -5631,8 +6019,7 @@ components:
           type:
           - boolean
           - 'null'
-          description: When PDF text first is enabled, whether to run secondary parsing on images inside the PDF. High-speed applications
-            return null.
+          description: Retains the previous setting. In newer versions, this value no longer controls image parsing independently. High-speed applications return null.
         enable_stamp_recognition:
           type:
           - boolean
@@ -5664,8 +6051,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique
-            per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
+          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
         enable_confidence:
           type:
           - boolean
@@ -5770,14 +6156,35 @@ components:
         extract_fields:
           type: array
           minItems: 1
-          maxItems: 50
-          description: Field configuration that can be used directly as extract_fields in application create or update.
+          maxItems: 110
+          allOf:
+          - contains:
+              properties:
+                field_type:
+                  const: table
+              required:
+              - field_type
+            minContains: 0
+            maxContains: 10
+          - contains:
+              properties:
+                field_type:
+                  enum:
+                  - string
+                  - number
+                  - date
+              required:
+              - field_type
+            minContains: 0
+            maxContains: 100
+          description: Use these fields to create or update a High-speed application. You can define up to 100 regular fields and 10 tables with up to 30 columns each.
           items:
             oneOf:
-              - $ref: '#/components/schemas/GeneratedStringFieldConfig'
-              - $ref: '#/components/schemas/GeneratedFormattedFieldConfig'
-              - $ref: '#/components/schemas/GeneratedTableFieldConfig'
-      required: [extract_fields]
+            - $ref: '#/components/schemas/GeneratedStringFieldConfig'
+            - $ref: '#/components/schemas/GeneratedFormattedFieldConfig'
+            - $ref: '#/components/schemas/GeneratedTableFieldConfig'
+      required:
+      - extract_fields
     GeneratedStringFieldConfig:
       type: object
       additionalProperties: false
@@ -5887,7 +6294,7 @@ components:
       properties:
         application_id:
           type: string
-          description: Published workflow application ID, or a fixed template ID returned by the template list. The recommended values are data.application_id from creation or id from the existing application list. With a fixed template ID, ADP reuses the corresponding runnable application in the current account, or creates and publishes one before running it.
+          description: Use `data.list[].id` from the runnable workflow list or `data.application_id` from the template creation response. If you pass a fixed template ID, ADP reuses a runnable application under your account or creates and publishes one before running it.
         release_version_id:
           type: string
           description: Published version ID of the application. Omit this field when running with a fixed template ID so ADP selects the published version of the corresponding account application.
@@ -5906,7 +6313,8 @@ components:
             query:
               type: string
               description: Common text input example. A workflow can define any other fields.
-      required: [application_id]
+      required:
+      - application_id
     WorkflowInputFile:
       type: object
       additionalProperties: false
@@ -5938,38 +6346,56 @@ components:
           description: Optional cancel reason. When provided, it is stored as the run error message.
     WorkflowRunResponse:
       allOf:
-        - $ref: '#/components/schemas/SimpleResponse'
-        - type: object
-          properties:
-            data:
-              anyOf:
-                - type: object
-                  properties:
-                    run_id:
-                      type: string
-                    status:
-                      type: string
-                      enum: [pending, running, succeeded, failed, cancelled, paused, timeout]
-                    output:
-                      type:
-                        - object
-                        - 'null'
-                      additionalProperties: true
-                    error:
-                      type:
-                        - string
-                        - 'null'
-                    started_at:
-                      type:
-                        - string
-                        - 'null'
-                      format: date-time
-                    ended_at:
-                      type:
-                        - string
-                        - 'null'
-                      format: date-time
-                - enum: [null]
+      - $ref: '#/components/schemas/SimpleResponse'
+      - type: object
+        properties:
+          data:
+            anyOf:
+            - type: object
+              properties:
+                run_id:
+                  type: string
+                  description: ID of this run. Use it to query, cancel, or rerun the workflow.
+                status:
+                  type: string
+                  enum:
+                  - pending
+                  - running
+                  - succeeded
+                  - failed
+                  - cancelled
+                  - paused
+                  - timeout
+                  description: pending and running mean the run is incomplete. paused means execution is suspended. succeeded, failed, cancelled, and timeout indicate that the run succeeded, failed, was cancelled, or timed out.
+                output:
+                  description: Output on success. Fields depend on the workflow configuration. Empty when an asynchronous run is created.
+                  type:
+                  - object
+                  - 'null'
+                  additionalProperties: true
+                node_outputs:
+                  description: Outputs grouped by node, available when querying a run. The content depends on the workflow configuration.
+                  type:
+                  - object
+                  - 'null'
+                  additionalProperties: true
+                error:
+                  description: Run error or cancellation reason.
+                  type:
+                  - string
+                  - 'null'
+                started_at:
+                  type:
+                  - string
+                  - 'null'
+                  format: date-time
+                ended_at:
+                  type:
+                  - string
+                  - 'null'
+                  format: date-time
+            - enum:
+              - null
     FileUploadRequest:
       type: object
       additionalProperties: false
@@ -5977,13 +6403,19 @@ components:
         chunk:
           type: string
           format: binary
+          description: The original file to upload. Submit one file per request.
         application_id:
           type: string
+          description: For a workflow, use the ID of a runnable workflow application. If you have a template, create the application first and use the returned `data.application_id`.
         sharing_scope:
           type: string
-          enum: [user, application]
+          enum:
+          - user
+          - application
           default: application
-      required: [chunk]
+          description: Use application to share the file with an application. Include its application_id to ensure it can read the file at runtime. Use user for the current account. In that case, you can omit application_id.
+      required:
+      - chunk
     FileUploadResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -6007,15 +6439,20 @@ components:
           description: File size in bytes.
         content_type:
           type:
-            - string
-            - 'null'
+          - string
+          - 'null'
           description: MIME type.
         download_url:
           type:
-            - string
-            - 'null'
-          description: File download URL.
-      required: [id, file_name, file_size, content_type, download_url]
+          - string
+          - 'null'
+          description: Save this download URL after upload. Use it as `files[].url` in a workflow.
+      required:
+      - id
+      - file_name
+      - file_size
+      - content_type
+      - download_url
     FileInfoResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -6604,15 +7041,16 @@ components:
       additionalProperties: true
       properties:
         app_id:
-          description: ID of the extraction application whose configuration version will be published.
+          description: ID of the application to publish. Supports 1406, 1423, 1424, and 1425. Standalone classification (1426) requires support for publishing classification versions in your environment.
           title: App Id
           type: string
         config_version:
           anyOf:
           - type: string
-          - enum: [null]
+          - enum:
+            - null
           default: null
-          description: Configuration version to publish. Omit or send null to publish the latest unpublished version; an error is returned if none exists. Supplying an already published version succeeds idempotently.
+          description: Specify a version such as v2. If omitted or null, extraction applications publish the latest unpublished version and standalone classification applications publish the latest saved version.
           title: Config Version
       required:
       - app_id
@@ -6755,11 +7193,25 @@ components:
       type: object
     AppDocRoutedRequest:
       additionalProperties: false
+      not:
+        anyOf:
+        - properties:
+            file_url:
+              type: 'null'
+            file_base64:
+              type: 'null'
+        - required:
+          - file_url
+          - file_base64
+          properties:
+            file_url:
+              type: string
+            file_base64:
+              type: string
       description: Routed extraction request. Provide exactly one of file_url and file_base64.
       properties:
         app_ids:
-          description: 1–10 distinct candidate application IDs. Select High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
-            Application names must be unique after trimming whitespace and ignoring case.
+          description: 1–10 distinct candidate application IDs. Select High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts. Application names must be unique after trimming whitespace and ignoring case.
           items:
             type: string
             minLength: 1
@@ -6775,7 +7227,8 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - enum: [null]
+          - enum:
+            - null
           default: null
           title: File Url
         file_base64:
@@ -6784,14 +7237,16 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - enum: [null]
+          - enum:
+            - null
           default: null
           title: File Base64
         file_name:
           description: File name. When using file_base64, include the correct file extension.
           anyOf:
           - type: string
-          - enum: [null]
+          - enum:
+            - null
           default: null
           title: File Name
         model_params:
@@ -6846,7 +7301,8 @@ components:
         response_type:
           type: string
           const: classify
-          enum: [classify]
+          enum:
+          - classify
           readOnly: true
           description: Fixed capability tag from upgraded services. Optional for older responses; null is not valid.
         task_id:
@@ -6872,8 +7328,10 @@ components:
           title: Config Version
           type: string
         granularity:
-          description: Classification granularity. Currently always page.
-          const: page
+          description: page means all results use whole pages. Where in-page splitting is supported, mixed means at least one document has region coordinates.
+          enum:
+          - page
+          - mixed
           default: page
           title: Granularity
           type: string
@@ -6917,6 +7375,12 @@ components:
             type: integer
           title: Pages
           type: array
+        page_regions:
+          type: array
+          minItems: 1
+          description: Regions for this document. For a whole-page result, this field is omitted. Read pages instead.
+          items:
+            $ref: '#/components/schemas/ClassificationPageRegion'
       required:
       - category_key
       - category_name
@@ -6925,6 +7389,21 @@ components:
       type: object
     AppDocClassifyRequest:
       additionalProperties: false
+      not:
+        anyOf:
+        - properties:
+            file_url:
+              type: 'null'
+            file_base64:
+              type: 'null'
+        - required:
+          - file_url
+          - file_base64
+          properties:
+            file_url:
+              type: string
+            file_base64:
+              type: string
       description: Standalone document classification request. Provide exactly one of file_url and file_base64.
       properties:
         app_id:
@@ -6938,7 +7417,8 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - enum: [null]
+          - enum:
+            - null
           default: null
           title: File Url
         file_base64:
@@ -6947,7 +7427,8 @@ components:
           - type: string
             minLength: 1
             pattern: \S
-          - enum: [null]
+          - enum:
+            - null
           default: null
           title: File Base64
         file_name:
@@ -7005,6 +7486,9 @@ components:
           description: Classification configuration version.
           title: Config Version
           type: string
+        enable_page_segmentation:
+          type: boolean
+          description: Whether in-page splitting is enabled for this version. Environments without this feature may omit this field.
         classify_types:
           description: Classification categories configured for the application.
           items:
@@ -7020,7 +7504,7 @@ components:
       type: object
     ClassificationAppUpdateRequest:
       additionalProperties: false
-      description: In addition to app_id (and optional ai_function), provide at least one of app_name, description, or classify_types.
+      description: Change at least one of app_name, description, classify_types, or enable_page_segmentation. Omit unchanged fields and avoid sending null.
       title: Update standalone classification application
       properties:
         app_id:
@@ -7045,6 +7529,9 @@ components:
           maxLength: 1500
           type: string
           title: Description
+        enable_page_segmentation:
+          type: boolean
+          description: Requires support for in-page splitting. Set true to enable, false to disable, or omit to keep the current setting. Changing this option creates a version.
         classify_types:
           description: Complete replacement category list. Omit to retain the current configuration.
           items:
@@ -7055,6 +7542,10 @@ components:
           title: Classify Types
       required:
       - app_id
+      minProperties: 2
+      dependentSchemas:
+        ai_function:
+          minProperties: 3
       type: object
     ClassificationAppCreateRequest:
       additionalProperties: false
@@ -7080,6 +7571,10 @@ components:
           maxLength: 1500
           title: Description
           type: string
+        enable_page_segmentation:
+          type: boolean
+          default: false
+          description: Where supported, set true to distinguish multiple documents on the same page. By default, classification uses whole pages. Omit this field if your environment does not support in-page splitting.
         classify_types:
           description: Classification category list containing 1–10 categories.
           items:
@@ -7284,3 +7779,27 @@ components:
         embedded_image_instance_count:
           type: integer
           minimum: 0
+    ClassificationPageRegion:
+      type: object
+      required:
+      - page
+      - bbox_2d
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          description: Original page number of the region, starting at 1.
+        bbox_2d:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            type: integer
+            minimum: 0
+            maximum: 1000
+          description: Coordinates in left, top, right, bottom order. The origin is the top-left corner. Width and height each use a scale of 0 to 1000. Left must be less than right and top must be less than bottom.
+          examples:
+          - - 50
+            - 40
+            - 950
+            - 460

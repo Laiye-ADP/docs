@@ -1,0 +1,97 @@
+---
+icon: "tags"
+title: "Document classification"
+description: "Identify document boundaries in a mixed file, label individual files, or match documents to extraction apps."
+---
+
+Choose a method based on how your documents are organized and whether you need to extract fields.
+
+| Method | Example input | Result |
+| --- | --- | --- |
+| Split a mixed file | One PDF containing an invoice and a contract | Pages 1–2 are the invoice and pages 3–8 are the contract. Use these ranges to process each document separately. |
+| Classify individual files | A contract PDF and an invoice image, submitted separately | File A is a contract and file B is an invoice. |
+| Classify and extract | Procurement documents that may contain contracts or invoices | ADP matches an extraction app and returns fields such as invoice number, amount, or contract number. |
+
+Splitting and classification use the same classification endpoint. There is no mode switch. Use the categories and page numbers to split a document, or just the categories to label files. Submit one file per request.
+
+## Split a mixed file
+
+Find each document type and the pages it occupies. ADP identifies the page ranges for you.
+
+### 1. Configure a classification app
+
+For a PDF containing invoices and contracts, [create a classification app](/en/api-reference/adp-api/application-management/create-classification-application) named “Procurement document splitter.” Define an invoice category and a contract category.
+
+For each category, specify a display name (`type_name`), a key for your program (`category_key`), and a description (`description`) that helps ADP recognize the relevant pages.
+
+| Category name | Category key | Description |
+| --- | --- | --- |
+| Invoice | `invoice` | A transaction and billing record that usually includes an invoice number, issue date, parties, and amount. |
+| Contract | `contract` | An agreement defining the parties' rights and obligations, the subject, price, and terms of performance. Include the contract text and signature pages. |
+
+Set `ai_function=1426`, add the categories to `classify_types`, and save the returned application ID. To change categories later, [update the app configuration](/en/api-reference/adp-api/application-management/update-extraction-application).
+
+If your environment supports publishing classification versions and the app already has a published version, [publish the new configuration](/en/api-reference/adp-api/application-management/publish-application-version) after editing the categories. Check `data.config_version` in the classification result to verify which version ran.
+
+### 2. Submit the mixed file
+
+[Classify the document synchronously](/en/api-reference/adp-api/document-classification/classify-document) with the application ID and one mixed file, such as the PDF containing an invoice and a contract. ADP uses your categories to identify the pages for each document. For background processing, [create a classification task](/en/api-reference/adp-api/document-classification/create-classification-task) and [query the result](/en/api-reference/adp-api/document-classification/query-classification-task).
+
+Omit `model_params.pages` to process the entire file. To restrict the input, pass the original page numbers. For example, `[1, 2, 3]` selects the first three pages. ADP can still identify different documents within that range.
+
+### 3. Process each page range
+
+After successful processing, read `category_name` and `pages` for every entry in `data.segments`. For example, an invoice with `[1, 2]` covers the first two pages. A contract with `[3, 4, 5, 6, 7, 8]` covers pages 3–8.
+
+Use the page numbers to plan the next step and check `data.unclassified_pages` for unmatched pages.
+
+If a scan contains several receipts on one page, enable `enable_page_segmentation` where available. When `data.granularity` is `mixed`, also read the [coordinates in `page_regions`](/en/api-reference/adp-api/document-classification/overview#read-page-numbers-and-regions) for every segment so you can keep receipts on the same page separate.
+
+The API returns categories and locations. If you need separate files, split the original using these page numbers and regions.
+
+## Classify individual files
+
+Use classification alone when you need a label for each file, such as “Contract” or “Invoice.” This also works for a single file.
+
+### 1. Configure a classifier
+
+[Create a classification app](/en/api-reference/adp-api/application-management/create-classification-application) named “Contract and invoice classifier.” For each type, specify the name, key, and description shown in the table above. Save the returned application ID, or reuse an existing app with suitable categories.
+
+### 2. Submit one file per request
+
+[Classify a document synchronously](/en/api-reference/adp-api/document-classification/classify-document) with the classification app ID and one file. Omit `model_params.pages` to process all pages. For multiple files, submit them individually. You can also use the asynchronous steps above. See [Concurrency and batch scheduling](/en/guide/rate-limits).
+
+### 3. Save the categories
+
+For each entry in `data.segments`, use `category_name` to display the label and `category_key` for program logic. Save the result with the source file.
+
+Keep every returned category when a file contains more than one type. Check `data.unclassified_pages` for unmatched pages.
+
+## Classify and extract
+
+Use routed extraction when you need different fields from different document types. For example, extract the invoice number and total from invoices, and the parties and contract value from contracts.
+
+### 1. Prepare candidate extraction apps
+
+Get the IDs of the apps you want ADP to choose from. Supply 1–10 distinct candidates. Choose high-speed custom extraction apps or global invoice and receipt apps in Global or Southeast Asia mode.
+
+Give each app a clear name and description, and configure its fields. For example, describe the contracts a “Purchase contracts” app accepts and include the parties, contract number, and amount in its fields. ADP matches documents using app names and descriptions. Field settings determine what to extract after a match.
+
+Routed extraction works without a separate classifier.
+
+### 2. Submit the candidates and file
+
+Call [Routed extraction synchronously](/en/api-reference/adp-api/routed-extraction/extract-routed-document) with one file and the candidate app IDs. Omit `model_params.pages` to process the entire file. The same request matches an app and extracts the fields.
+
+For background processing, [create a routed extraction task](/en/api-reference/adp-api/routed-extraction/create-routed-task) and [query the result](/en/api-reference/adp-api/routed-extraction/query-routed-task).
+
+### 3. Read the extracted fields
+
+Results in `data.extraction_result` are grouped by app. The `app_id` identifies the match. Each group's `object_values` contains page numbers and extracted fields. Check the overall status, each document's status, and any unmatched pages in `unclassified_pages`. See [Classify, then extract](/en/guide/advanced-cases/classify-then-extract) for a complete example.
+
+## Before using the results
+
+- Confirm that the request and processing task succeeded. A successful task can still have unmatched pages.
+- Classification uses original page numbers. A single page can contain several categories. Review unmatched pages before continuing.
+- For asynchronous processing, save the task ID and use the corresponding query endpoint. A synchronous classification task ID cannot be used for asynchronous queries.
+- Check [File formats and processing limits](/en/guide/file-limits).

@@ -13,6 +13,7 @@
     ['1406', '标准版自定义抽取', 'Standard custom extraction'],
     ['1423', '海外发票和收据（高速版，国际通用）', 'Overseas invoices and receipts (high-speed, global)'],
     ['1424', '海外发票和收据（东南亚版）', 'Overseas invoices and receipts (Southeast Asia)'],
+    ['1427', '送货单', 'Delivery notes'],
   ];
   const REQUEST_SCHEMA_TABS = {
     classification: [
@@ -136,7 +137,7 @@
       : BLOCKED_REASON.zh;
   }
 
-  function fileSourceError(section) {
+  function fileSourceError(section, english) {
     const editor = section.querySelector('[data-testid="request-body-json-editor"]');
     let values;
     if (editor) {
@@ -144,7 +145,7 @@
         const body = JSON.parse(editor.value);
         values = [body?.file_url, body?.file_base64];
       } catch {
-        return '请先检查请求体的 JSON 格式。';
+        return english ? 'Check the JSON syntax in the request body.' : '请先检查请求体的 JSON 格式。';
       }
     } else {
       // Collapsed optional fields still contribute to the request.
@@ -153,17 +154,19 @@
       );
     }
     if (values.some((value) => value != null && typeof value !== 'string')) {
-      return '请用字符串填写文件地址或 Base64 内容。';
+      return english ? 'Provide the file URL or Base64 content as a string.' : '请用字符串填写文件地址或 Base64 内容。';
     }
     const count = values.filter((value) => value?.trim()).length;
-    if (!count) return '请在 file_url 和 file_base64 中填写一项。';
-    if (count > 1) return '只能提供一种文件来源，请清空 file_url 或 file_base64。';
+    if (!count) return english ? 'Enter a value for file_url or file_base64.' : '请在 file_url 和 file_base64 中填写一项。';
+    if (count > 1) return english ? 'Use only one file source. Clear file_url or file_base64.' : '只能提供一种文件来源，请清空 file_url 或 file_base64。';
     return '';
   }
 
   function updateFileSourceNotice(button) {
     const modal = button.closest('[data-testid="api-playground-modal"]');
-    const section = modal?.querySelector('[data-testid="api-input-section-请求体"]');
+    const section = modal?.querySelector(
+      '[data-testid="api-input-file_url"], [data-testid="api-input-file_base64"], [data-testid="request-body-json-editor"]'
+    )?.closest('[data-testid^="api-input-section-"]');
     if (!section) return '';
 
     // The active method and URL appear immediately before the Send button.
@@ -179,8 +182,11 @@
       notice.className = 'px-4 py-2 text-sm';
       section.firstElementChild.after(notice);
     }
-    const error = fileSourceError(section);
-    const text = error || '请选择一种文件来源。替换 file_url 中的示例地址，或清空地址后填写 file_base64。';
+    const english = window.location.pathname.startsWith('/en/');
+    const error = fileSourceError(section, english);
+    const text = error || (english
+      ? 'Replace the sample file_url with your own URL, or clear it and enter file_base64.'
+      : '请选择一种文件来源。替换 file_url 中的示例地址，或清空地址后填写 file_base64。');
     if (notice.textContent !== text) notice.textContent = text;
     notice.classList.toggle('text-red-500', Boolean(error));
     return error;
@@ -260,7 +266,6 @@
       for (const [code, zh, en] of APP_LIST_CAPABILITIES) {
         select.add(new Option(`${code} · ${english ? en : zh}`, code));
       }
-      if (!english) select.add(new Option('1427 · 送货单', '1427'));
       select.add(new Option(english ? 'Other capability code…' : '其他能力编号…', 'other'));
       input.before(select);
 

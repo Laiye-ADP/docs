@@ -2,8 +2,11 @@
 title: "Get workflow application details"
 sidebarTitle: "Get workflow application details"
 openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/v1/app/applications/{application_id}"
+description: "Check the name, description, status, and tags of a workflow by application ID."
 ---
 
 <Note>
-  This endpoint is in preview and is intended for integration testing. In production, you can read these fields directly from the workflow application list.
+  This preview endpoint is intended for integration testing. For production use, you can get these details from the workflow application list.
 </Note>
+
+Check `data.status`. If the status is `draft`, publish the application in the ADP workspace and locate it in the [list of runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications). Once published, use its ID as `application_id` to [run the workflow](/en/api-reference/adp-api/workflows/run-doc-flow-app).

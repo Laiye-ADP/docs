@@ -1,9 +1,11 @@
 ---
-title: Classify document (sync)
-description: Classify document pages synchronously with a standalone classification application.
-openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify
+title: "Classify a document (sync)"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify"
+description: "Classify document pages synchronously with a standalone classification application."
 ---
 
-See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
 
-Provide the standalone classification application `app_id` and one file source. The endpoint completes classification in the current request and returns pages by category, including unclassified pages; use it when an immediate result is required.
+Submit the `app_id` of a standalone classification application and one file source. The response lists the pages in each category and any unclassified pages. Use this endpoint when you need the result in the same request.
+
+On success, check `data.config_version` and `data.granularity`. A page can contain multiple documents. See [Read page numbers and regions](/en/api-reference/adp-api/document-classification/overview#read-page-numbers-and-regions).

@@ -4,9 +4,9 @@ sidebarTitle: "Business workflow templates"
 description: "Discover accounts payable, expense reimbursement, and financial reporting templates. Create and publish an application before running, or use a fixed template ID as an alternative."
 ---
 
-See [File formats and processing limits](/en/api-reference/file-limits) for supported formats, size, page count, and files per call.
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, size, page count, and files per call.
 
-ADP provides three business workflow templates: accounts payable, expense reimbursement, and financial reporting. The recommended flow is to create and publish an application, save its returned application ID, then upload files and run it. Alternatively, pass a fixed template ID directly to a run endpoint so the service creates or reuses a runnable account application for you.
+ADP provides business workflow templates for accounts payable, expense reimbursement, and financial reporting. The recommended flow is to create and publish an application, save its returned application ID, then upload files and run it. Alternatively, pass a fixed template ID directly to a run endpoint so the service creates or reuses a runnable account application for you.
 
 ## Template catalog
 
@@ -18,7 +18,7 @@ ADP provides three business workflow templates: accounts payable, expense reimbu
 
 ## Query workflow templates
 
-Use [List business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates):
+[List business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates) to check the available templates.
 
 ```http
 GET /open/agentic_engine/laiye/v1/app/templates?offset=0&size=20
@@ -36,12 +36,12 @@ Select a template by `template_key` from `data.list`. The endpoint supports name
 | `can_run` | Whether the current account already has a corresponding runnable application. A value of `false` does not prevent automatic creation and publication in the alternative flow. |
 
 <Info>
-  We recommend selecting a `template_key` from the catalog, then calling Create an application from a workflow template to obtain the `application_id` for subsequent operations. The creation endpoint reuses a corresponding runnable application if one already exists. To run a template directly, use the alternative below.
+  We recommend selecting a `template_key` from the catalog, then [creating an application from the template](/en/api-reference/adp-api/application-management/create-workflow-application-from-template) to obtain the `application_id` for subsequent operations. The creation endpoint reuses a corresponding runnable application if one already exists. To run a template directly, use the alternative below.
 </Info>
 
 ## Create and publish an application from a template
 
-Use [Create an application from a workflow template](/en/api-reference/adp-api/application-management/create-workflow-application-from-template). All three templates use the same endpoint; select one with `template_key`:
+Use [Create an application from a workflow template](/en/api-reference/adp-api/application-management/create-workflow-application-from-template). All three templates use the same endpoint. Select one with `template_key`.
 
 ```http
 POST /open/agentic_engine/laiye/v1/app/applications/create-from-template
@@ -57,7 +57,7 @@ Content-Type: application/json
 
 The endpoint creates and publishes an application for the current account, or reuses the corresponding runnable application if one already exists. In a successful response, `data.application_id` is the account application's ID, `data.release_version_id` identifies its published version, and `data.can_run` is `true`. Use that `application_id` for subsequent uploads and runs.
 
-When following the recommended flow, use `data.application_id` from the creation response for all subsequent steps. Reusing an existing application preserves its template version; `data.template_version` reports the version actually used. No workspace or user ID is required in the request.
+When following the recommended flow, use `data.application_id` from the creation response for all subsequent steps. Reusing an existing application preserves its template version. `data.template_version` reports the version actually used. No workspace or user ID is required in the request.
 
 ## Prepare documents
 
@@ -69,7 +69,7 @@ If your workflow depends on the exact filename or MIME type, provide the corresp
 
 ## Run with the shared APIs
 
-Workflow applications created from these three templates use the same endpoint paths and request structure. Select the application with `application_id`:
+Workflow applications created from these three templates use the same endpoint paths and request structure. Select the application with `application_id`.
 
 | Operation | Endpoint |
 | --- | --- |
@@ -77,7 +77,7 @@ Workflow applications created from these three templates use the same endpoint p
 | [Create an asynchronous run task](/en/api-reference/adp-api/workflows/create-doc-flow-run-task) | `POST /open/agentic_engine/laiye/v1/app/run/create/task` |
 | [Query run results](/en/api-reference/adp-api/workflows/query-doc-flow-run-task) | `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}` |
 
-The following example uses a financial reporting application that has already been created. Replace `application_id` with the value returned by creation and the file details with your actual document, then submit the same JSON body to either run endpoint:
+The following example uses a financial reporting application that has already been created. Replace `application_id` with the value returned by creation and the file details with your actual document, then submit the same JSON body to either run endpoint.
 
 ```json
 {
@@ -96,7 +96,7 @@ Each file entry can also include `size` and `metadata`. Set `inputs` according t
 
 The synchronous endpoint waits for execution to finish. After the asynchronous endpoint returns `data.run_id`, use the query endpoint to retrieve the status and result. Read `data.output` after confirming HTTP success, a successful top-level `code`, and `data.status=succeeded`. For a failed run, inspect `data.error`.
 
-## Alternative: run a workflow template directly
+## Run a workflow template directly
 
 You can skip the explicit creation step and pass a fixed template ID as `application_id` to the same synchronous or asynchronous run endpoint. The service reuses the current account's runnable application for that template. If none exists, it automatically creates and publishes an account application before running it. You do not need to add the application in the interface or call the creation endpoint first.
 
@@ -121,7 +121,7 @@ This financial reporting example includes the optional filename and MIME type. S
 }
 ```
 
-Omit `release_version_id` in this flow so the service selects the account application's available published version. Supply `inputs` according to the selected template's actual requirements. A catalog value of `can_run=false` only means that the account does not yet have a corresponding runnable application; it is not a prerequisite for this flow. The template must be available in the current environment and visible to the account. Creation or publication failures return an error.
+Omit `release_version_id` in this flow so the service selects the account application's available published version. Supply `inputs` according to the selected template's actual requirements. A catalog value of `can_run=false` only means that the account does not yet have a corresponding runnable application. You can still run the template directly. The template must be available in the current environment and visible to the account. Creation or publication failures return an error.
 
 The automatically created application remains in the current account and can be reused by later calls. For asynchronous execution, query the returned `data.run_id` as usual. We recommend the explicit creation flow above when you need to save the account application ID, manage files, or adjust the application.
 

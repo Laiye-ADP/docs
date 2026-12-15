@@ -1,0 +1,58 @@
+---
+title: "List templates"
+sidebarTitle: "List templates"
+openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates"
+description: "Find available templates and add a template to your applications."
+---
+
+The ADP template marketplace offers extraction templates for global invoices and receipts, domestic bills, purchase orders, delivery notes, and cards and certificates. It also includes workflows for accounts payable, expense reimbursement, and financial reporting. Add a template to **My Applications** to reuse its preset fields or workflow.
+
+## List templates
+
+Use the GET endpoint at the top of this page to list extraction templates in your environment. The following URL is for the Global region.
+
+```http
+GET https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates
+```
+
+Each entry includes the template name, description, and `template_key`. Set `with_output_schema=true` to include available output fields. See the endpoint reference on this page for parameters and response details.
+
+A `template_key` identifies a template. Running an application requires its application ID.
+
+The current specification lists extraction templates through this endpoint and workflow templates through [List business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates). It does not document a single request that returns both types.
+
+Choose how to use your template.
+
+- **Run the preset configuration directly.** Call the corresponding API with a preset application ID from the table below.
+- **Save a copy to your account.** Follow [Add a template to My Applications](/en/api-reference/add-template-application) to add the template through the API or the workspace, depending on the template type. Then run the application using the ID from your account.
+
+## Use preset templates directly
+
+To find preset applications you can run, call [List applications](/en/api-reference/adp-api/application-management/list-applications) with `active_template_only=true` and keep the default value of `with_extra`. Use `template_key` to create an application and its application ID to run it.
+
+If the preset fields meet your needs, use the IDs below. Select the copy icon next to an ID to copy the full value. Check the list returned for your region and account permissions to confirm availability.
+
+| Template | Type | APP_ID |
+| --- | --- | --- |
+| Domestic general bills | Extraction | <span className="app-id-value"><code>ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7" aria-label="Copy application ID for Domestic general bills" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Purchase orders | Extraction | <span className="app-id-value"><code>ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5" aria-label="Copy application ID for Purchase orders" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| [Delivery notes](/en/api-reference/preset-delivery-notes) | Extraction | <span className="app-id-value"><code>ootb_adpgo8999_delivery_note</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_adpgo8999_delivery_note" aria-label="Copy application ID for Delivery notes" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Document parsing | Parsing | <span className="app-id-value"><code>ootb_k7m2x9p4v1n8w3q6r5t0y2b4</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_k7m2x9p4v1n8w3q6r5t0y2b4" aria-label="Copy application ID for Document parsing" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Global invoices and receipts (international) | Extraction | <span className="app-id-value"><code>ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2" aria-label="Copy application ID for Global invoices and receipts (international)" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Global invoices and receipts (Southeast Asia) | Extraction | <span className="app-id-value"><code>ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8" aria-label="Copy application ID for Global invoices and receipts (Southeast Asia)" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Bank card | Extraction | <span className="app-id-value"><code>ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8" aria-label="Copy application ID for Bank card" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Exit-entry permit for Hong Kong and Macao | Extraction | <span className="app-id-value"><code>ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c" aria-label="Copy application ID for Exit-entry permit for Hong Kong and Macao" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Organization code certificate | Extraction | <span className="app-id-value"><code>ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4" aria-label="Copy application ID for Organization code certificate" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Resident ID card | Extraction | <span className="app-id-value"><code>ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_b7k2m5n8p1q4r7t0v3w6x9y2z5" aria-label="Copy application ID for Resident ID card" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Household register | Extraction | <span className="app-id-value"><code>ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_l5k8n1p4q7r0t3v6w9x2y5z8a1b7" aria-label="Copy application ID for Household register" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Chinese passport | Extraction | <span className="app-id-value"><code>ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_h5m8n1p4q7r0t3v6w9x2y5z8a1b4" aria-label="Copy application ID for Chinese passport" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Vehicle registration certificate | Extraction | <span className="app-id-value"><code>ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_j2k5n8p1q4r7t0v3w6x9y2z5a8b1" aria-label="Copy application ID for Vehicle registration certificate" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Bank account opening permit | Extraction | <span className="app-id-value"><code>ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_e5k8n1p4q7r0t3v6w9x2y5z8a1b" aria-label="Copy application ID for Bank account opening permit" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Driver's license | Extraction | <span className="app-id-value"><code>ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_f2m5n8p1q4r7t0v3w6x9y2z5a8b" aria-label="Copy application ID for Driver's license" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Business license | Extraction | <span className="app-id-value"><code>ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_g8k2n5p1q4r7t0v3w6x9y2z5a8b" aria-label="Copy application ID for Business license" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Vehicle certificate of conformity | Extraction | <span className="app-id-value"><code>ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_d9m2p5q8r1t4v7w0x3y6z9a2b5c" aria-label="Copy application ID for Vehicle certificate of conformity" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Accounts payable | Workflow | <span className="app-id-value"><code>wftp_app_n8q4v2m7x5p1r9t6c3a0b8d2</code><button type="button" className="app-id-copy" data-copy-app-id="wftp_app_n8q4v2m7x5p1r9t6c3a0b8d2" aria-label="Copy application ID for Accounts payable" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Expense reimbursement | Workflow | <span className="app-id-value"><code>wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1</code><button type="button" className="app-id-copy" data-copy-app-id="wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1" aria-label="Copy application ID for Expense reimbursement" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| Financial reporting | Workflow | <span className="app-id-value"><code>wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6</code><button type="button" className="app-id-copy" data-copy-app-id="wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6" aria-label="Copy application ID for Financial reporting" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+
+Extraction and parsing requests use `app_id`. Workflow runs use `application_id`. See the corresponding endpoint for details. To customize a template, add it to your account first and use the resulting application ID.
