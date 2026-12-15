@@ -12,6 +12,6 @@ description: 修改抽取或独立分类应用的基础信息与配置。
 | 经典版抽取字段 | 同时传入 `extract_fields` 和 `parse_mode`。仅发送 `parse_mode` 无法修改解析方式。 |
 | 高速版抽取字段或开关 | 更新字段时保留完整的字段列表，最多 100 个普通字段和 10 张表，每张表最多 30 列。可以只更新开关，未传的开关沿用参考版本。 |
 | 独立分类类别 | 建议显式传 `ai_function: 1426`。`classify_types` 会整体替换已有类别，请保留所有仍要使用的类别。 |
-| 独立分类页内拆分 | 支持该功能的环境中，`enable_page_segmentation` 传 `true` 开启，传 `false` 关闭，省略则保留原值。只改开关时省略 `classify_types`。开关变更会生成新版本。 |
+| 独立分类页内拆分 | 支持该功能的环境中，`enable_page_segmentation` 传 `true` 开启，传 `false` 关闭，省略则保留原值。[只改开关](/guide/classification#同一页有多份材料时)时省略 `classify_types`。开关变更会生成新版本。 |
 
-修改后查看 `data.config_version`。如果应用已发布过版本，要让后续调用使用新配置，请[发布对应版本](/api-reference/adp-api/application-management/publish-application-version)。
+修改后可用 `data.config_version` [查询应用配置](/api-reference/adp-api/application-management/get-application-configuration)。如果应用已发布过版本，要让后续调用使用新配置，请[发布对应版本](/api-reference/adp-api/application-management/publish-application-version)。

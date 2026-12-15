@@ -1751,6 +1751,7 @@ paths:
             example:
               app_id: c59abf0e24d84789930a41e4de6e1c7b
               file_url: https://files.example.com/materials.pdf
+              enable_page_segmentation: true
               model_params:
                 pages:
                 - 1
@@ -1821,6 +1822,7 @@ paths:
             example:
               app_id: c59abf0e24d84789930a41e4de6e1c7b
               file_url: https://files.example.com/materials.pdf
+              enable_page_segmentation: true
               model_params:
                 pages:
                 - 1
@@ -7339,6 +7341,9 @@ components:
           default: ''
           title: File Name
           type: string
+        enable_page_segmentation:
+          type: boolean
+          description: 只为本次分类设置页内拆分。true 开启，false 关闭，省略时沿用应用配置。异步任务在提交时确定该值。
         model_params:
           description: 文档分类参数，包括要处理的原始页码。
           $ref: '#/components/schemas/ClassificationModelParams'

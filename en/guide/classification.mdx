@@ -8,10 +8,10 @@ Choose a method based on how your documents are organized and whether you need t
 
 | Method | Example input | Result |
 | --- | --- | --- |
-| Split a mixed file | One PDF with contracts and invoices | Original page numbers for each document |
+| [Split a mixed file](#split-a-mixed-file) | One PDF with contracts and invoices | Original page numbers for each document |
 | [Split multiple documents on one page](#split-multiple-documents-on-one-page) | Two invoices side by side | A category, page number, and bounding box for each invoice |
-| Classify individual files | A contract PDF and an invoice image, submitted separately | File A is a contract and file B is an invoice. |
-| Classify and extract | Procurement documents that may contain contracts or invoices | ADP matches an extraction app and returns fields such as invoice number, amount, or contract number. |
+| [Classify individual files](#classify-individual-files) | A contract PDF and an invoice image, submitted separately | File A is a contract and file B is an invoice. |
+| [Classify and extract](#classify-and-extract) | Procurement documents that may contain contracts or invoices | ADP matches an extraction app and returns fields such as invoice number, amount, or contract number. |
 
 Splitting and classification use the same endpoint. Submit one file per request. The app classifies whole pages by default. Where supported, you can enable in-page splitting to locate multiple documents on the same page using the existing categories.
 
@@ -52,18 +52,25 @@ The setting defaults to `false` on creation. On update, omit the setting to keep
 
 [Classify the document synchronously](/en/api-reference/adp-api/document-classification/classify-document) with the application ID and one mixed file, such as the PDF containing an invoice and a contract. ADP uses your categories to identify the pages for each document. For background processing, [create a classification task](/en/api-reference/adp-api/document-classification/create-classification-task) and [query the result](/en/api-reference/adp-api/document-classification/query-classification-task).
 
-Omit the splitting option from classification requests. Supply either `file_url` or `file_base64`. Replace the example application ID and file URL with your own.
+#### Override in-page splitting for one request
+
+For synchronous and asynchronous classification, set `enable_page_segmentation` at the top level of the request. Use `true` to enable it or `false` to disable it. Omit it to inherit the selected application version’s setting. This affects only the current request and leaves the saved application and version unchanged. An asynchronous task keeps the value in effect at submission.
+
+For example, if the app normally classifies whole pages, enable splitting just for this file with two invoices on one page. Replace the app ID and file URL with your own. Supply either `file_url` or `file_base64`.
 
 ```json
 {
   "app_id": "c59abf0e24d84789930a41e4de6e1c7b",
-  "file_url": "https://files.example.com/materials.pdf"
+  "file_url": "https://files.example.com/materials.pdf",
+  "enable_page_segmentation": true
 }
 ```
 
 Omit `model_params.pages` to process the entire file. To restrict the input, pass the original page numbers. For example, `[1, 2, 3]` selects the first three pages. ADP can still identify different documents within that range.
 
-### 3. Read pages and regions
+### 3. Read the result
+
+#### Read page numbers and regions
 
 When `data.status` is `success`, read the category and original page numbers in each entry of `data.segments`. The table shows how in-page splitting affects the five-page PDF.
 
@@ -74,9 +81,37 @@ When `data.status` is `success`, read the category and original page numbers in 
 | 4 | One invoice entry with `pages: [4]` | Two invoice entries, each with its own bounding box on page 4 |
 | 5 | `unclassified_pages: [5]` | `unclassified_pages: [5]` |
 
-If `data.granularity` is `mixed`, read [the regions in `page_regions`](/en/api-reference/adp-api/document-classification/overview#read-page-numbers-and-regions) for each entry that includes them. Entries without regions cover whole pages. Keep both invoices even though their categories and page numbers match. If no regions are found, the result can still be `page` with splitting enabled.
+Check `data.granularity` to see whether the result includes any regions. Even with splitting enabled, a file can return only whole pages.
 
-The API returns categories and locations. If you need separate files, split the original using these page numbers and regions.
+- `page` means no regions were found. Read the original page numbers in `pages`, starting at 1.
+- `mixed` means at least one entry has `page_regions`, including the case where every entry does. Treat entries without this field as whole pages.
+
+This excerpt from `data.segments` shows the two invoices on page 4. Keep both entries. Their categories and page numbers match, but their bounding boxes differ.
+
+```json
+[
+  {
+    "category_key": "invoice",
+    "category_name": "Invoice",
+    "pages": [4],
+    "page_regions": [{"page": 4, "bbox_2d": [60, 100, 460, 900]}]
+  },
+  {
+    "category_key": "invoice",
+    "category_name": "Invoice",
+    "pages": [4],
+    "page_regions": [{"page": 4, "bbox_2d": [540, 100, 940, 900]}]
+  }
+]
+```
+
+#### Convert region coordinates to pixels
+
+`page_regions[].page` is the original page number. Each `bbox_2d` lists the left, top, right, and bottom edges, measured from the top-left corner. Each axis ranges from 0 to 1000.
+
+Multiply horizontal coordinates by the page image width and vertical coordinates by its height, then divide each by 1000. If page 4 measures 1200 × 1600 pixels, the first invoice’s `[60, 100, 460, 900]` becomes `[72, 160, 552, 1440]`.
+
+The API returns categories and locations. To create separate files, split the original using the page numbers and regions. For field extraction, see [Split, then extract](/en/guide/advanced-cases/split-then-extract).
 
 ## Classify individual files
 
@@ -84,11 +119,11 @@ Use classification alone when you need a label for each file, such as “Contrac
 
 ### 1. Configure a classifier
 
-[Create a classification app](/en/api-reference/adp-api/application-management/create-classification-application) named “Contract and invoice classifier.” For each type, provide a name and a key. Add a description if needed. Save the returned application ID, or reuse an existing app with suitable categories.
+[Create a classification app](/en/api-reference/adp-api/application-management/create-classification-application) named “Contract and invoice classifier.” For each type, provide a name and a key as in the [configuration example](#1-configure-a-classification-app). Add a description if needed. Save the returned application ID, or reuse an existing app with suitable categories.
 
 ### 2. Submit one file per request
 
-[Classify a document synchronously](/en/api-reference/adp-api/document-classification/classify-document) with the classification app ID and one file. Omit `model_params.pages` to process all pages. For multiple files, submit them individually. You can also use the asynchronous steps above. See [Concurrency and batch scheduling](/en/guide/rate-limits).
+[Classify a document synchronously](/en/api-reference/adp-api/document-classification/classify-document) with the classification app ID and one file. Omit `model_params.pages` to process all pages. For multiple files, submit them individually. For asynchronous processing, [create a task](/en/api-reference/adp-api/document-classification/create-classification-task) and [query the result](/en/api-reference/adp-api/document-classification/query-classification-task). See [Concurrency and batch scheduling](/en/guide/rate-limits).
 
 ### 3. Save the categories
 
@@ -102,7 +137,7 @@ Use routed extraction when you need different fields from different document typ
 
 ### 1. Prepare candidate extraction apps
 
-Get the IDs of the apps you want ADP to choose from. Supply 1–10 distinct candidates. Choose high-speed custom extraction apps or global invoice and receipt apps in Global or Southeast Asia mode.
+[Prepare the candidate apps](/en/api-reference/adp-api/routed-extraction/extract-routed-document#before-you-start) and [get their IDs](/en/guide/get-application-id). Supply 1–10 distinct candidates. Choose high-speed custom extraction apps or global invoice and receipt apps in Global or Southeast Asia mode.
 
 Give each app a clear name and description, and configure its fields. For example, describe the contracts a “Purchase contracts” app accepts and include the parties, contract number, and amount in its fields. ADP matches documents using app names and descriptions. Field settings determine what to extract after a match.
 
@@ -122,5 +157,5 @@ Results in `data.extraction_result` are grouped by app. The `app_id` identifies 
 
 - Confirm that the request and processing task succeeded. A successful task can still have unmatched pages.
 - Classification uses original page numbers. A single page can contain several categories. Review unmatched pages before continuing.
-- For asynchronous processing, save the task ID and use the corresponding query endpoint. A synchronous classification task ID cannot be used for asynchronous queries.
+- For asynchronous processing, save the task ID and query the [classification result](/en/api-reference/adp-api/document-classification/query-classification-task) or [routed extraction result](/en/api-reference/adp-api/routed-extraction/query-routed-task). A synchronous classification task ID cannot be used for asynchronous queries.
 - Check [File formats and processing limits](/en/guide/file-limits).

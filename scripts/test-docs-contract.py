@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from copy import deepcopy
 import importlib.util
+import json
+import re
 from pathlib import Path
 import unittest
 
@@ -171,8 +173,50 @@ class DocsContractTests(unittest.TestCase):
                 request = instance_validator(spec, schemas["AppDocClassifyRequest"])
                 payload = {"app_id": "demo", "file_url": "https://example.com/example.pdf"}
                 request.validate(payload)
-                self.assertFalse(request.is_valid({**payload, flag: True}))
+                self.assertNotIn("default", schemas["AppDocClassifyRequest"]["properties"][flag])
+                for value in (True, False):
+                    request.validate({**payload, flag: value, "model_params": {"pages": [1]}})
+                for value in (None, "true", 1):
+                    self.assertFalse(request.is_valid({**payload, flag: value}))
+                for name in ("classifyDocument", "createClassificationTask"):
+                    media = operations(spec)[name]["requestBody"]["content"]["application/json"]
+                    self.assertEqual(media["schema"]["$ref"], "#/components/schemas/AppDocClassifyRequest")
+                    request.validate(media["example"])
+                    self.assertIs(media["example"][flag], True)
                 self.assertFalse(request.is_valid({**payload, "model_params": {flag: True}}))
+
+    def test_classification_navigation_and_scenario_links(self):
+        docs = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))
+        redirects = {r["source"]: r["destination"] for r in docs["redirects"]}
+
+        def groups(node):
+            if isinstance(node, dict):
+                if "group" in node:
+                    yield node
+                for child in node.values():
+                    yield from groups(child)
+            elif isinstance(node, list):
+                for child in node:
+                    yield from groups(child)
+
+        for prefix in ("", "en/"):
+            with self.subTest(prefix=prefix):
+                base = prefix + "api-reference/adp-api/document-classification/"
+                pages = [base + name for name in (
+                    "classify-document", "create-classification-task", "query-classification-task",
+                )]
+                group, = (g for g in groups(docs["navigation"]) if pages[0] in g.get("pages", []))
+                self.assertNotIn("root", group)
+                self.assertEqual(group["pages"], pages)
+                self.assertEqual(redirects["/" + base + "overview"], "/" + prefix + "guide/classification")
+                guide = (ROOT / prefix / "guide/classification.mdx").read_text(encoding="utf-8")
+                table = guide.split("\n| ", 1)[1].split("\n\n", 1)[0]
+                anchors = re.findall(r"^\| \[[^\]]+\]\(#([^)]+)\) \|", table, re.M)
+                self.assertEqual(len(anchors), 4)
+                self.assertEqual(len(set(anchors)), 4)
+                headings = re.findall(r"^#{2,4} (.+)$", guide, re.M)
+                targets = {h.lower().replace(" ", "-") for h in headings}
+                self.assertTrue(set(anchors) <= targets, anchors)
 
     def test_classification_region_examples(self):
         for language, spec in self.specs.items():

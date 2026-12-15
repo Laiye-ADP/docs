@@ -240,7 +240,6 @@
                   },
                   {
                     "group": "文档拆分与分类",
-                    "root": "api-reference/adp-api/document-classification/overview",
                     "pages": [
                       "api-reference/adp-api/document-classification/classify-document",
                       "api-reference/adp-api/document-classification/create-classification-task",
@@ -668,7 +667,6 @@
                   },
                   {
                     "group": "Document splitting and classification",
-                    "root": "en/api-reference/adp-api/document-classification/overview",
                     "pages": [
                       "en/api-reference/adp-api/document-classification/classify-document",
                       "en/api-reference/adp-api/document-classification/create-classification-task",
@@ -921,6 +919,14 @@
     "library": "lucide"
   },
   "redirects": [
+    {
+      "source": "/en/api-reference/adp-api/document-classification/overview",
+      "destination": "/en/guide/classification"
+    },
+    {
+      "source": "/api-reference/adp-api/document-classification/overview",
+      "destination": "/guide/classification"
+    },
     {
       "source": "/api-reference/preset-overseas-invoices-fast",
       "destination": "/api-reference/preset-overseas-documents"

@@ -4,11 +4,11 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Query the status and result of an asynchronous classification task."
 ---
 
-Use the `task_id` from [asynchronous classification](/en/api-reference/adp-api/document-classification/create-classification-task). The synchronous endpoint returns a task ID that cannot be queried here. Once classification finishes, the result lists pages by category and any unclassified pages.
+Use the `task_id` from [asynchronous classification](/en/api-reference/adp-api/document-classification/create-classification-task). The [synchronous endpoint](/en/api-reference/adp-api/document-classification/classify-document) returns a task ID that cannot be queried here. Once classification finishes, the result lists pages by category and any unclassified pages.
 
 The `data` object follows `AppDocClassifyResponse`. Its `status` is a string with one of five values, `pending`, `running`, `success`, `failed`, or `cancelled`. On success, read `segments` and `unclassified_pages`. The `classify_result` field and numeric statuses used by standard extraction do not apply here. See [Result models by endpoint](/en/api-reference/request-guide#choose-the-result-model-by-endpoint).
 
-Check that `data.config_version` matches the expected version. If `data.granularity` is `mixed`, inspect `segments[].page_regions` for each document. See [Read page numbers and regions](/en/api-reference/adp-api/document-classification/overview#read-page-numbers-and-regions).
+Check that `data.config_version` matches the expected version. If `data.granularity` is `mixed`, inspect `segments[].page_regions` for each document. See the [classification examples](/en/guide/classification#read-page-numbers-and-regions) and [pixel conversion](/en/guide/classification#convert-region-coordinates-to-pixels).
 
 ## Cancel a queued task
 

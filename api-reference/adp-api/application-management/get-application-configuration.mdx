@@ -8,6 +8,6 @@ description: 按应用 ID 和可选版本号读取抽取字段或分类类别。
 可查询经典版、高速版、海外发票与独立分类应用。传入实际的 `app_id`。省略 `config_version` 时返回最新保存的版本。要核对某次运行的配置，请指定该次使用的版本号，例如 `v1`。
 
 - **抽取应用**读取 `data.extract_fields`。高速版更新时请保留原有的 `field_key` 和表格下的 `sub_fields`。
-- **独立分类应用**读取 `data.classify_types`。支持页内拆分的环境还会返回 `data.enable_page_segmentation`。核对某次分类的开关状态时，请使用分类结果中的 `data.config_version` 查询对应版本。
+- **独立分类应用**读取 `data.classify_types`。`data.enable_page_segmentation` 表示该版本保存的[页内拆分设置](/guide/classification#同一页有多份材料时)。[单次请求的覆盖值](/guide/classification#仅为本次分类设置页内拆分)不会写入此配置。
 
 只需要改名时，在[修改应用配置](/api-reference/adp-api/application-management/update-extraction-application)中传入 `app_id` 和 `app_name` 即可。

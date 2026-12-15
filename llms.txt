@@ -76,7 +76,6 @@
 - [重新运行工作流](https://adp-doc.laiye.com/api-reference/adp-api/workflows/rerun-doc-flow-run-task.md): 使用历史运行的应用、版本和输入，新建一次异步运行。
 - [取消工作流运行](https://adp-doc.laiye.com/api-reference/adp-api/workflows/cancel-doc-flow-run-task.md): 请求停止等待中、运行中或已暂停的工作流，核对实际取消结果。
 - [导出工作流运行记录](https://adp-doc.laiye.com/api-reference/adp-api/workflows/export-workflow-runs.md)
-- [文档拆分与分类](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/overview.md): 创建独立分类应用，将文档页面映射到预设类别并返回对应页码。
 - [文档分类（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/classify-document.md): 使用独立分类应用同步识别文档各页所属类别。
 - [文档分类（异步）](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/create-classification-task.md): 创建独立文档分类异步任务。
 - [查询分类结果](https://adp-doc.laiye.com/api-reference/adp-api/document-classification/query-classification-task.md): 查询异步文档分类任务的状态与结果。
@@ -192,7 +191,6 @@
 - [Rerun a workflow](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/rerun-doc-flow-run-task.md): Start a new asynchronous run with the application, version, and inputs from a previous run.
 - [Cancel a workflow run](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/cancel-doc-flow-run-task.md): Request cancellation of a pending, running, or paused workflow and check whether cancellation succeeded.
 - [Export workflow runs](https://adp-doc.laiye.com/en/api-reference/adp-api/workflows/export-workflow-runs.md)
-- [Document splitting and classification](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/overview.md): Create a standalone classification application to match document pages to categories and retrieve the original page numbers.
 - [Classify a document (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/classify-document.md): Classify document pages synchronously with a standalone classification application.
 - [Classify a document (async)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/create-classification-task.md): Create an asynchronous standalone document classification task.
 - [Get classification results](https://adp-doc.laiye.com/en/api-reference/adp-api/document-classification/query-classification-task.md): Query the status and result of an asynchronous classification task.

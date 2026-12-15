@@ -1785,6 +1785,7 @@ paths:
             example:
               app_id: c59abf0e24d84789930a41e4de6e1c7b
               file_url: https://files.example.com/materials.pdf
+              enable_page_segmentation: true
               model_params:
                 pages:
                 - 1
@@ -1855,6 +1856,7 @@ paths:
             example:
               app_id: c59abf0e24d84789930a41e4de6e1c7b
               file_url: https://files.example.com/materials.pdf
+              enable_page_segmentation: true
               model_params:
                 pages:
                 - 1
@@ -7511,6 +7513,9 @@ components:
           default: ''
           title: File Name
           type: string
+        enable_page_segmentation:
+          type: boolean
+          description: Override in-page splitting for this request only. Use true to enable it or false to disable it. Omit to inherit the app setting. Asynchronous tasks keep the value in effect at submission.
         model_params:
           description: Classification parameters, including the original page numbers to process.
           $ref: '#/components/schemas/ClassificationModelParams'

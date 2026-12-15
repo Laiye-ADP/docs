@@ -17,7 +17,7 @@ To extract a few fields from one file, start with the [example below](#extract-o
 | Extract the same configured fields across a batch of files | [Single-application extraction](/en/api-reference/adp-api/document-extraction/extract-document) | [List extraction applications](/en/api-reference/adp-api/application-management/list-applications) and use the returned `id` as `app_id`. |
 | Read full text, tables, and their positions | [Document parsing](/en/api-reference/adp-api/document-parsing/recognize-document) | A parsing application's `app_id`. You can use the preset ID from the endpoint example. |
 | Convert a PDF into one image per page | [Document conversion](/en/api-reference/adp-api/document-conversion/convert-document) | A file. No application ID is required. |
-| Identify document types and their page numbers | [Standalone classification](/en/api-reference/adp-api/document-classification/overview) | A classification application's `app_id`. Filter by `ai_function=1426` when listing applications. |
+| Identify document types and their page numbers | [Standalone classification](/en/api-reference/adp-api/document-classification/classify-document) | A classification application's `app_id`. Filter by `ai_function=1426` when listing applications. |
 | Automatically select an application and extract fields | [Classify and extract](/en/api-reference/adp-api/routed-extraction/extract-routed-document) | A list of candidate extraction application IDs in `app_ids`. |
 | Run a published business workflow | [List runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) | Use `data.list[].id` as `application_id` when you [run the workflow](/en/api-reference/adp-api/workflows/run-doc-flow-app). |
 

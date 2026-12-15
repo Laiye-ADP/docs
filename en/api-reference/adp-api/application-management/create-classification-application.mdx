@@ -7,6 +7,6 @@ description: "Define the document categories for a standalone classification app
 
 Set `ai_function` to `1426` and define 1–10 categories in `classify_types`. Give each category a unique `category_key` and `type_name`. For categories that are easy to confuse, explain what belongs in each one in `description`.
 
-Use the playground example to distinguish purchase contracts from invoices. Save the returned `data.app_id` as the `app_id` for [document classification](/en/api-reference/adp-api/document-classification/classify-document). Also record the initial `data.config_version`.
+Use the playground example to distinguish purchase contracts from invoices. Save the returned `data.app_id` as the `app_id` for [synchronous classification](/en/api-reference/adp-api/document-classification/classify-document) or [asynchronous submission](/en/api-reference/adp-api/document-classification/create-classification-task). Also record the initial `data.config_version`.
 
-By default, the application classifies whole pages. If your deployment supports splitting a page into regions, you can set `enable_page_segmentation` to `true` to identify multiple invoices on the same page. See [Read page numbers and regions](/en/api-reference/adp-api/document-classification/overview#read-page-numbers-and-regions).
+By default, the app classifies whole pages. To identify multiple invoices on one page, set `enable_page_segmentation` to `true`. See [in-page splitting settings](/en/guide/classification#split-multiple-documents-on-one-page) and [classification results](/en/guide/classification#read-page-numbers-and-regions).
