@@ -2,13 +2,17 @@
 title: "运行工作流（同步）"
 sidebarTitle: "运行工作流（同步）"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/run"
+description: "运行已发布的工作流，等待执行完成并获取结果。"
 ---
 
 文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
-`application_id` 推荐使用已创建并发布的账号应用 ID。备选方式是传入工作流模板固定 ID：当前账号没有对应的可运行应用时，服务会自动创建并发布后运行，已有可运行应用时复用。
+1. 从[可运行的工作流列表](/api-reference/adp-api/workflows/list-workflow-applications)选择目标应用，将其 `id` 填入 `application_id`。
+2. 若工作流接收文件，可先[上传文件](/api-reference/adp-api/workflow-files/upload-doc-flow-file)，把 `data.download_url` 填入 `files[].url`。每个文件只需提供 `url`，也可以手动指定文件名和类型。
+3. 根据工作流的发布配置填写 `inputs`。例如，只有工作流定义了 `query` 输入时才需要传入示例中的 `inputs.query`。
+4. 请求成功后检查 `data.status`。当状态为 `succeeded` 时读取 `data.output`，具体字段由工作流配置决定。需要排查时保存 `data.run_id` 并[查询工作流结果](/api-reference/adp-api/workflows/query-doc-flow-run-task)。
 
-直接运行模板时省略 `release_version_id`。三个固定 ID 和请求示例见[业务工作流模板接入](/api-reference/adp-api/application-management/business-workflow-templates)。
+也可在 `application_id` 中传入[工作流模板固定 ID](/api-reference/adp-api/application-management/business-workflow-templates)，并省略 `release_version_id`。如果当前账号已有对应的可运行应用，系统会复用该应用，否则会先创建并发布应用，再运行。
 
 ## 功能与配置指南
 

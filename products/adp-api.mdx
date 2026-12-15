@@ -13,10 +13,12 @@ API Key 是账号的接口调用凭证。请登录账号所属区域的 [ADP 中
   ![在我的账号中查看 API Key](/images/api-key-masked.png)
 </Frame>
 
-请妥善保管 API Key，不要公开分享。调用时在请求头中携带：
+请妥善保管 API Key。只在请求头中发送凭证，不要把它放进 URL、示例代码、日志或截图。
 
 ```http
 X-API-KEY: <你的 API Key>
 ```
 
 API Key、应用和服务地址应属于同一区域。详细设置见 [API 调用说明](/api-reference/request-guide)。
+
+获取凭证后，可先[验证连接与鉴权](/api-reference/request-guide#请求身份认证)，再[按任务选择接口](/api-reference/choose-api)。

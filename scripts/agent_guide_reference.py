@@ -327,9 +327,9 @@ def _nested_inputs(en: bool, specs: dict) -> list[str]:
         ]
     else:
         lines += [
-            f"`DocumentRecognizeConfig` 即上例 recognize_config 对象。recognize_mode 默认 standard，可选 {modes}；enable_highlight 为 0/1，默认 1。remove_header_footer、enable_pdf_parse、pdf_pic_second_parsing、enable_stamp_recognition 为 bool，默认 false；均在 model_params.recognize_config 内，不是抽取顶层开关。",
-            "位置回标仅 standard/agentic/fast_vlm/agentic_v2；去页眉页脚仅 standard/agentic/agentic_v2。图片二次解析需启用 PDF 文本优先；泰语模式两者均不支持。",
-            f"高速字段必填 field_key/field_name/field_type，类型string/number/date/table；table的sub_fields为{min_columns}～{max_columns}列，列必填field_key/field_name，field_type默认string，可选string/number/date。extract_fields为1～50个；key匹配`[A-Za-z0-9][A-Za-z0-9_]{{0,63}}`，全应用字段/表格/列不区分大小写唯一。标准版ai_function=1406（非0）；ExtractionFieldConfig用string/date/table，field_key可选。高级format/long_doc_config省略，不猜填。",
+            f"`DocumentRecognizeConfig` 即上例 recognize_config 对象。recognize_mode 可选 {modes}。省略时先用应用配置，未配置则采用所在环境的默认模式。enable_highlight 为 0/1。remove_header_footer、enable_pdf_parse、enable_stamp_recognition 为布尔值，均放在 model_params.recognize_config 内。",
+            "位置回标仅 standard/agentic/fast_vlm/agentic_v2；去页眉页脚仅 standard/agentic/agentic_v2。pdf_pic_second_parsing 仅供旧请求兼容。指定 PDF 页码时建议关闭 enable_pdf_parse，按 page_num 核对结果。",
+            f"高速字段必填 field_key/field_name/field_type，类型string/number/date/table；table的sub_fields为{min_columns}～{max_columns}列，列必填field_key/field_name，field_type默认string，可选string/number/date。extract_fields 至少 1 项，普通字段最多 100 个，表格最多 10 张。key匹配`[A-Za-z0-9][A-Za-z0-9_]{{0,63}}`，全应用字段/表格/列不区分大小写唯一。标准版ai_function=1406（非0）；ExtractionFieldConfig用string/date/table，field_key可选。高级format/long_doc_config省略，不猜填。",
             "ClassificationCategory 必填 category_key/type_name：key 字母开头、字母数字下划线共 1～64 字符；名称去空白后 1～100 字符，应用内不区分大小写唯一且不能为 UNCLASSIFIED。ClassificationModelParams 仅可选 pages（从1开始）；RoutedExtractionModelParams 另含上例三个 nullable 开关，省略/null 继承。",
             "标准创建显式ai_function=1406（省略默认1406），必填app_name/extract_fields/parse_mode；parse_mode使用上方recognize_mode的六个值，例如standard。ExtractionFieldConfig必填field_name/field_type；表格sub_fields必填field_name，列类型string/date、默认string。高速/分类创建显式1425/1426，P里的默认值分支内生效，不是接口统一默认。",
             "每个 `DocFlowInputFile` 只需提供 `url`。`name`、`mime_type`、`size` 和 `metadata` 均为可选字段。",

@@ -6,4 +6,4 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 
 文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
-提交候选应用 ID 和一个文件来源，接口立即返回 `task_id`；随后调用[查询智能匹配抽取结果](/api-reference/adp-api/routed-extraction/query-routed-task)获取任务状态及按应用分组的抽取结果。
+传入 1～10 个候选应用 ID（`app_ids`），并填写 `file_url` 或 `file_base64` 中的一项。接口受理后返回 `data.task_id`；随后调用[查询智能匹配抽取结果](/api-reference/adp-api/routed-extraction/query-routed-task)获取任务状态及按应用分组的抽取结果。

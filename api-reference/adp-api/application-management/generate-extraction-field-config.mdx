@@ -8,3 +8,5 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_n
 文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
 提供 `file_url` 或 `file_base64`，并可通过 `prompt` 补充字段要求。接口只返回可用于[创建应用](/api-reference/adp-api/application-management/create-extraction-application)或[修改应用](/api-reference/adp-api/application-management/update-extraction-application)的 `extract_fields`，不会创建应用或保存配置版本。
+
+生成结果最多包含 100 个普通字段和 10 张表，每张表最多 30 列。表格的列位于该表的 `sub_fields` 中。提交给应用前，请检查普通字段、表格和列的 `field_key` 在应用内是否唯一，大小写不同的同名标识也会冲突。

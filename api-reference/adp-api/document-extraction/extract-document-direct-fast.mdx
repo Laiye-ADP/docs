@@ -4,6 +4,8 @@ sidebarTitle: "直接抽取"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/direct-fast"
 ---
 
+只需要从当前文件提取几个字段时，直接提交文件和字段，省去创建应用的步骤。参见[从本地发票中提取一个字段](/api-reference/choose-api#从本地文件中提取一个字段)。经常使用同一套字段时，可将字段保存为[抽取应用](/api-reference/adp-api/document-extraction/overview)。
+
 ## 提交文件和字段
 
 - `file` 用 `file.url` 传入可下载的 HTTP(S) 地址，或用 `file.base64` 传入原文件的 Base64 编码。每次处理一份文件，最多 100 MiB，PDF 最多 260 页。[支持的文件格式](/api-reference/file-limits)
@@ -15,5 +17,7 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_n
 确认 `code` 为 `success` 后，读取 `data.extraction_result`。结果按请求中的字段顺序返回。用 `field_name` 对应请求中的字段，`field_prompt` 是本次使用的提取说明。普通字段通过 `field_values` 读取，表格字段通过 `table_values` 读取。缺失值可能以空数组或空字符串表示。
 
 ## 兼容参数
+
+新接入请按调试面板中的 `file` 和 `fields` 编写请求。以下旧写法仅供已有调用兼容使用，未列入接口的请求模型。
 
 旧版请求可用 `field_names` 字符串数组替代 `fields`，也可用顶层 `file_url` 或 `file_base64` 替代 `file`。字段和文件分别选择一种写法，兼容参数与对应的新参数互斥。

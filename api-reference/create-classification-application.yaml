@@ -43,9 +43,25 @@ paths:
                     type_name: 发票
       responses:
         '200':
-          $ref: '#/components/responses/ExtractionAppResponse'
+          description: 创建成功后保存 data.app_id 用于后续调用。
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SimpleResponse'
+                - type: object
+                  properties:
+                    data:
+                      description: 已创建的独立分类应用。
+                      anyOf:
+                      - $ref: '#/components/schemas/ClassificationAppResponse'
+                      - enum:
+                        - null
+              examples:
+                classification:
+                  $ref: '#/components/examples/ClassificationAppConfig'
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/ApplicationNameValidationError'
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -89,6 +105,10 @@ components:
           maxLength: 1500
           title: Description
           type: string
+        enable_page_segmentation:
+          type: boolean
+          default: false
+          description: 在支持页内拆分的环境中，传 true 可区分同一页上的多份文档。默认按页分类。未支持此功能时请省略。
         classify_types:
           description: 分类类别列表，支持 1～10 个类别。
           items:
@@ -130,18 +150,6 @@ components:
       - type_name
       title: ClassificationCategory
       type: object
-    ExtractionAppResponse:
-      allOf:
-      - $ref: '#/components/schemas/SimpleResponse'
-      - type: object
-        properties:
-          data:
-            description: 已创建的抽取应用或独立分类应用数据。
-            anyOf:
-            - $ref: '#/components/schemas/ExtractionAppCreateData'
-            - $ref: '#/components/schemas/ClassificationAppResponse'
-            - enum:
-              - null
     SimpleResponse:
       type: object
       properties:
@@ -158,42 +166,6 @@ components:
           - string
           - 'null'
           description: 详细信息，默认为空。
-    ExtractionAppCreateData:
-      type: object
-      properties:
-        app_id:
-          type: string
-          description: 已创建应用的 ID。
-        app_name:
-          type: string
-          description: 已创建应用的名称。
-        app_label:
-          type:
-          - array
-          - 'null'
-          description: 应用标签列表。
-          items:
-            type: string
-        config_version:
-          type: string
-          description: 初始配置版本号。
-        description:
-          type:
-          - string
-          - 'null'
-          maxLength: 1500
-          description: 应用分类描述；修改时省略保留，空字符串清空。
-        app_code:
-          type:
-          - string
-          - 'null'
-          maxLength: 64
-          description: 可选业务编码，不限制字符组成；同租户同用户内区分大小写唯一。修改时省略保留，空字符串清空；未设置返回null。不是鉴权凭证。
-      required:
-      - app_id
-      - app_name
-      - app_label
-      - config_version
     ClassificationAppResponse:
       properties:
         app_id:
@@ -219,6 +191,9 @@ components:
           description: 分类配置版本。
           title: Config Version
           type: string
+        enable_page_segmentation:
+          type: boolean
+          description: 此版本是否开启页内拆分。未支持此功能的环境可能不返回该字段。
         classify_types:
           description: 应用配置的分类类别列表。
           items:
@@ -298,39 +273,37 @@ components:
       - code
       - retryable
       - fix
+  examples:
+    ClassificationAppConfig:
+      summary: 独立分类应用
+      value:
+        code: success
+        message: ''
+        tips: null
+        data:
+          app_id: c59abf0e24d84789930a41e4de6e1c7b
+          ai_function: 1426
+          app_name: 业务材料分类
+          description: ''
+          config_version: v1
+          classify_types:
+          - category_key: contract
+            type_name: 采购合同
+            description: 采购合同正文及签署页
+          - category_key: invoice
+            type_name: 发票
+          enable_page_segmentation: false
   responses:
-    ExtractionAppResponse:
-      description: 抽取应用结果。
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ExtractionAppResponse'
-          examples:
-            created:
-              value:
-                code: success
-                message: ''
-                tips: null
-                data:
-                  app_id: 8f4b2c506df811f1a3d90242ac120002
-                  app_name: 采购合同
-                  description: 采购合同正文及签署页，不包含发票或付款凭证
-                  app_code: purchase_contract
-                  config_version: v1
-                  app_label: null
-    ValidationError:
-      description: 参数校验错误。
+    ApplicationNameValidationError:
+      description: 应用名称请填写字符串。
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/HTTPValidationError'
           example:
             detail:
-            - type: greater_than
+            - type: string_type
               loc:
-              - query
-              - limit
-              msg: Input should be greater than 0
-              input: 0
-              ctx:
-                gt: 0
+              - body
+              - app_name
+              msg: Input should be a valid string

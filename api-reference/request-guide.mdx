@@ -1,5 +1,6 @@
 ---
 title: "API 调用说明"
+icon: "book-open"
 description: "配置请求头、服务地址和租户，理解状态与结果。"
 ---
 
@@ -25,14 +26,14 @@ curl --silent --show-error --include --max-time 30 \
 
 ## 服务地址（Base URL）
 
-根据获取 API Key 的平台选择对应的访问地址。中国区与全球区分别配置凭证，不能假定同一个 Key 可以跨区使用。
+根据获取 API Key 的平台选择对应的访问地址。每个区域使用各自的凭证。
 
 | 环境 | 获取 API Key | Base URL |
 | --- | --- | --- |
 | 中国区 | [中国区平台](https://adp.laiye.com?from=getkey) | `https://adp.laiye.com` |
 | 全球区 | [全球区平台](https://adp-global.laiye.com?from=getkey) | `https://adp-global.laiye.com` |
 
-中文和英文文档都列出了两个区域。API 调试台请选择与 Key 来源一致的 server，生成 SDK 后也应显式配置对应 host；中文规范仍默认中国区，英文规范仍默认全球区，这只是文档默认值，不是账号区域的判断依据。`Accept-Language` 不会切换 REST API 的服务地址或自动换 Key。使用同一区域的 Key 和应用、文件、任务 ID；出现鉴权或资源不存在错误时，先检查其来源，不要自动向另一区域重试。
+中文和英文文档都列出了两个区域。API 调试台请选择与 Key 来源一致的 server，也请在代码中显式配置服务地址。中文页面默认选择中国区，英文页面默认选择全球区，实际区域以获取 API Key 的平台为准。请求头 `Accept-Language` 只能选择返回字段名称的语言。使用同一区域的 Key 和应用、文件、任务 ID；出现鉴权或资源不存在错误时，先检查其来源，不要自动向另一区域重试。
 
 中国区文档处理接口的路径前缀为：
 
@@ -40,7 +41,7 @@ curl --silent --show-error --include --max-time 30 \
 https://adp.laiye.com/open/agentic_doc_processor/laiye/v1
 ```
 
-接口路径中的 `{tenant_name}` 是租户名称。使用 ADP 公有云时显式填写 `laiye`，不是你的用户名、企业名称、API Key 或应用 ID。若使用专有部署或管理员分配的其他租户，请使用与 API Key 所属环境、租户对应的管理员分配值；不要自行尝试其他名称。该路径段不可省略，由本站规范生成的 SDK 调用也必须显式传入，示例值不代表自动补全的默认值。工作流及其文件接口的公开路径已写入 `laiye`，请使用接口页给出的完整路径，不额外传入 `tenant_name` 参数。
+接口路径中的 `{tenant_name}` 是租户名称。使用 ADP 公有云时显式填写 `laiye`，不是你的用户名、企业名称、API Key 或应用 ID。若使用专有部署或管理员分配的其他租户，请使用与 API Key 所属环境、租户对应的管理员分配值；不要自行尝试其他名称。该路径段不可省略，使用生成的客户端时也必须显式传入，示例值不代表自动补全的默认值。工作流及其文件接口的公开路径已写入 `laiye`，请使用接口页给出的完整路径，不额外传入 `tenant_name` 参数。
 
 首次配置后，可使用上文的只读请求验证连接与鉴权，无需提交抽取任务。
 
@@ -48,7 +49,7 @@ https://adp.laiye.com/open/agentic_doc_processor/laiye/v1
 
 HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功。调用方应先检查 HTTP 状态，再解析 JSON 并检查顶层 `code`；当 `code` 不是接口成功值时，应使用 `message` 和 `tips` 处理错误。文档抽取和文档解析还应检查 `data.status`，确认任务确实执行成功后再消费结果。
 
-各接口页面中的 Python 示例展示了这一判断方式。422 参数校验错误使用 `detail[]` 结构，与 HTTP 200 下的业务错误不是同一种响应。`GET /user/payment` 直接返回账号信息，不包含顶层 `code`。完整处理规则见[错误与重试](/api-reference/error-codes)；批量集成前请阅读[速率、并发与超时](/guide/rate-limits)。
+HTTP 422 时，读取 `detail[].loc` 确定需要修改的字段，再看同一项的 `msg`。例如 `["body", "files", 0, "url"]` 指向第一个文件的地址。[积分查询](/api-reference/adp-api/account/get-user-payment)成功时直接返回账号对象，读取根字段 `remaining_credits`，无需检查 `code`。完整处理规则见[错误与重试](/api-reference/error-codes)；批量集成前请阅读[速率、并发与超时](/guide/rate-limits)。
 
 ### 按调用接口选择结果类型
 
@@ -66,34 +67,31 @@ HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功�
 
 抽取、解析的数字状态为 `0/1/2/4/5/6`（未知/就绪/运行中/成功/失败/取消或拒绝）；分类、路由的处理中状态为 `pending/running`，独立分类取消后为 `cancelled`。不要混用数字和字符串状态。`data=null` 或结果数组为空，也不能用于判别能力类型或证明处理成功。
 
-各接口继续使用专用响应模型，而不是五类结果的统一联合类型。抽取结果可以同时包含解析内容和分类摘要；`classify_result` 不等于独立分类接口的 `segments`，不同接口的 `extraction_result` 也不一定同构。抽取、解析、转换的异步创建响应仅用于获取任务 ID，不是最终结果；分类、路由创建响应使用各自任务模型。四类内置抽取的标签同为 `extract`，具体结果仍以各自接口页的专用 Schema 为准。
+智能匹配任务即使返回 `success`，也可能没有命中候选应用。请同时检查 `extraction_result` 和 [`unclassified_pages`](/api-reference/adp-api/routed-extraction/query-routed-task)。
 
-## 接口参考
+另外两类调用有各自的读取方式。
 
-你可以在顶部 **API reference** 的左侧目录中查看所有接口。每个接口页面包含请求参数、响应结构和调用示例。也可以在顶部搜索栏查询需要调用的接口
+- [直接抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast)同步返回本次指定的字段。确认 `code=success` 后直接读 `data.extraction_result`，无需等待数字状态。
+- [工作流异步运行](/api-reference/adp-api/workflows/create-doc-flow-run-task)返回 `data.run_id`。用它[查询运行结果](/api-reference/adp-api/workflows/query-doc-flow-run-task)，待 `data.status=succeeded` 后读取 `data.output`。
 
-核对接口兼容性、区域灰度和弃用日期时，请查阅 [API 版本策略与灰度窗口](/api-reference/versioning)。
+## 文件传入方式
 
-了解文件处理、调用记录和诊断数据，请查阅 [OpenAPI 调用记录与遥测](/api-reference/data-and-telemetry)。
+| 接口 | 提交地址 | 提交本地文件 |
+| --- | --- | --- |
+| 单应用抽取、解析、分类、智能匹配、转图片 | `file_url` | `file_base64` |
+| 直接抽取 | `file.url` | `file.base64` |
+| 工作流 | `files[].url` | 先[上传文件](/api-reference/adp-api/workflow-files/upload-doc-flow-file)，将返回的 `data.download_url` 填入 `files[].url` |
 
-### 预览接口
+同一份文件只选一种来源。URL 需能从服务端下载，本机路径、只在登录后才能打开的网页链接都不能作为文件地址。使用 Base64 时编码原文件字节，建议在支持 `file_name` 的接口中保留原扩展名。
+
+标准版自定义抽取还可用 `jobid://<parse_task_id>` [复用文档解析结果](/api-reference/adp-api/document-extraction/overview#复用文档解析结果)。
+
+## 相关说明
+
+- [按任务选择 API](/api-reference/choose-api)提供从本地文件抽取一个字段的完整示例。
+- [API 版本策略与灰度窗口](/api-reference/versioning)说明如何核对版本与兼容性。
+- [调用记录与遥测](/api-reference/data-and-telemetry)说明如何处理调用记录和诊断数据。
 
 <Warning>
   [查询工作流应用详情](/api-reference/adp-api/workflows/get-workflow-application)和[导出工作流运行记录](/api-reference/adp-api/workflows/export-workflow-runs)目前处于预览阶段，适合验证接入。
 </Warning>
-
-| 产品模块 | 接口文档目录 |
-| :-: | :-- |
-| 开箱即用应用 | [海外发票和收据](/api-reference/preset-overseas-documents)<br />[采购订单抽取](/api-reference/preset-purchase-orders)<br />[国内通用票据抽取](/api-reference/preset-domestic-bills)<br />[卡证抽取](/api-reference/preset-cards)<br />[文档解析](/api-reference/adp-api/document-parsing/recognize-document) |
-| 自定义抽取应用 | [自定义抽取应用](/api-reference/adp-api/document-extraction/overview)<br />[自定义抽取应用-高速版](/api-reference/adp-api/application-management/create-extraction-application) |
-| 工作流 | [工作流](/api-reference/workflows) |
-| 通用与其他 | [文件上传](/api-reference/adp-api/workflow-files/upload-doc-flow-file)<br />[查询我的积分](https://adp-doc.laiye.com/api-reference/adp-api/%E8%B4%A6%E6%88%B7/%E6%9F%A5%E7%9C%8B%E7%94%A8%E6%88%B7%E7%A7%AF%E5%88%86%E4%BD%BF%E7%94%A8%E6%83%85%E5%86%B5) |
-
-## 文件传入方式
-
-按具体接口的说明选择文件来源，通常在 `file_url` 和 `file_base64` 中选择一种。
-
-- `file_url`：可下载的 HTTP(S) 文件 URL。标准版自定义抽取还可通过 `jobid://<parse_task_id>` 引用已有解析结果。[复用文档解析结果](/api-reference/adp-api/document-extraction/overview#复用文档解析结果)
-- `file_base64`：本地文件的 Base64 内容。
-
-本地文件可通过[文件上传](/api-reference/adp-api/workflow-files/upload-doc-flow-file)取得下载地址。

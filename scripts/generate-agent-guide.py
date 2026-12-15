@@ -41,6 +41,9 @@ def smoke_payload(en: bool = False) -> dict:
 
 def preset_catalog(en: bool) -> list[dict]:
     specs = load_specs(en)
+    directory = ROOT / ("en/api-reference" if en else "api-reference")
+    delivery = yaml.safe_load((directory / "preset-delivery-notes.yaml").read_text(encoding="utf-8"))
+    delivery_url = "/" + (directory / "preset-delivery-notes").relative_to(ROOT).as_posix()
     labels = ("Domestic bills", "Purchase orders", "Document parsing") if en else ("国内通用票据", "采购订单", "文档解析")
     result = []
     for namespace, label in zip(("domestic", "orders"), labels):
@@ -48,9 +51,11 @@ def preset_catalog(en: bool) -> list[dict]:
         app_id = next(value["value"]["app_id"] for value in examples.values()
                       if isinstance(value.get("value"), dict) and "app_id" in value["value"])
         result.append({"label": label, "app_id": app_id, "mode": "preset" if en else "内置"})
+    result.append({"label": f"[{delivery['info']['title']}]({delivery_url})",
+                   "app_id": delivery["components"]["examples"]["file_url"]["value"]["app_id"],
+                   "mode": "preset" if en else "内置"})
     result.append({"label": labels[2], "app_id": smoke_payload(en)["app_id"], "mode": "preset" if en else "内置"})
     # Read version labels/IDs from the public product table, not private config.
-    directory = ROOT / ("en/api-reference" if en else "api-reference")
     source = (directory / "preset-overseas-documents.mdx").read_text(encoding="utf-8")
     for label, app_id in re.findall(r"^\|\s*([^|]+?)\s*\|\s*`(ootb_[^`]+)`\s*\|", source, re.MULTILINE):
         result.append({"label": ("Overseas: " if en else "海外票据：") + label.strip(),

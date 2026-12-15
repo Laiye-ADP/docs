@@ -1,0 +1,73 @@
+---
+title: "按任务选择 API"
+sidebarTitle: "按任务选择 API"
+description: "从一份文件开始，选择抽取、解析、分类或工作流接口，判断需要哪个应用 ID，以及怎样确认结果。"
+icon: "signpost"
+---
+
+如果只想从一份文件中取出几个字段，可以直接用[下面的示例](#从本地文件中提取一个字段)，无需创建应用。要反复处理同一类单据，优先使用已有模板或保存好的抽取配置。
+
+## 选择入口
+
+| 我想做什么 | 从哪里开始 | 调用前要准备什么 |
+| --- | --- | --- |
+| 提取发票号码、金额等常见票面字段 | [国内通用票据](/api-reference/preset-domestic-bills) | 使用预置 `app_id`。仅核验已有票面信息时用[发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice) |
+| 处理采购订单、送货单、卡证等固定单据 | [模板市场](/api-reference/template-market#直接使用预置模板) | 找到对应的预置 `app_id` |
+| 临时指定字段，例如合同编号 | [直接抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast) | 文件和字段列表 `fields` |
+| 按已配置的字段批量抽取 | [单应用抽取](/api-reference/adp-api/document-extraction/extract-document) | [查询抽取应用](/api-reference/adp-api/application-management/list-applications)，使用返回的 `id` 作为 `app_id` |
+| 读取文档全文、表格和位置 | [文档解析](/api-reference/adp-api/document-parsing/recognize-document) | 解析应用的 `app_id`，可直接使用接口示例中的预置 ID |
+| 把 PDF 转成逐页图片 | [文件转图片](/api-reference/adp-api/document-conversion/convert-document) | 文件即可，无需应用 ID |
+| 判断材料类型，确定每份材料在哪几页 | [独立分类](/api-reference/adp-api/document-classification/overview) | 分类应用的 `app_id`，查询时指定 `ai_function=1426` |
+| 自动选择合适的应用并抽取字段 | [智能匹配抽取](/api-reference/adp-api/routed-extraction/extract-routed-document) | 候选抽取应用列表 `app_ids` |
+| 运行已经发布的业务流程 | [查询可运行的工作流](/api-reference/adp-api/workflows/list-workflow-applications) | 选取 `data.list[].id` 作为[运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app)的 `application_id` |
+
+## 从本地文件中提取一个字段
+
+下面的 Python 3 示例从本地 PDF 中提取发票号码。它会提交一次真实抽取请求，可能消耗积分。若只想验证 API Key，先用[只读请求](/api-reference/request-guide#请求身份认证)。
+
+1. [获取 API Key](/products/adp-api)，在运行环境中设置 `ADP_API_KEY`。
+2. 将一份测试发票保存为当前目录下的 `invoice.pdf`。示例使用中国区地址，其他区域请同时更换[服务地址](/api-reference/request-guide)和对应区域的 API Key。
+3. 运行示例。程序只显示是否提取到发票号码，具体值保存在 `numbers` 中。
+
+```python
+import base64
+import json
+import os
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+base_url = "https://adp.laiye.com"
+file_bytes = Path("invoice.pdf").read_bytes()
+payload = {
+    "file": {"base64": base64.b64encode(file_bytes).decode("ascii")},
+    "fields": [{"name": "发票号码", "prompt": "仅提取发票号码，保留前导零。"}],
+}
+request = Request(
+    base_url + "/open/agentic_doc_processor/laiye/v1/app/doc/extract/direct-fast",
+    data=json.dumps(payload).encode("utf-8"),
+    headers={
+        "X-API-KEY": os.environ["ADP_API_KEY"],
+        "Content-Type": "application/json",
+    },
+)
+with urlopen(request, timeout=120) as response:
+    result = json.load(response)
+
+if result.get("code") != "success":
+    raise RuntimeError(f"抽取失败，业务码为 {result.get('code')}")
+
+numbers = [
+    item["field_value"]
+    for field in result["data"]["extraction_result"]
+    if field["field_name"] == "发票号码"
+    for item in field.get("field_values") or []
+    if item.get("field_value")
+]
+print("已提取发票号码" if numbers else "未找到发票号码，请核对原件和字段说明")
+```
+
+## 下一步
+
+- **请求报错**。收到 HTTP 422 时先看 `detail[].loc` 指向的字段。其他情况见[错误与重试](/api-reference/error-codes)。
+- **需要等待处理完成**。选择支持异步任务的接口，保存任务标识并查询原任务。参见[各接口的完成状态与结果](/api-reference/request-guide#按调用接口选择结果类型)。
+- **要核对处理用量**。查看响应中的 [`usage` 和账户积分](/api-reference/adp-api/account/get-user-payment)。未返回用量时，不能推断本次消耗为零。

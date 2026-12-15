@@ -3,6 +3,7 @@
   const CONTROL_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
   const REQUIRED_PILL_SELECTOR = '[data-component-part="field-required-pill"]';
   const BLOCKED_ATTR = 'data-api-required-blocked';
+  const FILE_SOURCE_ENDPOINT = /\/v1\/app\/doc\/(?:classify|extract\/routed)(?:\/create\/task)?$/;
   const SHOW_CHILD_ATTRIBUTES_PATTERN = /^(Show child attributes|显示子属性)$/i;
   const REQUEST_SCHEMA_PARAM = 'request-schema';
   const REQUEST_SCHEMA_MAX_RETRIES = 80;
@@ -135,6 +136,56 @@
       : BLOCKED_REASON.zh;
   }
 
+  function fileSourceError(section) {
+    const editor = section.querySelector('[data-testid="request-body-json-editor"]');
+    let values;
+    if (editor) {
+      try {
+        const body = JSON.parse(editor.value);
+        values = [body?.file_url, body?.file_base64];
+      } catch {
+        return '请先检查请求体的 JSON 格式。';
+      }
+    } else {
+      // Collapsed optional fields still contribute to the request.
+      values = ['file_url', 'file_base64'].map((name) =>
+        section.querySelector(`[data-testid="api-input-${name}"] :is(input, textarea)`)?.value
+      );
+    }
+    if (values.some((value) => value != null && typeof value !== 'string')) {
+      return '请用字符串填写文件地址或 Base64 内容。';
+    }
+    const count = values.filter((value) => value?.trim()).length;
+    if (!count) return '请在 file_url 和 file_base64 中填写一项。';
+    if (count > 1) return '只能提供一种文件来源，请清空 file_url 或 file_base64。';
+    return '';
+  }
+
+  function updateFileSourceNotice(button) {
+    const modal = button.closest('[data-testid="api-playground-modal"]');
+    const section = modal?.querySelector('[data-testid="api-input-section-请求体"]');
+    if (!section) return '';
+
+    // The active method and URL appear immediately before the Send button.
+    let notice = section.querySelector('[data-file-source-notice]');
+    if (!FILE_SOURCE_ENDPOINT.test(button.previousElementSibling?.textContent.trim())) {
+      notice?.remove();
+      return '';
+    }
+    if (!notice) {
+      notice = document.createElement('p');
+      notice.setAttribute('data-file-source-notice', '');
+      notice.setAttribute('role', 'status');
+      notice.className = 'px-4 py-2 text-sm';
+      section.firstElementChild.after(notice);
+    }
+    const error = fileSourceError(section);
+    const text = error || '请选择一种文件来源。替换 file_url 中的示例地址，或清空地址后填写 file_base64。';
+    if (notice.textContent !== text) notice.textContent = text;
+    notice.classList.toggle('text-red-500', Boolean(error));
+    return error;
+  }
+
   // Public-cloud playground uses a fixed tenant. Keep the value in form state
   // and use readOnly (not disabled), so it remains part of the request.
   function lockPublicTenant() {
@@ -162,11 +213,13 @@
           return;
         }
 
-        if (isBlocked) {
+        const reason = updateFileSourceNotice(button) || (isBlocked && preferredReason(button));
+        if (reason) {
+          if (button.disabled && button.title === reason && button.hasAttribute(BLOCKED_ATTR)) return;
           button.disabled = true;
           button.setAttribute('aria-disabled', 'true');
           button.setAttribute(BLOCKED_ATTR, 'true');
-          button.setAttribute('title', preferredReason(button));
+          button.setAttribute('title', reason);
         } else if (button.getAttribute(BLOCKED_ATTR) === 'true') {
           button.disabled = false;
           button.removeAttribute('aria-disabled');
@@ -207,6 +260,7 @@
       for (const [code, zh, en] of APP_LIST_CAPABILITIES) {
         select.add(new Option(`${code} · ${english ? en : zh}`, code));
       }
+      if (!english) select.add(new Option('1427 · 送货单', '1427'));
       select.add(new Option(english ? 'Other capability code…' : '其他能力编号…', 'other'));
       input.before(select);
 
@@ -346,7 +400,7 @@
     (event) => {
       const button = event.target && event.target.closest && event.target.closest('button');
 
-      if (isSendButton(button) && missingRequiredFields().length > 0) {
+      if (isSendButton(button) && (updateFileSourceNotice(button) || missingRequiredFields().length > 0)) {
         event.preventDefault();
         event.stopImmediatePropagation();
         scheduleUpdate();

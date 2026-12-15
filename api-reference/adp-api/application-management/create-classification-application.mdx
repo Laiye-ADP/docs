@@ -5,8 +5,8 @@ openapi: /api-reference/create-classification-application.yaml POST /open/agenti
 description: "创建独立分类应用，定义需要识别的文档类别。"
 ---
 
-分类应用与抽取应用共用创建接口。将 `ai_function` 设置为 `1426`，填写应用名称，并通过 `classify_types` 定义类别。
+将 `ai_function` 设为 `1426`，在 `classify_types` 中定义 1～10 个类别。每个类别填写唯一的 `category_key` 和 `type_name`。两个类别容易混淆时，用 `description` 说明各自包含哪些材料。
 
-每个类别包含类别标识 `category_key`、类别名称 `type_name` 和类别描述 `description`。保存返回的应用 ID，用于后续分类调用。
+例如，要区分采购合同和发票，可以直接使用调试面板中的“业务材料分类”示例。创建成功后，保存 `data.app_id` 作为[文档分类](/api-reference/adp-api/document-classification/classify-document)的 `app_id`，并记录初始版本 `data.config_version`。
 
-功能说明见 [指南：文档分类](/guide/classification)，调用方式见[文档分类接口](/api-reference/adp-api/document-classification/classify-document)。
+同一页有多张发票时，可在支持页内拆分的环境中设置 `enable_page_segmentation` 为 `true`。默认按页分类。参见[如何读取页码与区域](/api-reference/adp-api/document-classification/overview#读取页码和区域)。

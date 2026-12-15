@@ -2,4 +2,19 @@
 title: "查询工作流结果"
 sidebarTitle: "查询工作流结果"
 openapi: "/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}"
+description: "根据运行 ID 查询工作流进度、业务输出和错误信息。"
 ---
+
+将[异步运行](/api-reference/adp-api/workflows/create-doc-flow-run-task)或[重新运行](/api-reference/adp-api/workflows/rerun-doc-flow-run-task)返回的 `data.run_id` 填入路径参数 `run_id`。先确认响应的 `code` 表示请求成功，再按 `data.status` 处理。
+
+| `data.status` | 下一步 |
+| --- | --- |
+| `pending`、`running` | 等待后用同一个 `run_id` 再次查询。长任务可逐步增加查询间隔 |
+| `paused` | 运行已暂停。到工作台查看需要处理的事项，处理后再查询 |
+| `succeeded` | 停止轮询，读取 `data.output` 并核对所需业务字段。工作流未配置输出时结果可能为空 |
+| `failed`、`timeout` | 停止轮询，检查 `data.error` 和运行记录，再决定是否重跑 |
+| `cancelled` | 运行已取消，停止轮询 |
+
+排查时可查看 `data.node_outputs` 中各节点的输出。该字段可为空，内容随应用配置而变化。分享排查信息前，请移除文件地址和业务数据。
+
+运行结束后，顶层 `usage` 可能包含[已记录的积分](/api-reference/adp-api/account/get-user-payment)，字段缺失时不能按 0 计算。

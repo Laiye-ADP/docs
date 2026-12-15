@@ -31,6 +31,8 @@ description: "根据业务目标，选择拆分混合材料、仅识别类别，
 
 类别描述针对每个类别分别填写。创建时设置 `ai_function=1426`，将上述类别填入 `classify_types`；创建成功后保存应用 ID。类别需要调整时，可使用[修改应用配置](/api-reference/adp-api/application-management/update-extraction-application)。
 
+在支持分类版本发布的环境中，如果应用已有发布版本，更新类别后请[发布新配置](/api-reference/adp-api/application-management/publish-application-version)。分类结果中的 `data.config_version` 可用来核对本次实际采用的版本。
+
 **2. 提交混合文件**
 
 调用[文档分类（同步）](/api-reference/adp-api/document-classification/classify-document)，传入上一步的应用 ID，以及一份需要拆分的混合文件，例如包含发票和合同的 PDF。系统根据配置的类别识别文件内容，判断每份材料所在的页面。需要后台处理时，使用[文档分类（异步）](/api-reference/adp-api/document-classification/create-classification-task)，再[查询分类结果](/api-reference/adp-api/document-classification/query-classification-task)。
@@ -43,7 +45,9 @@ description: "根据业务目标，选择拆分混合材料、仅识别类别，
 
 根据这些页码安排后续处理，并检查 `data.unclassified_pages` 中未匹配到类别的页面。
 
-接口返回的是**材料类型与页码信息**，不会直接生成多个独立文件；需要独立文件时，应根据返回页码完成后续拆分。
+如果同一页扫描了多张票据，在支持页内拆分的环境可启用 `enable_page_segmentation`。当 `data.granularity` 为 `mixed` 时，还要逐项读取 [`page_regions` 中的区域坐标](/api-reference/adp-api/document-classification/overview#读取页码和区域)，避免把同页票据合并成一份。
+
+接口只返回分类及定位信息。需要单独文件时，请根据页码和区域自行拆分原件。
 
 ## 场景二：分类
 

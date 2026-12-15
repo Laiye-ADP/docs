@@ -133,9 +133,35 @@ paths:
                   enable_long_doc: false
       responses:
         '200':
-          $ref: '#/components/responses/ExtractionAppResponse'
+          description: 创建成功后保存 data.app_id 用于后续调用。
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SimpleResponse'
+                - type: object
+                  properties:
+                    data:
+                      description: 已创建的抽取应用。
+                      anyOf:
+                      - $ref: '#/components/schemas/ExtractionAppCreateData'
+                      - enum:
+                        - null
+              examples:
+                created:
+                  value:
+                    code: success
+                    message: ''
+                    tips: null
+                    data:
+                      app_id: 8f4b2c506df811f1a3d90242ac120002
+                      app_name: 采购合同
+                      description: 采购合同正文及签署页，不包含发票或付款凭证
+                      app_code: purchase_contract
+                      config_version: v1
+                      app_label: null
         '422':
-          $ref: '#/components/responses/ValidationError'
+          $ref: '#/components/responses/ApplicationNameValidationError'
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -180,8 +206,29 @@ components:
         extract_fields:
           type: array
           minItems: 1
-          maxItems: 50
-          description: 高速版抽取字段配置列表，最多 50 个字段。每个字段都需要提供 field_key。
+          maxItems: 110
+          allOf:
+          - contains:
+              properties:
+                field_type:
+                  const: table
+              required:
+              - field_type
+            minContains: 0
+            maxContains: 10
+          - contains:
+              properties:
+                field_type:
+                  enum:
+                  - string
+                  - number
+                  - date
+              required:
+              - field_type
+            minContains: 0
+            maxContains: 100
+          description: 最多 100 个普通字段和 10 张表，每张表最多 30 列。列放在表格的 sub_fields 中。每个普通字段、表格和列都需要唯一的
+            field_key。
           items:
             $ref: '#/components/schemas/HighSpeedExtractionFieldConfig'
         enable_field_value_translation:
@@ -464,7 +511,7 @@ components:
         pdf_pic_second_parsing:
           type: boolean
           default: false
-          description: 开启 PDF 文本优先时，是否对 PDF 中的图片进行二次解析。
+          description: 为兼容旧请求保留。新版服务不再按此值单独控制图片解析，建议省略。
         enable_stamp_recognition:
           type: boolean
           default: false
@@ -571,18 +618,6 @@ components:
           description: 文档类型描述。
       required:
       - doc_type
-    ExtractionAppResponse:
-      allOf:
-      - $ref: '#/components/schemas/SimpleResponse'
-      - type: object
-        properties:
-          data:
-            description: 已创建的抽取应用或独立分类应用数据。
-            anyOf:
-            - $ref: '#/components/schemas/ExtractionAppCreateData'
-            - $ref: '#/components/schemas/ClassificationAppResponse'
-            - enum:
-              - null
     SimpleResponse:
       type: object
       properties:
@@ -635,72 +670,6 @@ components:
       - app_name
       - app_label
       - config_version
-    ClassificationAppResponse:
-      properties:
-        app_id:
-          description: 独立分类应用 ID。
-          title: App Id
-          type: string
-        ai_function:
-          description: 应用类型，独立分类应用固定为 1426。
-          const: 1426
-          default: 1426
-          title: Ai Function
-          type: integer
-        app_name:
-          description: 应用名称。
-          title: App Name
-          type: string
-        description:
-          description: 应用说明。
-          default: ''
-          title: Description
-          type: string
-        config_version:
-          description: 分类配置版本。
-          title: Config Version
-          type: string
-        classify_types:
-          description: 应用配置的分类类别列表。
-          items:
-            $ref: '#/components/schemas/ClassificationCategory'
-          title: Classify Types
-          type: array
-      required:
-      - app_id
-      - app_name
-      - config_version
-      - classify_types
-      title: ClassificationAppResponse
-      type: object
-    ClassificationCategory:
-      additionalProperties: false
-      properties:
-        category_key:
-          description: 类别标识，须以字母开头，仅包含字母、数字和下划线；应用内唯一。
-          pattern: ^[A-Za-z][A-Za-z0-9_]{0,63}$
-          title: Category Key
-          type: string
-        type_name:
-          description: 类别名称，去除首尾空白后为 1～100 个字符；应用内不区分大小写唯一，且不能为 UNCLASSIFIED。
-          maxLength: 100
-          minLength: 1
-          title: Type Name
-          type: string
-        description:
-          description: 类别说明，用于描述该类别对应的文档内容。
-          anyOf:
-          - maxLength: 1500
-            type: string
-          - enum:
-            - null
-          default: null
-          title: Description
-      required:
-      - category_key
-      - type_name
-      title: ClassificationCategory
-      type: object
     HTTPValidationError:
       type: object
       description: 请求参数校验错误。
@@ -768,38 +737,16 @@ components:
       - retryable
       - fix
   responses:
-    ExtractionAppResponse:
-      description: 抽取应用结果。
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ExtractionAppResponse'
-          examples:
-            created:
-              value:
-                code: success
-                message: ''
-                tips: null
-                data:
-                  app_id: 8f4b2c506df811f1a3d90242ac120002
-                  app_name: 采购合同
-                  description: 采购合同正文及签署页，不包含发票或付款凭证
-                  app_code: purchase_contract
-                  config_version: v1
-                  app_label: null
-    ValidationError:
-      description: 参数校验错误。
+    ApplicationNameValidationError:
+      description: 应用名称请填写字符串。
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/HTTPValidationError'
           example:
             detail:
-            - type: greater_than
+            - type: string_type
               loc:
-              - query
-              - limit
-              msg: Input should be greater than 0
-              input: 0
-              ctx:
-                gt: 0
+              - body
+              - app_name
+              msg: Input should be a valid string

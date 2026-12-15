@@ -5,3 +5,7 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_n
 ---
 
 文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
+
+选取 PDF 部分页时，建议将 `model_params.recognize_config.enable_pdf_parse` 设为 `false`，避免返回额外页面。模式选择和选页示例见[同步解析](/api-reference/adp-api/document-parsing/recognize-document)。
+
+提交后保存 `data.task_id`，用于[查询解析结果](/api-reference/adp-api/document-parsing/query-document-recognize-task)。

@@ -94,7 +94,6 @@
                   "guide/classification",
                   "guide/parsing",
                   "guide/document-preprocessing",
-                  "guide/business-review",
                   "guide/collaboration"
                 ]
               },
@@ -124,7 +123,9 @@
               {
                 "group": "前置工作",
                 "pages": [
+                  "api-reference/choose-api",
                   "products/adp-api",
+                  "api-reference/request-guide",
                   {
                     "group": "模板市场",
                     "icon": "layout-grid",
@@ -177,9 +178,21 @@
                     "icon": "scan-text",
                     "expanded": false,
                     "pages": [
+                      "api-reference/adp-api/document-extraction/extract-document-direct-fast",
                       "api-reference/adp-api/document-extraction/extract-document",
                       "api-reference/adp-api/document-extraction/create-document-extract-task",
                       "api-reference/adp-api/document-extraction/query-document-extract-task",
+                      {
+                        "group": "国内通用票据",
+                        "root": "api-reference/preset-domestic-bills",
+                        "pages": [
+                          "api-reference/preset-domestic-bills/extract-domestic-bill",
+                          "api-reference/preset-domestic-bills/create-domestic-bill-extract-task",
+                          "api-reference/preset-domestic-bills/query-domestic-bill-extract-task",
+                          "api-reference/preset-domestic-bills/verify-domestic-invoice"
+                        ],
+                        "expanded": false
+                      },
                       {
                         "group": "送货单",
                         "root": "api-reference/preset-delivery-notes",
@@ -207,10 +220,17 @@
                     "icon": "workflow",
                     "expanded": false,
                     "pages": [
+                      "api-reference/adp-api/workflows/list-workflow-applications",
+                      "api-reference/adp-api/workflows/get-workflow-application",
+                      "api-reference/adp-api/workflows/list-business-workflow-templates",
                       "api-reference/adp-api/workflows/run-doc-flow-app",
                       "api-reference/adp-api/workflows/create-doc-flow-run-task",
-                      "api-reference/adp-api/workflows/query-doc-flow-run-task"
-                    ]
+                      "api-reference/adp-api/workflows/query-doc-flow-run-task",
+                      "api-reference/adp-api/workflows/rerun-doc-flow-run-task",
+                      "api-reference/adp-api/workflows/cancel-doc-flow-run-task",
+                      "api-reference/adp-api/workflows/export-workflow-runs"
+                    ],
+                    "root": "api-reference/workflows"
                   },
                   {
                     "group": "文档拆分与分类",
@@ -234,7 +254,7 @@
                     "icon": "file-text"
                   },
                   {
-                    "group": "文档预处理",
+                    "group": "文档预处理（规划中）",
                     "icon": "scan",
                     "expanded": false,
                     "pages": [
@@ -258,7 +278,7 @@
                     ]
                   },
                   {
-                    "group": "抽取配置版本管理",
+                    "group": "配置版本管理",
                     "icon": "history",
                     "expanded": false,
                     "pages": [
@@ -275,31 +295,6 @@
                       "api-reference/adp-api/application-management/get-application-configuration",
                       "api-reference/adp-api/application-management/update-extraction-application",
                       "api-reference/adp-api/application-management/delete-extraction-application"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "审核规则",
-                "pages": [
-                  {
-                    "group": "规则管理",
-                    "icon": "list-checks",
-                    "expanded": false,
-                    "pages": [
-                      "api-reference/adp-api/business-review/create-rule",
-                      "api-reference/adp-api/business-review/update-rule",
-                      "api-reference/adp-api/business-review/delete-rule",
-                      "api-reference/adp-api/business-review/get-rule"
-                    ]
-                  },
-                  {
-                    "group": "运行审核",
-                    "icon": "play",
-                    "expanded": false,
-                    "pages": [
-                      "api-reference/adp-api/business-review/run-sync",
-                      "api-reference/adp-api/business-review/run-async"
                     ]
                   }
                 ]

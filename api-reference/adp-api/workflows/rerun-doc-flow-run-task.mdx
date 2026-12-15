@@ -2,4 +2,11 @@
 title: "重新运行工作流"
 sidebarTitle: "重新运行工作流"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/run/{run_id}/rerun"
+description: "使用历史运行的应用、版本和输入，新建一次异步运行。"
 ---
+
+将原运行 ID 填入路径参数 `run_id`。提交成功后，保存返回的**新** `data.run_id`，用它[查询本次运行结果](/api-reference/adp-api/workflows/query-doc-flow-run-task)。需要修改输入或使用更新的发布版本时，请[重新提交工作流](/api-reference/adp-api/workflows/create-doc-flow-run-task)。
+
+<Warning>
+  重跑会再次执行工作流。若流程涉及写入数据或发送通知，请先核对原运行已完成的操作，避免重复执行。
+</Warning>

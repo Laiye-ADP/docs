@@ -5,4 +5,4 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 description: "使用转换任务 ID 查询页面图片或电子表格结构。"
 ---
 
-使用[文档转图片（异步）](/api-reference/adp-api/document-conversion/create-document-convert-task)返回的 `task_id` 查询，不要混用解析或抽取任务 ID。`data` 使用 `DocumentConvertData`，读取 `img_detail_list` 或电子表格结构。当前没有统一 `status`；`data=null` 或空图片列表不能直接证明成功，也不能可靠区分处理中与失败。见[转换接口的限制](/api-reference/adp-api/document-conversion/convert-document)和[各能力结果模型](/products/adp-api)。
+使用[文档转图片（异步）](/api-reference/adp-api/document-conversion/create-document-convert-task)返回的 `task_id` 查询，不要混用解析或抽取任务 ID。`data` 使用 `DocumentConvertData`，读取 `img_detail_list` 或电子表格结构。当前没有统一 `status`；`data=null` 或空图片列表不能直接证明成功，也不能可靠区分处理中与失败。见[转换接口的限制](/api-reference/adp-api/document-conversion/convert-document)和[各能力结果模型](/api-reference/request-guide#按调用接口选择结果类型)。

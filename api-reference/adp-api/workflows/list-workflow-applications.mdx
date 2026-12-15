@@ -2,4 +2,11 @@
 title: "查询可运行的工作流应用"
 sidebarTitle: "查询可运行的工作流应用"
 openapi: "/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/v1/app/applications"
+description: "查找当前 API Key 可以运行的已发布工作流，获取上传和运行所需的应用 ID。"
 ---
+
+1. 用 `search` 按名称搜索工作流。在 `data.list` 中核对名称、描述和标签，复制目标应用的 `id`。
+2. 如需上传本地文件，在[文件上传](/api-reference/adp-api/workflow-files/upload-doc-flow-file)时将该 ID 填入 `application_id`，保存返回的 `data.download_url`。
+3. 使用同一个 `application_id` [同步运行](/api-reference/adp-api/workflows/run-doc-flow-app)或[异步运行](/api-reference/adp-api/workflows/create-doc-flow-run-task)工作流。
+
+列表按页返回。例如每页 20 条时，依次传 `offset=0`、`offset=20`、`offset=40`。如果找不到目标应用，先清除搜索条件，再确认应用已在工作台发布、当前 API Key 有权访问。还没有工作流时，可[从模板创建应用](/api-reference/adp-api/application-management/create-workflow-application-from-template)。
