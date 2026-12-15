@@ -149,6 +149,51 @@ class DocsContractTests(unittest.TestCase):
                                    ("en", "en/api-reference/adp-api.yaml"))
         }
 
+    def test_delivery_note_catalog_matches_template_market(self):
+        spec = importlib.util.spec_from_file_location("agent_guide", ROOT / "scripts/generate-agent-guide.py")
+        guide = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guide)
+        for en, prefix in ((False, ""), (True, "en/")):
+            with self.subTest(en=en):
+                link = f"(/{prefix}guide/extraction/delivery-notes)"
+                market = ROOT / prefix / "api-reference/template-market.mdx"
+                rows = [line for line in market.read_text(encoding="utf-8").splitlines() if link in line]
+                self.assertEqual(len(rows), 1)
+                label = rows[0].split("|")[1].strip()
+                copy_ids = re.findall(r'data-copy-app-id="([^"]+)"', rows[0])
+                self.assertEqual(len(copy_ids), 1)
+                entries = [entry for entry in guide.preset_catalog(en) if entry["app_id"] == copy_ids[0]]
+                self.assertEqual([entry["label"] for entry in entries], [label])
+                page = ROOT / prefix / "guide/extraction/delivery-notes.mdx"
+                example = json.loads(page.read_text(encoding="utf-8").split("```json\n", 1)[1].split("```", 1)[0])
+                self.assertEqual(example["app_id"], copy_ids[0])
+                main = self.specs["en" if en else "cn"]
+                for operation_id in ("extractDocument", "createDocumentExtractTask"):
+                    body = contract.resolve(main, operations(main)[operation_id]["requestBody"])
+                    instance_validator(main, body["content"]["application/json"]["schema"]).validate(example)
+
+    def test_delivery_note_guide_uses_shared_extraction_pages(self):
+        docs = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))
+        pages = set(contract.nav_paths(docs["navigation"]))
+        redirects = {rule["source"]: rule["destination"] for rule in docs["redirects"]}
+        for prefix in ("", "en/"):
+            with self.subTest(prefix=prefix):
+                guide = prefix + "guide/extraction/delivery-notes"
+                old = prefix + "api-reference/preset-delivery-notes"
+                self.assertIn(guide, pages)
+                self.assertFalse(any(page.startswith(old) for page in pages))
+                self.assertEqual(redirects["/" + old], "/" + guide)
+                text = (ROOT / (guide + ".mdx")).read_text(encoding="utf-8")
+                for legacy, shared in (
+                    ("extract-delivery-note", "extract-document"),
+                    ("create-delivery-note-extract-task", "create-document-extract-task"),
+                    ("query-delivery-note-extract-task", "query-document-extract-task"),
+                ):
+                    page = prefix + "api-reference/adp-api/document-extraction/" + shared
+                    self.assertIn(page, pages)
+                    self.assertIn(f"(/{page})", text)
+                    self.assertEqual(redirects[f"/{old}/{legacy}"], "/" + page)
+
     def test_classification_segmentation_switch(self):
         flag = "enable_page_segmentation"
         for language, spec in self.specs.items():

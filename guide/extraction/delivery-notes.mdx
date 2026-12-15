@@ -1,13 +1,38 @@
 ---
 title: "送货单"
-description: "使用独立的送货单开箱即用模板，整理交付信息与货品明细。"
+description: "使用送货单预置应用抽取交付信息和货品明细，通过通用文档抽取接口接入业务系统。"
 ---
 
-送货单是独立的开箱即用模板应用，用于整理供应商送货材料中的交付信息和货品明细，适合收货登记、供应商对账与订单履约核对。
+送货单预置应用可提取送货单号、采购订单号、收货单位和每行货物的实送数量，适合收货登记、供应商对账与订单履约核对。
 
 在模板市场添加**送货单**模板，即可在**我的应用**中上传文件。每个文件提交一份送货单。同一送货单跨页时，明细按原文顺序合并到一张表。
 
-需要接入业务系统时，参见[送货单抽取 API](/api-reference/preset-delivery-notes)。
+## 通过 API 抽取送货单
+
+送货单使用通用文档抽取接口。公有云可直接将 `app_id` 设为 `ootb_adpgo8999_delivery_note`。如果已从[模板市场](/api-reference/template-market)添加应用并调整过字段或设置，请在该应用中选择**查看 API**，复制自己的应用 ID。
+
+也可以[查询应用列表](/api-reference/adp-api/application-management/list-applications)，用 `app_type=0` 和 `ai_function=1427` 筛选当前账号在所属区域可用的送货单应用。`delivery-note` 是模板标识，不能用作 `app_id`。
+
+同步和异步抽取使用相同的请求体。将示例中的 `file_url` 替换为可直接下载的送货单地址。
+
+```json
+{
+  "app_id": "ootb_adpgo8999_delivery_note",
+  "file_url": "https://example.com/delivery-note.pdf"
+}
+```
+
+使用 Base64 时，将 `file_url` 换成 `file_base64`，并提供带扩展名的 `file_name`，例如 `delivery-note.pdf`。如果无法从 URL 判断文件名，也请提供 `file_name`。文件要求见[文件格式与处理限制](/guide/file-limits)。
+
+- 需要在本次请求中获取结果时，调用[文档抽取（同步）](/api-reference/adp-api/document-extraction/extract-document)。
+- 批量处理时，逐份调用[文档抽取（异步）](/api-reference/adp-api/document-extraction/create-document-extract-task)，保存每份文件返回的 `data.task_id`，再用该 ID [查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)。
+
+## 读取送货单和明细
+
+同步响应或异步查询返回 `code=success` 且 `data.status=4` 后，从 `data.extraction_result` 中按 `field_key` 读取字段。
+
+- 读取**送货单号**时，找到 `delivery_note_number`，从 `field_values[].field_value` 取值。日期字段默认使用 `YYYY-MM-DD` 格式，修改过格式的应用按保存的配置返回。
+- 读取**货品明细**时，找到 `line_items`，逐行遍历 `table_values`。按单元格的 `field_key` 找到物料编码（`line_items_material_code`）、实送数量（`line_items_delivered_quantity`）和单位（`line_items_unit`），从各自的 `field_values[].field_value` 取值。对账时将同一行的数量与单位一起保留。
 
 ## 预定义抽取字段
 
@@ -31,7 +56,7 @@ description: "使用独立的送货单开箱即用模板，整理交付信息与
 | ↳ 本次送货数量 | `line_items_delivered_quantity` | 表头字段 | 送货单 |
 | ↳ 计量单位 | `line_items_unit` | 表头字段 | 送货单 |
 
-## 支持参数配置
+## 调整抽取设置
 
 | 中文名称 | 参数名 | 用途 |
 | --- | --- | --- |
@@ -39,6 +64,4 @@ description: "使用独立的送货单开箱即用模板，整理交付信息与
 | 置信度计算 | `enable_confidence` | 显示系统对字段结果的把握程度，帮助确定人工复核重点。 |
 | 字段值翻译 | `enable_field_value_translation` | 翻译抽取出的内容，方便跨语言阅读和核对。 |
 
-预置应用默认开启来源位置，关闭置信度计算和字段值翻译。可以在应用中保存这些设置，也可以在同步抽取或创建异步任务时覆盖本次调用的设置。
-
-文件要求参见[文件格式与处理限制](/guide/file-limits)。
+预置应用默认开启来源位置，关闭置信度计算和字段值翻译。可以在应用中保存设置。只需临时调整时，在同步抽取或创建异步任务的请求体顶层传入对应参数。`true` 或 `false` 只对本次调用生效，省略参数或传 `null` 沿用已保存的设置。
