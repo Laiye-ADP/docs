@@ -507,7 +507,7 @@ components:
         enable_pdf_parse:
           type: boolean
           default: false
-          description: 是否开启 PDF 文本优先。适合可复制文字的电子 PDF，可提升处理速度和文字稳定性。
+          description: 是否开启 PDF 文本优先。开启后优先直接提取 PDF 中的文字和表格。无法提取有效文字的页面按所选模式整页解析。
         pdf_pic_second_parsing:
           type: boolean
           default: false

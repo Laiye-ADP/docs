@@ -9,6 +9,8 @@ description: "同步解析文档，并按可用性返回用量详情。"
 
 `model_params.recognize_config.recognize_mode` 省略时优先使用应用保存的解析模式，应用未配置时使用所在环境的默认模式。
 
+将 `model_params.recognize_config.enable_pdf_parse` 设为 `true` 可开启「PDF 文本优先」。系统优先提取 PDF 文字和表格，无法提取有效文字的页面按所选模式整页解析。
+
 如果只需第 2 页，建议在请求体中加入以下参数，关闭 PDF 文本优先，避免部分环境返回额外页面。
 
 ```json

@@ -9,6 +9,8 @@ See [File formats and processing limits](/en/guide/file-limits) for supported fo
 
 If you omit `model_params.recognize_config.recognize_mode`, the service uses the parsing mode saved in the application. If the application has no saved mode, the default for your environment applies.
 
+Set `model_params.recognize_config.enable_pdf_parse` to `true` to enable **PDF Text First**. ADP first extracts text and tables directly from the PDF. For pages without usable text, it parses the entire page in the selected mode.
+
 To parse only page 2, add the following parameters to the request body. Turning off PDF text priority helps prevent some environments from returning extra pages.
 
 ```json

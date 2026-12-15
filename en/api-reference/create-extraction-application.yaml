@@ -556,8 +556,9 @@ components:
         enable_pdf_parse:
           type: boolean
           default: false
-          description: Whether to prefer PDF text extraction. Use this for digital
-            PDFs with selectable text to improve processing speed and text stability.
+          description: Whether to enable PDF Text First. When enabled, ADP first tries
+            to extract text and tables directly from each PDF page. If a page has
+            no usable text, ADP parses the entire page in the selected mode.
         pdf_pic_second_parsing:
           type: boolean
           default: false

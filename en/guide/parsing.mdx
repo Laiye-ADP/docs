@@ -38,6 +38,12 @@ Choose a file that meets the [file requirements](/en/guide/file-limits), then de
 
 After successful processing, read `data.doc_recognize_result`. Before importing content into a knowledge base, compare unclear scans, tables, and the reading order of multicolumn text with the original.
 
+## PDF Text First
+
+In your document parsing app, open **App Config**, expand **Parsing**, and turn on **PDF Text First**.
+
+ADP first tries to extract text and tables directly from each PDF page. If a page has no usable text, as with an image-only scan, ADP uses the selected mode to parse that entire page.
+
 ## Choose between parsing and extraction
 
 Use parsing to capture the content of the entire document. For specific fields such as invoice numbers or contract amounts, use [document extraction](/en/guide/extraction).
