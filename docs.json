@@ -28,7 +28,7 @@
         "navbar": {
           "links": [
             {
-              "href": "https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=ad3s1b13-53b1-4268-9c89-4e3c2747e783",
+              "href": "https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=280v4a6b-0baf-48c2-bfe7-c26f2ef6478d",
               "label": "技术支持"
             }
           ],
@@ -76,7 +76,6 @@
                       "guide/extraction/cards",
                       "guide/extraction/purchase-orders",
                       "guide/extraction/delivery-notes",
-                      "guide/extraction/receiving-notes",
                       "guide/extraction/custom-applications"
                     ]
                   },
@@ -93,7 +92,6 @@
                   },
                   "guide/classification",
                   "guide/parsing",
-                  "guide/document-preprocessing",
                   "guide/collaboration"
                 ]
               },
@@ -101,8 +99,7 @@
                 "group": "复杂案例实践",
                 "pages": [
                   "guide/advanced-cases/classify-then-extract",
-                  "guide/advanced-cases/split-then-extract",
-                  "guide/advanced-cases/extraction-optimization"
+                  "guide/advanced-cases/split-then-extract"
                 ]
               },
               {
@@ -257,15 +254,6 @@
                     ],
                     "expanded": false,
                     "icon": "file-text"
-                  },
-                  {
-                    "group": "文档预处理（规划中）",
-                    "icon": "scan",
-                    "expanded": false,
-                    "pages": [
-                      "api-reference/adp-api/document-preprocessing/layout-analysis",
-                      "api-reference/adp-api/document-preprocessing/region-crop"
-                    ]
                   }
                 ]
               },
@@ -503,7 +491,6 @@
                       "en/guide/extraction/cards",
                       "en/guide/extraction/purchase-orders",
                       "en/guide/extraction/delivery-notes",
-                      "en/guide/extraction/receiving-notes",
                       "en/guide/extraction/custom-applications"
                     ]
                   },
@@ -520,7 +507,6 @@
                   },
                   "en/guide/classification",
                   "en/guide/parsing",
-                  "en/guide/document-preprocessing",
                   "en/guide/collaboration"
                 ]
               },
@@ -528,8 +514,7 @@
                 "group": "Advanced use cases",
                 "pages": [
                   "en/guide/advanced-cases/classify-then-extract",
-                  "en/guide/advanced-cases/split-then-extract",
-                  "en/guide/advanced-cases/extraction-optimization"
+                  "en/guide/advanced-cases/split-then-extract"
                 ]
               },
               {
@@ -684,15 +669,6 @@
                     ],
                     "expanded": false,
                     "icon": "file-text"
-                  },
-                  {
-                    "group": "Document preprocessing (planned)",
-                    "icon": "scan",
-                    "expanded": false,
-                    "pages": [
-                      "en/api-reference/adp-api/document-preprocessing/layout-analysis",
-                      "en/api-reference/adp-api/document-preprocessing/region-crop"
-                    ]
                   }
                 ]
               },

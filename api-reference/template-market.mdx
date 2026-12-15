@@ -9,7 +9,7 @@ ADP 模板市场提供海外发票与收据、国内通用票据、采购订单�
 
 ## 查询模板列表
 
-通过本页顶部的 GET 接口查询当前环境的抽取模板列表。中国区请求地址为：
+通过本页 GET 接口查询当前账号可用的抽取模板和工作流模板。中国区请求地址为：
 
 ```http
 GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates
@@ -19,12 +19,12 @@ GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templat
 
 `template_key` 是模板标识，不是运行应用时使用的应用 ID。
 
-当前规范中的此接口返回抽取模板；工作流模板使用[查询业务工作流模板](/api-reference/adp-api/workflows/list-business-workflow-templates)。统一返回全部模板的接口能力仍需确认。
+如需查看工作流模板是否已添加、能否直接运行，可另行[查询业务工作流模板](/api-reference/adp-api/workflows/list-business-workflow-templates)。
 
 查询后可按需要选择：
 
 - **直接运行预置配置：** 使用下方表格中的预置应用 ID 调用对应能力。
-- **保存为自己的应用：** 进入[将模板添加到我的应用](/api-reference/add-template-application)，按模板类型通过接口或工作台添加，再使用账号应用 ID 运行。
+- **保存为自己的应用：** 将所选抽取模板或工作流模板的 `template_key` 传给[将模板添加到我的应用](/api-reference/add-template-application)。
 
 ## 直接使用预置模板
 

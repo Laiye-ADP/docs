@@ -207,7 +207,7 @@ Correction: `{"file_task_id":"<review-id>","collaboration_result":[{"field_name"
 
 Classification app: `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`. `/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`; read `segments[].category_key/category_name/pages` and `unclassified_pages`. Where supported, set `enable_page_segmentation` at the top level when creating or updating the app. It defaults to false and keeps its value if omitted on update. For synchronous or asynchronous classification, pass top-level `enable_page_segmentation` to override just that request. Omit it to inherit the app setting. For `granularity=mixed`, read `page` and `bbox_2d` for each entry in `segments[].page_regions`. Treat entries without regions as whole pages. Keep separate instances with the same category and page. Where version publishing is supported, classification uses the published version first. Check `data.config_version`.
 Routing `/app/doc/extract/routed/create/task`: `app_ids`=1–10 types1425/1423/1424; trimmed names case-insensitively unique, used with descriptions for selection. Query `/app/doc/extract/routed/query/task/{task_id}`. Switches in `model_params`, not top-level. App-grouped `extraction_result[].object_values[]`; inspect `partial_success` instances.
-Both: PDF/PNG/JPEG, ≤100 MiB/260 original pages; exactly one file source, pages start at1. Classification states: pending/running/success/failed/cancelled. Routing states: pending/running/success/partial_success/failed. Sync classification task_id cannot be queried asynchronously.
+Both: PDF/PNG/JPEG, ≤200 MB/260 original pages; exactly one file source, pages start at1. Classification states: pending/running/success/failed/cancelled. Routing states: pending/running/success/partial_success/failed. Sync classification task_id cannot be queried asynchronously.
 
 ## Results and SDKs
 
@@ -300,7 +300,7 @@ Reuse the target operation's path and input profile with a preset app_id from th
 
 ### Request profiles
 
-- P1: `template_key*:"finance_payable"/"expense_reimbursement"/"financial_report_extraction"`
+- P1: `template_key*:str`
 - P2: `app_id:str/null;file_url:str/null;file_name:str;with_rec_result:bool=false;model_params:obj/null;enable_cross_page_enhancement:bool/null;enable_highlight:bool/null;enable_field_value_translation:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;enable_multi_ticket:bool/null=true;card_type:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
 - P3: `app_id*:str;file_url:str;file_name:str;model_params:DocumentRecognizeModelParams;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
 - P4: `file*:DirectDocumentExtractFile;fields*:[DirectDocumentExtractField]`

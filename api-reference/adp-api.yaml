@@ -35,8 +35,8 @@ paths:
     post:
       tags:
       - 应用管理
-      summary: 从工作流模板创建应用
-      description: 从财务应付、费用报销或金融财报模板，为当前 API Key 所属账号创建并发布工作流应用。已有对应的可运行应用时复用，重复调用不会为同一模板再创建一个可运行副本。复用应用时保留其模板版本。返回的 application_id 是当前账号的应用 ID，可直接用于文件上传和运行；不要求预先 can_run=true。仅支持当前环境中已启用且对当前账号可见的模板。 工作流修改目前只能在 ADP 网站界面完成，测试并重新发布后再通过 OpenAPI 运行。
+      summary: 将模板添加到我的应用
+      description: 传入查询模板列表返回的 template_key，添加抽取模板或工作流模板。对于工作流，系统创建并发布应用，或复用当前账号已有的可运行应用并保留原模板版本。
       operationId: createWorkflowApplicationFromTemplate
       security:
       - ApiKeyAuth: []
@@ -50,7 +50,7 @@ paths:
               template_key: financial_report_extraction
       responses:
         '200':
-          description: 已创建并发布或复用可运行的工作流应用。
+          description: 已将模板添加到当前账号。
           content:
             application/json:
               schema:
@@ -447,8 +447,8 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates:
     get:
       tags: [app-manage]
-      summary: 查询抽取应用模板
-      description: 查询当前环境可用于创建账号应用的抽取模板。需要查看可用输出字段时，传入 with_output_schema。
+      summary: 查询模板列表
+      description: 查询当前账号可用的抽取模板和工作流模板。需要查看可用输出字段时，传入 with_output_schema。
       operationId: listExtractionTemplates
       security:
       - ApiKeyAuth: []
@@ -463,7 +463,7 @@ paths:
           default: false
       responses:
         '200':
-          description: 抽取模板列表。
+          description: 抽取模板和工作流模板列表。
           content:
             application/json:
               schema:
@@ -1447,7 +1447,7 @@ paths:
                       - 5
         '422':
           $ref: '#/components/responses/ValidationError'
-      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
+      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大 200 MB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task:
     post:
       tags:
@@ -1502,7 +1502,7 @@ paths:
                 enable_highlight: true
                 enable_field_value_translation: false
                 enable_confidence: true
-      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
+      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大 200 MB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed:
     post:
       tags:
@@ -1631,7 +1631,7 @@ paths:
                 enable_highlight: true
                 enable_field_value_translation: false
                 enable_confidence: true
-      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大100 MiB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
+      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大 200 MB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}:
     get:
       tags:
@@ -1759,7 +1759,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 提交独立分类应用（1426）的 app_id 及一个 PDF、PNG 或 JPEG 文件，最大 100 MiB，原文件最多 260 页。保存 data.task_id 用于查询结果。
+      description: 提交独立分类应用（1426）的 app_id 及一个 PDF、PNG 或 JPEG 文件，最大 200 MB，原文件最多 260 页。保存 data.task_id 用于查询结果。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify:
     post:
       tags:
@@ -1830,7 +1830,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 使用独立分类应用（1426）处理一个 PDF、PNG 或 JPEG 文件，最大 100 MiB，原文件最多 260 页。返回每份文档的类别、原始页码及可用的页内区域，不生成拆分文件。同步调用的 task_id 不用于异步查询。
+      description: 使用独立分类应用（1426）处理一个 PDF、PNG 或 JPEG 文件，最大 200 MB，原文件最多 260 页。返回每份文档的类别、原始页码及可用的页内区域，不生成拆分文件。同步调用的 task_id 不用于异步查询。
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
@@ -3467,11 +3467,8 @@ components:
       properties:
         template_key:
           type: string
-          enum:
-          - finance_payable
-          - expense_reimbursement
-          - financial_report_extraction
-          description: 业务工作流模板标识。
+          example: finance_payable
+          description: 抽取模板或工作流模板的标识。
       required:
       - template_key
     CreatedWorkflowTemplateApplication:
@@ -3480,7 +3477,7 @@ components:
       properties:
         template_key:
           type: string
-          description: 业务工作流模板标识。
+          description: 抽取模板或工作流模板的标识。
         template_version:
           type: string
           description: 实际应用使用的模板版本；复用已有应用时保留其版本。

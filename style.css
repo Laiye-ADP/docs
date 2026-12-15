@@ -111,12 +111,6 @@ button[data-api-required-blocked="true"] {
   }
 }
 
-/* Mark card extraction parameter configuration for review. */
-.cards-api-pending,
-.cards-api-pending * {
-  color: #dc2626 !important;
-}
-
 .app-id-copy {
   display: inline-flex;
   align-items: center;
@@ -304,6 +298,16 @@ body:has(.mcp-tools-page) [data-table-wrapper] .base-ui-disable-scrollbar {
   scrollbar-width: thin !important;
 }
 
+#content .card:has(a[href$="/adp-docs-offline.zip"]) [data-component-part="card-icon"] {
+  align-self: flex-start;
+  margin-top: 0;
+}
+#content .card:has(a[href$="/adp-docs-offline.zip"]) [data-component-part="card-title"] {
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+}
+
+#content .sdk-entry-cards [data-component-part="card-title"],
 #content .mcp-connection-cards [data-component-part="card-title"] {
   font-size: 1rem !important;
   line-height: 1.5 !important;

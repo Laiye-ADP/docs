@@ -35,8 +35,8 @@ paths:
     post:
       tags:
       - Application management
-      summary: Create an application from a workflow template
-      description: Create and publish an accounts payable, expense reimbursement, or financial reporting workflow application for the account associated with the current API key. Reuse the corresponding runnable application if one already exists. Repeated calls do not create another runnable copy for the same template. Reusing an existing application preserves its template version. The returned application_id identifies the account application and can be used directly for file uploads and runs; can_run=true is not a prerequisite for creation. Only enabled templates visible to the current account in this environment are supported. Workflow changes are currently available only through the ADP website interface. Test and publish the modified application before running it through OpenAPI.
+      summary: Add a template to My Applications
+      description: Add an extraction or workflow template using the template_key returned by the template list. For workflows, the service creates and publishes an application or reuses an existing runnable application, preserving its template version.
       operationId: createWorkflowApplicationFromTemplate
       security:
       - ApiKeyAuth: []
@@ -455,8 +455,8 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates:
     get:
       tags: [app-manage]
-      summary: List extraction application templates
-      description: List the extraction templates available for creating applications in this environment. Use with_output_schema to inspect available output fields.
+      summary: List templates
+      description: List extraction and workflow templates available to your account. Use with_output_schema to inspect available output fields.
       operationId: listExtractionTemplates
       security:
       - ApiKeyAuth: []
@@ -471,7 +471,7 @@ paths:
           default: false
       responses:
         '200':
-          description: Extraction template list.
+          description: List of extraction and workflow templates.
           content:
             application/json:
               schema:
@@ -1473,7 +1473,7 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationError'
       description: 'Select 1–10 apps from High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
-        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 100 MiB and 260 original pages. Three model_params overrides affect all
+        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 200 MB and 260 original pages. Three model_params overrides affect all
         children; omitted/null inherits each app setting. Returns extraction_result without duplicate tickets. Async states:
         pending/running/success/partial_success/failed. All-unclassified input still succeeds.'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task:
@@ -1531,7 +1531,7 @@ paths:
                 enable_field_value_translation: false
                 enable_confidence: true
       description: 'Select 1–10 apps from High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
-        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 100 MiB and 260 original pages. Three model_params overrides affect all
+        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 200 MB and 260 original pages. Three model_params overrides affect all
         children; omitted/null inherits each app setting. Returns extraction_result without duplicate tickets. Async states:
         pending/running/success/partial_success/failed. All-unclassified input still succeeds.'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed:
@@ -1663,7 +1663,7 @@ paths:
                 enable_field_value_translation: false
                 enable_confidence: true
       description: 'Select 1–10 apps from High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
-        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 100 MiB and 260 original pages. Three model_params overrides affect all
+        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 200 MB and 260 original pages. Three model_params overrides affect all
         children; omitted/null inherits each app setting. Returns extraction_result without duplicate tickets. Async states:
         pending/running/success/partial_success/failed. All-unclassified input still succeeds.'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}:
@@ -1793,7 +1793,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: Submit the app_id of a standalone classification application (1426) and one PDF, PNG, or JPEG file up to 100 MiB and 260 original pages. Save data.task_id to query the result.
+      description: Submit the app_id of a standalone classification application (1426) and one PDF, PNG, or JPEG file up to 200 MB and 260 original pages. Save data.task_id to query the result.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify:
     post:
       tags:
@@ -1864,7 +1864,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: Use a standalone classification application (1426) to process one PDF, PNG, or JPEG file up to 100 MiB and 260 original pages. The response gives each document's category, original page numbers, and regions where available. The API creates no separate files. The synchronous task_id cannot be used for asynchronous queries.
+      description: Use a standalone classification application (1426) to process one PDF, PNG, or JPEG file up to 200 MB and 260 original pages. The response gives each document's category, original page numbers, and regions where available. The API creates no separate files. The synchronous task_id cannot be used for asynchronous queries.
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
@@ -3542,11 +3542,8 @@ components:
       properties:
         template_key:
           type: string
-          enum:
-          - finance_payable
-          - expense_reimbursement
-          - financial_report_extraction
-          description: Business workflow template key.
+          example: finance_payable
+          description: Extraction or workflow template key.
       required:
       - template_key
     CreatedWorkflowTemplateApplication:
@@ -3555,7 +3552,7 @@ components:
       properties:
         template_key:
           type: string
-          description: Business workflow template key.
+          description: Extraction or workflow template key.
         template_version:
           type: string
           description: Template version used by the application. Reusing an application preserves its version.

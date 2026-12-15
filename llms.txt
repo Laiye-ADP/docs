@@ -19,19 +19,16 @@
 - [国内常见卡证](https://adp-doc.laiye.com/guide/extraction/cards.md): 自动识别常见卡证类别，提取对应的身份、账户、企业或车辆信息。
 - [采购订单](https://adp-doc.laiye.com/guide/extraction/purchase-orders.md): 识别采购订单要素和商品明细，为采购录入、对账与履约核对准备数据。
 - [送货单](https://adp-doc.laiye.com/guide/extraction/delivery-notes.md): 使用独立的送货单开箱即用模板，整理交付信息与货品明细。
-- [收货单](https://adp-doc.laiye.com/guide/extraction/receiving-notes.md)
 - [自定义文档抽取](https://adp-doc.laiye.com/guide/extraction/custom-applications.md): 当现有模板的字段与业务需求差异较大时，自定义需要抽取的信息，创建适合业务的文档抽取应用。
 - [财务应付](https://adp-doc.laiye.com/guide/workflows/finance-payable.md): 审核向供应商等外部单位支付的采购款、服务费和项目款，核对付款依据与合同约定。
 - [费用报销](https://adp-doc.laiye.com/guide/workflows/expense-reimbursement.md): 审核向内部员工报销的差旅、招待等费用，核对报销凭证与企业制度。
 - [财务报表](https://adp-doc.laiye.com/guide/workflows/financial-statements.md): 从企业财报中提取资产负债表、利润表和现金流量表的科目与金额，减少手工整理。
 - [自定义工作流](https://adp-doc.laiye.com/guide/workflows/custom-workflows.md): 按企业业务搭建文档处理流程，在工作台调试并发布后，通过 API 运行。
-- [文档分类](https://adp-doc.laiye.com/guide/classification.md): 根据业务目标，选择拆分混合材料、仅识别类别，或分类后继续抽取字段。
+- [文档分类](https://adp-doc.laiye.com/guide/classification.md): 按页拆分混合文件、识别独立文件的类别、区分同页多张票据，或在分类后抽取业务字段。
 - [文档解析](https://adp-doc.laiye.com/guide/parsing.md): 将文档中的文字、表格和页面结构整理成可阅读、可复用的内容。
-- [文档预处理](https://adp-doc.laiye.com/guide/document-preprocessing.md): 定位页面中的文字、表格和图片，将目标区域裁成独立文件，供后续解析或抽取。
 - [人机协同](https://adp-doc.laiye.com/guide/collaboration.md): 将需要关注的文档交给人工复核，核对并修正自动抽取结果。
 - [先分类后抽取](https://adp-doc.laiye.com/guide/advanced-cases/classify-then-extract.md): 以零散的差旅报销附件为例，先识别文件类型，再匹配应用抽取整份文件。
 - [先拆分后抽取](https://adp-doc.laiye.com/guide/advanced-cases/split-then-extract.md): 以国际贸易到货资料为例，先识别混合 PDF 中各单据的页码，再按页码匹配应用抽取。
-- [抽取配置自主优化](https://adp-doc.laiye.com/guide/advanced-cases/extraction-optimization.md)
 - [在飞书多维表格使用](https://adp-doc.laiye.com/products/feishu-plugin-documentation.md): ADP 飞书字段捷径插件说明文档
 - [在 Workbuddy 使用](https://adp-doc.laiye.com/products/integrations/workbuddy.md)
 - [在豆包工作使用](https://adp-doc.laiye.com/products/integrations/doubao-work.md)
@@ -42,7 +39,7 @@
 - [API 认证](https://adp-doc.laiye.com/products/adp-api.md): 获取账号 API Key，用于调用 ADP 接口。
 - [API 调用说明](https://adp-doc.laiye.com/api-reference/request-guide.md): 配置请求头、服务地址和租户，理解状态与结果。
 - [查询模板列表](https://adp-doc.laiye.com/api-reference/template-market.md): 查询可用模板，将适合的模板添加为自己的应用。
-- [将模板添加到我的应用](https://adp-doc.laiye.com/api-reference/add-template-application.md): 从工作流模板创建并发布应用，取得当前账号可运行的应用 ID。
+- [将模板添加到我的应用](https://adp-doc.laiye.com/api-reference/add-template-application.md): 使用模板标识将抽取模板或工作流模板添加到当前账号。
 - [获取应用列表](https://adp-doc.laiye.com/api-reference/adp-api/application-management/list-applications.md): 查询当前账号权限范围内的应用，按能力、创建人和已发布配置筛选。
 - [常见错误](https://adp-doc.laiye.com/api-reference/error-codes.md): 按 HTTP、业务码与任务状态分层处理错误，查找修复方法与安全重试边界。
 - [文件上传](https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/upload-doc-flow-file.md): 上传本地文件并保存下载地址，供工作流或其他支持文件 URL 的接口使用。
@@ -82,8 +79,6 @@
 - [文档解析（同步）](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/recognize-document.md): 同步解析文档，并按可用性返回用量详情。
 - [文档解析（异步）](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/create-document-recognize-task.md)
 - [查询解析结果](https://adp-doc.laiye.com/api-reference/adp-api/document-parsing/query-document-recognize-task.md): 使用解析任务 ID 查询状态与解析结果。
-- [版面分析](https://adp-doc.laiye.com/api-reference/adp-api/document-preprocessing/layout-analysis.md)
-- [区域裁剪](https://adp-doc.laiye.com/api-reference/adp-api/document-preprocessing/region-crop.md)
 - [创建抽取应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-extraction-application.md): 创建高速版或经典版自定义抽取应用，获取应用 ID。
 - [创建分类应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-classification-application.md): 创建独立分类应用，定义需要识别的文档类别。
 - [创建工作流应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-workflow-application-from-template.md): 从财务应付、费用报销或财务报表模板创建并发布当前账号的工作流应用，返回可直接运行的应用 ID。
@@ -134,7 +129,6 @@
 - [Cards and certificates](https://adp-doc.laiye.com/en/guide/extraction/cards.md): Identify common Chinese cards and certificates and extract personal, bank account, business, or vehicle details.
 - [Purchase orders](https://adp-doc.laiye.com/en/guide/extraction/purchase-orders.md): Extract order details and line items for data entry, reconciliation, and fulfillment checks.
 - [Delivery notes](https://adp-doc.laiye.com/en/guide/extraction/delivery-notes.md): Extract shipment details and line items with the preset delivery note template.
-- [Goods receipt notes](https://adp-doc.laiye.com/en/guide/extraction/receiving-notes.md)
 - [Custom document extraction](https://adp-doc.laiye.com/en/guide/extraction/custom-applications.md): Create an extraction app with your own fields when the available templates differ significantly from your requirements.
 - [Accounts payable](https://adp-doc.laiye.com/en/guide/workflows/finance-payable.md): Check purchase, service, and project payments to suppliers against contracts and supporting documents.
 - [Expense reimbursement](https://adp-doc.laiye.com/en/guide/workflows/expense-reimbursement.md): Review employee travel and business entertainment claims against supporting documents and company policy.
@@ -142,11 +136,9 @@
 - [Custom workflows](https://adp-doc.laiye.com/en/guide/workflows/custom-workflows.md): Build, test, and publish your own document processing workflow in the workspace, then run it through the API.
 - [Document classification](https://adp-doc.laiye.com/en/guide/classification.md): Identify document boundaries in a mixed file, label individual files, or match documents to extraction apps.
 - [Document parsing](https://adp-doc.laiye.com/en/guide/parsing.md): Turn text, tables, and page structure into readable content you can search and reuse.
-- [Document preprocessing](https://adp-doc.laiye.com/en/guide/document-preprocessing.md): Locate text, tables, and images on a page and crop a selected area into a separate file for parsing or extraction.
 - [Human review](https://adp-doc.laiye.com/en/guide/collaboration.md): Route selected documents to a reviewer who can check and correct extracted values against the original.
 - [Classify, then extract](https://adp-doc.laiye.com/en/guide/advanced-cases/classify-then-extract.md): Identify travel expense attachments by type, then match an extraction app to each complete file.
 - [Split, then extract](https://adp-doc.laiye.com/en/guide/advanced-cases/split-then-extract.md): Find document boundaries in a combined shipment PDF and use the original page ranges to match extraction apps.
-- [Automatic extraction optimization](https://adp-doc.laiye.com/en/guide/advanced-cases/extraction-optimization.md)
 - [Use ADP in Feishu Base](https://adp-doc.laiye.com/en/products/feishu-plugin-documentation.md): Use ADP field shortcuts in Feishu Base.
 - [Use ADP in WorkBuddy](https://adp-doc.laiye.com/en/products/integrations/workbuddy.md)
 - [Use ADP in Doubao Work](https://adp-doc.laiye.com/en/products/integrations/doubao-work.md)
@@ -157,7 +149,7 @@
 - [API authentication](https://adp-doc.laiye.com/en/products/adp-api.md): Get the API key for your account to call ADP APIs.
 - [API request guide](https://adp-doc.laiye.com/en/api-reference/request-guide.md): Configure request headers, the base URL, and the tenant, then check the status and read the result.
 - [List templates](https://adp-doc.laiye.com/en/api-reference/template-market.md): Find available templates and add a template to your applications.
-- [Add a template to My Applications](https://adp-doc.laiye.com/en/api-reference/add-template-application.md): Create and publish an application from a workflow template and get the ID your account can use to run it.
+- [Add a template to My Applications](https://adp-doc.laiye.com/en/api-reference/add-template-application.md): Add an extraction or workflow template to your account.
 - [List applications](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/list-applications.md): List applications you can access and filter by capability, creator, and published configuration.
 - [Common errors](https://adp-doc.laiye.com/en/api-reference/error-codes.md): Handle HTTP errors, business codes, and task states separately, with fixes and safe retry boundaries.
 - [Upload a file](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/upload-doc-flow-file.md): Upload a local file and save its download URL for a workflow or another API that accepts a file URL.
@@ -197,8 +189,6 @@
 - [Parse a document (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-parsing/recognize-document.md): Parse a document in the current request and get usage details when available.
 - [Parse a document (async)](https://adp-doc.laiye.com/en/api-reference/adp-api/document-parsing/create-document-recognize-task.md)
 - [Get parsing results](https://adp-doc.laiye.com/en/api-reference/adp-api/document-parsing/query-document-recognize-task.md): Check the status and result of a document parsing task by ID.
-- [Layout analysis](https://adp-doc.laiye.com/en/api-reference/adp-api/document-preprocessing/layout-analysis.md)
-- [Region cropping](https://adp-doc.laiye.com/en/api-reference/adp-api/document-preprocessing/region-crop.md)
 - [Create an extraction application](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/create-extraction-application.md): Create a high-speed or standard custom extraction application and get its ID.
 - [Create a classification application](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/create-classification-application.md): Define the document categories for a standalone classification application.
 - [Create an application from a workflow template](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/create-workflow-application-from-template.md): Create and publish an accounts payable, expense reimbursement, or financial reporting workflow application for the current account and return its runnable application ID.

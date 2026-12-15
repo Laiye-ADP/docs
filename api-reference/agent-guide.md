@@ -206,7 +206,7 @@ console.log(result.data);
 
 分类创建 `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`。`/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`；读 `segments[].category_key/category_name/pages`、`unclassified_pages`。在支持页内拆分的环境中，创建或更新应用时可在顶层设置 `enable_page_segmentation`。默认关闭，更新时省略则保留原值。同步分类和异步提交可在顶层传布尔值 `enable_page_segmentation` 仅覆盖本次请求，省略时沿用应用配置。若 `granularity=mixed`，逐项读取 `segments[].page_regions` 的 `page` 和 `bbox_2d`，无区域的按整页处理。同页同类的不同实例分别保留。支持分类版本发布的环境中，优先运行已发布版，核对 `data.config_version`。
 路由 `/app/doc/extract/routed/create/task`: `app_ids`=1～10个1425/1423/1424，名称trim后不区分大小写唯一，按名/描述选择；查询 `/app/doc/extract/routed/query/task/{task_id}`。三个临时开关位于 `model_params`，不是顶层。`extraction_result[].object_values[]` 按应用分组；`partial_success` 逐实例核对。
-两者仅 PDF/PNG/JPEG，≤100 MiB/260原页；文件来源严格二选一，页码从1起。分类状态pending/running/success/failed/cancelled；路由状态pending/running/success/partial_success/failed。分类同步task_id不能异步查询。
+两者仅 PDF/PNG/JPEG，≤200 MB/260原页；文件来源严格二选一，页码从1起。分类状态pending/running/success/failed/cancelled；路由状态pending/running/success/partial_success/failed。分类同步task_id不能异步查询。
 
 ## 通用结果、重试与 SDK 规则
 
@@ -299,7 +299,7 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 
 ### 请求参数 P
 
-- P1: `template_key*:"finance_payable"/"expense_reimbursement"/"financial_report_extraction"`
+- P1: `template_key*:str`
 - P2: `app_id:str/null;file_url:str/null;file_name:str;with_rec_result:bool=false;model_params:obj/null;enable_cross_page_enhancement:bool/null;enable_highlight:bool/null;enable_field_value_translation:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;enable_multi_ticket:bool/null=true;card_type:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
 - P3: `app_id*:str;file_url:str;file_name:str;model_params:DocumentRecognizeModelParams;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
 - P4: `file*:DirectDocumentExtractFile;fields*:[DirectDocumentExtractField]`

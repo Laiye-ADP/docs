@@ -8,9 +8,9 @@ description: "Check how to submit a file, which extensions ADP accepts, and the 
 
 | Input | Example | Supported integrations | How it works |
 | --- | --- | --- | --- |
-| Local file | `invoice.pdf` | MCP (stdio), CLI | Upload a file from your device. |
-| File URL | `https://example.com/invoice.pdf` | API, server integrations, MCP (stdio and HTTP), CLI | Supply a public HTTP or HTTPS URL that downloads the original file directly. |
-| Base64 | `JVBERi0xLjQK…` | API, server integrations, MCP (stdio and HTTP), CLI | Your application encodes the file as text before submitting it. |
+| Local file | `invoice.pdf` | SDK, MCP (stdio), CLI | With the SDK, upload the local file first and submit the returned URL for processing. |
+| File URL | `https://example.com/invoice.pdf` | API, SDK, MCP (stdio and HTTP), CLI | Supply a public HTTP or HTTPS URL that downloads the original file directly. |
+| Base64 | `JVBERi0xLjQK…` | API, SDK, MCP (stdio and HTTP) | Your application encodes the file as text before submitting it. |
 
 ### Get a file URL
 
@@ -38,17 +38,14 @@ This table covers the platform as a whole. Check that your app accepts the forma
 
 ## File processing limits
 
-Each original file must meet both the size and page limits, even if you select only a few pages. The table shows default limits.
+| Limit | Maximum per file |
+| --- | --- |
+| File size | 200 MB |
+| Page count | 260 pages |
 
-| Capability | Maximum file size | Maximum original pages |
-| --- | --- | --- |
-| Document parsing, document to images (China only), Classic custom extraction | 200 MiB | 700 |
-| High-speed custom extraction | 100 MiB | 260 |
-| Generate fields from a sample | 100 MiB | 260. ADP uses up to the first 20 pages to generate fields. |
-| Global invoices and receipts, purchase orders | 200 MiB | 700 |
-| Domestic general bills (China only) | Depends on app settings | 260 for PDF, 20 for OFD |
-| Cards and certificates (China only) | 200 MiB | 700. Each call processes up to 5 pages. |
-| Document classification, classify and extract | 100 MiB | 260 |
-| Workflows | Depends on workflow settings | Depends on workflow settings |
+**Additional limits**
 
-When ADP processes XLSX files by worksheet, each file can contain up to 30 visible worksheets. Each worksheet can have up to 1,000 rows and 500 columns. A Markdown file counts as one page.
+- Domestic bills in OFD format can contain up to 20 pages.
+- ADP uses the first 20 pages at most to generate fields from a sample. Each card or certificate extraction request processes up to 5 pages.
+- When processed by worksheet, an XLSX file can contain up to 30 visible worksheets, each with up to 1,000 rows and 500 columns.
+- A Markdown file counts as one page.

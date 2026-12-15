@@ -9,7 +9,7 @@ The ADP template marketplace offers extraction templates for global invoices and
 
 ## List templates
 
-Use the GET endpoint at the top of this page to list extraction templates in your environment. The following URL is for the Global region.
+List extraction and workflow templates available to your account. The following URL is for the Global region.
 
 ```http
 GET https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates
@@ -19,12 +19,12 @@ Each entry includes the template name, description, and `template_key`. Set `wit
 
 A `template_key` identifies a template. Running an application requires its application ID.
 
-The current specification lists extraction templates through this endpoint and workflow templates through [List business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates). It does not document a single request that returns both types.
+To check whether a workflow is ready to run, see [List business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates).
 
 Choose how to use your template.
 
 - **Run the preset configuration directly.** Call the corresponding API with a preset application ID from the table below.
-- **Save a copy to your account.** Follow [Add a template to My Applications](/en/api-reference/add-template-application) to add the template through the API or the workspace, depending on the template type. Then run the application using the ID from your account.
+- **Add a template to your account.** Pass its `template_key` to [Add a template to My Applications](/en/api-reference/add-template-application).
 
 ## Use preset templates directly
 
