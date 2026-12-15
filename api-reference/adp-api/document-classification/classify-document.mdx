@@ -9,3 +9,5 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 提交独立分类应用 `app_id` 和一个文件来源，接口会在当前请求中完成分类，返回各类别对应的页码及未分类页，适合需要立即获取结果的场景。
 
 成功后查看 `data.config_version` 和 `data.granularity`。同一页可能对应多份文档，参见[读取页码和区域](/api-reference/adp-api/document-classification/overview#读取页码和区域)。
+
+查询异步任务时，请使用[异步提交](/api-reference/adp-api/document-classification/create-classification-task)返回的 `task_id`。同步分类返回的 `task_id` 仅用于追踪本次调用。

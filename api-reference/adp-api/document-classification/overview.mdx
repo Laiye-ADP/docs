@@ -25,4 +25,6 @@ description: "创建独立分类应用，将文档页面映射到预设类别并
 
 例如，两张发票上下排列在第 1 页，开启页内拆分后可能得到两份 `pages` 均为 `[1]` 的结果。每份的 `page_regions[]` 包含原始页码 `page` 和区域 `bbox_2d`。坐标按照左、上、右、下排列，以左上角为原点，横纵坐标都在 0～1000 之间。`[50, 40, 950, 460]` 表示从页面宽度的 5% 到 95%、高度的 4% 到 46% 的区域。
 
-页内拆分需所在环境支持。在[创建](/api-reference/adp-api/application-management/create-classification-application)或[修改](/api-reference/adp-api/application-management/update-extraction-application)独立分类应用时设置 `enable_page_segmentation`，提交分类文件时无需重复设置。若已发布过配置，更新后请[发布新版本](/api-reference/adp-api/application-management/publish-application-version)，再核对分类结果中的 `data.config_version`。
+换算像素坐标时，将左右坐标乘以原页图像宽度，上下坐标乘以高度，再分别除以 1000。例如，原图宽 1200 像素、高 1600 像素时，`[50, 40, 950, 460]` 对应像素框 `[60, 64, 1140, 736]`。同一文件同时包含整页材料和页内区域时，参见[五页 PDF 示例](/guide/classification#同一页有多份材料时)。
+
+页内拆分需所在环境支持。在[创建](/api-reference/adp-api/application-management/create-classification-application)或[修改](/api-reference/adp-api/application-management/update-extraction-application)独立分类应用时设置 `enable_page_segmentation`，提交分类文件时请省略此开关。若已发布过配置，更新后请[发布新版本](/api-reference/adp-api/application-management/publish-application-version)，再核对分类结果中的 `data.config_version`。

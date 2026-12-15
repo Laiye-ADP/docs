@@ -204,7 +204,7 @@ console.log(result.data);
 
 ### 5. 独立分类与智能匹配抽取
 
-分类创建 `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`。`/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`；读 `segments[].category_key/category_name/pages`、`unclassified_pages`。支持页内拆分时可在应用中启用 `enable_page_segmentation`。若 `granularity=mixed`，逐项读取 `segments[].page_regions` 的 `page` 和 `bbox_2d`。支持分类版本发布的环境中，优先运行已发布版，核对 `data.config_version`。
+分类创建 `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`。`/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`；读 `segments[].category_key/category_name/pages`、`unclassified_pages`。在支持页内拆分的环境中，创建或更新应用时可在顶层设置 `enable_page_segmentation`。默认关闭，更新时省略则保留原值。分类请求中省略此字段。若 `granularity=mixed`，逐项读取 `segments[].page_regions` 的 `page` 和 `bbox_2d`，无区域的按整页处理。同页同类的不同实例分别保留。支持分类版本发布的环境中，优先运行已发布版，核对 `data.config_version`。
 路由 `/app/doc/extract/routed/create/task`: `app_ids`=1～10个1425/1423/1424，名称trim后不区分大小写唯一，按名/描述选择；查询 `/app/doc/extract/routed/query/task/{task_id}`。三个临时开关位于 `model_params`，不是顶层。`extraction_result[].object_values[]` 按应用分组；`partial_success` 逐实例核对。
 两者仅 PDF/PNG/JPEG，≤100 MiB/260原页；文件来源严格二选一，页码从1起。分类状态pending/running/success/failed/cancelled；路由状态pending/running/success/partial_success/failed。分类同步task_id不能异步查询。
 

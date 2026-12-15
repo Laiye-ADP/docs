@@ -610,6 +610,25 @@ paths:
                       enable_long_doc: false
                 classificationConfig:
                   $ref: '#/components/examples/ClassificationAppConfig'
+                classificationConfigVersion:
+                  summary: Classification with in-page splitting enabled (v2)
+                  value:
+                    code: success
+                    message: ''
+                    tips: null
+                    data:
+                      app_id: c59abf0e24d84789930a41e4de6e1c7b
+                      ai_function: 1426
+                      app_name: Business document classification
+                      description: ''
+                      config_version: v2
+                      classify_types:
+                      - category_key: contract
+                        type_name: Purchase contract
+                        description: Purchase contract text and signature pages
+                      - category_key: invoice
+                        type_name: Invoice
+                      enable_page_segmentation: true
         '422':
           $ref: '#/components/responses/AppIdValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-list:
@@ -1702,6 +1721,8 @@ paths:
                       message: ''
                 mixed:
                   $ref: '#/components/examples/ClassificationWithRegions'
+                pagesAndRegions:
+                  $ref: '#/components/examples/ClassificationWithPagesAndRegions'
         '422':
           $ref: '#/components/responses/ValidationError'
       description: Query the status using the task_id returned when you created the task. On success, read the category and original page numbers in segments and check unclassified_pages. Some results also include page_regions where in-page splitting is available.
@@ -1821,6 +1842,8 @@ paths:
                       message: ''
                 mixed:
                   $ref: '#/components/examples/ClassificationWithRegions'
+                pagesAndRegions:
+                  $ref: '#/components/examples/ClassificationWithPagesAndRegions'
         '422':
           $ref: '#/components/responses/FileSourceValidationError'
       requestBody:
@@ -1990,6 +2013,53 @@ components:
               - 950
               - 960
           unclassified_pages: []
+          message: ''
+    ClassificationWithPagesAndRegions:
+      summary: Two contracts and two invoices in a five-page PDF
+      value:
+        code: success
+        message: ''
+        data:
+          response_type: classify
+          task_id: f4b2d183c6254a83ab1a87bff9231e6e
+          status: success
+          app_id: c59abf0e24d84789930a41e4de6e1c7b
+          config_version: v2
+          granularity: mixed
+          segments:
+          - category_key: contract
+            category_name: Purchase contract
+            pages:
+            - 1
+            - 2
+          - category_key: contract
+            category_name: Purchase contract
+            pages:
+            - 3
+          - category_key: invoice
+            category_name: Invoice
+            pages:
+            - 4
+            page_regions:
+            - page: 4
+              bbox_2d:
+              - 60
+              - 100
+              - 460
+              - 900
+          - category_key: invoice
+            category_name: Invoice
+            pages:
+            - 4
+            page_regions:
+            - page: 4
+              bbox_2d:
+              - 540
+              - 100
+              - 940
+              - 900
+          unclassified_pages:
+          - 5
           message: ''
     ClassificationAppConfig:
       summary: Standalone classification application
@@ -2344,6 +2414,11 @@ components:
               summary: Get high-speed custom extraction application configuration
               value:
                 app_id: app_1425
+            classificationConfigVersion:
+              summary: Retrieve classification version v2
+              value:
+                app_id: c59abf0e24d84789930a41e4de6e1c7b
+                config_version: v2
             classificationConfig:
               summary: Retrieve a standalone classification configuration
               value:

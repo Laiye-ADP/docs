@@ -147,6 +147,66 @@ class DocsContractTests(unittest.TestCase):
                                    ("en", "en/api-reference/adp-api.yaml"))
         }
 
+    def test_classification_segmentation_switch(self):
+        flag = "enable_page_segmentation"
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                schemas = spec["components"]["schemas"]
+                for name in ("ClassificationAppCreateRequest", "ClassificationAppUpdateRequest",
+                             "ClassificationAppResponse"):
+                    schema = schemas[name]
+                    switch = schema["properties"][flag]
+                    self.assertEqual(switch["type"], "boolean")
+                    if name == "ClassificationAppCreateRequest":
+                        self.assertIs(switch["default"], False)
+                    elif name == "ClassificationAppUpdateRequest":
+                        self.assertNotIn("default", switch)
+                    else:
+                        self.assertNotIn(flag, schema.get("required", []))
+                update = instance_validator(spec, schemas["ClassificationAppUpdateRequest"])
+                for value in (True, False):
+                    update.validate({"app_id": "demo", flag: value})
+                for value in (None, "true", 1):
+                    self.assertFalse(update.is_valid({"app_id": "demo", flag: value}))
+                request = instance_validator(spec, schemas["AppDocClassifyRequest"])
+                payload = {"app_id": "demo", "file_url": "https://example.com/example.pdf"}
+                request.validate(payload)
+                self.assertFalse(request.is_valid({**payload, flag: True}))
+                self.assertFalse(request.is_valid({**payload, "model_params": {flag: True}}))
+
+    def test_classification_region_examples(self):
+        for language, spec in self.specs.items():
+            schemas = spec["components"]["schemas"]
+            for name in ("classifyDocument", "queryClassificationTask"):
+                with self.subTest(language=language, operation=name):
+                    media = operations(spec)[name]["responses"]["200"]["content"]["application/json"]
+                    validate = instance_validator(spec, media["schema"])
+                    examples = {k: contract.resolve(spec, v)["value"]
+                                for k, v in media["examples"].items()}
+                    for value in examples.values():
+                        validate.validate(value)
+                    pages = examples["example"]["data"]
+                    self.assertEqual(pages["granularity"], "page")
+                    self.assertTrue(all("page_regions" not in item for item in pages["segments"]))
+                    regions_only = examples["mixed"]["data"]
+                    self.assertEqual(regions_only["granularity"], "mixed")
+                    self.assertTrue(all(item["page_regions"] for item in regions_only["segments"]))
+                    mixed = examples["pagesAndRegions"]["data"]
+                    self.assertEqual(mixed["unclassified_pages"], [5])
+                    self.assertEqual([s["pages"] for s in mixed["segments"]], [[1, 2], [3], [4], [4]])
+                    self.assertEqual(mixed["granularity"], "mixed")
+                    self.assertTrue(any("page_regions" not in item for item in mixed["segments"]))
+                    regions = [r for item in mixed["segments"] for r in item.get("page_regions", [])]
+                    self.assertEqual([r["page"] for r in regions], [4, 4])
+                    self.assertNotEqual(regions[0]["bbox_2d"], regions[1]["bbox_2d"])
+            with self.subTest(language=language):
+                region = instance_validator(spec, schemas["ClassificationPageRegion"])
+                region.validate({"page": 1, "bbox_2d": [0, 0, 1000, 1000]})
+                self.assertFalse(region.is_valid({"page": 0, "bbox_2d": [0, 0, 20, 30]}))
+                for box in ([0, 0, 1], [0, 0, 1, 2, 3], [-1, 0, 10, 10],
+                            [0, 0, 1001, 10], [0, 0, 3.5, 10]):
+                    self.assertFalse(region.is_valid({"page": 1, "bbox_2d": box}))
+
     def test_document_operation_bindings(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language):

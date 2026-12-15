@@ -8,6 +8,6 @@ description: "Retrieve extraction fields or classification categories for an app
 Use the actual `app_id` of a standard extraction, high-speed extraction, global invoice and receipt, or standalone classification application. Omit `config_version` to retrieve the latest saved version. To inspect the configuration used in a particular run, specify that version, such as `v1`.
 
 - For **extraction**, read `data.extract_fields`. When updating high-speed extraction, preserve each existing `field_key` and the `sub_fields` of each table.
-- For **standalone classification**, read `data.classify_types`. Deployments that support splitting a page into regions also return `data.enable_page_segmentation`.
+- For **standalone classification**, read `data.classify_types`. Deployments that support splitting a page into regions also return `data.enable_page_segmentation`. To verify a run, query the version in `data.config_version` from its classification result.
 
 To rename an application, send only `app_id` and `app_name` to [Update application configuration](/en/api-reference/adp-api/application-management/update-extraction-application).

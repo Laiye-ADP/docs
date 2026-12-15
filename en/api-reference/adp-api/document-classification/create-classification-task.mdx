@@ -7,3 +7,5 @@ description: "Create an asynchronous standalone document classification task."
 See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
 
 Submit the `app_id` of a standalone classification application and one file source. The endpoint immediately returns a `task_id`. Use it to [query the task status and classification result](/en/api-reference/adp-api/document-classification/query-classification-task).
+
+The application controls in-page splitting. Submit the same file parameters as for [synchronous classification](/en/api-reference/adp-api/document-classification/classify-document). Check `data.granularity` after the task succeeds.

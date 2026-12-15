@@ -598,6 +598,25 @@ paths:
                       enable_long_doc: false
                 classificationConfig:
                   $ref: '#/components/examples/ClassificationAppConfig'
+                classificationConfigVersion:
+                  summary: 已开启页内拆分的分类配置（v2）
+                  value:
+                    code: success
+                    message: ''
+                    tips: null
+                    data:
+                      app_id: c59abf0e24d84789930a41e4de6e1c7b
+                      ai_function: 1426
+                      app_name: 业务材料分类
+                      description: ''
+                      config_version: v2
+                      classify_types:
+                      - category_key: contract
+                        type_name: 采购合同
+                        description: 采购合同正文及签署页
+                      - category_key: invoice
+                        type_name: 发票
+                      enable_page_segmentation: true
         '422':
           $ref: '#/components/responses/AppIdValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-list:
@@ -1668,6 +1687,8 @@ paths:
                       message: ''
                 mixed:
                   $ref: '#/components/examples/ClassificationWithRegions'
+                pagesAndRegions:
+                  $ref: '#/components/examples/ClassificationWithPagesAndRegions'
         '422':
           $ref: '#/components/responses/ValidationError'
       description: 使用异步创建返回的 task_id 查询状态。成功后按 segments 读取每份文档的类别与原始页码，检查 unclassified_pages。支持页内拆分时，部分结果还包含 page_regions。
@@ -1787,6 +1808,8 @@ paths:
                       message: ''
                 mixed:
                   $ref: '#/components/examples/ClassificationWithRegions'
+                pagesAndRegions:
+                  $ref: '#/components/examples/ClassificationWithPagesAndRegions'
         '422':
           $ref: '#/components/responses/FileSourceValidationError'
       requestBody:
@@ -1918,6 +1941,53 @@ components:
                 - page: 1
                   bbox_2d: [50, 520, 950, 960]
           unclassified_pages: []
+          message: ''
+    ClassificationWithPagesAndRegions:
+      summary: 五页 PDF 中的两份合同和同页两张发票
+      value:
+        code: success
+        message: ''
+        data:
+          response_type: classify
+          task_id: f4b2d183c6254a83ab1a87bff9231e6e
+          status: success
+          app_id: c59abf0e24d84789930a41e4de6e1c7b
+          config_version: v2
+          granularity: mixed
+          segments:
+          - category_key: contract
+            category_name: 采购合同
+            pages:
+            - 1
+            - 2
+          - category_key: contract
+            category_name: 采购合同
+            pages:
+            - 3
+          - category_key: invoice
+            category_name: 发票
+            pages:
+            - 4
+            page_regions:
+            - page: 4
+              bbox_2d:
+              - 60
+              - 100
+              - 460
+              - 900
+          - category_key: invoice
+            category_name: 发票
+            pages:
+            - 4
+            page_regions:
+            - page: 4
+              bbox_2d:
+              - 540
+              - 100
+              - 940
+              - 900
+          unclassified_pages:
+          - 5
           message: ''
     ClassificationAppConfig:
       summary: 独立分类应用
@@ -2298,6 +2368,11 @@ components:
               summary: 查询高速版自定义抽取应用配置
               value:
                 app_id: app_1425
+            classificationConfigVersion:
+              summary: 查询分类应用的 v2 配置
+              value:
+                app_id: c59abf0e24d84789930a41e4de6e1c7b
+                config_version: v2
             classificationConfig:
               summary: 查询独立分类配置
               value:

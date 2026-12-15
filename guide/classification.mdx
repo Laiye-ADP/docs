@@ -8,44 +8,73 @@ description: "根据业务目标，选择拆分混合材料、仅识别类别，
 
 | 场景 | 输入材料示例 | 需要得到的结果 |
 | --- | --- | --- |
-| 拆分 | 一份 PDF，里面包含发票、合同等多份材料 | 第 1～2 页是发票，第 3～8 页是合同，供后续按页码分别处理 |
+| 按页拆分 | 一份包含多份合同和发票的 PDF | 每份材料的原始页码 |
+| [页内拆分](#同一页有多份材料时) | 同一页上并排的两张发票 | 每张发票的类别、原始页码和位置框 |
 | 分类 | 多份独立文件，例如一份合同 PDF、一张发票图片，逐份提交 | 文件 A 是合同，文件 B 是发票 |
 | 分类＋抽取 | 提交包含发票或合同的采购材料 | 匹配对应抽取应用，返回发票号码、金额或合同编号等字段 |
 
-拆分与分类使用同一个分类接口，没有单独的模式切换参数：前者使用返回的类别和页码，后者主要使用类别。接口每次接收一个文件，多份文件需逐个提交。
+拆分与分类使用同一个接口，每次提交一个文件。默认按页分类。需要分别定位同一页上的多份材料时，可在支持页内拆分的分类应用中开启该功能，沿用已有类别。
 
 ## 场景一：拆分
 
-将一份混合文件中的材料按类型识别出来，确定“第几页到第几页是什么材料”。材料所在页码由系统识别，无需提前填写。
+以一份 5 页 PDF 为例。第 1～2 页是同一份采购合同，第 3 页是另一份合同，第 4 页并排放着两张发票，第 5 页不属于已配置的类别。
 
-**1. 创建并配置用于拆分的分类应用**
+### 1. 创建并配置用于拆分的分类应用
 
-假设需要拆分的是一份合并了发票和合同的 PDF，先通过[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)创建“采购材料拆分器”，为文件中可能包含的“发票”和“合同”分别配置一个类别。
+[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)时，将 `ai_function` 设为 `1426`，在 `classify_types` 中定义 1～10 个类别。这份 PDF 需要“发票”和“采购合同”两个类别。
 
-每个类别包含三个配置项：**类别名称**（`type_name`）是材料类型的名称；**类别标识**（`category_key`）用于程序区分类别；**类别描述**（`description`）描述该类材料的内容和特征，帮助系统识别哪些页面属于它。例如：
+为每个类别填写唯一的类别名称（`type_name`）和类别标识（`category_key`）。可选的类别描述（`description`）可以帮助区分相似材料。
 
 | 类别名称 | 类别标识 | 类别描述 |
 | --- | --- | --- |
 | 发票 | `invoice` | 记录交易和开票信息的凭证，通常包含发票号码、开票日期、交易双方及金额。 |
-| 合同 | `contract` | 约定交易双方权利义务的文件，包含标的、价款、履行条款等内容，包括合同正文和签章页。 |
+| 采购合同 | `contract` | 约定交易双方权利义务的文件，包含标的、价款、履行条款等内容，包括合同正文和签章页。 |
 
-类别描述针对每个类别分别填写。创建时设置 `ai_function=1426`，将上述类别填入 `classify_types`；创建成功后保存应用 ID。类别需要调整时，可使用[修改应用配置](/api-reference/adp-api/application-management/update-extraction-application)。
+保存创建成功后返回的 `app_id`。要复用已有分类应用，可在[查询应用列表](/api-reference/adp-api/application-management/list-applications)中按 `ai_function=1426` 筛选。
 
-在支持分类版本发布的环境中，如果应用已有发布版本，更新类别后请[发布新配置](/api-reference/adp-api/application-management/publish-application-version)。分类结果中的 `data.config_version` 可用来核对本次实际采用的版本。
+#### 同一页有多份材料时
 
-**2. 提交混合文件**
+在支持页内拆分的环境中，创建或[修改分类应用](/api-reference/adp-api/application-management/update-extraction-application)时可在请求顶层设置 `enable_page_segmentation`。以下示例只开启页内拆分，保留已有类别。请将 `app_id` 替换为实际的分类应用 ID。
+
+```json
+{
+  "app_id": "c59abf0e24d84789930a41e4de6e1c7b",
+  "ai_function": 1426,
+  "enable_page_segmentation": true
+}
+```
+
+创建时默认关闭。修改时省略开关会保留原值，传 `false` 可关闭。仅切换开关时请省略 `classify_types`，传入该字段会替换全部类别。
+
+[查询应用配置](/api-reference/adp-api/application-management/get-application-configuration)默认返回最新保存的版本。分类优先使用已发布版本。如果应用已有发布版本，修改类别或开关后请[发布新配置](/api-reference/adp-api/application-management/publish-application-version)。分类结果中的 `data.config_version` 表示本次实际使用的版本。
+
+### 2. 提交混合文件
 
 调用[文档分类（同步）](/api-reference/adp-api/document-classification/classify-document)，传入上一步的应用 ID，以及一份需要拆分的混合文件，例如包含发票和合同的 PDF。系统根据配置的类别识别文件内容，判断每份材料所在的页面。需要后台处理时，使用[文档分类（异步）](/api-reference/adp-api/document-classification/create-classification-task)，再[查询分类结果](/api-reference/adp-api/document-classification/query-classification-task)。
 
+提交分类文件时请省略页内拆分开关。`file_url` 和 `file_base64` 二选一。将示例中的应用 ID 和文件地址替换为实际值。
+
+```json
+{
+  "app_id": "c59abf0e24d84789930a41e4de6e1c7b",
+  "file_url": "https://files.example.com/materials.pdf"
+}
+```
+
 处理整份文件时，无需填写 `model_params.pages`，系统会处理全部页面。只有需要限定处理范围时才填写，例如 `[1, 2, 3]` 表示仅处理原文件的第 1～3 页，不代表这三页属于同一种材料。
 
-**3. 按返回页码分别处理**
+### 3. 读取原始页码和页内区域
 
-处理成功后，逐项读取 `data.segments` 中的类别名称（`category_name`）和页码（`pages`）。例如，类别为“发票”、页码为 `[1, 2]`，表示原文件第 1～2 页是发票；类别为“合同”、页码为 `[3, 4, 5, 6, 7, 8]`，表示第 3～8 页是合同。
+当 `data.status` 为 `success` 时，逐项读取 `data.segments` 中的类别和原始页码。以上面的 5 页 PDF 为例，开启页内拆分后，第 4 页的两张发票可以分别定位。
 
-根据这些页码安排后续处理，并检查 `data.unclassified_pages` 中未匹配到类别的页面。
+| 原始页码 | 关闭页内拆分 | 开启页内拆分 |
+| --- | --- | --- |
+| 第 1～2 页 | 一份跨页合同 | 一份跨页合同 |
+| 第 3 页 | 另一份合同 | 另一份合同 |
+| 第 4 页 | 一条发票记录，`pages: [4]` | 两条发票记录，页码均为 4，各有一个位置框 |
+| 第 5 页 | `unclassified_pages: [5]` | `unclassified_pages: [5]` |
 
-如果同一页扫描了多张票据，在支持页内拆分的环境可启用 `enable_page_segmentation`。当 `data.granularity` 为 `mixed` 时，还要逐项读取 [`page_regions` 中的区域坐标](/api-reference/adp-api/document-classification/overview#读取页码和区域)，避免把同页票据合并成一份。
+当 `data.granularity` 为 `mixed` 时，逐项检查 [`page_regions` 中的区域坐标](/api-reference/adp-api/document-classification/overview#读取页码和区域)。没有区域的记录按整页处理。两张发票各有自己的位置框，请分别保留，避免按类别和页码去重。开启页内拆分后，如果结果中没有页内区域，仍会返回 `page`。
 
 接口只返回分类及定位信息。需要单独文件时，请根据页码和区域自行拆分原件。
 
@@ -53,15 +82,15 @@ description: "根据业务目标，选择拆分混合材料、仅识别类别，
 
 对多份独立文件逐份判断类型，例如“文件 A 是合同、文件 B 是发票”，得到类别后结束处理，不继续抽取字段。也可以只处理一份独立文件。
 
-**1. 创建并配置分类器**
+### 1. 创建并配置分类器
 
-通过[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)创建“合同与发票分类器”，分别配置合同、发票的类别名称、类别标识和类别描述，具体填写方式见上方配置表。保存创建成功后返回的应用 ID；已有合适的分类应用时可直接复用。
+通过[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)创建“合同与发票分类器”，为合同、发票分别填写名称和标识，按需补充类别描述。保存创建成功后返回的应用 ID；已有合适的分类应用时可直接复用。
 
-**2. 提交待分类材料**
+### 2. 提交待分类材料
 
 调用[文档分类（同步）](/api-reference/adp-api/document-classification/classify-document)，每次传入分类应用 ID 和一份文件。不填写 `model_params.pages` 即处理该文件的全部页面。多份文件逐个提交，异步处理方式与拆分场景相同，批量提交安排见[并发说明](/guide/rate-limits)。
 
-**3. 读取类别，结束处理**
+### 3. 读取类别，结束处理
 
 处理成功后，读取 `data.segments` 中的类别名称（`category_name`），用于展示“合同”或“发票”；程序可使用类别标识（`category_key`）判断材料类型，并将结果与提交的文件对应保存。
 
@@ -71,7 +100,7 @@ description: "根据业务目标，选择拆分混合材料、仅识别类别，
 
 适用于材料类型不固定、且需要继续提取业务信息的情况。例如，发票需要提取发票号码和金额，合同需要提取签约主体和合同金额。
 
-**1. 准备并配置候选抽取应用**
+### 1. 准备并配置候选抽取应用
 
 为不同材料准备对应的抽取应用，并获取各应用的 ID。目前支持高速版自定义抽取、海外发票（国际通用模式）和海外发票（东南亚模式），一次可提交 1～10 个候选应用。
 
@@ -79,13 +108,13 @@ description: "根据业务目标，选择拆分混合材料、仅识别类别，
 
 这种方式使用智能匹配抽取，无需另建独立分类器。
 
-**2. 提交候选应用和文件**
+### 2. 提交候选应用和文件
 
 调用[智能匹配抽取（同步）](/api-reference/adp-api/routed-extraction/extract-routed-document)，每次提交一份独立文件和候选应用 ID，不设置 `model_params.pages`，处理整份文件。系统在一次请求中完成应用匹配和字段抽取，无需拿到匹配结果后再次提交抽取请求。
 
 需要后台处理时，使用[智能匹配抽取（异步）](/api-reference/adp-api/routed-extraction/create-routed-task)，再[查询智能匹配抽取结果](/api-reference/adp-api/routed-extraction/query-routed-task)。
 
-**3. 查看各类材料的抽取结果**
+### 3. 查看各类材料的抽取结果
 
 读取 `data.extraction_result` 中按应用分组的结果：`app_id` 表示匹配到的应用，`object_values` 包含对应材料的页码和抽取字段。检查整体及各份材料的处理状态，并关注 `unclassified_pages` 中未匹配的页面。完整示例见[先分类后抽取](/guide/advanced-cases/classify-then-extract)。
 

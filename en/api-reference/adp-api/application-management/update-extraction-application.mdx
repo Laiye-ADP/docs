@@ -12,6 +12,6 @@ To change only the name or description, send `app_id` and the fields to change. 
 | Standard extraction fields | Provide both `extract_fields` and `parse_mode`. Sending `parse_mode` alone leaves the parsing mode unchanged. |
 | High-speed extraction fields or options | Send the full field list when changing fields. The limits are 100 individual fields and 10 tables, with up to 30 columns per table. To change only options, send those options. Omitted options retain their values from the reference version. |
 | Standalone classification categories | Specify `ai_function: 1426`. A new `classify_types` list replaces the entire previous list. Include every category you want to keep. |
-| Splitting a page into regions | Where supported, you can change `enable_page_segmentation` by itself. Changing this setting creates a new version. |
+| Splitting a page into regions | Where supported, set `enable_page_segmentation` to `true` or `false`. Omitting it keeps the current setting. To change only this option, omit `classify_types`. A change creates a new version. |
 
 Check `data.config_version` after the update. If you have already published a version, [publish the new configuration](/en/api-reference/adp-api/application-management/publish-application-version) to use it for subsequent runs.

@@ -9,3 +9,5 @@ See [File formats and processing limits](/en/guide/file-limits) for supported fo
 Submit the `app_id` of a standalone classification application and one file source. The response lists the pages in each category and any unclassified pages. Use this endpoint when you need the result in the same request.
 
 On success, check `data.config_version` and `data.granularity`. A page can contain multiple documents. See [Read page numbers and regions](/en/api-reference/adp-api/document-classification/overview#read-page-numbers-and-regions).
+
+Use the `task_id` from [asynchronous submission](/en/api-reference/adp-api/document-classification/create-classification-task) when querying a task. The synchronous result ID is for tracking only.

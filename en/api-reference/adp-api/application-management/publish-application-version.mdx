@@ -11,6 +11,6 @@ Specify `app_id` and preferably `config_version`, such as `v2`. Check that `data
 | Standard, high-speed, and global invoice and receipt extraction | Publishes the latest unpublished version. Returns an error if no version is available to publish. |
 | Standalone classification (`1426`, where supported) | Publishes the latest saved version. |
 
-## If classification still uses old categories
+## If classification still uses the previous configuration
 
-Classification uses the published configuration when available. If you have never published a version, it uses the latest saved configuration. For example, if you publish `v1` and then save new categories as `v2`, new tasks continue to use `v1` until you publish `v2`. After publishing, [classify a document](/en/api-reference/adp-api/document-classification/classify-document) and check `data.config_version` in the result.
+Classification uses the published configuration when available. If you have never published a version, it uses the latest saved configuration. For example, if you publish `v1` and then change the categories or enable in-page splitting in `v2`, new tasks continue to use `v1` until you publish `v2`. After publishing, [classify a document](/en/api-reference/adp-api/document-classification/classify-document) and check `data.config_version` in the result.
