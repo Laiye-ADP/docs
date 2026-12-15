@@ -114,6 +114,12 @@
                   "products/integrations/qianwen",
                   "products/n8n-nodes-adp"
                 ]
+              },
+              {
+                "group": "资源下载",
+                "pages": [
+                  "guide/offline"
+                ]
               }
             ]
           },
@@ -535,6 +541,12 @@
                   "en/products/integrations/doubao-work",
                   "en/products/integrations/qianwen",
                   "en/products/n8n-nodes-adp"
+                ]
+              },
+              {
+                "group": "Downloads",
+                "pages": [
+                  "en/guide/offline"
                 ]
               }
             ]

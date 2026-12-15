@@ -75,6 +75,18 @@ python scripts/test-openapi-sdk-python.py --generate --fixtures temp/response-fi
 
 响应样例及报告可能包含敏感数据，只保存在忽略目录或受控的外部目录，不提交 API Key、业务文件、私有响应或临时下载地址。默认 CI 只检查该工具的输入校验，不依赖本地私有样例，也不宣称生产响应已验证。
 
+## 更新离线文档包
+
+在能联网的构建机上安装 Python、Node.js 24 和支持 `mint export` 的 Mintlify CLI，然后运行以下命令。
+
+```bash
+python scripts/export-offline.py
+```
+
+脚本在独立临时目录中构建，仅收集导航页、正文链接到的页面及其依赖。不要直接在仓库根目录运行 `mint export`，以免扫描本地工程、历史产物和未引用的图片。构建通过后，脚本会替换 `downloads/adp-docs-offline.zip`。
+
+解压后在 `serve.js` 所在目录运行 `node serve.js`，检查中英文导航、离线搜索、图片和 API 示例。将压缩包与 `guide/offline.mdx`、`en/guide/offline.mdx` 中的更新日期和大小一同发布。下载卡片指向公开仓库的 `main` 分支，发布后需核对下载文件与构建产物一致。
+
 ## 文档构建
 
 安装 Mintlify CLI 后运行：
