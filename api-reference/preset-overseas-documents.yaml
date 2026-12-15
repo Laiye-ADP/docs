@@ -8,7 +8,9 @@ info:
     identifier: MIT
 servers:
   - url: https://adp.laiye.com
-    description: ADP 生产环境
+    description: 中国区，使用中国区平台获取的 API Key
+  - url: https://adp-global.laiye.com
+    description: 全球区，使用全球区平台获取的 API Key
 tags:
   - name: 海外发票和收据抽取
     description: 抽取海外发票和收据字段。
@@ -16,7 +18,7 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract:
     post:
       tags: [海外发票和收据抽取]
-      summary: 海外发票和收据抽取（同步接口）
+      summary: 海外发票和收据抽取（同步）
       description: 针对海外发票和收据文件进行字段抽取。返回字段由预置应用配置决定。
       operationId: extractOverseasDocuments
       security:
@@ -25,10 +27,10 @@ paths:
         - $ref: '#/components/parameters/TenantName'
         - $ref: '#/components/parameters/AcceptLanguage'
       requestBody:
-        $ref: '#/components/requestBodies/DocumentExtractRequest'
+        $ref: '#/components/requestBodies/DocumentExtractSyncRequest'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractSyncResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task:
@@ -62,7 +64,7 @@ paths:
         - $ref: '#/components/parameters/TaskId'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
 components:
@@ -71,15 +73,18 @@ components:
       type: apiKey
       in: header
       name: X-API-KEY
+      description: "[如何获取 API Key？](/products/adp-api)"
   parameters:
     TenantName:
       name: tenant_name
       in: path
       required: true
-      description: 租户名称，默认 laiye。
+      description: 公共云固定填写 laiye；专属部署使用该环境提供的租户名称。
       schema:
         type: string
-        default: laiye
+        minLength: 1
+        x-default: laiye
+      example: laiye
     TaskId:
       name: task_id
       in: path
@@ -91,7 +96,7 @@ components:
       name: accept-language
       in: header
       required: false
-      description: 返回字段名称的语言。默认 zh 返回中文字段名；设置为 en 返回英文字段名。
+      description: 返回字段名称的语言，zh 为中文（默认），en 为英文。此请求头不会切换服务地址（host）或 API Key 所属区域。
       schema:
         type: string
         enum: [zh, en]
@@ -118,11 +123,18 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractRequest'
-          examples:
+          examples: &documentExtractRequestExamples
             fileUrl:
               $ref: '#/components/examples/OverseasDocumentsFileUrl'
             fileBase64:
               $ref: '#/components/examples/OverseasDocumentsFileBase64'
+    DocumentExtractSyncRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncRequest'
+          examples: *documentExtractRequestExamples
   responses:
     DocumentExtractResponse:
       description: 抽取结果。
@@ -130,7 +142,7 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractResponse'
-          examples:
+          examples: &documentExtractResponseExamples
             multiTicket:
               summary: 旧单应用多票结构：两份投影只消费一份
               value:
@@ -209,6 +221,20 @@ components:
                     type: receipt
                     ticket_index: 2
                   doc_recognize_result: []
+    DocumentExtractSyncResponse:
+      description: 文档抽取同步结果。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncResponse'
+          examples: *documentExtractResponseExamples
+    DocumentExtractTaskQueryResponse:
+      description: 文档抽取异步任务查询结果。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractTaskQueryResponse'
+          examples: *documentExtractResponseExamples
     TaskCreateResponse:
       description: 任务创建结果。
       content:
@@ -222,7 +248,75 @@ components:
           schema:
             $ref: '#/components/schemas/HTTPValidationError'
   schemas:
-    DocumentExtractRequest:
+    DocumentExtractSyncResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentExtractTaskQueryResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            recorded_credits:
+              type: number
+              minimum: 0
+              readOnly: true
+              description: 支持该字段的服务版本仅在成功任务（data.status=4）且记录可用时返回。数值是当前租户和账号下与任务直接关联的已记录积分合计，不含另行记录在该任务之外的费用。后续查询可能增加，不是最终扣除积分。字段省略不等于 0；0 仅表示当前关联记录合计为 0。
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentTaskUsage:
+      type: object
+      minProperties: 1
+      readOnly: true
+      additionalProperties: false
+      description: 支持该字段的服务版本仅在成功任务（data.status=4）中可能返回的用量详情。各成员均为可选，不可用时省略；无可用成员时省略 usage。
+      properties:
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: 当前租户和账号下，与本结果直接关联且可用的已记录积分合计。记录可能不完整，也可能在后续异步查询中出现。分项不可用时仍可返回合计；这不是预估费用或最终扣费。异步响应同时返回 recorded_credits 时，两个合计一致。缺失不等于 0。
+        num_pages:
+          type: integer
+          minimum: 0
+          description: 任务处理范围内有可靠记录的页数，不是成功解析页数、整份文档页数或计费单位数。无可靠页数时省略，例如没有物理页数的原生 Excel 结果。
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          propertyNames:
+            enum: [recognition, extraction, split_classification, collaboration, invoice_verification]
+          additionalProperties:
+            type: number
+            minimum: 0
+          description: 当前租户和账号下，与本结果直接关联且可用的已记录积分分项，不包含单独记录的子调用费用。响应返回 usage.credits_consumed 或 recorded_credits 时，分项之和与返回的合计一致。缺失分项不等于 0，明确记录的 0 有效。记录可能不完整，异步任务的后续查询可能补充。分项不是费率、预估费用或最终扣费。
+    AdpOpenError:
+      type: object
+      description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。
+      properties:
+        code:
+          type: string
+          enum: [FILE_SOURCE_REQUIRED, APPLICATION_NOT_AVAILABLE, TASK_NOT_AVAILABLE]
+        retryable:
+          type: boolean
+          const: false
+          enum: [false]
+          description: 须先修正请求或资源条件，再决定是否发起新请求；不要原样自动重试。
+        fix:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: 本地化修复建议，不是稳定枚举，也不是重新提交收费操作的授权。
+      required: [code, retryable, fix]
+    AdpOpenErrorEnvelope:
+      type: object
+      description: 部分文档 Open API 失败的可选明细。支持该字段的服务版本保留既有 HTTP 状态和外层 code/message/tips；旧版本及未覆盖错误可能没有 error，缺失不代表成功。
+      properties:
+        error:
+          $ref: '#/components/schemas/AdpOpenError'
+          readOnly: true
+    DocumentExtractFileInput:
       type: object
       additionalProperties: true
       properties:
@@ -246,26 +340,16 @@ components:
           - boolean
           - 'null'
           description: 是否仅为本次调用开启字段值翻译。不传或传 null 时使用应用已保存的配置，且不会修改应用配置。翻译目标语言由 accept-language 请求头决定。
-        app_id:
-          type:
-          - string
-          - 'null'
-          description: 推荐使用应用ID；历史调用可改用app_key与app_secret。
-          examples:
-          - ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2
-          - ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8
-          - ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1
-          - a169e8d06df811f19b5e0242ac120002
         enable_highlight:
           type:
           - boolean
           - 'null'
-          description: 原文定位；仅1423/1424高速版生效，省略/null沿用应用，不保存配置。
+          description: 仅高速版（国际通用）和东南亚版支持原文定位。省略或传 null 时沿用应用配置。本开关仅对本次调用生效。
         enable_confidence:
           type:
           - boolean
           - 'null'
-          description: 字段置信度评估；仅1423/1424高速版生效，省略/null沿用应用，不保存配置。
+          description: 仅高速版（国际通用）和东南亚版支持字段置信度评估。省略或传 null 时沿用应用配置。本开关仅对本次调用生效。
         file_base64:
           type:
           - string
@@ -273,53 +357,82 @@ components:
           description: 推荐只传一个文件来源；历史单应用接口同时传有效URL与Base64时优先使用Base64。
           examples:
           - JVBERi0xLjQK...
+      anyOf:
+      - title: 文件 URL
+        required:
+        - file_url
+        properties:
+          file_url:
+            type: string
+            minLength: 1
+            pattern: \S
+      - title: Base64 文件
+        required:
+        - file_base64
+        properties:
+          file_base64:
+            type: string
+            minLength: 1
+            pattern: \S
+    DocumentExtractSyncRequest:
+      type: object
+      required: [app_id]
+      properties:
+        app_id:
+          type: string
+          minLength: 1
+          pattern: \S
+          description: 预制应用 ID。
+          examples: &presetAppIdExamples
+          - ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2
+          - ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8
+          - ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1
+          - a169e8d06df811f19b5e0242ac120002
+      allOf:
+      - $ref: '#/components/schemas/DocumentExtractFileInput'
+    DocumentExtractRequest:
+      type: object
+      properties:
+        app_id:
+          type:
+          - string
+          - 'null'
+          description: 推荐使用应用ID；历史调用可改用app_key与app_secret。
+          examples: *presetAppIdExamples
         app_key:
           type:
           - string
           - 'null'
-          description: 历史应用凭证，须与app_secret成对传入；仍需X-API-Key。
+          description: 历史应用凭证，须与app_secret成对传入；仍需X-API-KEY。
         app_secret:
           type:
           - string
           - 'null'
           writeOnly: true
           description: 历史应用签名；不要与app_id混用，成对凭证优先。
+      if:
+        required:
+        - app_id
+        properties:
+          app_id:
+            type: string
+            minLength: 1
+            pattern: \S
+      else:
+        required:
+        - app_key
+        - app_secret
+        properties:
+          app_key:
+            type: string
+            minLength: 1
+            pattern: \S
+          app_secret:
+            type: string
+            minLength: 1
+            pattern: \S
       allOf:
-      - anyOf:
-        - required:
-          - app_id
-          properties:
-            app_id:
-              type: string
-              minLength: 1
-              pattern: \S
-        - required:
-          - app_key
-          - app_secret
-          properties:
-            app_key:
-              type: string
-              minLength: 1
-              pattern: \S
-            app_secret:
-              type: string
-              minLength: 1
-              pattern: \S
-      - anyOf:
-        - required:
-          - file_url
-          properties:
-            file_url:
-              type: string
-              minLength: 1
-              pattern: \S
-        - required:
-          - file_base64
-          properties:
-            file_base64:
-              type: string
-              minLength: 1
-              pattern: \S
+      - $ref: '#/components/schemas/DocumentExtractFileInput'
       description: 单应用兼容协议：至少一种应用身份及至少一种文件来源。未知顶层字段可能被忽略，不代表启用了新能力。分类/路由仍严格二选一。
     SimpleResponse:
       type: object
@@ -359,89 +472,106 @@ components:
     TaskCreateResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                task_id:
-                  type: string
-                metadata:
-                  type: object
-                  additionalProperties: true
+              anyOf:
+                - type: object
+                  properties:
+                    response_type:
+                      type: string
+                      const: extract
+                      enum: [extract]
+                      readOnly: true
+                      description: 已升级服务返回的固定抽取标识。为兼容旧响应保留可选；null 不是合法标识。
+                    task_id:
+                      type: string
+                    metadata:
+                      type: object
+                      additionalProperties: true
+                - enum: [null]
     DocumentExtractResponse:
+      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或智能匹配抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。已升级服务返回 response_type=extract；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
       - type: object
         properties:
           data:
-            type: object
-            additionalProperties: true
-            properties:
-              task_id:
-                type: string
-              file_url:
-                type: string
-              status:
-                type: integer
-                enum:
-                - 0
-                - 1
-                - 2
-                - 4
-                - 5
-                - 6
-                description: 0=未知，1=就绪，2=运行中，4=成功，5=失败，6=取消或拒绝。
-              message:
-                type: string
-              extract_config_version:
-                type: string
-              metadata:
-                type:
-                - object
-                - 'null'
+            anyOf:
+              - type: object
                 additionalProperties: true
-              aigc:
-                type:
-                - object
-                - 'null'
-                additionalProperties: true
-              doc_recognize_result:
-                type: array
-                description: 文档解析结果。
-                items:
-                  type: object
-                  additionalProperties: true
-              extraction_result:
-                type: array
-                description: 文档字段抽取结果。
-                items:
-                  anyOf:
-                  - $ref: '#/components/schemas/InvoiceField'
-                  - $ref: '#/components/schemas/InvoiceTicketGroup'
-              classify_result:
-                type:
-                - object
-                - 'null'
-                description: 文档分类结果。
-                additionalProperties: true
-              ticket_count:
-                type:
-                - integer
-                - 'null'
-              tickets:
-                type:
-                - array
-                - 'null'
-                items:
-                  $ref: '#/components/schemas/InvoiceTicketResult'
-              page_labels:
-                type:
-                - array
-                - 'null'
-                items:
-                  type: object
-                  additionalProperties: true
+                properties:
+                  response_type:
+                    type: string
+                    const: extract
+                    enum: [extract]
+                    readOnly: true
+                    description: 已升级服务返回的固定抽取标识。为兼容旧响应保留可选；null 不是合法标识。
+                  task_id:
+                    type: string
+                  file_url:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                    - 0
+                    - 1
+                    - 2
+                    - 4
+                    - 5
+                    - 6
+                    description: 0=未知，1=就绪，2=运行中，4=成功，5=失败，6=取消或拒绝。
+                  message:
+                    type: string
+                  extract_config_version:
+                    type: string
+                  metadata:
+                    type:
+                    - object
+                    - 'null'
+                    additionalProperties: true
+                  aigc:
+                    type:
+                    - object
+                    - 'null'
+                    additionalProperties: true
+                  doc_recognize_result:
+                    type: array
+                    description: 文档解析结果。
+                    items:
+                      type: object
+                      additionalProperties: true
+                  extraction_result:
+                    type: array
+                    description: 文档字段抽取结果。
+                    items:
+                      anyOf:
+                      - $ref: '#/components/schemas/InvoiceField'
+                      - $ref: '#/components/schemas/InvoiceTicketGroup'
+                  classify_result:
+                    anyOf:
+                    - $ref: '#/components/schemas/ExtractionClassificationSummary'
+                    - enum: [null]
+                  ticket_count:
+                    type:
+                    - integer
+                    - 'null'
+                  tickets:
+                    type:
+                    - array
+                    - 'null'
+                    items:
+                      $ref: '#/components/schemas/InvoiceTicketResult'
+                  page_labels:
+                    type:
+                    - array
+                    - 'null'
+                    items:
+                      type: object
+                      additionalProperties: true
+              - enum: [null]
     InvoiceTicketGroup:
       type: object
       properties:
@@ -505,7 +635,7 @@ components:
             additionalProperties: true
             properties:
               field_value:
-                description: 1425/1423/1424返回字符串，缺失值为空字符串。
+                description: 高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版返回字符串。缺失值为空字符串。
               field_value_translation:
                 type: string
                 description: 译文，不覆盖field_value。
@@ -531,4 +661,15 @@ components:
             items:
               type: object
               additionalProperties: true
-      description: 1425缺失普通字段/已有行的空单元格返回field_value=""；空表table_values=[]，不制造空行；保留数值0和有效多值。
+      description: 高速版自定义抽取的缺失普通字段和已有行的空单元格返回 field_value=""。空表table_values=[]，不制造空行；保留数值0和有效多值。
+    ExtractionClassificationSummary:
+      type: object
+      description: 抽取应用附带的可选分类摘要，不是独立文档分类接口的逐页分类结果。
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        confidence_score:
+          type: number
+        classification_method:
+          type: string

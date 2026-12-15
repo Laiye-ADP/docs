@@ -1,0 +1,38 @@
+---
+title: "Custom workflows"
+description: "Build, test, and publish your own document processing workflow in the workspace, then run it through the API."
+---
+
+Combine classification, extraction, rule checks, and human review into a reusable workflow that reflects your organization's documents and business rules.
+
+## When to use a custom workflow
+
+- An existing template needs different inputs or review rules.
+- A process involves several document types that you need to classify, extract, and compare in sequence.
+- You want a business system to submit documents automatically and retrieve the results.
+
+## Run the workflow
+
+1. **Create an app.** In the ADP workspace, create a workflow app and define the steps, input documents, and outputs.
+2. **Test the workflow.** Run representative samples. Inspect each step's output and adjust fields, rules, and exception handling.
+3. **Publish the app.** Once the workflow behaves as expected, publish it so other systems can run it.
+4. **Run the workflow.** Get the workflow application ID and have your developer submit documents through the API.
+5. **Review the results.** Check the output when the run finishes. Complete any human review required by the workflow.
+
+After changing a workflow, test and publish it again before using the updated version.
+
+## Current API support
+
+The API runs custom workflows you have already created and published. Use the ADP workspace to build, test, and publish a custom workflow from scratch.
+
+ADP plans to support creating custom workflows through the API in a future release. Check the release notes for availability.
+
+## Review the output
+
+You define the output in the workflow. It can include extracted fields, review findings, or a summary. Before publishing, use a complete business example to confirm the output meets the needs of the receiving system.
+
+## API integration
+
+Use [Run a workflow synchronously](/en/api-reference/adp-api/workflows/run-doc-flow-app), [Create an asynchronous workflow run](/en/api-reference/adp-api/workflows/create-doc-flow-run-task), and [Query a workflow run](/en/api-reference/adp-api/workflows/query-doc-flow-run-task).
+
+See [File formats and processing limits](/en/guide/file-limits).

@@ -6,3 +6,9 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 ---
 
 规则启停状态的核验方式见[人机协同](/api-reference/collaboration)。
+
+## 没有查到规则
+
+先检查响应里的 `code`。如果 HTTP 200 但 `code=server_error`，且 `message` 提示应用的规则不存在，请核对区域和实际应用 ID，确认该应用是否已经[创建协同规则](/api-reference/adp-api/collaboration/create-collaboration-rule)。单凭 `server_error` 无法判断规则是否存在。
+
+向同事提供排错信息时，仅保留请求时间、接口路径、HTTP 状态和脱敏后的业务错误。请勿发送完整请求头、应用列表或原始单据。

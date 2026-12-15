@@ -1,0 +1,8 @@
+---
+title: "送货单抽取（同步）"
+openapi: "/api-reference/preset-delivery-notes.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract"
+---
+
+`data.status=4` 时，从 `data.extraction_result` 读取送货单字段和明细。请求示例中的文件 URL 和 Base64 为占位值，调试时请替换为自己的文件。
+
+查看[送货单](/api-reference/preset-delivery-notes)了解文件要求、预置字段和可配置选项。

@@ -1,7 +1,13 @@
 ---
-title: Create classification task
-description: Create an asynchronous standalone document classification task.
-openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/create/task
+title: "Classify a document (async)"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/create/task"
+description: "Create an asynchronous standalone document classification task."
 ---
 
-Provide the standalone classification application `app_id` and one file source. The endpoint immediately returns a `task_id`; then use [Query classification task](/en/api-reference/adp-api/document-classification/query-classification-task) to retrieve the task status and result.
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
+
+Submit the `app_id` of a [standalone classification app](/en/api-reference/adp-api/application-management/create-classification-application) and one file source. The endpoint immediately returns a `task_id`. Use it to [query the task status and classification result](/en/api-reference/adp-api/document-classification/query-classification-task).
+
+Set [`enable_page_segmentation`](/en/guide/classification#override-in-page-splitting-for-one-request) at the top level to enable (`true`) or disable (`false`) in-page splitting for this request only. Omit it to inherit the [app configuration](/en/api-reference/adp-api/application-management/get-application-configuration). The task keeps the setting in effect at submission.
+
+Use the same file parameters as for [synchronous classification](/en/api-reference/adp-api/document-classification/classify-document). After success, check `data.granularity` against the [classification example](/en/guide/classification#read-page-numbers-and-regions).

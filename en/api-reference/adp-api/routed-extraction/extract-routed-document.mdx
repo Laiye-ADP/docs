@@ -1,7 +1,32 @@
 ---
-title: Routed extraction (sync)
-description: Match documents to candidate extraction applications and return extraction results synchronously.
-openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed
+title: "Classify and extract (sync)"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed"
+description: "Classify documents using candidate applications and extract fields with the matching applications in one request."
 ---
 
-Provide 1–10 candidate application IDs and one file source. The endpoint uses application names and descriptions to select a matching application for each document instance, runs extraction with that application, and returns grouped results; use it when an immediate result is required.
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
+
+Submit 1–10 candidate application IDs and one file source. In one request, the service classifies documents using application names and descriptions, extracts fields with matching applications, and groups results by application. If you only need categories and page numbers, use [document classification](/en/api-reference/adp-api/document-classification/classify-document).
+
+## Before you start
+
+1. Prepare 1–10 candidate extraction applications with clear names, descriptions, and fields. Supported types are high-speed custom extraction and global invoices and receipts in international or Southeast Asia mode. Each ID must be unique. Names must also be unique after trimming whitespace and ignoring case.
+2. [Get the application IDs](/en/guide/get-application-id) and add them to `app_ids`.
+3. Provide exactly one of `file_url` or `file_base64`. This endpoint accepts PDF, PNG, and JPEG files up to 200 MB and 260 pages per file.
+
+The service matches documents using each candidate's name and description. You can skip creating a separate classification application and making another extraction request. If you already know the target application, use [single-application extraction](/en/api-reference/adp-api/document-extraction/extract-document).
+
+## When to specify pages
+
+- **Classify and extract a whole file.** Send a standalone file and the candidate application IDs. Omit `model_params.pages` to match and extract the entire file.
+- **Extract a document from a mixed file.** Find the original page numbers of each document first. Submit the original file with `model_params.pages` set to the pages of interest. For example, `[3, 4]` processes pages 3 and 4 of the original file.
+
+The optional `model_params.pages` parameter limits the input pages to process. It does not select a splitting or classification mode or specify which page numbers to return.
+
+## Read the result
+
+- `data.extraction_result` groups results by matching application. Each group's `app_id` identifies the application used, and `object_values` contains page numbers and extracted fields for each document.
+- Check `data.status` and the `status` of each document. If the task reports `partial_success`, handle each failed document separately.
+- Check `unclassified_pages` for unmatched pages. A successful task can still leave pages unmatched or without extracted fields.
+
+For background processing, [submit an asynchronous task](/en/api-reference/adp-api/routed-extraction/create-routed-task) and then [query the result](/en/api-reference/adp-api/routed-extraction/query-routed-task).

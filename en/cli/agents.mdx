@@ -1,0 +1,96 @@
+---
+title: "Use CLI in an Agent"
+description: "Read the installed CLI guide, discover commands, process workspace files, and resume existing tasks."
+icon: "bot"
+---
+
+<span className="cli-docs-page" />
+
+An agent can call ADP CLI through a terminal to choose document processing commands and organize results. Complete [CLI installation and account setup](/en/cli/setup) in the execution environment, then add the standalone Skill using [ADP Skills](/en/products/adp-skills).
+
+## Read the installed version's guide
+
+Commands, arguments, and presets are maintained with the CLI version. After installation, locate or read the bundled guide:
+
+```bash
+adp version
+adp skills
+adp skills show
+adp skills show extract
+```
+
+The first stdout line from `adp skills` is the guide directory's absolute path. Open its `README.md` in the same execution environment, then follow the references for the task. `adp skills show <topic>` displays a topic with its command help directly.
+
+| Task | Guide topic |
+| --- | --- |
+| Connection, updates, and troubleshooting | `adp skills show connection` |
+| Full-text parsing and classification | `adp skills show parse` |
+| Field extraction and presets | `adp skills show extract` |
+| App discovery and management | `adp skills show apps` |
+| Batches, tasks, and usage | `adp skills show tasks` |
+
+Guide reading and command discovery work offline without an API Key. Actual document processing uses the account configuration effective in the execution environment.
+
+## Discover commands and arguments
+
+Read the command definitions needed for the task to avoid using another version's arguments:
+
+```bash
+adp extract --help
+adp schema extract
+adp schema extract query
+adp schema apps create
+```
+
+`adp schema` describes commands and arguments available in the configured region. Specify a command path to narrow the output. Add `--json` to a business command for structured results. Manage account and language through [Connection setup](/en/cli/setup).
+
+Use `parse` for full text, `extract` for fields, and `classify` for document types and original pages. Find and reuse an existing team app when appropriate. See [Document processing](/en/cli/documents) and [App management](/en/cli/apps) for examples.
+
+## Workspaces and file access
+
+Local paths are relative to the command's working directory. A remote host or container uses paths it can access. To process a file from the user's computer, first make it readable in that environment. The CLI uploads readable local inputs and also accepts downloadable HTTP(S) URLs.
+
+Quote paths containing spaces. Field definition files, input manifests, and outputs are read or written in the same environment. For example, with `contract.pdf` and a UTF-8 `fields.json` ready in the workspace:
+
+```bash
+adp extract ./contract.pdf --fields-file ./fields.json --json --export ./contract-result.json
+```
+
+See [Document processing](/en/cli/documents) for the `fields.json` format. Confirm the output location and requested deliverable before saving. Provide a file link or path only after writing succeeds. Keep the API Key in the execution environment or host credential settings; it need not pass through the conversation.
+
+## Preserve batches and original tasks
+
+Track each input's goal, app or field configuration, actual state, task reference, and output location. Preserve business relationships when materials cover different cases or companies.
+
+For work submitted now and queried later, save the original task response in the workspace:
+
+```bash
+adp extract ./invoices --app overseas-invoice --no-wait --export ./tasks.json
+adp extract query --file ./tasks.json --watch --json
+```
+
+Use `parse query`, `extract query`, or `classify query` according to `task_ref.kind`. Resuming across conversations requires the host to retain the manifest and its mapping between files and tasks.
+
+A query timeout does not establish processing failure. Resume accepted work with its original reference. To stop a batch, stop further submissions first and check whether accepted tasks can be cancelled. For synchronous timeouts or uncertain acceptance, check before resubmitting through another method. See [Batches and task management](/en/cli/tasks) for concurrency, waiting, and cancellation.
+
+## Deliver results
+
+| Content | Delivery requirements |
+| --- | --- |
+| Single-file or batch results | Inspect each `files[]` item's state and actual business data, preserving its source |
+| Fields and line items | Keep original values and line-item relationships; identify missing or uncertain values |
+| Summaries and calculations | Distinguish them from CLI results and retain their basis |
+| Saved files | `--export` saves JSON; Excel and other formats need suitable host capabilities |
+| Unfinished work | List failed, processing, or uncertain items with original references and next steps |
+| Usage | Report recorded credits returned by the service; leave missing amounts unspecified and refer to the bill for final charges |
+
+For a request to summarize invoices in a spreadsheet, extract data by source file, then have the host save the requested format. Reading an inbox, creating a workbook, or writing to another system requires suitable host capabilities and user authorization.
+
+## Check the integration
+
+- The agent can run `adp version` in its execution environment and read the guide located by `adp skills`.
+- Inputs, field definitions, and output directories are accessible from the working directory.
+- Commands come from this version's help or `schema`, and business tasks use the effective account configuration.
+- The response includes actual results, sources, unfinished items, and saved file locations.
+
+See [ADP CLI](/en/products/adp-cli) for terminal use and [ADP Skills](/en/products/adp-skills) for Skill registration.

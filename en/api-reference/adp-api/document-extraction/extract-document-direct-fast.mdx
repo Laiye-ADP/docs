@@ -1,0 +1,23 @@
+---
+title: "Extract document"
+sidebarTitle: "Direct extraction"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/direct-fast"
+---
+
+To extract a few fields from a file, submit the file and field definitions directly without creating an application. See [Extract one field from a local file](/en/api-reference/choose-api#extract-one-field-from-a-local-file) for an invoice example. If you frequently use the same fields, save them in an [extraction application](/en/api-reference/adp-api/document-extraction/overview).
+
+## Submit a file and fields
+
+- **`file`** Use `file.url` for a downloadable HTTP(S) URL or `file.base64` for Base64-encoded content. Choose one source. Each request accepts one file up to 200 MB, with up to 260 pages per PDF. [Supported file formats](/en/guide/file-limits)
+- **`fields`** Specify 1–20 top-level fields. Each field requires a `name` and accepts an optional `prompt` to describe where to find the value, how to select it, or how to format it. Names must be unique after trimming whitespace and ignoring case. If you omit the prompt, the service creates instructions based on the field name. Set `field_type` to `string`, `number`, `date`, or `table` to specify a type. Omit it to keep automatic type inference.
+- **`sub_fields`** optionally specifies 1–30 table columns in order. Each column requires a `name` and accepts a `prompt` and a `field_type` of `string` (default), `number`, or `date`. Providing columns implies `table`. For a table without explicit columns, describe the desired columns in `prompt` so the service can infer them.
+
+## Read the result
+
+Check that `code` is `success`, then read `data.extraction_result`. Results follow the field order in the request. Read ordinary values from `field_values` and table rows from `table_values`. Use `field_name` to identify each field and `field_prompt` to see the instructions used. Missing values can appear as empty arrays or empty strings.
+
+## Compatibility parameters
+
+For new integrations, use `file` and `fields` as shown in the API playground. The following legacy parameters are accepted for compatibility and are omitted from the request schema.
+
+Legacy requests can use the `field_names` string array in place of `fields` or use top-level `file_url` or `file_base64` in place of `file`. Choose one representation for fields and one source for the file. Each legacy parameter is mutually exclusive with its current counterpart.

@@ -1,5 +1,25 @@
 ---
-title: "Upload file"
-sidebarTitle: "Upload file"
+title: "Upload a file"
+sidebarTitle: "Upload a file"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/files/upload"
+description: "Upload a local file and save its download URL for a workflow or another API that accepts a file URL."
 ---
+
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
+
+Upload one file per request using `multipart/form-data`. The file field must be named `chunk`.
+
+## Choose a sharing scope
+
+- **For a specific workflow**, keep the default `sharing_scope=application` and set `application_id` to the `id` from [List runnable workflow applications](/en/api-reference/adp-api/workflows/list-workflow-applications). For an application created from a template, you can also use `data.application_id` from the creation response. Workflows that check file ownership may be unable to read the file if you omit the application ID or use a fixed template ID.
+- **For the current account**, use `sharing_scope=user` to keep the file available to your account without binding it to an application. You can omit `application_id`.
+
+## Save the upload details
+
+| Upload response | How to use it |
+| --- | --- |
+| `data.download_url` | Set `files[].url` in workflow requests or `file_url` in document processing requests. |
+| `data.id` | Use as `file_id` to [get file information](/en/api-reference/adp-api/workflow-files/get-doc-flow-file). |
+| `data.file_name`, `data.content_type` | Optionally set `files[].name` and `files[].mime_type`, respectively, to specify the file name and type explicitly. |
+
+Confirm that `data.download_url` is nonempty before you [run the workflow](/en/api-reference/adp-api/workflows/run-doc-flow-app). The file information endpoint does not return the download URL. If you lose it and have no other usable link, upload the original file again. Redact download URLs and API keys before sharing logs or screenshots.

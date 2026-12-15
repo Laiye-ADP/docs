@@ -1,0 +1,44 @@
+---
+title: "Human review"
+icon: "users"
+description: "Route selected documents to a reviewer who can check and correct extracted values against the original."
+---
+
+Suppose your team must check every purchase order from a specific supplier before entering it into inventory. Configure the extraction app to send those orders to a review queue and automatically pass the rest. Reviewers compare the extracted fields with the original order, then your business system reads the final values.
+
+## Prepare the extraction app
+
+For an API integration, use asynchronous extraction with a published custom extraction app in Classic mode (`ai_function=1406`). Confirm that it includes the fields reviewers need, such as supplier name, order number, and line items. Have the [application ID](/en/guide/get-application-id) and [API key](/en/products/adp-api) for the correct region ready.
+
+## Choose which orders need review
+
+Each app has one rule set. To review orders whose supplier name equals “Company A,” use the exact supplier field name configured in the app and set the condition to equal “Company A.” With multiple conditions, trigger review when any condition matches (`rule_logic=1`) or when all match (`rule_logic=2`).
+
+| Action | What to do | API |
+| --- | --- | --- |
+| Set up a rule | Save the conditions for the application ID and enable the rule. | [Create a collaboration rule](/en/api-reference/adp-api/collaboration/create-collaboration-rule) |
+| Check a rule | Retrieve the configured fields, conditions, and logic by application ID. | [Get a collaboration rule](/en/api-reference/adp-api/collaboration/get-collaboration-rule) |
+| Change or pause a rule | Update the existing rule. To pause it, set `rule_status` to `false` and test with a new order. | [Update a collaboration rule](/en/api-reference/adp-api/collaboration/update-collaboration-rule) |
+| Delete a rule | Deleting the rule also removes the app's past review tasks and may affect subsequent extraction. | [Delete a collaboration rule](/en/api-reference/adp-api/collaboration/delete-collaboration-rule) |
+
+Submit one order from Company A and one from another supplier. Confirm that the first goes to review and the second passes automatically.
+
+## Submit an order and track review status
+
+[Create an asynchronous extraction task](/en/api-reference/adp-api/document-extraction/create-document-extract-task) with the configured app. Save `data.task_id` to retrieve the final extraction result. Use `data.metadata.collaboration_task_id` to [check review progress](/en/api-reference/adp-api/collaboration/get-collaboration-task). If the review task ID is missing, check the app version and review settings.
+
+| Review status (`task_state`) | Next step |
+| --- | --- |
+| `1` Waiting | Processing is underway. Check again later. |
+| `2` Pending review | Show the original extraction result to a reviewer for comparison with the order. |
+| `3` Passed | The order passed automatically. Read the final result. |
+| `4` Completed | A reviewer completed the review. Read the final result. |
+| `5` Failed or `6` Canceled | Stop polling. For a failure, check the error message before deciding how to proceed. |
+
+## Submit corrections and read the final result
+
+When `task_state=2`, compare the fields with the original order. For example, to correct one quantity, edit that cell in the complete line-item table. Keep all other rows, columns, and source locations intact. A table update replaces the entire table, and a single submission completes the review. Collect all corrections first, then [submit the review](/en/api-reference/adp-api/collaboration/update-collaboration-result) with the review task ID in `file_task_id`.
+
+Query the review task again to confirm state `4` and verify the saved values. If the submission returns an error, check the task before retrying.
+
+After an automatic pass or completed review, [query the extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task) with the original extraction task ID. Write the final fields from `data.output_result` to your business system. For comparison, read the original values in `data.extraction_result`.

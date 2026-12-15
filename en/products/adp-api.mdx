@@ -1,72 +1,24 @@
 ---
-title: "ADP API"
-description: "This document serves as the official standardized OpenAPI specification for Laiye ADP Platform. It exposes core intelligent capabilities including document parsing, structured document extraction, and intelligent workflow orchestration via standard APIs, enabling rapid integration with various enterprise business systems."
+title: "API authentication"
+sidebarTitle: "API authentication"
+description: "Get the API key for your account to call ADP APIs."
 icon: "circle-user-round"
 ---
 
-## OpenAPI Usage Guide
+## Get an API key
 
-### Step 1: Obtain API Key and APP ID
-
-The `API Key` serves as the global identity credential for invoking the entire set of ADP OpenAPIs. It verifies the access permissions of the calling enterprise or account. This credential must be included for all API requests; any request without a valid API Key will be directly blocked by the gateway.
-
-The `APP ID` is the unique identifier of a single application within ADP. It identifies the target application you intend to operate and invoke. As a core business parameter for document extraction, workflow execution and application configuration APIs, it defines the ownership of capabilities.
-
-#### How to get your API Key?
-
-You need to log in to the [ADP platform](https://adp-global.laiye.com/?utm_source=apidoc) to retrieve your API Key. Click your personal avatar and go to My APIs to view your token. Alternatively, click the "..." icon in the upper-right corner of the target application card you want to invoke.
+Your API key authenticates requests for your account. Sign in to [ADP Global](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc) or [ADP China](https://adp.laiye.com/?from=getkey&utm_source=apidoc), depending on your account region. Go to **My Account** and select **View my API key**.
 
 <Frame>
-  ![Image](/images/image-2.png)
+  ![View the masked API key in My Account](/images/api-key-masked.png)
 </Frame>
 
-#### How to get your APP ID?
+Keep your API key private. Send it only in the request header. Keep it out of URLs, sample code, logs, and screenshots.
 
-Method 1: Navigate to the ADP Platform ([https://adp-global.laiye.com/?utm\_source=apidoc](https://adp-global.laiye.com/?utm_source=apidoc)), click the "..." icon in the upper right corner of the target application card to view your `APP ID` and `API Key`.
-
-Method 2: Query the full list of your applications via API. [API for querying application list](../api-reference/adp-api/application-management/list-applications)
-
-<Frame>
-  ![Image](/images/image-3.png)
-</Frame>
-
-<Frame>
-  ![Image](/images/image-4.png)
-</Frame>
-
-## Authentication Method
-
-APIs for document extraction, document parsing, application management and point query use the `X-API-KEY` request header.
-
-Workflow APIs also adopt the `X-API-Key` request header for authentication.
-
-## Base URL
-
-```text
-https://adp-global.laiye.com
+```http
+X-API-KEY: <your-api-key>
 ```
 
-## Check both the HTTP status and the business result
+Use an API key, application, and base URL from the same region. See the [API request guide](/en/api-reference/request-guide) for setup instructions.
 
-An HTTP 2xx status only confirms that the server received the request; it does not always mean that the business operation succeeded. Check the HTTP status first, then parse the JSON response and inspect the top-level `code`. If `code` is not the success value documented by the endpoint, handle the error using `message` and `tips`. For document extraction and parsing, also inspect `data.status` before consuming the result.
-
-The Python samples on the relevant endpoint pages demonstrate this pattern. HTTP 422 request validation errors use FastAPI's `detail[]` structure, which is different from a business error returned with HTTP 200.
-
-## API Reference
-
-All APIs are available under the ADP API section in the left navigation bar. Each API page includes request parameters, response schemas and code samples. You can also search for target APIs via the top search bar.
-
-### Limited preview capabilities
-
-<Warning>
-  Only workflow application details and run export are currently marked **Limited preview** and are intended for evaluation and controlled integrations. Their contracts, permission boundaries, and availability may change and must not be treated as a production SLA or critical-path dependency.
-</Warning>
-
-## File Upload Methods
-
-ADP provides two mutually exclusive file upload methods. Use either `file_url` or `file_base64`.
-
-- `file_url`: Public online file URL, only addresses starting with HTTP are supported.
-- `file_base64`: Base64 encoded content of local files.
-
-ADP provides users with a free [File URL Acquisition API](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/upload-file), which can upload local files to the ADP server.
+Once you have a key, [verify connectivity and authentication](/en/api-reference/request-guide#authenticate-requests), then [choose an API by task](/en/api-reference/choose-api).

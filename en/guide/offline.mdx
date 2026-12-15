@@ -1,0 +1,48 @@
+---
+title: "Offline documentation"
+description: "Browse and search the ADP guides, API reference, SDK, MCP, and CLI documentation in English and Chinese without internet access."
+icon: "download"
+---
+
+<Card horizontal title="Download ADP offline documentation (ZIP)" icon="download" href="https://github.com/Laiye-ADP/docs/raw/refs/heads/main/downloads/adp-docs-offline.zip">
+  Updated December 15, 2026 · English and Chinese · About 27 MB
+</Card>
+
+You can browse pages, search by keyword, and copy code examples offline. Opening the ADP workspace, calling an API, or following an external link still requires a connection to the relevant service.
+
+## Requirements
+
+Use a Windows, macOS, or Linux computer with a browser and [Node.js](https://nodejs.org/en/download). We recommend Node.js 24. Run `node --version` in a terminal to check your version.
+
+If the computer is offline, download the Node.js installer for its operating system in advance and transfer it along with the ZIP file. You can read the docs without installing additional packages or providing an API key.
+
+## Start and stop the docs
+
+1. Extract the entire ZIP file to a new folder. Keep the folder structure intact.
+2. Start the documentation server from the extracted folder.
+   - **Windows** — Double-click `Start Docs.bat`.
+   - **macOS** — Double-click `Start Docs.command`.
+   - **Linux or manual startup** — Open a terminal in the folder containing `serve.js` and run `node serve.js`. This command also works on Windows and macOS.
+3. Keep the terminal open. If your browser doesn't open automatically, go to [http://localhost:3000](http://localhost:3000). Opening an HTML file directly may leave parts of the page missing.
+4. When you're done, press `Ctrl+C` in the terminal to stop the server.
+
+## Frequently asked questions
+
+<Accordion title="What if port 3000 is already in use?">
+  Open a terminal in the folder containing `serve.js` and run the command for your system. Then go to [http://localhost:3001](http://localhost:3001).
+
+  <CodeGroup>
+    ```powershell Windows PowerShell
+    $env:PORT = "3001"
+    node serve.js
+    ```
+
+    ```bash macOS / Linux
+    PORT=3001 node serve.js
+    ```
+  </CodeGroup>
+</Accordion>
+
+<Accordion title="How do I update the offline docs?">
+  The archive contains the documentation as of the date shown on this page. It doesn't update automatically. Stop the server, download the new ZIP, extract it to a new folder, and start the server from that folder.
+</Accordion>

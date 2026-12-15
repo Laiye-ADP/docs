@@ -5,3 +5,32 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# Local tooling, generated validation artifacts, and non-public review notes
+temp/
+tmp/
+output/
+internal/
+laiye-adp-mcp-nodejs/
+laiye-adp-mcp-nodejs-v2/
+laiye-adp-api-skill/
+adp-cli/
+adp-cli-python-skill/
+adp-sdk/
+laiye-adp-cli-v2/
+laiye-adp-codex-plugin/
+
+# Served from GitHub. Do not copy the offline archive into a Mintlify build.
+downloads/adp-docs-offline.zip
+downloads/adp-docs-offline.zip.tmp
+scripts/export-offline.py
+
+# Error-reference maintenance metadata is not public documentation.
+scripts/data/
+scripts/download-index-images.js
+scripts/generate-error-codes.py
+scripts/error_code_examples.py
+
+# Unpublished guide pages
+guide/extraction/receiving-notes.mdx
+en/guide/extraction/receiving-notes.mdx

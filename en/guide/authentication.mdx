@@ -1,0 +1,33 @@
+---
+icon: "circle-user-round"
+title: "Authentication"
+description: "Choose an ADP account and see which authentication methods each integration supports."
+---
+
+Authentication identifies the ADP account a system or tool uses. Choose the region where you registered the account.
+
+## Authentication methods
+
+**API key** authentication works well for business systems and automated jobs. Sign in to [ADP Global](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc) or [ADP China](https://adp.laiye.com/?from=getkey&utm_source=apidoc). Under **My Account**, select **View my API key**, then enter the key in the tool you want to connect.
+
+<Frame>
+  ![View your API key in ADP account settings](/images/api-key-masked.png)
+</Frame>
+
+Treat your key like a password. Keep it private and out of shared files. For integration instructions, see [API authentication](/en/products/adp-api).
+
+**OAuth 2.0** lets you authorize a supported MCP connection in your browser. Follow the sign-in prompt, grant access in ADP, and return to the tool. You can skip copying an API key.
+
+## Supported methods by integration
+
+<div className="auth-methods-table">
+
+| Integration | Authentication | How to connect |
+| --- | --- | --- |
+| API | API key | Use your account key to [authenticate requests](/en/products/adp-api). |
+| Server integrations | API key | Configure your key and the [regional service URL](/en/products/adp-sdk) on the server. |
+| MCP (stdio) | API key | Set the key or reuse the local CLI configuration. See [Node.js setup](/en/mcp/nodejs). |
+| MCP (HTTP) | API key or OAuth 2.0 | Select your account region and use [an API key](/en/mcp/http-api-key) or [OAuth 2.0](/en/mcp/http-oauth), depending on your client. |
+| CLI | API key | Supply the key with a configuration command or environment variable. See [ADP CLI](/en/products/adp-cli). |
+
+</div>

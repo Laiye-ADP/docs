@@ -2,4 +2,9 @@
 title: "获取文件信息"
 sidebarTitle: "获取文件信息"
 openapi: "/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/files/{file_id}"
+description: "凭上传时返回的文件 ID 核对文件名、大小、类型和状态。"
 ---
+
+将[文件上传](/api-reference/adp-api/workflow-files/upload-doc-flow-file)响应中的 `data.id` 填入路径参数 `file_id`。查询结果包含 `id`、`file_name`、`file_size`（字节）、`content_type` 和 `status`。
+
+此接口不返回下载地址。运行工作流时，请将上传响应中的 `data.download_url` 填入 `files[].url`。若只保留了文件 ID，需重新上传原文件或提供其他可访问的文件地址。

@@ -1,5 +1,11 @@
 ---
-title: "Convert document (sync)"
-sidebarTitle: "Convert document (sync)"
+title: "Convert a document to images (sync)"
+sidebarTitle: "Convert a document to images (sync)"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/doc/convert"
 ---
+
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
+
+Use an existing download URL as `file_url`. For a local file, [upload it](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) first and use the returned download URL.
+
+For Excel files, `data.billing` measures processing volume in equivalent pages. It does not report actual credit charges. For PDFs and other files, an empty object does not establish zero cost. Conversion has no standard per-call `usage` field. See [Document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).

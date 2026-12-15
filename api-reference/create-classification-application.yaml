@@ -1,0 +1,309 @@
+openapi: 3.1.0
+info:
+  title: ADP API
+  version: 1.0.0
+  description: Laiye ADP 官方 OpenAPI 接口规范，覆盖文档抽取、解析与转换，抽取应用管理、Webhook、人机协同、积分查询，以及工作流发现、运行、导出和文件管理。
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+- url: https://adp.laiye.com
+  description: 中国区，使用中国区平台获取的 API Key
+- url: https://adp-global.laiye.com
+  description: 全球区，使用全球区平台获取的 API Key
+paths:
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create:
+    post:
+      tags:
+      - 应用管理
+      summary: 创建分类应用
+      description: 创建独立分类应用，ai_function 固定为 1426。
+      operationId: createExtractionApp
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassificationAppCreateRequest'
+            examples:
+              classificationApp:
+                summary: 独立分类应用
+                value:
+                  ai_function: 1426
+                  app_name: 业务材料分类
+                  classify_types:
+                  - category_key: contract
+                    type_name: 采购合同
+                    description: 采购合同正文及签署页
+                  - category_key: invoice
+                    type_name: 发票
+      responses:
+        '200':
+          description: 创建成功后保存 data.app_id 用于后续调用。
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/SimpleResponse'
+                - type: object
+                  properties:
+                    data:
+                      description: 已创建的独立分类应用。
+                      anyOf:
+                      - $ref: '#/components/schemas/ClassificationAppResponse'
+                      - enum:
+                        - null
+              examples:
+                classification:
+                  $ref: '#/components/examples/ClassificationAppConfig'
+        '422':
+          $ref: '#/components/responses/ApplicationNameValidationError'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+      description: '[如何获取 API Key？](/products/adp-api)'
+  parameters:
+    TenantName:
+      name: tenant_name
+      in: path
+      required: true
+      description: 公共云固定填写 laiye；专属部署使用该环境提供的租户名称。
+      schema:
+        type: string
+        minLength: 1
+        x-default: laiye
+      example: laiye
+  schemas:
+    ClassificationAppCreateRequest:
+      additionalProperties: false
+      title: 创建独立分类应用
+      properties:
+        ai_function:
+          description: 应用类型，创建独立分类应用固定传 1426。
+          const: 1426
+          enum:
+          - 1426
+          default: 1426
+          title: Ai Function
+          type: integer
+        app_name:
+          description: 应用名称；去除首尾空白后为1～50字符
+          maxLength: 50
+          minLength: 1
+          title: App Name
+          type: string
+        description:
+          description: 应用说明，最多 1500 个字符。
+          default: ''
+          maxLength: 1500
+          title: Description
+          type: string
+        enable_page_segmentation:
+          type: boolean
+          default: false
+          description: 在支持页内拆分的环境中，传 true 可区分同一页上的多份文档。默认按页分类。未支持此功能时请省略。
+        classify_types:
+          description: 分类类别列表，支持 1～10 个类别。
+          items:
+            $ref: '#/components/schemas/ClassificationCategory'
+          maxItems: 10
+          minItems: 1
+          title: Classify Types
+          type: array
+      required:
+      - ai_function
+      - app_name
+      - classify_types
+      type: object
+    ClassificationCategory:
+      additionalProperties: false
+      properties:
+        category_key:
+          description: 类别标识，须以字母开头，仅包含字母、数字和下划线；应用内唯一。
+          pattern: ^[A-Za-z][A-Za-z0-9_]{0,63}$
+          title: Category Key
+          type: string
+        type_name:
+          description: 类别名称，去除首尾空白后为 1～100 个字符；应用内不区分大小写唯一，且不能为 UNCLASSIFIED。
+          maxLength: 100
+          minLength: 1
+          title: Type Name
+          type: string
+        description:
+          description: 类别说明，用于描述该类别对应的文档内容。
+          anyOf:
+          - maxLength: 1500
+            type: string
+          - enum:
+            - null
+          default: null
+          title: Description
+      required:
+      - category_key
+      - type_name
+      title: ClassificationCategory
+      type: object
+    SimpleResponse:
+      type: object
+      properties:
+        code:
+          oneOf:
+          - type: string
+          - type: integer
+          description: 业务码。成功通常为 success 或 200。
+        message:
+          type: string
+          description: 返回信息。
+        tips:
+          type:
+          - string
+          - 'null'
+          description: 详细信息，默认为空。
+    ClassificationAppResponse:
+      properties:
+        app_id:
+          description: 独立分类应用 ID。
+          title: App Id
+          type: string
+        ai_function:
+          description: 应用类型，独立分类应用固定为 1426。
+          const: 1426
+          default: 1426
+          title: Ai Function
+          type: integer
+        app_name:
+          description: 应用名称。
+          title: App Name
+          type: string
+        description:
+          description: 应用说明。
+          default: ''
+          title: Description
+          type: string
+        config_version:
+          description: 分类配置版本。
+          title: Config Version
+          type: string
+        enable_page_segmentation:
+          type: boolean
+          description: 此版本是否开启页内拆分。未支持此功能的环境可能不返回该字段。
+        classify_types:
+          description: 应用配置的分类类别列表。
+          items:
+            $ref: '#/components/schemas/ClassificationCategory'
+          title: Classify Types
+          type: array
+      required:
+      - app_id
+      - app_name
+      - config_version
+      - classify_types
+      title: ClassificationAppResponse
+      type: object
+    HTTPValidationError:
+      type: object
+      description: 请求参数校验错误。
+      properties:
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationErrorItem'
+      required:
+      - detail
+    ValidationErrorItem:
+      type: object
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+          description: 校验错误类型。
+        loc:
+          type: array
+          description: 错误字段在请求中的位置。
+          items:
+            oneOf:
+            - type: string
+            - type: integer
+        msg:
+          type: string
+          description: 可读的错误说明。
+        input:
+          description: 导致校验失败的输入值。
+        ctx:
+          type: object
+          additionalProperties: true
+          description: 校验器提供的补充上下文。
+        url:
+          type: string
+          format: uri
+          description: 参数校验错误说明链接。
+      required:
+      - type
+      - loc
+      - msg
+    AdpOpenError:
+      type: object
+      description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。
+      properties:
+        code:
+          type: string
+          enum:
+          - FILE_SOURCE_REQUIRED
+          - APPLICATION_NOT_AVAILABLE
+          - TASK_NOT_AVAILABLE
+        retryable:
+          type: boolean
+          const: false
+          enum:
+          - false
+          description: 须先修正请求或资源条件，再决定是否发起新请求；不要原样自动重试。
+        fix:
+          type: string
+          minLength: 1
+          pattern: \S
+          description: 本地化修复建议，不是稳定枚举，也不是重新提交收费操作的授权。
+      required:
+      - code
+      - retryable
+      - fix
+  examples:
+    ClassificationAppConfig:
+      summary: 独立分类应用
+      value:
+        code: success
+        message: ''
+        tips: null
+        data:
+          app_id: c59abf0e24d84789930a41e4de6e1c7b
+          ai_function: 1426
+          app_name: 业务材料分类
+          description: ''
+          config_version: v1
+          classify_types:
+          - category_key: contract
+            type_name: 采购合同
+            description: 采购合同正文及签署页
+          - category_key: invoice
+            type_name: 发票
+          enable_page_segmentation: false
+  responses:
+    ApplicationNameValidationError:
+      description: 应用名称请填写字符串。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/HTTPValidationError'
+          example:
+            detail:
+            - type: string_type
+              loc:
+              - body
+              - app_name
+              msg: Input should be a valid string

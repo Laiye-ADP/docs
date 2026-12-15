@@ -1,8 +1,17 @@
 ---
-title: 创建应用
-sidebarTitle: 创建应用
-openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create
-description: 创建经典抽取、高速自定义抽取或独立分类应用，并返回后续调用所需的应用 ID。
+title: "创建抽取应用"
+sidebarTitle: "创建抽取应用"
+openapi: /api-reference/create-extraction-application.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create
+description: 创建高速版或经典版自定义抽取应用，获取应用 ID。
 ---
 
-通过 `ai_function` 选择应用类型，并提交对应的 `extract_fields` 或 `classify_types`。新建高速自定义抽取应用时，字段值翻译、原文定位和置信度评估默认关闭；配置发布是可选操作。
+选择抽取应用类型后，用 `extract_fields` 定义字段。
+
+| 类型 | `ai_function` | 字段配置 |
+| --- | --- | --- |
+| 高速版 | `1425` | 最多 100 个普通字段和 10 张表，每张表最多 30 列。普通字段、表格和列各需一个唯一的 `field_key`。 |
+| 经典版 | `1406` | 最多 20 个字段，创建时还需指定 `parse_mode`。 |
+
+高速版可先[用样例文件生成字段配置](/api-reference/adp-api/application-management/generate-extraction-field-config)。字段值翻译、原文定位和置信度评估默认关闭。
+
+创建成功后，保存 `data.app_id` 用于[文档抽取](/api-reference/adp-api/document-extraction/extract-document)。如需固定运行版本，可[发布应用配置](/api-reference/adp-api/application-management/publish-application-version)。如需按材料类别拆分文档，参见[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)。

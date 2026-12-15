@@ -1,0 +1,112 @@
+---
+title: "Global invoices and receipts"
+description: "Extract transaction details from international invoices and receipts, split files by document, and translate field values."
+---
+
+ADP converts invoices and receipts from different countries, languages, and layouts into structured transaction data. Use this app to pay overseas suppliers, process international expense claims, or organize documents for a shared finance center.
+
+## Choose a mode
+
+| Mode | When to use it |
+| --- | --- |
+| Global | Process invoices and receipts from multiple regions for cross-border purchases, overseas expense claims, or mixed batches. |
+| Southeast Asia | Process invoices and receipts under Southeast Asian tax systems when you need the payer country and withholding tax details for the document and individual line items. |
+
+## Predefined fields
+
+Select a mode to see its fields.
+
+<Tabs>
+<Tab title="Global">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Country or region | `country_code` | Text | Invoices and receipts |
+| Invoice number | `invoice_number` | Text | Invoices |
+| Invoice date | `invoice_date` | Text | Invoices |
+| Supplier name | `supplier_name` | Text | Invoices and receipts |
+| Supplier address | `supplier_vat_address` | Text | Invoices and receipts |
+| Supplier VAT number | `supplier_vat_number` | Text | Invoices and receipts |
+| Supplier phone number | `supplier_phone` | Text | Invoices and receipts |
+| Customer name | `customer_name` | Text | Invoices and receipts |
+| Customer address | `customer_address` | Text | Invoices and receipts |
+| Customer VAT number | `customer_vat_number` | Text | Invoices and receipts |
+| Customer phone number | `customer_phone` | Text | Invoices and receipts |
+| Currency | `currency` | Text | Invoices and receipts |
+| Total excluding tax | `total_without_tax` | Text | Invoices and receipts |
+| VAT rate | `vat_rate` | Text | Invoices and receipts |
+| VAT amount | `vat_amount` | Text | Invoices and receipts |
+| Total tax | `total_tax` | Text | Invoices and receipts |
+| Total including tax | `total_amount` | Text | Invoices |
+| Amount due | `amount_due` | Text | Invoices and receipts |
+| Supplier bank | `supplier_bank_name` | Text | Invoices and receipts |
+| Supplier account number | `supplier_account_number` | Text | Invoices and receipts |
+| Receipt number | `receipt_number` | Text | Receipts |
+| Receipt date | `receipt_date` | Text | Receipts |
+| Total including tax | `total_amount_inc_tax` | Text | Receipts |
+| Line items | `line_items` | Table | Invoices and receipts |
+| ↳ Item code | `line_items_item_code` | Table column | Invoices and receipts |
+| ↳ Description | `line_items_description` | Table column | Invoices and receipts |
+| ↳ Quantity | `line_items_quantity` | Table column | Invoices and receipts |
+| ↳ Unit price | `line_items_unit_price` | Table column | Invoices and receipts |
+| ↳ Tax rate | `line_items_rate` | Table column | Invoices and receipts |
+| ↳ Tax amount | `line_items_tax` | Table column | Invoices and receipts |
+| ↳ Total amount | `line_items_total_amount` | Table column | Invoices and receipts |
+
+</Tab>
+
+<Tab title="Southeast Asia">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Country or region | `country_code` | Text | Invoices and receipts |
+| Invoice number | `invoice_number` | Text | Invoices |
+| Invoice date | `invoice_date` | Text | Invoices |
+| Supplier name | `supplier_name` | Text | Invoices and receipts |
+| Supplier address | `supplier_vat_address` | Text | Invoices and receipts |
+| Supplier VAT number | `supplier_vat_number` | Text | Invoices and receipts |
+| Supplier phone number | `supplier_phone` | Text | Invoices and receipts |
+| Customer name | `customer_name` | Text | Invoices and receipts |
+| Customer address | `customer_address` | Text | Invoices and receipts |
+| Customer VAT number | `customer_vat_number` | Text | Invoices and receipts |
+| Customer phone number | `customer_phone` | Text | Invoices and receipts |
+| Currency | `currency` | Text | Invoices and receipts |
+| Total excluding tax | `total_without_tax` | Text | Invoices and receipts |
+| VAT rate | `vat_rate` | Text | Invoices and receipts |
+| VAT amount | `vat_amount` | Text | Invoices and receipts |
+| Total tax | `total_tax` | Text | Invoices and receipts |
+| Total including tax | `total_amount` | Text | Invoices |
+| Amount due | `amount_due` | Text | Invoices and receipts |
+| Supplier bank | `supplier_bank_name` | Text | Invoices and receipts |
+| Supplier account number | `supplier_account_number` | Text | Invoices and receipts |
+| Receipt number | `receipt_number` | Text | Receipts |
+| Receipt date | `receipt_date` | Text | Receipts |
+| Total including tax | `total_amount_inc_tax` | Text | Receipts |
+| Payer country | `payer_country` | Text | Southeast Asian invoices and receipts |
+| Withholding tax type | `wht_type` | Text | Southeast Asian invoices and receipts |
+| Withholding tax rate | `wht_rate` | Text | Southeast Asian invoices and receipts |
+| Withholding tax amount | `wht_amount` | Text | Southeast Asian invoices and receipts |
+| Line items | `line_items` | Table | Invoices and receipts |
+| ↳ Item code | `line_items_item_code` | Table column | Invoices and receipts |
+| ↳ Description | `line_items_description` | Table column | Invoices and receipts |
+| ↳ Quantity | `line_items_quantity` | Table column | Invoices and receipts |
+| ↳ Unit price | `line_items_unit_price` | Table column | Invoices and receipts |
+| ↳ Tax rate | `line_items_rate` | Table column | Invoices and receipts |
+| ↳ Tax amount | `line_items_tax` | Table column | Invoices and receipts |
+| ↳ Total amount | `line_items_total_amount` | Table column | Invoices and receipts |
+| ↳ Line item withholding tax rate | `line_items_wht_rate` | Table column | Southeast Asian invoices and receipts |
+| ↳ Line item withholding tax amount | `line_items_wht_tax` | Table column | Southeast Asian invoices and receipts |
+
+</Tab>
+</Tabs>
+
+## Settings
+
+| Setting | API parameter | Purpose |
+| --- | --- | --- |
+| Split multiple invoices or receipts | `enable_multi_ticket` | Return a separate result for each invoice or receipt in a file, including multipage files. |
+| Show source locations | `enable_highlight` | Keep the position of each field so reviewers can find the value in the original document. |
+| Calculate confidence scores | `enable_confidence` | Show a score for each field to help reviewers prioritize results to check. |
+| Translate field values | `enable_field_value_translation` | Translate extracted values so reviewers can check documents in other languages. |
+
+To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

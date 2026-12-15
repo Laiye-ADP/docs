@@ -1,0 +1,121 @@
+---
+title: "Classify, then extract"
+icon: "tags"
+description: "Identify travel expense attachments by type, then match an extraction app to each complete file."
+---
+
+## Scenario
+
+After a business trip, an employee uploads flight and train tickets, hotel invoices, taxi receipts, meal and client entertainment records, an expense claim, and approvals to a single folder. The files include PDFs, photos, and screenshots with inconsistent names.
+
+This example covers **separate files** for a domestic trip in China. Identify each document type, match an extraction app, and extract the entire file. Then organize the results for review.
+
+## Procedure
+
+### 1. Prepare extraction apps
+
+Check whether your apps cover the documents in the claim. Reuse existing templates where possible and create custom apps for the remaining types.
+
+| Extraction app | Documents | Setup |
+| --- | --- | --- |
+| [Domestic general bills](/en/guide/extraction/domestic-bills) | Hotel and restaurant invoices, air ticket itineraries, electronic and paper rail tickets, taxi invoices, ride-hailing trip records and invoices, coach tickets, and toll invoices | In the China region, add the template and reuse its predefined fields. |
+| Travel expense claims | Company claim forms and itemized expense lists | Create a high-speed [custom extraction app](/en/guide/extraction/custom-applications) with fields for claimant, purpose, date, expense details, and amount claimed. |
+| Approval records | Travel approvals and client entertainment requests | Create a high-speed [custom extraction app](/en/guide/extraction/custom-applications) with fields for requester, activity, date, budget, approval status, and guests. |
+
+Give each app a clear name and description. Test with representative files and [get the extraction app IDs](/en/guide/get-application-id) for step 3.
+
+<Warning>
+The routed extraction API does not currently list the domestic general bills preset as a supported candidate. Its mapping below describes the intended business outcome. Confirm support before including the preset in `app_ids`.
+</Warning>
+
+### 2. Classify the documents
+
+#### Create a classifier
+
+[Create a classification app](/en/api-reference/adp-api/application-management/create-classification-application) for travel expense documents.
+
+| Parameter | Value |
+| --- | --- |
+| `ai_function` | `1426` |
+| `app_name` | Travel expense document classifier |
+| `description` | Identify travel receipts, expense claims, and approval records submitted by employees. |
+| `classify_types` | Add the categories below. Include `type_name`, `category_key`, and `description` for each category. |
+
+| Category name | Category key | Example description |
+| --- | --- | --- |
+| Hotel invoice | `hotel_invoice` | Accommodation invoice with hotel, buyer, and lodging charges. |
+| Meal invoice | `meal_invoice` | Food service invoice with merchant, buyer, and amount. |
+| Air itinerary | `air_itinerary` | Air travel record with passenger, flight, travel date, and amount. |
+| Rail ticket | `rail_ticket` | Rail travel record with passenger, train number, date, stations, and amount. |
+| Local transport | `local_transport` | Taxi invoices, ride-hailing trip records, and ride-hailing invoices. |
+| Expense claim | `expense_claim` | Employee reimbursement request with itemized expenses. |
+| Travel approval | `travel_approval` | Internal record of trip purpose, dates, destination, and approval status. |
+| Client entertainment approval | `hospitality_approval` | Internal record of guests, purpose, budget, and approval status. |
+
+Save the classification app ID. Define the categories when creating the app and omit `model_params.pages` at runtime so ADP examines every page of each file.
+
+#### Run classification and inspect the results
+
+[Classify each document synchronously](/en/api-reference/adp-api/document-classification/classify-document) with the classification app ID and one file URL.
+
+```json
+{
+  "app_id": "<classification-app-id>",
+  "file_url": "https://files.example.com/A.pdf"
+}
+```
+
+After processing succeeds, read `category_name` and `category_key` in `data.segments`. The following table shows an example batch.
+
+| Input file | Classification result |
+| --- | --- |
+| A.pdf | Hotel invoice |
+| B.png | Expense claim |
+| C.pdf | Air itinerary |
+| D.jpeg | Rail ticket |
+| E.jpg | Local transport (taxi invoice) |
+| F.pdf | Local transport (ride-hailing trip record) |
+| G.pdf | Local transport (ride-hailing invoice) |
+| H.png, I.pdf | Meal invoice |
+| J.png | Travel approval |
+| K.jpeg | Client entertainment approval |
+
+The details in parentheses explain the examples. The classifier returns the configured categories. Keep the categories for review and omit page numbers from the next request. Check `unclassified_pages` and resolve unidentified documents first. For a file containing several document types, follow [Split, then extract](/en/guide/advanced-cases/split-then-extract).
+
+### 3. Match an app and extract fields
+
+#### Configure routed extraction
+
+Call [Synchronous routed extraction](/en/api-reference/adp-api/routed-extraction/extract-routed-document) for each classified file with supported candidates.
+
+| Parameter | Value for this example |
+| --- | --- |
+| `app_ids` | The candidate extraction app IDs from step 1. Exclude the classifier ID. |
+| `file_url` | URL of the current file. |
+| `model_params.pages` | **Omit this field** to extract the complete file. |
+
+Step 2 organizes the documents by type. Routed extraction still chooses an app using candidate names and descriptions. It does not accept the classifier's `category_key`.
+
+Check `app_id` in `data.extraction_result` to confirm which app matched. The intended mapping is shown below.
+
+| Classification result | Intended extraction app |
+| --- | --- |
+| Hotel and meal invoices, transport documents | Domestic general bills (candidate support unconfirmed) |
+| Expense claim | Travel expense claims |
+| Travel approval, client entertainment approval | Approval records |
+
+If you need a file URL, [upload the file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) first. This example uses PDF, PNG, and JPEG files.
+
+### 4. Organize the results
+
+Read the extracted fields from `object_values` in each `data.extraction_result` group. Save the JSON with the original attachment and the corresponding claim for entry into your business system. Track unmatched files and processing failures separately.
+
+Use the combined records for the following checks.
+
+| Review area | What to check |
+| --- | --- |
+| Travelers and itinerary | Match air and rail passengers to the claimant and compare travel dates and locations with the approval. |
+| Accommodation | Verify the buyer, service, and amount on the invoice. Use the hotel folio to check dates and room nights. |
+| Taxi and ride-hailing | Match each trip record to its invoice so the same fare appears only once in the claim. |
+| Meals and client entertainment | Use the claim to establish the purpose. For entertainment, check the guests, reason, approval, and spending limits. |
+| Amounts and duplicate receipts | Reconcile line items and totals with the claim. Check for receipts already submitted in this or a previous claim. |

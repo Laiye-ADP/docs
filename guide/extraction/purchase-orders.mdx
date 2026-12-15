@@ -1,0 +1,56 @@
+---
+title: "采购订单"
+description: "识别采购订单要素和商品明细，为采购录入、对账与履约核对准备数据。"
+---
+
+采购订单应用识别不同供应商、地区和版式的采购单据，将订单基本信息与商品明细整理成结构化数据，减少逐项录入 ERP 的工作。
+
+## 预定义抽取字段
+
+| 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+| --- | --- | --- | --- |
+| 订单编号 | `PO Number` | 文本 | 采购订单 |
+| 订单日期 | `Order Date` | 文本 | 采购订单 |
+| 卖方名称 | `Seller Name` | 文本 | 采购订单 |
+| 买方/客户名称 | `Buyer Name` | 文本 | 采购订单 |
+| 买方/客户地址 | `Buyer Address` | 文本 | 采购订单 |
+| 客户收货地址 | `Delivery Address` | 文本 | 采购订单 |
+| 收货方名称 | `Receiver Name` | 文本 | 采购订单 |
+| 币种 | `Currency` | 文本 | 采购订单 |
+| 总金额 | `Total Amount` | 文本 | 采购订单 |
+| 商品明细表格 | `Line Items` | 表格名称 | 采购订单 |
+| ↳ 物料代码 | `Material Code` | 表头字段 | 采购订单 |
+| ↳ 税率 | `Tax Rate` | 表头字段 | 采购订单 |
+| ↳ 描述 | `Description` | 表头字段 | 采购订单 |
+| ↳ 数量 | `Quantity` | 表头字段 | 采购订单 |
+| ↳ 单价（含税） | `Unit Price (Inc. Tax)` | 表头字段 | 采购订单 |
+| 总金额（含税） | `Total Amount (Inc. Tax)` | 文本 | 采购订单 |
+| 交货日期 | `Delivery Date` | 文本 | 采购订单 |
+
+
+
+
+
+## 支持参数配置
+
+<div className="purchase-api-pending">
+
+| 中文名称 | 参数名 | 用途 |
+| --- | --- | --- |
+| <span style={{color: "#dc2626"}}>字段值翻译</span> | <span style={{color: "#dc2626"}}><code>enable_field_value_translation</code></span> | <span style={{color: "#dc2626"}}>翻译抽取出的内容，方便跨语言阅读和核对。</span> |
+| <span style={{color: "#dc2626"}}>返回文档解析结果</span> | <span style={{color: "#dc2626"}}><code>with_rec_result</code></span> | <span style={{color: "#dc2626"}}>同时提供文档中识别出的文字和页面内容</span> |
+
+<div style={{color: "#dc2626"}}>
+
+当前支持情况：
+
+- **字段值翻译**：已有界面开关，API 尚待新增。表中的参数名暂不能用于采购订单调用。
+- **返回文档解析结果**：已有 API 参数 `with_rec_result`，暂无界面开关。
+
+**返回解析结果不等于原文回标。** 返回解析结果，是在抽取结果之外提供文档识别出的文字和页面内容；原文回标，是点击某个抽取字段时，定位到它在原文中的位置。开启 `with_rec_result` 不代表同时开启原文回标。
+
+</div>
+
+</div>
+
+如需将抽取功能接入企业系统，可将[文档抽取接口说明](/api-reference/adp-api/document-extraction/extract-document)交给开发人员。使用前可查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。

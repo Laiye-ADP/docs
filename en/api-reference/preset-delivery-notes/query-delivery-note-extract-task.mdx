@@ -1,0 +1,8 @@
+---
+title: "Get delivery note extraction task results"
+openapi: "/en/api-reference/preset-delivery-notes.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}"
+---
+
+Poll while `data.status` is `1` or `2`. Read `data.extraction_result` when it reaches `4`. Stop polling if the task fails or is cancelled, and check `data.message` for details.
+
+See [Delivery notes](/en/api-reference/preset-delivery-notes) for file requirements, preset fields, and configurable options.

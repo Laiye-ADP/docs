@@ -3,6 +3,8 @@ title: "采购订单"
 description: "使用 ADP 预置应用抽取采购订单字段。"
 ---
 
+文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
+
 ## 概述
 
 采购订单使用文档抽取接口。
@@ -22,7 +24,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 
 | 名称 | 类型 | 是否必填 | 描述 |
 | --- | --- | --- | --- |
-| `tenant_name` | string | 是 | 租户名称，默认 `laiye`。 |
+| `tenant_name` | string | 是 | 公有云需显式填写 `laiye`；其他部署使用管理员分配的租户名称，路径段不可省略。 |
 | `app_id` | string | 是 | 预置应用的唯一标识，在应用的 **查看 API** 中查看。 |
 | `file_base64` | string | 可选 | 待抽取文件的 Base64，与 `file_url` 二选一。 |
 | `file_url` | string | 可选 | 待抽取文件 URL，与 `file_base64` 二选一。仅支持 HTTP 开头的线上地址。 |
@@ -34,7 +36,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 | 中文名 | 英文名 | 类型 |
 | --- | --- | --- |
 | 订单编号 | PO Number | 文本 |
-| 订单日期 | Order Date | 日期 |
+| 订单日期 | Order Date | 文本 |
 | 卖方名称 | Seller Name | 文本 |
 | 买方/客户名称 | Buyer Name | 文本 |
 | 买方/客户地址 | Buyer Address | 文本 |
@@ -43,10 +45,10 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 | 币种 | Currency | 文本 |
 | 总金额 | Total Amount | 文本 |
 | 商品明细表格 | Line Items | 表格 |
-| 物料代码 | Material Code | 表格子字段 |
-| 税率 | Tax Rate | 表格子字段 |
-| 描述 | Description | 表格子字段 |
-| 数量 | Quantity | 表格子字段 |
-| 单价（含税） | Unit Price (Inc. Tax) | 表格子字段 |
-| 总金额（含税） | Total Amount (Inc. Tax) | 表格子字段 |
-| 交货日期 | Delivery Date | 表格子字段 |
+| 物料代码 | Material Code | 表头字段 |
+| 税率 | Tax Rate | 表头字段 |
+| 描述 | Description | 表头字段 |
+| 数量 | Quantity | 表头字段 |
+| 单价（含税） | Unit Price (Inc. Tax) | 表头字段 |
+| 总金额（含税） | Total Amount (Inc. Tax) | 文本 |
+| 交货日期 | Delivery Date | 文本 |

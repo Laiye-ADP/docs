@@ -3,6 +3,8 @@ title: "卡证"
 description: "使用 ADP 预置应用抽取卡证类文档字段。"
 ---
 
+文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
+
 ## 概述
 
 卡证使用文档抽取接口。
@@ -22,7 +24,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 
 | 名称 | 类型 | 是否必填 | 描述 |
 | --- | --- | --- | --- |
-| `tenant_name` | string | 是 | 租户名称，默认 `laiye`。 |
+| `tenant_name` | string | 是 | 公有云需显式填写 `laiye`；其他部署使用管理员分配的租户名称，路径段不可省略。 |
 | `app_id` | string | 是 | 卡证预置应用的唯一标识。 |
 | `file_base64` | string | 可选 | 待抽取文件的 Base64，与 `file_url` 二选一。 |
 | `file_url` | string | 可选 | 待抽取文件 URL，与 `file_base64` 二选一。仅支持 HTTP 开头的线上地址。 |

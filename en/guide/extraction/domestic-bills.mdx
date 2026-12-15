@@ -1,0 +1,1356 @@
+---
+title: "Domestic general bills"
+description: "Identify Chinese bills and invoices, extract their fields, and optionally verify eligible invoices."
+---
+
+The Domestic general bills app identifies common Chinese financial documents and extracts the information printed on them. Use it to process expense claims, enter accounting vouchers, prepare purchase payments, or check input VAT invoices.
+
+## Predefined fields
+
+Select a bill type to see its fields. Search by name or type ID.
+
+<div className="document-type-picker" lang="en" data-default-type="New VAT electronic invoice (vat_electronic_invoice_new)">
+
+<div className="document-type-panel" data-document-type="Air transport e-ticket itinerary (air_transport)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Expense category | `expense_category` | Text | Air transport e-ticket itinerary |
+| GP number | `gp_number` | Text | Air transport e-ticket itinerary |
+| Print serial number | `print_serial_number` | Text | Air transport e-ticket itinerary |
+| Passenger name | `passenger_name` | Text | Air transport e-ticket itinerary |
+| Passenger ID number | `passenger_id` | Text | Air transport e-ticket itinerary |
+| Ticket restrictions | `ticket_restrictions` | Text | Air transport e-ticket itinerary |
+| Departure station | `departure_station` | Text | Air transport e-ticket itinerary |
+| Arrival station | `arrival_station` | Text | Air transport e-ticket itinerary |
+| Origin (city and airport) | `departure_location` | Text | Air transport e-ticket itinerary |
+| Destination (city and airport) | `arrival_location` | Text | Air transport e-ticket itinerary |
+| Carrier | `carrier` | Text | Air transport e-ticket itinerary |
+| Flight number | `flight_number` | Text | Air transport e-ticket itinerary |
+| Flight date | `flight_date` | Text | Air transport e-ticket itinerary |
+| Flight time | `flight_time` | Text | Air transport e-ticket itinerary |
+| Seat class | `seat_class` | Text | Air transport e-ticket itinerary |
+| Baggage allowance | `baggage_allowance` | Text | Air transport e-ticket itinerary |
+| Fare | `fare` | Text | Air transport e-ticket itinerary |
+| Fuel surcharge | `fuel_surcharge` | Text | Air transport e-ticket itinerary |
+| Civil Aviation Development Fund | `civil_aviation_development_fund` | Text | Air transport e-ticket itinerary |
+| Other taxes and fees | `other_taxes` | Text | Air transport e-ticket itinerary |
+| Insurance fee | `insurance_fee` | Text | Air transport e-ticket itinerary |
+| Total amount | `total_amount` | Text | Air transport e-ticket itinerary |
+| E-ticket number | `e_ticket_number` | Text | Air transport e-ticket itinerary |
+| Sales outlet code | `sales_outlet_code` | Text | Air transport e-ticket itinerary |
+| Issuing entity | `issuing_entity` | Text | Air transport e-ticket itinerary |
+| Issue date | `issue_date` | Text | Air transport e-ticket itinerary |
+| Invoice seal present | `invoice_seal_present` | Text | Air transport e-ticket itinerary |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Air transport e-ticket itinerary |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Air transport e-ticket itinerary |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Customs declaration form (custom_declaration_form)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Supporting documents and reference numbers | `supporting_document_number` | Text | Customs declaration form |
+| Contract or agreement number | `contract_agreement_number` | Text | Customs declaration form |
+| Customs reference number | `customs_number` | Text | Customs declaration form |
+| Terms of trade | `transaction_method` | Text | Customs declaration form |
+| Declaration date | `declaration_date` | Text | Customs declaration form |
+| Country or region of departure or destination | `departure_or_destination_country` | Text | Customs declaration form |
+| Departure or destination country or region code | `departure_or_destination_country_code` | Text | Customs declaration form |
+| Port of departure | `departure_port` | Text | Customs declaration form |
+| Trading country or region | `trade_country` | Text | Customs declaration form |
+| Trading country or region code | `trade_country_code` | Text | Customs declaration form |
+| Port of call or destination | `transshipment_or_destination_port` | Text | Customs declaration form |
+| Goods storage location | `storage_location` | Text | Customs declaration form |
+| Domestic consignor or consignee social credit code | `domestic_operator_social_credit_code` | Text | Customs declaration form |
+| Domestic consignor or consignee name | `domestic_operator_name` | Text | Customs declaration form |
+| Port of entry or exit | `entry_or_exit_port` | Text | Customs declaration form |
+| Freight charges | `freight_amount` | Text | Customs declaration form |
+| Gross weight | `gross_weight` | Text | Customs declaration form |
+| Export or import date | `import_or_export_date` | Text | Customs declaration form |
+| Customs office of exit or entry | `import_or_export_customs_office` | Text | Customs declaration form |
+| Packaging type | `package_type` | Text | Customs declaration form |
+| Bill of lading number | `bill_of_lading_number` | Text | Customs declaration form |
+| License number | `license_number` | Text | Customs declaration form |
+| Net weight | `net_weight` | Text | Customs declaration form |
+| Invoice number | `invoice_number` | Text | Customs declaration form |
+| Package count | `package_count` | Text | Customs declaration form |
+| Pre-entry number | `pre_entry_number` | Text | Customs declaration form |
+| Overseas consignor or consignee name | `overseas_operator_name` | Text | Customs declaration form |
+| Insurance premium | `insurance_premium` | Text | Customs declaration form |
+| Producer, seller or end user social credit code | `production_or_consumption_entity_social_credit_code` | Text | Customs declaration form |
+| Producer, seller or end user name | `production_or_consumption_entity_name` | Text | Customs declaration form |
+| QR code | `qr_code` | Text | Customs declaration form |
+| Filing number | `registration_number` | Text | Customs declaration form |
+| Shipping marks and remarks | `marks_and_remarks` | Text | Customs declaration form |
+| Miscellaneous charges | `miscellaneous_charges` | Text | Customs declaration form |
+| Customs supervision mode | `supervision_mode` | Text | Customs declaration form |
+| Invoice title | `invoice_title` | Text | Customs declaration form |
+| Mode of transport | `transport_mode` | Text | Customs declaration form |
+| Vessel or vehicle name and voyage number | `transport_vehicle_and_voyage_number` | Text | Customs declaration form |
+| Duty exemption category | `levy_exemption_nature` | Text | Customs declaration form |
+| Page number (current/total) | `invoice_page_number` | Text | Customs declaration form |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Customs declaration form |
+| Address | `invoice_address` | Text | Customs declaration form |
+| Total including tax (figures) | `total_amount` | Text | Customs declaration form |
+| Applicant ID | `applicant_unit_number` | Text | Customs declaration form |
+| Budget level | `budget_level` | Text | Customs declaration form |
+| Revenue authority | `revenue_authority_name` | Text | Customs declaration form |
+| Payee account category | `revenue_subject` | Text | Customs declaration form |
+| Revenue system | `revenue_system` | Text | Customs declaration form |
+| Total including tax (words) | `total_amount_in_words` | Text | Customs declaration form |
+| Customs declaration number | `customs_declaration_number` | Text | Customs declaration form |
+| Receiving treasury name | `treasury_name` | Text | Customs declaration form |
+| Receiving treasury ID | `treasury_id` | Text | Customs declaration form |
+| Payer bank | `payer_bank_name` | Text | Customs declaration form |
+| Payer account number | `payer_bank_account` | Text | Customs declaration form |
+| Payer name | `payer_name` | Text | Customs declaration form |
+| Payment deadline | `payment_deadline` | Text | Customs declaration form |
+| Remarks | `remarks` | Text | Customs declaration form |
+| Means of transport and reference number | `transport_vehicle_number` | Text | Customs declaration form |
+| Invoice seal present | `invoice_seal_present` | Text | Customs declaration form |
+| ↳ Item number | `line_item_number` | Table column | Customs declaration form |
+| ↳ Commodity code | `line_item_code` | Table column | Customs declaration form |
+| ↳ Item or product name | `line_item_name` | Table column | Customs declaration form |
+| ↳ Specifications and model | `line_item_specification` | Table column | Customs declaration form |
+| ↳ Quantity and unit | `line_item_quantity_and_unit` | Table column | Customs declaration form |
+| ↳ Unit, total price and currency | `line_item_unit_total_price_currency` | Table column | Customs declaration form |
+| ↳ Country or region of origin | `line_item_origin_country` | Table column | Customs declaration form |
+| ↳ Final destination country or region | `line_item_destination_country` | Table column | Customs declaration form |
+| ↳ Domestic destination or source | `line_item_domestic_area` | Table column | Customs declaration form |
+| ↳ Duty or exemption status | `line_item_exemption` | Table column | Customs declaration form |
+| ↳ Tax code | `line_item_tax_code` | Table column | Customs declaration form |
+| ↳ Quantity | `line_item_quantity` | Table column | Customs declaration form |
+| ↳ Unit | `line_item_unit` | Table column | Customs declaration form |
+| ↳ Dutiable value | `line_item_dutiable_value` | Table column | Customs declaration form |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | Customs declaration form |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | Customs declaration form |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Customs payment form (customs_payment_form)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Supporting documents and reference numbers | `supporting_document_number` | Text | Customs payment form |
+| Contract or agreement number | `contract_agreement_number` | Text | Customs payment form |
+| Customs reference number | `customs_number` | Text | Customs payment form |
+| Terms of trade | `transaction_method` | Text | Customs payment form |
+| Declaration date | `declaration_date` | Text | Customs payment form |
+| Country or region of departure or destination | `departure_or_destination_country` | Text | Customs payment form |
+| Departure or destination country or region code | `departure_or_destination_country_code` | Text | Customs payment form |
+| Port of departure | `departure_port` | Text | Customs payment form |
+| Trading country or region | `trade_country` | Text | Customs payment form |
+| Trading country or region code | `trade_country_code` | Text | Customs payment form |
+| Port of call or destination | `transshipment_or_destination_port` | Text | Customs payment form |
+| Goods storage location | `storage_location` | Text | Customs payment form |
+| Domestic consignor or consignee social credit code | `domestic_operator_social_credit_code` | Text | Customs payment form |
+| Domestic consignor or consignee name | `domestic_operator_name` | Text | Customs payment form |
+| Port of entry or exit | `entry_or_exit_port` | Text | Customs payment form |
+| Freight charges | `freight_amount` | Text | Customs payment form |
+| Gross weight | `gross_weight` | Text | Customs payment form |
+| Export or import date | `import_or_export_date` | Text | Customs payment form |
+| Customs office of exit or entry | `import_or_export_customs_office` | Text | Customs payment form |
+| Packaging type | `package_type` | Text | Customs payment form |
+| Bill of lading number | `bill_of_lading_number` | Text | Customs payment form |
+| License number | `license_number` | Text | Customs payment form |
+| Net weight | `net_weight` | Text | Customs payment form |
+| Invoice number | `invoice_number` | Text | Customs payment form |
+| Package count | `package_count` | Text | Customs payment form |
+| Pre-entry number | `pre_entry_number` | Text | Customs payment form |
+| Overseas consignor or consignee name | `overseas_operator_name` | Text | Customs payment form |
+| Insurance premium | `insurance_premium` | Text | Customs payment form |
+| Producer, seller or end user social credit code | `production_or_consumption_entity_social_credit_code` | Text | Customs payment form |
+| Producer, seller or end user name | `production_or_consumption_entity_name` | Text | Customs payment form |
+| QR code | `qr_code` | Text | Customs payment form |
+| Filing number | `registration_number` | Text | Customs payment form |
+| Shipping marks and remarks | `marks_and_remarks` | Text | Customs payment form |
+| Miscellaneous charges | `miscellaneous_charges` | Text | Customs payment form |
+| Customs supervision mode | `supervision_mode` | Text | Customs payment form |
+| Invoice title | `invoice_title` | Text | Customs payment form |
+| Mode of transport | `transport_mode` | Text | Customs payment form |
+| Vessel or vehicle name and voyage number | `transport_vehicle_and_voyage_number` | Text | Customs payment form |
+| Duty exemption category | `levy_exemption_nature` | Text | Customs payment form |
+| Page number (current/total) | `invoice_page_number` | Text | Customs payment form |
+| Invoice date | `issue_date` | Text | Customs payment form |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Customs payment form |
+| Address | `invoice_address` | Text | Customs payment form |
+| Total including tax (figures) | `total_amount` | Text | Customs payment form |
+| Applicant ID | `applicant_unit_number` | Text | Customs payment form |
+| Budget level | `budget_level` | Text | Customs payment form |
+| Revenue authority | `revenue_authority_name` | Text | Customs payment form |
+| Payee account category | `revenue_subject` | Text | Customs payment form |
+| Revenue system | `revenue_system` | Text | Customs payment form |
+| Total including tax (words) | `total_amount_in_words` | Text | Customs payment form |
+| Customs declaration number | `customs_declaration_number` | Text | Customs payment form |
+| Receiving treasury name | `treasury_name` | Text | Customs payment form |
+| Receiving treasury ID | `treasury_id` | Text | Customs payment form |
+| Payer bank | `payer_bank_name` | Text | Customs payment form |
+| Payer account number | `payer_bank_account` | Text | Customs payment form |
+| Payer name | `payer_name` | Text | Customs payment form |
+| Payment deadline | `payment_deadline` | Text | Customs payment form |
+| Remarks | `remarks` | Text | Customs payment form |
+| Means of transport and reference number | `transport_vehicle_number` | Text | Customs payment form |
+| Invoice seal present | `invoice_seal_present` | Text | Customs payment form |
+| ↳ Item number | `line_item_number` | Table column | Customs payment form |
+| ↳ Commodity code | `line_item_code` | Table column | Customs payment form |
+| ↳ Item or product name | `line_item_name` | Table column | Customs payment form |
+| ↳ Specifications and model | `line_item_specification` | Table column | Customs payment form |
+| ↳ Quantity and unit | `line_item_quantity_and_unit` | Table column | Customs payment form |
+| ↳ Unit, total price and currency | `line_item_unit_total_price_currency` | Table column | Customs payment form |
+| ↳ Country or region of origin | `line_item_origin_country` | Table column | Customs payment form |
+| ↳ Final destination country or region | `line_item_destination_country` | Table column | Customs payment form |
+| ↳ Domestic destination or source | `line_item_domestic_area` | Table column | Customs payment form |
+| ↳ Duty or exemption status | `line_item_exemption` | Table column | Customs payment form |
+| ↳ Tax code | `line_item_tax_code` | Table column | Customs payment form |
+| ↳ Quantity | `line_item_quantity` | Table column | Customs payment form |
+| ↳ Unit | `line_item_unit` | Table column | Customs payment form |
+| ↳ Dutiable value | `line_item_dutiable_value` | Table column | Customs payment form |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | Customs payment form |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | Customs payment form |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Electronic air transport e-ticket itinerary (electronic_air_transport)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | Electronic air transport e-ticket itinerary |
+| Expense category | `expense_category` | Text | Electronic air transport e-ticket itinerary |
+| Domestic or international | `domestic_international_type` | Text | Electronic air transport e-ticket itinerary |
+| GP document number | `gp_number` | Text | Electronic air transport e-ticket itinerary |
+| Invoice number | `invoice_number` | Text | Electronic air transport e-ticket itinerary |
+| QR code data | `qr_code` | Text | Electronic air transport e-ticket itinerary |
+| Passenger name | `passenger_name` | Text | Electronic air transport e-ticket itinerary |
+| Passenger ID number | `passenger_id` | Text | Electronic air transport e-ticket itinerary |
+| Ticket restrictions | `ticket_restrictions` | Text | Electronic air transport e-ticket itinerary |
+| Departure station | `departure_station` | Text | Electronic air transport e-ticket itinerary |
+| Arrival station | `arrival_station` | Text | Electronic air transport e-ticket itinerary |
+| Origin (city and airport) | `departure_location` | Text | Electronic air transport e-ticket itinerary |
+| Arrival station (city and airport) | `arrival_location` | Text | Electronic air transport e-ticket itinerary |
+| Carrier | `carrier` | Text | Electronic air transport e-ticket itinerary |
+| Flight number | `flight_number` | Text | Electronic air transport e-ticket itinerary |
+| Flight date | `flight_date` | Text | Electronic air transport e-ticket itinerary |
+| Flight time | `flight_time` | Text | Electronic air transport e-ticket itinerary |
+| Seat class | `seat_class` | Text | Electronic air transport e-ticket itinerary |
+| Ticket class or type | `fare_basis` | Text | Electronic air transport e-ticket itinerary |
+| Ticket valid from | `ticket_valid_from` | Text | Electronic air transport e-ticket itinerary |
+| Valid until | `ticket_valid_until` | Text | Electronic air transport e-ticket itinerary |
+| Free baggage allowance | `baggage_allowance` | Text | Electronic air transport e-ticket itinerary |
+| Fare | `fare` | Text | Electronic air transport e-ticket itinerary |
+| Fuel surcharge | `fuel_surcharge` | Text | Electronic air transport e-ticket itinerary |
+| Tax rate | `tax_rate` | Text | Electronic air transport e-ticket itinerary |
+| Total tax | `tax_amount` | Text | Electronic air transport e-ticket itinerary |
+| Civil Aviation Development Fund | `civil_aviation_development_fund` | Text | Electronic air transport e-ticket itinerary |
+| Other taxes and fees | `other_taxes` | Text | Electronic air transport e-ticket itinerary |
+| Insurance fee | `insurance_fee` | Text | Electronic air transport e-ticket itinerary |
+| Total amount | `total_amount` | Text | Electronic air transport e-ticket itinerary |
+| E-ticket number | `e_ticket_number` | Text | Electronic air transport e-ticket itinerary |
+| Verification code | `verification_code` | Text | Electronic air transport e-ticket itinerary |
+| Sales outlet code | `sales_outlet_code` | Text | Electronic air transport e-ticket itinerary |
+| Issuing entity | `issuing_entity` | Text | Electronic air transport e-ticket itinerary |
+| Issue date | `issue_date` | Text | Electronic air transport e-ticket itinerary |
+| Buyer name | `buyer_name` | Text | Electronic air transport e-ticket itinerary |
+| Buyer tax ID | `buyer_tax_id` | Text | Electronic air transport e-ticket itinerary |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Electronic air transport e-ticket itinerary |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Electronic motor vehicle sales invoice (electronic_motor_vehicle_sale_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Province and city | `invoice_location` | Text | Electronic motor vehicle sales invoice |
+| Total including tax (figures) | `total_amount` | Text | Electronic motor vehicle sales invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | Electronic motor vehicle sales invoice |
+| Invoice code | `invoice_code` | Text | Electronic motor vehicle sales invoice |
+| Invoice date | `issue_date` | Text | Electronic motor vehicle sales invoice |
+| Engine number | `vehicle_engine_number` | Text | Electronic motor vehicle sales invoice |
+| Invoice copy type | `invoice_copy_type` | Text | Electronic motor vehicle sales invoice |
+| Invoice copy number | `invoice_copy_number` | Text | Electronic motor vehicle sales invoice |
+| Fully digital invoice number in the tax control area | `invoice_evat_number` | Text | Electronic motor vehicle sales invoice |
+| Import certificate number | `vehicle_import_certificate_number` | Text | Electronic motor vehicle sales invoice |
+| Expense or service type | `expense_category` | Text | Electronic motor vehicle sales invoice |
+| Commodity inspection certificate number | `vehicle_commodity_inspection_number` | Text | Electronic motor vehicle sales invoice |
+| Invoice issuer | `issuer_name` | Text | Electronic motor vehicle sales invoice |
+| Machine code | `machine_code` | Text | Electronic motor vehicle sales invoice |
+| Passenger capacity | `vehicle_passenger_capacity` | Text | Electronic motor vehicle sales invoice |
+| Price excluding tax | `amount_excluding_tax` | Text | Electronic motor vehicle sales invoice |
+| Invoice number | `invoice_number` | Text | Electronic motor vehicle sales invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | Electronic motor vehicle sales invoice |
+| Buyer ID number or organization code | `buyer_identity_or_organization_code` | Text | Electronic motor vehicle sales invoice |
+| Buyer name | `buyer_name` | Text | Electronic motor vehicle sales invoice |
+| Machine-printed code | `machine_printed_code` | Text | Electronic motor vehicle sales invoice |
+| Machine-printed number | `machine_printed_number` | Text | Electronic motor vehicle sales invoice |
+| QR code | `qr_code` | Text | Electronic motor vehicle sales invoice |
+| Certificate of conformity number | `vehicle_certificate_number` | Text | Electronic motor vehicle sales invoice |
+| Seller address | `seller_address` | Text | Electronic motor vehicle sales invoice |
+| Seller bank | `seller_bank_name` | Text | Electronic motor vehicle sales invoice |
+| Seller account number | `seller_bank_account` | Text | Electronic motor vehicle sales invoice |
+| Seller tax ID | `seller_tax_id` | Text | Electronic motor vehicle sales invoice |
+| Selling entity | `seller_name` | Text | Electronic motor vehicle sales invoice |
+| Phone number | `seller_phone` | Text | Electronic motor vehicle sales invoice |
+| Invoice seal present | `invoice_seal_present` | Text | Electronic motor vehicle sales invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Electronic motor vehicle sales invoice |
+| Tax amount | `tax_amount` | Text | Electronic motor vehicle sales invoice |
+| Tax authority | `tax_authority_name` | Text | Electronic motor vehicle sales invoice |
+| Tax authority code | `tax_authority_code` | Text | Electronic motor vehicle sales invoice |
+| Tax payment certificate number | `tax_payment_certificate_number` | Text | Electronic motor vehicle sales invoice |
+| VAT rate | `tax_rate` | Text | Electronic motor vehicle sales invoice |
+| Invoice title | `invoice_title` | Text | Electronic motor vehicle sales invoice |
+| Tonnage | `vehicle_tonnage` | Text | Electronic motor vehicle sales invoice |
+| Invoice type | `invoice_type` | Text | Electronic motor vehicle sales invoice |
+| Vehicle identification number (VIN) or chassis number | `vehicle_identification_number` | Text | Electronic motor vehicle sales invoice |
+| Make and model | `vehicle_model` | Text | Electronic motor vehicle sales invoice |
+| Place of origin | `vehicle_origin` | Text | Electronic motor vehicle sales invoice |
+| Vehicle type | `vehicle_type` | Text | Electronic motor vehicle sales invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Electronic motor vehicle sales invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Electronic train ticket (electronic_train_ticket)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | Electronic train ticket |
+| Expense category | `expense_category` | Text | Electronic train ticket |
+| Invoice number | `invoice_number` | Text | Electronic train ticket |
+| Invoice date | `issue_date` | Text | Electronic train ticket |
+| Origin | `departure_station` | Text | Electronic train ticket |
+| Destination | `arrival_station` | Text | Electronic train ticket |
+| Train number | `train_number` | Text | Electronic train ticket |
+| Travel date | `travel_date` | Text | Electronic train ticket |
+| Departure time | `departure_time` | Text | Electronic train ticket |
+| Seat number | `seat_number` | Text | Electronic train ticket |
+| Seat class | `seat_class` | Text | Electronic train ticket |
+| Total amount | `total_amount` | Text | Electronic train ticket |
+| Amount excluding tax | `amount_excluding_tax` | Text | Electronic train ticket |
+| Tax rate | `tax_rate` | Text | Electronic train ticket |
+| Total tax | `tax_amount` | Text | Electronic train ticket |
+| Passenger ID number | `passenger_id` | Text | Electronic train ticket |
+| Passenger name | `passenger_name` | Text | Electronic train ticket |
+| E-ticket number | `e_ticket_number` | Text | Electronic train ticket |
+| QR code data | `qr_code` | Text | Electronic train ticket |
+| Buyer name | `buyer_name` | Text | Electronic train ticket |
+| Buyer tax ID | `buyer_tax_id` | Text | Electronic train ticket |
+| Remarks | `remarks` | Text | Electronic train ticket |
+| Refund fee indicator | `is_refund_fee` | Text | Electronic train ticket |
+| Ticket change fee indicator | `is_change_fee` | Text | Electronic train ticket |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Electronic train ticket |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Electronic used car sales invoice (electronic_used_car_purchase_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | Electronic used car sales invoice |
+| Invoice type | `invoice_type` | Text | Electronic used car sales invoice |
+| Expense or service type | `expense_category` | Text | Electronic used car sales invoice |
+| Province and city | `invoice_location` | Text | Electronic used car sales invoice |
+| Invoice copy type | `invoice_copy_type` | Text | Electronic used car sales invoice |
+| Invoice copy number | `invoice_copy_number` | Text | Electronic used car sales invoice |
+| Vehicle purchase invoice code | `invoice_code` | Text | Electronic used car sales invoice |
+| Invoice number | `invoice_number` | Text | Electronic used car sales invoice |
+| Fully digital invoice number in the tax control area | `invoice_evat_number` | Text | Electronic used car sales invoice |
+| Vehicle purchase invoice date | `issue_date` | Text | Electronic used car sales invoice |
+| Machine code | `machine_code` | Text | Electronic used car sales invoice |
+| Machine-printed code | `machine_printed_code` | Text | Electronic used car sales invoice |
+| Machine-printed number | `machine_printed_number` | Text | Electronic used car sales invoice |
+| QR code | `qr_code` | Text | Electronic used car sales invoice |
+| Buyer name | `buyer_name` | Text | Electronic used car sales invoice |
+| Buyer ID number or organization code | `buyer_identity_or_organization_code` | Text | Electronic used car sales invoice |
+| Buyer address | `buyer_address` | Text | Electronic used car sales invoice |
+| Buyer phone number | `buyer_phone` | Text | Electronic used car sales invoice |
+| Seller name | `seller_name` | Text | Electronic used car sales invoice |
+| Seller ID number or organization code | `seller_identity_or_organization_code` | Text | Electronic used car sales invoice |
+| Seller address | `seller_address` | Text | Electronic used car sales invoice |
+| Seller phone number | `seller_phone` | Text | Electronic used car sales invoice |
+| License plate number | `vehicle_license_plate_number` | Text | Electronic used car sales invoice |
+| Registration certificate number | `vehicle_registration_certificate_number` | Text | Electronic used car sales invoice |
+| Vehicle type | `vehicle_type` | Text | Electronic used car sales invoice |
+| Chassis number or VIN | `vehicle_identification_number` | Text | Electronic used car sales invoice |
+| Make and model | `vehicle_model` | Text | Electronic used car sales invoice |
+| Vehicle registration office at destination | `transfer_in_vehicle_management_office_name` | Text | Electronic used car sales invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | Electronic used car sales invoice |
+| Total including tax (figures) | `total_amount` | Text | Electronic used car sales invoice |
+| Dealer or auction house name | `auction_entity_name` | Text | Electronic used car sales invoice |
+| Dealer or auction house address | `auction_entity_address` | Text | Electronic used car sales invoice |
+| Dealer or auction house tax ID | `auction_entity_tax_id` | Text | Electronic used car sales invoice |
+| Dealer or auction house bank and account number | `auction_entity_bank_account` | Text | Electronic used car sales invoice |
+| Dealer or auction house phone number | `auction_entity_phone` | Text | Electronic used car sales invoice |
+| Used car market name | `vehicle_market_name` | Text | Electronic used car sales invoice |
+| Used car market tax ID | `vehicle_market_tax_id` | Text | Electronic used car sales invoice |
+| Used car market address | `vehicle_market_address` | Text | Electronic used car sales invoice |
+| Used car market bank and account number | `vehicle_market_bank_account` | Text | Electronic used car sales invoice |
+| Used car market phone number | `vehicle_market_phone` | Text | Electronic used car sales invoice |
+| Remarks | `remarks` | Text | Electronic used car sales invoice |
+| Invoice issuer | `issuer_name` | Text | Electronic used car sales invoice |
+| Invoice seal present | `invoice_seal_present` | Text | Electronic used car sales invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Electronic used car sales invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Electronic used car sales invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Fiscal receipt (fiscal_paper)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Total including tax (figures) | `total_amount` | Text | Fiscal receipt |
+| Payee organization | `payee_name` | Text | Fiscal receipt |
+| Check code | `verification_code` | Text | Fiscal receipt |
+| Total including tax (words) | `total_amount_in_words` | Text | Fiscal receipt |
+| Invoice code | `invoice_code` | Text | Fiscal receipt |
+| Invoice date | `issue_date` | Text | Fiscal receipt |
+| Payer unified social credit code | `payer_social_credit_code` | Text | Fiscal receipt |
+| Payer name | `payer_name` | Text | Fiscal receipt |
+| QR code | `qr_code` | Text | Fiscal receipt |
+| Invoice seal present | `invoice_seal_present` | Text | Fiscal receipt |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Fiscal receipt |
+| Invoice title | `invoice_title` | Text | Fiscal receipt |
+| Invoice number | `invoice_number` | Text | Fiscal receipt |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Fiscal receipt |
+| ↳ Item or product name | `line_item_name` | Table column | Fiscal receipt |
+| ↳ Unit | `line_item_unit` | Table column | Fiscal receipt |
+| ↳ Quantity | `line_item_quantity` | Table column | Fiscal receipt |
+| ↳ Amount | `line_item_amount` | Table column | Fiscal receipt |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Electronic fiscal receipt (fiscal_paper_electronic)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Total including tax (figures) | `total_amount` | Text | Electronic fiscal receipt |
+| Payee organization | `payee_name` | Text | Electronic fiscal receipt |
+| Check code | `verification_code` | Text | Electronic fiscal receipt |
+| Total including tax (words) | `total_amount_in_words` | Text | Electronic fiscal receipt |
+| Invoice code | `invoice_code` | Text | Electronic fiscal receipt |
+| Invoice date | `issue_date` | Text | Electronic fiscal receipt |
+| Payer unified social credit code | `payer_social_credit_code` | Text | Electronic fiscal receipt |
+| Payer name | `payer_name` | Text | Electronic fiscal receipt |
+| QR code | `qr_code` | Text | Electronic fiscal receipt |
+| Invoice seal present | `invoice_seal_present` | Text | Electronic fiscal receipt |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Electronic fiscal receipt |
+| Invoice title | `invoice_title` | Text | Electronic fiscal receipt |
+| Invoice number | `invoice_number` | Text | Electronic fiscal receipt |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Electronic fiscal receipt |
+| ↳ Item or product name | `line_item_name` | Table column | Electronic fiscal receipt |
+| ↳ Unit | `line_item_unit` | Table column | Electronic fiscal receipt |
+| ↳ Quantity | `line_item_quantity` | Table column | Electronic fiscal receipt |
+| ↳ Amount | `line_item_amount` | Table column | Electronic fiscal receipt |
+
+</div>
+
+<div className="document-type-panel" data-document-type="General machine-printed invoice (general_machine_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Expense or service type | `expense_category` | Text | General machine-printed invoice |
+| Invoice code | `invoice_code` | Text | General machine-printed invoice |
+| Invoice number | `invoice_number` | Text | General machine-printed invoice |
+| Seller name | `seller_name` | Text | General machine-printed invoice |
+| Seller tax ID | `seller_tax_id` | Text | General machine-printed invoice |
+| Buyer name | `buyer_name` | Text | General machine-printed invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | General machine-printed invoice |
+| Total including tax (figures) | `total_amount` | Text | General machine-printed invoice |
+| Invoice date | `issue_date` | Text | General machine-printed invoice |
+| Invoice seal present | `invoice_seal_present` | Text | General machine-printed invoice |
+| Province and city | `invoice_location` | Text | General machine-printed invoice |
+| Invoice copy type | `invoice_copy_type` | Text | General machine-printed invoice |
+| Total tax | `tax_amount` | Text | General machine-printed invoice |
+| Invoice title | `invoice_title` | Text | General machine-printed invoice |
+| QR code | `qr_code` | Text | General machine-printed invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | General machine-printed invoice |
+| ↳ Item or product name | `line_item_name` | Table column | General machine-printed invoice |
+| ↳ Specifications and model | `line_item_specification` | Table column | General machine-printed invoice |
+| ↳ Unit | `line_item_unit` | Table column | General machine-printed invoice |
+| ↳ Quantity | `line_item_quantity` | Table column | General machine-printed invoice |
+| ↳ Unit price | `line_item_unit_price` | Table column | General machine-printed invoice |
+| ↳ Amount | `line_item_amount` | Table column | General machine-printed invoice |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | General machine-printed invoice |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | General machine-printed invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Intercity bus ticket (highway_passenger_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice code | `invoice_code` | Text | Intercity bus ticket |
+| Invoice number | `invoice_number` | Text | Intercity bus ticket |
+| Amount | `amount` | Text | Intercity bus ticket |
+| Invoice date | `issue_date` | Text | Intercity bus ticket |
+| Time | `time` | Text | Intercity bus ticket |
+| Passenger name | `passenger_name` | Text | Intercity bus ticket |
+| Passenger ID number | `passenger_id` | Text | Intercity bus ticket |
+| Invoice seal present | `invoice_seal_present` | Text | Intercity bus ticket |
+| Destination station | `arrival_station` | Text | Intercity bus ticket |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Intercity bus ticket |
+| Departure station | `departure_station` | Text | Intercity bus ticket |
+| Invoice title | `invoice_title` | Text | Intercity bus ticket |
+| Expense or service type | `expense_category` | Text | Intercity bus ticket |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Intercity bus ticket |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Machine-printed electronic invoice (machine_printed_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Electronic or paper invoice | `invoice_media_type` | Text | Machine-printed electronic invoice |
+| Invoice type | `invoice_type` | Text | Machine-printed electronic invoice |
+| Expense or service type | `expense_category` | Text | Machine-printed electronic invoice |
+| Invoice code | `invoice_code` | Text | Machine-printed electronic invoice |
+| Invoice number | `invoice_number` | Text | Machine-printed electronic invoice |
+| Seller name | `seller_name` | Text | Machine-printed electronic invoice |
+| Seller tax ID | `seller_tax_id` | Text | Machine-printed electronic invoice |
+| Buyer name | `buyer_name` | Text | Machine-printed electronic invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | Machine-printed electronic invoice |
+| Total including tax (figures) | `total_amount` | Text | Machine-printed electronic invoice |
+| Invoice date | `issue_date` | Text | Machine-printed electronic invoice |
+| Invoice seal present | `invoice_seal_present` | Text | Machine-printed electronic invoice |
+| Province and city | `invoice_location` | Text | Machine-printed electronic invoice |
+| Invoice copy type | `invoice_copy_type` | Text | Machine-printed electronic invoice |
+| Total tax | `tax_amount` | Text | Machine-printed electronic invoice |
+| Invoice title | `invoice_title` | Text | Machine-printed electronic invoice |
+| QR code | `qr_code` | Text | Machine-printed electronic invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Machine-printed electronic invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | Machine-printed electronic invoice |
+| Seller address and phone number | `seller_address_phone` | Text | Machine-printed electronic invoice |
+| Seller bank and account number | `seller_bank_account` | Text | Machine-printed electronic invoice |
+| Buyer address and phone number | `buyer_address_phone` | Text | Machine-printed electronic invoice |
+| Buyer bank and account number | `buyer_bank_account` | Text | Machine-printed electronic invoice |
+| Total amount | `amount_excluding_tax` | Text | Machine-printed electronic invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Machine-printed electronic invoice |
+| Check code | `verification_code` | Text | Machine-printed electronic invoice |
+| Invoice issuer | `issuer_name` | Text | Machine-printed electronic invoice |
+| Payee | `payee_name` | Text | Machine-printed electronic invoice |
+| Reviewer | `reviewer_name` | Text | Machine-printed electronic invoice |
+| Remarks | `remarks` | Text | Machine-printed electronic invoice |
+| Blockchain invoice indicator | `is_blockchain_invoice` | Text | Machine-printed electronic invoice |
+| ↳ Item or product name | `line_item_name` | Table column | Machine-printed electronic invoice |
+| ↳ Specifications and model | `line_item_specification` | Table column | Machine-printed electronic invoice |
+| ↳ Unit | `line_item_unit` | Table column | Machine-printed electronic invoice |
+| ↳ Quantity | `line_item_quantity` | Table column | Machine-printed electronic invoice |
+| ↳ Unit price | `line_item_unit_price` | Table column | Machine-printed electronic invoice |
+| ↳ Amount | `line_item_amount` | Table column | Machine-printed electronic invoice |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | Machine-printed electronic invoice |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | Machine-printed electronic invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Electronic medical invoice (medical_electronic_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Total including tax (figures) | `total_amount` | Text | Electronic medical invoice |
+| Amount | `amount` | Text | Electronic medical invoice |
+| Payee organization | `payee_name` | Text | Electronic medical invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | Electronic medical invoice |
+| Invoice code | `invoice_code` | Text | Electronic medical invoice |
+| Invoice date | `issue_date` | Text | Electronic medical invoice |
+| Invoice number | `invoice_number` | Text | Electronic medical invoice |
+| Payer name | `payer_name` | Text | Electronic medical invoice |
+| Payer unified social credit code | `payer_social_credit_code` | Text | Electronic medical invoice |
+| Out-of-pocket expense | `personal_payment_amount` | Text | Electronic medical invoice |
+| QR code | `qr_code` | Text | Electronic medical invoice |
+| Invoice seal present | `invoice_seal_present` | Text | Electronic medical invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Electronic medical invoice |
+| Invoice title | `invoice_title` | Text | Electronic medical invoice |
+| Check code | `verification_code` | Text | Electronic medical invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Electronic medical invoice |
+| Barcode data | `barcode` | Text | Electronic medical invoice |
+| Amount details | `amount_details` | Text | Electronic medical invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Medical invoice (medical_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Total including tax (figures) | `total_amount` | Text | Medical invoice |
+| Payee organization | `payee_name` | Text | Medical invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | Medical invoice |
+| Invoice code | `invoice_code` | Text | Medical invoice |
+| Invoice date | `issue_date` | Text | Medical invoice |
+| Invoice number | `invoice_number` | Text | Medical invoice |
+| Payer name | `payer_name` | Text | Medical invoice |
+| Payer unified social credit code | `payer_social_credit_code` | Text | Medical invoice |
+| Out-of-pocket expense | `personal_payment_amount` | Text | Medical invoice |
+| QR code | `qr_code` | Text | Medical invoice |
+| Invoice seal present | `invoice_seal_present` | Text | Medical invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Medical invoice |
+| Invoice title | `invoice_title` | Text | Medical invoice |
+| Check code | `verification_code` | Text | Medical invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Medical invoice |
+| Barcode data | `barcode` | Text | Medical invoice |
+| Amount details | `amount_details` | Text | Medical invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Motor vehicle sales invoice (motor_vehicle_sale_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Province and city | `invoice_location` | Text | Motor vehicle sales invoice |
+| Total including tax (figures) | `total_amount` | Text | Motor vehicle sales invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | Motor vehicle sales invoice |
+| Invoice code | `invoice_code` | Text | Motor vehicle sales invoice |
+| Invoice date | `issue_date` | Text | Motor vehicle sales invoice |
+| Engine number | `vehicle_engine_number` | Text | Motor vehicle sales invoice |
+| Invoice copy type | `invoice_copy_type` | Text | Motor vehicle sales invoice |
+| Invoice copy number | `invoice_copy_number` | Text | Motor vehicle sales invoice |
+| Fully digital invoice number in the tax control area | `invoice_evat_number` | Text | Motor vehicle sales invoice |
+| Import certificate number | `vehicle_import_certificate_number` | Text | Motor vehicle sales invoice |
+| Expense or service type | `expense_category` | Text | Motor vehicle sales invoice |
+| Commodity inspection certificate number | `vehicle_commodity_inspection_number` | Text | Motor vehicle sales invoice |
+| Invoice issuer | `issuer_name` | Text | Motor vehicle sales invoice |
+| Machine code | `machine_code` | Text | Motor vehicle sales invoice |
+| Passenger capacity | `vehicle_passenger_capacity` | Text | Motor vehicle sales invoice |
+| Price excluding tax | `amount_excluding_tax` | Text | Motor vehicle sales invoice |
+| Invoice number | `invoice_number` | Text | Motor vehicle sales invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | Motor vehicle sales invoice |
+| Buyer ID number or organization code | `buyer_identity_or_organization_code` | Text | Motor vehicle sales invoice |
+| Buyer name | `buyer_name` | Text | Motor vehicle sales invoice |
+| Machine-printed code | `machine_printed_code` | Text | Motor vehicle sales invoice |
+| Machine-printed number | `machine_printed_number` | Text | Motor vehicle sales invoice |
+| QR code | `qr_code` | Text | Motor vehicle sales invoice |
+| Certificate of conformity number | `vehicle_certificate_number` | Text | Motor vehicle sales invoice |
+| Seller address | `seller_address` | Text | Motor vehicle sales invoice |
+| Seller bank | `seller_bank_name` | Text | Motor vehicle sales invoice |
+| Seller account number | `seller_bank_account` | Text | Motor vehicle sales invoice |
+| Seller tax ID | `seller_tax_id` | Text | Motor vehicle sales invoice |
+| Selling entity | `seller_name` | Text | Motor vehicle sales invoice |
+| Phone number | `seller_phone` | Text | Motor vehicle sales invoice |
+| Invoice seal present | `invoice_seal_present` | Text | Motor vehicle sales invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Motor vehicle sales invoice |
+| Tax amount | `tax_amount` | Text | Motor vehicle sales invoice |
+| Tax authority | `tax_authority_name` | Text | Motor vehicle sales invoice |
+| Tax authority code | `tax_authority_code` | Text | Motor vehicle sales invoice |
+| Tax payment certificate number | `tax_payment_certificate_number` | Text | Motor vehicle sales invoice |
+| VAT rate | `tax_rate` | Text | Motor vehicle sales invoice |
+| Invoice title | `invoice_title` | Text | Motor vehicle sales invoice |
+| Tonnage | `vehicle_tonnage` | Text | Motor vehicle sales invoice |
+| Invoice type | `invoice_type` | Text | Motor vehicle sales invoice |
+| Vehicle identification number (VIN) or chassis number | `vehicle_identification_number` | Text | Motor vehicle sales invoice |
+| Make and model | `vehicle_model` | Text | Motor vehicle sales invoice |
+| Place of origin | `vehicle_origin` | Text | Motor vehicle sales invoice |
+| Vehicle type | `vehicle_type` | Text | Motor vehicle sales invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Motor vehicle sales invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Other invoice (other)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Total including tax (figures) | `total_amount` | Text | Other invoice |
+| Barcode data | `barcode` | Text | Other invoice |
+| Invoice code | `invoice_code` | Text | Other invoice |
+| Amount details | `amount_details` | Text | Other invoice |
+| Invoice date | `issue_date` | Text | Other invoice |
+| Invoice number | `invoice_number` | Text | Other invoice |
+| QR code | `qr_code` | Text | Other invoice |
+| Invoice title | `invoice_title` | Text | Other invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Other invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Fixed-amount invoice (quota_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice code | `invoice_code` | Text | Fixed-amount invoice |
+| Invoice number | `invoice_number` | Text | Fixed-amount invoice |
+| Invoice location | `invoice_location` | Text | Fixed-amount invoice |
+| Amount (figures) | `amount` | Text | Fixed-amount invoice |
+| Amount (words) | `amount_in_words` | Text | Fixed-amount invoice |
+| Invoice seal present | `invoice_seal_present` | Text | Fixed-amount invoice |
+| Expense or service type | `expense_category` | Text | Fixed-amount invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Fixed-amount invoice |
+| Invoice title | `invoice_title` | Text | Fixed-amount invoice |
+| Invoice date | `issue_date` | Text | Fixed-amount invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Fixed-amount invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Boat ticket (shipping_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice code | `invoice_code` | Text | Boat ticket |
+| Invoice number | `invoice_number` | Text | Boat ticket |
+| Amount | `amount` | Text | Boat ticket |
+| Invoice date | `issue_date` | Text | Boat ticket |
+| Time | `time` | Text | Boat ticket |
+| Invoice seal present | `invoice_seal_present` | Text | Boat ticket |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Boat ticket |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Tax clearance certificate (tax_clearance_certificate)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Total including tax (figures) | `total_amount` | Text | Tax clearance certificate |
+| Total including tax (words) | `total_amount_in_words` | Text | Tax clearance certificate |
+| Issue date | `issue_date` | Text | Tax clearance certificate |
+| Issuer | `issuer_name` | Text | Tax clearance certificate |
+| Invoice number | `invoice_number` | Text | Tax clearance certificate |
+| Taxpayer ID | `taxpayer_tax_id` | Text | Tax clearance certificate |
+| Taxpayer name | `taxpayer_name` | Text | Tax clearance certificate |
+| Remarks | `remarks` | Text | Tax clearance certificate |
+| Tax authority | `tax_authority_name` | Text | Tax clearance certificate |
+| Invoice title | `invoice_title` | Text | Tax clearance certificate |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Tax clearance certificate |
+| ↳ Original voucher number | `line_item_original_document_number` | Table column | Tax clearance certificate |
+| ↳ Tax type | `line_item_tax_type` | Table column | Tax clearance certificate |
+| ↳ Tax item | `line_item_name` | Table column | Tax clearance certificate |
+| ↳ Tax period | `line_item_tax_period` | Table column | Tax clearance certificate |
+| ↳ Tax payment or refund date | `line_item_treasury_entry_or_refund_date` | Table column | Tax clearance certificate |
+| ↳ Amount paid or refunded | `line_item_amount` | Table column | Tax clearance certificate |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Taxi receipt (taxi_ticket)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice code | `invoice_code` | Text | Taxi receipt |
+| Invoice number | `invoice_number` | Text | Taxi receipt |
+| Invoice location | `invoice_location` | Text | Taxi receipt |
+| Date | `trip_start_date` | Text | Taxi receipt |
+| Pickup time | `pickup_time` | Text | Taxi receipt |
+| Drop-off time | `dropoff_time` | Text | Taxi receipt |
+| Distance | `distance` | Text | Taxi receipt |
+| Vehicle number | `vehicle_number` | Text | Taxi receipt |
+| Unit price | `unit_price` | Text | Taxi receipt |
+| Original taxi fare | `amount` | Text | Taxi receipt |
+| Fuel surcharge | `fuel_surcharge` | Text | Taxi receipt |
+| Total amount | `total_amount` | Text | Taxi receipt |
+| Invoice seal present | `invoice_seal_present` | Text | Taxi receipt |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Taxi receipt |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Train ticket refund fee (ticket_refund_fee)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Amount | `vat_invoice_total_cover_tax_digits` | Text | Train ticket refund fee |
+| Amount (words) | `vat_invoice_total_cover_tax` | Text | Train ticket refund fee |
+| Invoice issuer | `vat_invoice_drawer` | Text | Train ticket refund fee |
+| Invoice number | `vat_invoice_haoma` | Text | Train ticket refund fee |
+| Invoice seal present | `exist_invoice_seal` | Text | Train ticket refund fee |
+| Invoice supervision seal present | `exist_invoice_superviser_stamp` | Text | Train ticket refund fee |
+| Invoice title | `vat_invoice_title` | Text | Train ticket refund fee |
+| Expense category | `vat_invoice_goods_type_list` | Text | Train ticket refund fee |
+| Invoice date (YYYY-MM-DD) | `vat_invoice_format_date` | Text | Train ticket refund fee |
+| Source PDF page number (1 for images) | `invoice_pdf_page_number` | Text | Train ticket refund fee |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Paper train ticket (train_ticket)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Expense type | `expense_category` | Text | Paper train ticket |
+| Invoice number | `invoice_number` | Text | Paper train ticket |
+| Origin | `departure_station` | Text | Paper train ticket |
+| Destination | `arrival_station` | Text | Paper train ticket |
+| Train number | `train_number` | Text | Paper train ticket |
+| Travel time | `travel_date` | Text | Paper train ticket |
+| Departure time | `departure_time` | Text | Paper train ticket |
+| Seat number | `seat_number` | Text | Paper train ticket |
+| Seat class | `seat_class` | Text | Paper train ticket |
+| Price | `total_amount` | Text | Paper train ticket |
+| Passenger ID number | `passenger_id` | Text | Paper train ticket |
+| Passenger name | `passenger_name` | Text | Paper train ticket |
+| Invoice code | `invoice_code` | Text | Paper train ticket |
+| Train ticket ID | `train_ticket_id` | Text | Paper train ticket |
+| Red serial number on train ticket | `train_ticket_red_code` | Text | Paper train ticket |
+| Remarks | `remarks` | Text | Paper train ticket |
+| Refund fee indicator | `is_refund_fee` | Text | Paper train ticket |
+| Ticket change fee indicator | `is_change_fee` | Text | Paper train ticket |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Paper train ticket |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Ride-hailing itinerary (travel_transport)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | Ride-hailing itinerary |
+| Expense category | `expense_category` | Text | Ride-hailing itinerary |
+| Invoice date | `issue_date` | Text | Ride-hailing itinerary |
+| Trip start date | `trip_start_date` | Text | Ride-hailing itinerary |
+| Trip end date | `trip_end_date` | Text | Ride-hailing itinerary |
+| Total amount | `total_amount` | Text | Ride-hailing itinerary |
+| Traveler mobile number | `passenger_phone` | Text | Ride-hailing itinerary |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Ride-hailing itinerary |
+| ↳ Pickup location | `line_item_departure` | Table column | Ride-hailing itinerary |
+| ↳ City | `line_item_city` | Table column | Ride-hailing itinerary |
+| ↳ Drop-off location | `line_item_destination` | Table column | Ride-hailing itinerary |
+| ↳ Pickup date | `line_item_pickup_date` | Table column | Ride-hailing itinerary |
+| ↳ Pickup time | `line_item_pickup_time` | Table column | Ride-hailing itinerary |
+| ↳ Pickup or ride time | `line_item_pickup_datetime` | Table column | Ride-hailing itinerary |
+| ↳ Distance | `line_item_distance` | Table column | Ride-hailing itinerary |
+| ↳ Amount | `line_item_amount` | Table column | Ride-hailing itinerary |
+| ↳ Service provider | `line_item_service_provider` | Table column | Ride-hailing itinerary |
+| ↳ Vehicle model | `line_item_vehicle_type` | Table column | Ride-hailing itinerary |
+
+</div>
+
+<div className="document-type-panel" data-document-type="VAT invoice sales list (vat_invoice_sales_list)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Buyer name | `buyer_name` | Text | VAT invoice sales list |
+| Seller name | `seller_name` | Text | VAT invoice sales list |
+| Invoice code | `invoice_code` | Text | VAT invoice sales list |
+| Invoice number | `invoice_number` | Text | VAT invoice sales list |
+| Page number (total/current) | `invoice_page_number` | Text | VAT invoice sales list |
+| Total amount | `amount_excluding_tax` | Text | VAT invoice sales list |
+| Subtotal | `page_amount_excluding_tax` | Text | VAT invoice sales list |
+| Total tax | `tax_amount` | Text | VAT invoice sales list |
+| Tax subtotal | `page_tax_amount` | Text | VAT invoice sales list |
+| Issue date | `issue_date` | Text | VAT invoice sales list |
+| Invoice seal present | `invoice_seal_present` | Text | VAT invoice sales list |
+| Remarks | `remarks` | Text | VAT invoice sales list |
+| Invoice supervision seal present | `supervision_seal_present` | Text | VAT invoice sales list |
+| Invoice title | `invoice_title` | Text | VAT invoice sales list |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | VAT invoice sales list |
+| ↳ Item number | `line_item_number` | Table column | VAT invoice sales list |
+| ↳ Item or product name | `line_item_name` | Table column | VAT invoice sales list |
+| ↳ Specifications and model | `line_item_specification` | Table column | VAT invoice sales list |
+| ↳ Unit | `line_item_unit` | Table column | VAT invoice sales list |
+| ↳ Quantity | `line_item_quantity` | Table column | VAT invoice sales list |
+| ↳ Unit price | `line_item_unit_price` | Table column | VAT invoice sales list |
+| ↳ Amount | `line_item_amount` | Table column | VAT invoice sales list |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | VAT invoice sales list |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | VAT invoice sales list |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Used car sales invoice (used_car_purchase_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | Used car sales invoice |
+| Invoice type | `invoice_type` | Text | Used car sales invoice |
+| Expense or service type | `expense_category` | Text | Used car sales invoice |
+| Province and city | `invoice_location` | Text | Used car sales invoice |
+| Invoice copy type | `invoice_copy_type` | Text | Used car sales invoice |
+| Invoice copy number | `invoice_copy_number` | Text | Used car sales invoice |
+| Vehicle purchase invoice code | `invoice_code` | Text | Used car sales invoice |
+| Invoice number | `invoice_number` | Text | Used car sales invoice |
+| Fully digital invoice number in the tax control area | `invoice_evat_number` | Text | Used car sales invoice |
+| Vehicle purchase invoice date | `issue_date` | Text | Used car sales invoice |
+| Machine code | `machine_code` | Text | Used car sales invoice |
+| Machine-printed code | `machine_printed_code` | Text | Used car sales invoice |
+| Machine-printed number | `machine_printed_number` | Text | Used car sales invoice |
+| QR code | `qr_code` | Text | Used car sales invoice |
+| Buyer name | `buyer_name` | Text | Used car sales invoice |
+| Buyer ID number or organization code | `buyer_identity_or_organization_code` | Text | Used car sales invoice |
+| Buyer address | `buyer_address` | Text | Used car sales invoice |
+| Buyer phone number | `buyer_phone` | Text | Used car sales invoice |
+| Seller name | `seller_name` | Text | Used car sales invoice |
+| Seller ID number or organization code | `seller_identity_or_organization_code` | Text | Used car sales invoice |
+| Seller address | `seller_address` | Text | Used car sales invoice |
+| Seller phone number | `seller_phone` | Text | Used car sales invoice |
+| License plate number | `vehicle_license_plate_number` | Text | Used car sales invoice |
+| Registration certificate number | `vehicle_registration_certificate_number` | Text | Used car sales invoice |
+| Vehicle type | `vehicle_type` | Text | Used car sales invoice |
+| Chassis number or VIN | `vehicle_identification_number` | Text | Used car sales invoice |
+| Make and model | `vehicle_model` | Text | Used car sales invoice |
+| Vehicle registration office at destination | `transfer_in_vehicle_management_office_name` | Text | Used car sales invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | Used car sales invoice |
+| Total including tax (figures) | `total_amount` | Text | Used car sales invoice |
+| Dealer or auction house name | `auction_entity_name` | Text | Used car sales invoice |
+| Dealer or auction house address | `auction_entity_address` | Text | Used car sales invoice |
+| Dealer or auction house tax ID | `auction_entity_tax_id` | Text | Used car sales invoice |
+| Dealer or auction house bank and account number | `auction_entity_bank_account` | Text | Used car sales invoice |
+| Dealer or auction house phone number | `auction_entity_phone` | Text | Used car sales invoice |
+| Used car market name | `vehicle_market_name` | Text | Used car sales invoice |
+| Used car market tax ID | `vehicle_market_tax_id` | Text | Used car sales invoice |
+| Used car market address | `vehicle_market_address` | Text | Used car sales invoice |
+| Used car market bank and account number | `vehicle_market_bank_account` | Text | Used car sales invoice |
+| Used car market phone number | `vehicle_market_phone` | Text | Used car sales invoice |
+| Remarks | `remarks` | Text | Used car sales invoice |
+| Invoice issuer | `issuer_name` | Text | Used car sales invoice |
+| Invoice seal present | `invoice_seal_present` | Text | Used car sales invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Used car sales invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Used car sales invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="VAT common invoice (vat_common_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | VAT common invoice |
+| Invoice type | `invoice_type` | Text | VAT common invoice |
+| Special or ordinary VAT invoice | `invoice_tax_category` | Text | VAT common invoice |
+| Electronic or paper invoice | `invoice_media_type` | Text | VAT common invoice |
+| Expense or service type | `expense_category` | Text | VAT common invoice |
+| Industry | `invoice_industry_category` | Text | VAT common invoice |
+| Invoice number | `invoice_number` | Text | VAT common invoice |
+| Seller name | `seller_name` | Text | VAT common invoice |
+| Seller tax ID | `seller_tax_id` | Text | VAT common invoice |
+| Seller bank and account number | `seller_bank_account` | Text | VAT common invoice |
+| Seller address and phone number | `seller_address_phone` | Text | VAT common invoice |
+| Buyer name | `buyer_name` | Text | VAT common invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | VAT common invoice |
+| Buyer bank and account number | `buyer_bank_account` | Text | VAT common invoice |
+| Buyer address and phone number | `buyer_address_phone` | Text | VAT common invoice |
+| Check code | `verification_code` | Text | VAT common invoice |
+| Invoice date | `issue_date` | Text | VAT common invoice |
+| Invoice code | `invoice_code` | Text | VAT common invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | VAT common invoice |
+| Total including tax (figures) | `total_amount` | Text | VAT common invoice |
+| Total amount | `amount_excluding_tax` | Text | VAT common invoice |
+| Total tax | `tax_amount` | Text | VAT common invoice |
+| Issued on behalf of another party | `is_issued_on_behalf` | Text | VAT common invoice |
+| Remarks | `remarks` | Text | VAT common invoice |
+| Security code area | `cipher_text` | Text | VAT common invoice |
+| Invoice issuer | `issuer_name` | Text | VAT common invoice |
+| Reviewer | `reviewer_name` | Text | VAT common invoice |
+| Payee | `payee_name` | Text | VAT common invoice |
+| Invoice seal present | `invoice_seal_present` | Text | VAT common invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | VAT common invoice |
+| Province and city | `invoice_location` | Text | VAT common invoice |
+| Invoice copy number | `invoice_copy_number` | Text | VAT common invoice |
+| Deduction, invoice or bookkeeping copy | `invoice_copy_type` | Text | VAT common invoice |
+| Machine number | `machine_code` | Text | VAT common invoice |
+| QR code data | `qr_code` | Text | VAT common invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | VAT common invoice |
+| ↳ Item name | `line_item_name` | Table column | VAT common invoice |
+| ↳ Amount | `line_item_amount` | Table column | VAT common invoice |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | VAT common invoice |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | VAT common invoice |
+| ↳ Specifications and model | `line_item_specification` | Table column | VAT common invoice |
+| ↳ Unit | `line_item_unit` | Table column | VAT common invoice |
+| ↳ Quantity | `line_item_quantity` | Table column | VAT common invoice |
+| ↳ Unit price | `line_item_unit_price` | Table column | VAT common invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="VAT special invoice (vat_special_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | VAT special invoice |
+| Invoice type | `invoice_type` | Text | VAT special invoice |
+| Special or ordinary VAT invoice | `invoice_tax_category` | Text | VAT special invoice |
+| Electronic or paper invoice | `invoice_media_type` | Text | VAT special invoice |
+| Expense or service type | `expense_category` | Text | VAT special invoice |
+| Industry | `invoice_industry_category` | Text | VAT special invoice |
+| Invoice number | `invoice_number` | Text | VAT special invoice |
+| Seller name | `seller_name` | Text | VAT special invoice |
+| Seller tax ID | `seller_tax_id` | Text | VAT special invoice |
+| Seller bank and account number | `seller_bank_account` | Text | VAT special invoice |
+| Seller address and phone number | `seller_address_phone` | Text | VAT special invoice |
+| Buyer name | `buyer_name` | Text | VAT special invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | VAT special invoice |
+| Buyer bank and account number | `buyer_bank_account` | Text | VAT special invoice |
+| Buyer address and phone number | `buyer_address_phone` | Text | VAT special invoice |
+| Check code | `verification_code` | Text | VAT special invoice |
+| Invoice date | `issue_date` | Text | VAT special invoice |
+| Invoice code | `invoice_code` | Text | VAT special invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | VAT special invoice |
+| Total including tax (figures) | `total_amount` | Text | VAT special invoice |
+| Total amount | `amount_excluding_tax` | Text | VAT special invoice |
+| Total tax | `tax_amount` | Text | VAT special invoice |
+| Issued on behalf of another party | `is_issued_on_behalf` | Text | VAT special invoice |
+| Remarks | `remarks` | Text | VAT special invoice |
+| Security code area | `cipher_text` | Text | VAT special invoice |
+| Invoice issuer | `issuer_name` | Text | VAT special invoice |
+| Reviewer | `reviewer_name` | Text | VAT special invoice |
+| Payee | `payee_name` | Text | VAT special invoice |
+| Invoice seal present | `invoice_seal_present` | Text | VAT special invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | VAT special invoice |
+| Province and city | `invoice_location` | Text | VAT special invoice |
+| Invoice copy number | `invoice_copy_number` | Text | VAT special invoice |
+| Deduction, invoice or bookkeeping copy | `invoice_copy_type` | Text | VAT special invoice |
+| Machine number | `machine_code` | Text | VAT special invoice |
+| QR code data | `qr_code` | Text | VAT special invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | VAT special invoice |
+| ↳ Item name | `line_item_name` | Table column | VAT special invoice |
+| ↳ Amount | `line_item_amount` | Table column | VAT special invoice |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | VAT special invoice |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | VAT special invoice |
+| ↳ Specifications and model | `line_item_specification` | Table column | VAT special invoice |
+| ↳ Unit | `line_item_unit` | Table column | VAT special invoice |
+| ↳ Quantity | `line_item_quantity` | Table column | VAT special invoice |
+| ↳ Unit price | `line_item_unit_price` | Table column | VAT special invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="VAT electronic special invoice (vat_electronic_special_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | VAT electronic special invoice |
+| Invoice type | `invoice_type` | Text | VAT electronic special invoice |
+| Special or ordinary VAT invoice | `invoice_tax_category` | Text | VAT electronic special invoice |
+| Electronic or paper invoice | `invoice_media_type` | Text | VAT electronic special invoice |
+| Expense or service type | `expense_category` | Text | VAT electronic special invoice |
+| Industry | `invoice_industry_category` | Text | VAT electronic special invoice |
+| Invoice number | `invoice_number` | Text | VAT electronic special invoice |
+| Seller name | `seller_name` | Text | VAT electronic special invoice |
+| Seller tax ID | `seller_tax_id` | Text | VAT electronic special invoice |
+| Seller bank and account number | `seller_bank_account` | Text | VAT electronic special invoice |
+| Seller address and phone number | `seller_address_phone` | Text | VAT electronic special invoice |
+| Buyer name | `buyer_name` | Text | VAT electronic special invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | VAT electronic special invoice |
+| Buyer bank and account number | `buyer_bank_account` | Text | VAT electronic special invoice |
+| Buyer address and phone number | `buyer_address_phone` | Text | VAT electronic special invoice |
+| Check code | `verification_code` | Text | VAT electronic special invoice |
+| Invoice date | `issue_date` | Text | VAT electronic special invoice |
+| Invoice code | `invoice_code` | Text | VAT electronic special invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | VAT electronic special invoice |
+| Total including tax (figures) | `total_amount` | Text | VAT electronic special invoice |
+| Total amount | `amount_excluding_tax` | Text | VAT electronic special invoice |
+| Total tax | `tax_amount` | Text | VAT electronic special invoice |
+| Issued on behalf of another party | `is_issued_on_behalf` | Text | VAT electronic special invoice |
+| Remarks | `remarks` | Text | VAT electronic special invoice |
+| Security code area | `cipher_text` | Text | VAT electronic special invoice |
+| Invoice issuer | `issuer_name` | Text | VAT electronic special invoice |
+| Reviewer | `reviewer_name` | Text | VAT electronic special invoice |
+| Payee | `payee_name` | Text | VAT electronic special invoice |
+| Invoice seal present | `invoice_seal_present` | Text | VAT electronic special invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | VAT electronic special invoice |
+| Province and city | `invoice_location` | Text | VAT electronic special invoice |
+| Invoice copy number | `invoice_copy_number` | Text | VAT electronic special invoice |
+| Deduction, invoice or bookkeeping copy | `invoice_copy_type` | Text | VAT electronic special invoice |
+| Machine number | `machine_code` | Text | VAT electronic special invoice |
+| QR code data | `qr_code` | Text | VAT electronic special invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | VAT electronic special invoice |
+| ↳ Item name | `line_item_name` | Table column | VAT electronic special invoice |
+| ↳ Amount | `line_item_amount` | Table column | VAT electronic special invoice |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | VAT electronic special invoice |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | VAT electronic special invoice |
+| ↳ Specifications and model | `line_item_specification` | Table column | VAT electronic special invoice |
+| ↳ Unit | `line_item_unit` | Table column | VAT electronic special invoice |
+| ↳ Quantity | `line_item_quantity` | Table column | VAT electronic special invoice |
+| ↳ Unit price | `line_item_unit_price` | Table column | VAT electronic special invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="VAT electronic invoice (vat_electronic_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | VAT electronic invoice |
+| Invoice type | `invoice_type` | Text | VAT electronic invoice |
+| Special or ordinary VAT invoice | `invoice_tax_category` | Text | VAT electronic invoice |
+| Electronic or paper invoice | `invoice_media_type` | Text | VAT electronic invoice |
+| Expense or service type | `expense_category` | Text | VAT electronic invoice |
+| Industry | `invoice_industry_category` | Text | VAT electronic invoice |
+| Invoice number | `invoice_number` | Text | VAT electronic invoice |
+| Seller name | `seller_name` | Text | VAT electronic invoice |
+| Seller tax ID | `seller_tax_id` | Text | VAT electronic invoice |
+| Seller bank and account number | `seller_bank_account` | Text | VAT electronic invoice |
+| Seller address and phone number | `seller_address_phone` | Text | VAT electronic invoice |
+| Buyer name | `buyer_name` | Text | VAT electronic invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | VAT electronic invoice |
+| Buyer bank and account number | `buyer_bank_account` | Text | VAT electronic invoice |
+| Buyer address and phone number | `buyer_address_phone` | Text | VAT electronic invoice |
+| Check code | `verification_code` | Text | VAT electronic invoice |
+| Invoice date | `issue_date` | Text | VAT electronic invoice |
+| Invoice code | `invoice_code` | Text | VAT electronic invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | VAT electronic invoice |
+| Total including tax (figures) | `total_amount` | Text | VAT electronic invoice |
+| Total amount | `amount_excluding_tax` | Text | VAT electronic invoice |
+| Total tax | `tax_amount` | Text | VAT electronic invoice |
+| Issued on behalf of another party | `is_issued_on_behalf` | Text | VAT electronic invoice |
+| Remarks | `remarks` | Text | VAT electronic invoice |
+| Security code area | `cipher_text` | Text | VAT electronic invoice |
+| Invoice issuer | `issuer_name` | Text | VAT electronic invoice |
+| Reviewer | `reviewer_name` | Text | VAT electronic invoice |
+| Payee | `payee_name` | Text | VAT electronic invoice |
+| Invoice seal present | `invoice_seal_present` | Text | VAT electronic invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | VAT electronic invoice |
+| Province and city | `invoice_location` | Text | VAT electronic invoice |
+| Invoice copy number | `invoice_copy_number` | Text | VAT electronic invoice |
+| Deduction, invoice or bookkeeping copy | `invoice_copy_type` | Text | VAT electronic invoice |
+| Machine number | `machine_code` | Text | VAT electronic invoice |
+| QR code data | `qr_code` | Text | VAT electronic invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | VAT electronic invoice |
+| ↳ Item name | `line_item_name` | Table column | VAT electronic invoice |
+| ↳ Amount | `line_item_amount` | Table column | VAT electronic invoice |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | VAT electronic invoice |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | VAT electronic invoice |
+| ↳ Specifications and model | `line_item_specification` | Table column | VAT electronic invoice |
+| ↳ Unit | `line_item_unit` | Table column | VAT electronic invoice |
+| ↳ Quantity | `line_item_quantity` | Table column | VAT electronic invoice |
+| ↳ Unit price | `line_item_unit_price` | Table column | VAT electronic invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Blockchain electronic invoice (blockchain_electronic_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Check code | `verification_code` | Text | Blockchain electronic invoice |
+| Invoice number | `invoice_number` | Text | Blockchain electronic invoice |
+| Invoice code | `invoice_code` | Text | Blockchain electronic invoice |
+| Invoice date | `issue_date` | Text | Blockchain electronic invoice |
+| Total including tax (figures) | `total_amount` | Text | Blockchain electronic invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | Blockchain electronic invoice |
+| Seller name | `seller_name` | Text | Blockchain electronic invoice |
+| Seller bank and account number | `seller_bank_account` | Text | Blockchain electronic invoice |
+| Seller tax ID | `seller_tax_id` | Text | Blockchain electronic invoice |
+| Seller address and phone number | `seller_address_phone` | Text | Blockchain electronic invoice |
+| Buyer name | `buyer_name` | Text | Blockchain electronic invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | Blockchain electronic invoice |
+| Buyer bank and account number | `buyer_bank_account` | Text | Blockchain electronic invoice |
+| Buyer address and phone number | `buyer_address_phone` | Text | Blockchain electronic invoice |
+| Total tax | `tax_amount` | Text | Blockchain electronic invoice |
+| Special or ordinary VAT invoice | `invoice_tax_category` | Text | Blockchain electronic invoice |
+| Issued on behalf of another party | `is_issued_on_behalf` | Text | Blockchain electronic invoice |
+| Deduction, invoice or bookkeeping copy | `invoice_copy_type` | Text | Blockchain electronic invoice |
+| Electronic or paper invoice | `invoice_media_type` | Text | Blockchain electronic invoice |
+| Remarks | `remarks` | Text | Blockchain electronic invoice |
+| Security code area | `cipher_text` | Text | Blockchain electronic invoice |
+| Invoice issuer | `issuer_name` | Text | Blockchain electronic invoice |
+| Reviewer | `reviewer_name` | Text | Blockchain electronic invoice |
+| Payee | `payee_name` | Text | Blockchain electronic invoice |
+| Province and city | `invoice_location` | Text | Blockchain electronic invoice |
+| Invoice copy number | `invoice_copy_number` | Text | Blockchain electronic invoice |
+| Industry | `invoice_industry_category` | Text | Blockchain electronic invoice |
+| Invoice title | `invoice_title` | Text | Blockchain electronic invoice |
+| Machine number | `machine_code` | Text | Blockchain electronic invoice |
+| QR code data | `qr_code` | Text | Blockchain electronic invoice |
+| Total amount | `amount_excluding_tax` | Text | Blockchain electronic invoice |
+| Invoice seal present | `invoice_seal_present` | Text | Blockchain electronic invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Blockchain electronic invoice |
+| Invoice type | `invoice_type` | Text | Blockchain electronic invoice |
+| Expense or service type | `expense_category` | Text | Blockchain electronic invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Blockchain electronic invoice |
+| ↳ Item name | `line_item_name` | Table column | Blockchain electronic invoice |
+| ↳ Specifications and model | `line_item_specification` | Table column | Blockchain electronic invoice |
+| ↳ Unit | `line_item_unit` | Table column | Blockchain electronic invoice |
+| ↳ Quantity | `line_item_quantity` | Table column | Blockchain electronic invoice |
+| ↳ Unit price | `line_item_unit_price` | Table column | Blockchain electronic invoice |
+| ↳ Amount | `line_item_amount` | Table column | Blockchain electronic invoice |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | Blockchain electronic invoice |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | Blockchain electronic invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="New VAT electronic invoice (vat_electronic_invoice_new)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | New VAT electronic invoice |
+| Invoice type | `invoice_type` | Text | New VAT electronic invoice |
+| Expense or service type | `expense_category` | Text | New VAT electronic invoice |
+| Industry | `invoice_industry_category` | Text | New VAT electronic invoice |
+| Invoice number | `invoice_number` | Text | New VAT electronic invoice |
+| Seller name | `seller_name` | Text | New VAT electronic invoice |
+| Seller tax ID | `seller_tax_id` | Text | New VAT electronic invoice |
+| Buyer name | `buyer_name` | Text | New VAT electronic invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | New VAT electronic invoice |
+| Invoice date | `issue_date` | Text | New VAT electronic invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | New VAT electronic invoice |
+| Total including tax (figures) | `total_amount` | Text | New VAT electronic invoice |
+| Total amount | `amount_excluding_tax` | Text | New VAT electronic invoice |
+| Tax subtotal | `page_tax_amount` | Text | New VAT electronic invoice |
+| Subtotal | `page_amount_excluding_tax` | Text | New VAT electronic invoice |
+| Total tax | `tax_amount` | Text | New VAT electronic invoice |
+| Remarks | `remarks` | Text | New VAT electronic invoice |
+| Invoice issuer | `issuer_name` | Text | New VAT electronic invoice |
+| Invoice seal present | `invoice_seal_present` | Text | New VAT electronic invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | New VAT electronic invoice |
+| QR code data | `qr_code` | Text | New VAT electronic invoice |
+| Page number (total/current) | `invoice_page_number` | Text | New VAT electronic invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | New VAT electronic invoice |
+| ↳ Item name | `line_item_name` | Table column | New VAT electronic invoice |
+| ↳ Amount | `line_item_amount` | Table column | New VAT electronic invoice |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | New VAT electronic invoice |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | New VAT electronic invoice |
+| ↳ Specifications and model | `line_item_specification` | Table column | New VAT electronic invoice |
+| ↳ Unit | `line_item_unit` | Table column | New VAT electronic invoice |
+| ↳ Quantity | `line_item_quantity` | Table column | New VAT electronic invoice |
+| ↳ Unit price | `line_item_unit_price` | Table column | New VAT electronic invoice |
+| ↳ Traveler name | `line_item_passenger_name` | Table column | New VAT electronic invoice |
+| ↳ Valid ID number | `line_item_passenger_id` | Table column | New VAT electronic invoice |
+| ↳ Travel date | `line_item_pickup_date` | Table column | New VAT electronic invoice |
+| ↳ Origin | `line_item_departure_station` | Table column | New VAT electronic invoice |
+| ↳ Destination | `line_item_arrival_location` | Table column | New VAT electronic invoice |
+| ↳ Class | `line_item_seat_class` | Table column | New VAT electronic invoice |
+| ↳ Transport type | `line_item_transportation_type` | Table column | New VAT electronic invoice |
+| ↳ Vehicle category | `line_item_transportation_type` | Table column | New VAT electronic invoice |
+| ↳ Vehicle registration number | `line_item_transportation_identifier` | Table column | New VAT electronic invoice |
+| ↳ Place of departure | `line_item_departure` | Table column | New VAT electronic invoice |
+| ↳ Destination | `line_item_destination` | Table column | New VAT electronic invoice |
+| ↳ Goods transported | `line_item_cargo_name` | Table column | New VAT electronic invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="New VAT electronic special invoice (vat_electronic_special_invoice_new)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | New VAT electronic special invoice |
+| Invoice type | `invoice_type` | Text | New VAT electronic special invoice |
+| Expense or service type | `expense_category` | Text | New VAT electronic special invoice |
+| Industry | `invoice_industry_category` | Text | New VAT electronic special invoice |
+| Invoice number | `invoice_number` | Text | New VAT electronic special invoice |
+| Seller name | `seller_name` | Text | New VAT electronic special invoice |
+| Seller tax ID | `seller_tax_id` | Text | New VAT electronic special invoice |
+| Buyer name | `buyer_name` | Text | New VAT electronic special invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | New VAT electronic special invoice |
+| Invoice date | `issue_date` | Text | New VAT electronic special invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | New VAT electronic special invoice |
+| Total including tax (figures) | `total_amount` | Text | New VAT electronic special invoice |
+| Total amount | `amount_excluding_tax` | Text | New VAT electronic special invoice |
+| Tax subtotal | `page_tax_amount` | Text | New VAT electronic special invoice |
+| Subtotal | `page_amount_excluding_tax` | Text | New VAT electronic special invoice |
+| Total tax | `tax_amount` | Text | New VAT electronic special invoice |
+| Remarks | `remarks` | Text | New VAT electronic special invoice |
+| Invoice issuer | `issuer_name` | Text | New VAT electronic special invoice |
+| Invoice seal present | `invoice_seal_present` | Text | New VAT electronic special invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | New VAT electronic special invoice |
+| QR code data | `qr_code` | Text | New VAT electronic special invoice |
+| Page number (total/current) | `invoice_page_number` | Text | New VAT electronic special invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | New VAT electronic special invoice |
+| ↳ Item name | `line_item_name` | Table column | New VAT electronic special invoice |
+| ↳ Amount | `line_item_amount` | Table column | New VAT electronic special invoice |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | New VAT electronic special invoice |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | New VAT electronic special invoice |
+| ↳ Specifications and model | `line_item_specification` | Table column | New VAT electronic special invoice |
+| ↳ Unit | `line_item_unit` | Table column | New VAT electronic special invoice |
+| ↳ Quantity | `line_item_quantity` | Table column | New VAT electronic special invoice |
+| ↳ Unit price | `line_item_unit_price` | Table column | New VAT electronic special invoice |
+| ↳ Traveler name | `line_item_passenger_name` | Table column | New VAT electronic special invoice |
+| ↳ Valid ID number | `line_item_passenger_id` | Table column | New VAT electronic special invoice |
+| ↳ Travel date | `line_item_pickup_date` | Table column | New VAT electronic special invoice |
+| ↳ Origin | `line_item_departure_station` | Table column | New VAT electronic special invoice |
+| ↳ Destination | `line_item_arrival_location` | Table column | New VAT electronic special invoice |
+| ↳ Class | `line_item_seat_class` | Table column | New VAT electronic special invoice |
+| ↳ Transport type | `line_item_transportation_type` | Table column | New VAT electronic special invoice |
+| ↳ Vehicle category | `line_item_transportation_type` | Table column | New VAT electronic special invoice |
+| ↳ Vehicle registration number | `line_item_transportation_identifier` | Table column | New VAT electronic special invoice |
+| ↳ Place of departure | `line_item_departure` | Table column | New VAT electronic special invoice |
+| ↳ Destination | `line_item_destination` | Table column | New VAT electronic special invoice |
+| ↳ Goods transported | `line_item_cargo_name` | Table column | New VAT electronic special invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="VAT electronic toll invoice (vat_electronic_toll_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | VAT electronic toll invoice |
+| Invoice type | `invoice_type` | Text | VAT electronic toll invoice |
+| Special or ordinary VAT invoice | `invoice_tax_category` | Text | VAT electronic toll invoice |
+| Electronic or paper invoice | `invoice_media_type` | Text | VAT electronic toll invoice |
+| Expense or service type | `expense_category` | Text | VAT electronic toll invoice |
+| Industry | `invoice_industry_category` | Text | VAT electronic toll invoice |
+| Invoice number | `invoice_number` | Text | VAT electronic toll invoice |
+| Seller name | `seller_name` | Text | VAT electronic toll invoice |
+| Seller tax ID | `seller_tax_id` | Text | VAT electronic toll invoice |
+| Seller bank and account number | `seller_bank_account` | Text | VAT electronic toll invoice |
+| Seller address and phone number | `seller_address_phone` | Text | VAT electronic toll invoice |
+| Buyer name | `buyer_name` | Text | VAT electronic toll invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | VAT electronic toll invoice |
+| Buyer bank and account number | `buyer_bank_account` | Text | VAT electronic toll invoice |
+| Buyer address and phone number | `buyer_address_phone` | Text | VAT electronic toll invoice |
+| Check code | `verification_code` | Text | VAT electronic toll invoice |
+| Invoice date | `issue_date` | Text | VAT electronic toll invoice |
+| Invoice code | `invoice_code` | Text | VAT electronic toll invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | VAT electronic toll invoice |
+| Total including tax (figures) | `total_amount` | Text | VAT electronic toll invoice |
+| Total amount | `amount_excluding_tax` | Text | VAT electronic toll invoice |
+| Total tax | `tax_amount` | Text | VAT electronic toll invoice |
+| Issued on behalf of another party | `is_issued_on_behalf` | Text | VAT electronic toll invoice |
+| Remarks | `remarks` | Text | VAT electronic toll invoice |
+| Security code area | `cipher_text` | Text | VAT electronic toll invoice |
+| Invoice issuer | `issuer_name` | Text | VAT electronic toll invoice |
+| Reviewer | `reviewer_name` | Text | VAT electronic toll invoice |
+| Payee | `payee_name` | Text | VAT electronic toll invoice |
+| Invoice seal present | `invoice_seal_present` | Text | VAT electronic toll invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | VAT electronic toll invoice |
+| Province and city | `invoice_location` | Text | VAT electronic toll invoice |
+| Invoice copy number | `invoice_copy_number` | Text | VAT electronic toll invoice |
+| Deduction, invoice or bookkeeping copy | `invoice_copy_type` | Text | VAT electronic toll invoice |
+| Machine number | `machine_code` | Text | VAT electronic toll invoice |
+| QR code data | `qr_code` | Text | VAT electronic toll invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | VAT electronic toll invoice |
+| ↳ Item name | `line_item_name` | Table column | VAT electronic toll invoice |
+| ↳ Amount | `line_item_amount` | Table column | VAT electronic toll invoice |
+| ↳ Tax rate | `line_item_tax_rate` | Table column | VAT electronic toll invoice |
+| ↳ Tax amount | `line_item_tax_amount` | Table column | VAT electronic toll invoice |
+| ↳ License plate number | `line_item_license_plate_number` | Table column | VAT electronic toll invoice |
+| ↳ Vehicle type | `line_item_vehicle_type` | Table column | VAT electronic toll invoice |
+| ↳ Toll period start date | `line_item_passage_start_date` | Table column | VAT electronic toll invoice |
+| ↳ Toll period end date | `line_item_passage_end_date` | Table column | VAT electronic toll invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="VAT roll invoice (vat_roll_invoice)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Invoice title | `invoice_title` | Text | VAT roll invoice |
+| Expense or service type | `expense_category` | Text | VAT roll invoice |
+| Invoice number | `invoice_number` | Text | VAT roll invoice |
+| Seller name | `seller_name` | Text | VAT roll invoice |
+| Seller tax ID | `seller_tax_id` | Text | VAT roll invoice |
+| Buyer name | `buyer_name` | Text | VAT roll invoice |
+| Buyer tax ID | `buyer_tax_id` | Text | VAT roll invoice |
+| Check code | `verification_code` | Text | VAT roll invoice |
+| Invoice date | `issue_date` | Text | VAT roll invoice |
+| Invoice code | `invoice_code` | Text | VAT roll invoice |
+| Total including tax (words) | `total_amount_in_words` | Text | VAT roll invoice |
+| Total including tax (figures) | `total_amount` | Text | VAT roll invoice |
+| Payee | `payee_name` | Text | VAT roll invoice |
+| Invoice seal present | `invoice_seal_present` | Text | VAT roll invoice |
+| Province and city | `invoice_location` | Text | VAT roll invoice |
+| Machine number | `machine_code` | Text | VAT roll invoice |
+| Machine-printed number | `machine_printed_number` | Text | VAT roll invoice |
+| QR code data | `qr_code` | Text | VAT roll invoice |
+| Barcode data | `barcode` | Text | VAT roll invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | VAT roll invoice |
+| ↳ Item name | `line_item_name` | Table column | VAT roll invoice |
+| ↳ Amount | `line_item_amount` | Table column | VAT roll invoice |
+| ↳ Quantity | `line_item_quantity` | Table column | VAT roll invoice |
+| ↳ Unit price | `line_item_unit_price` | Table column | VAT roll invoice |
+
+</div>
+
+<div className="document-type-panel" data-document-type="Vehicle toll invoice (vehicle_toll)">
+
+| Field | Field key | Type | Applies to |
+| --- | --- | --- | --- |
+| Expense category | `expense_category` | Text | Vehicle toll invoice |
+| Vehicle toll invoice code | `invoice_code` | Text | Vehicle toll invoice |
+| Vehicle toll invoice number | `invoice_number` | Text | Vehicle toll invoice |
+| Entry point | `toll_entrance` | Text | Vehicle toll invoice |
+| Exit point | `toll_exit` | Text | Vehicle toll invoice |
+| Expressway toll indicator | `is_highway_toll` | Text | Vehicle toll invoice |
+| Toll amount | `total_amount` | Text | Vehicle toll invoice |
+| Toll date | `toll_date` | Text | Vehicle toll invoice |
+| Toll time | `toll_time` | Text | Vehicle toll invoice |
+| Invoice location | `invoice_location` | Text | Vehicle toll invoice |
+| Invoice supervision seal present | `supervision_seal_present` | Text | Vehicle toll invoice |
+| Invoice seal present | `invoice_seal_present` | Text | Vehicle toll invoice |
+| Source PDF page number (1 for images) | `source_pdf_page_number` | Text | Vehicle toll invoice |
+
+</div>
+
+</div>
+
+## Settings
+
+| Setting | API parameter | Purpose |
+| --- | --- | --- |
+| Verify invoices during extraction | `enable_invoice_verify` | Check the authenticity of eligible invoices as part of this extraction request. |
+
+Only certain invoice types support verification. See [Verify domestic invoices](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) for eligible types and how to interpret the results.
+
+To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

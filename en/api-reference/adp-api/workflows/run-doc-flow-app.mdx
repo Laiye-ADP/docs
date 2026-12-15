@@ -1,9 +1,38 @@
 ---
-title: "Run workflow application (sync)"
-sidebarTitle: "Run workflow application (sync)"
+title: "Run a workflow (sync)"
+sidebarTitle: "Run a workflow (sync)"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/run"
+description: "Run a published workflow and wait for its result in the same request."
 ---
 
-We recommend setting `application_id` to a published account application ID. Alternatively, pass a fixed workflow template ID: the service creates and publishes an account application if no corresponding runnable application exists, or reuses an existing one.
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
 
-Omit `release_version_id` when running a template directly. See [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates) for all three fixed IDs and a request example.
+1. Select an application from the [list of runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) and pass its `id` as `application_id`.
+2. If the workflow accepts files, [upload a file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) and set `files[].url` to `data.download_url`. Only `url` is required for each file. You can also specify the file name and type.
+3. Set `inputs` according to the published workflow configuration. For example, include `inputs.query` from the sample only if the workflow defines a `query` input.
+4. After a successful request, check `data.status`. When it is `succeeded`, read `data.output`. The fields depend on the workflow configuration. To troubleshoot, save `data.run_id` and [query the run](/en/api-reference/adp-api/workflows/query-doc-flow-run-task).
+
+You can also pass a [fixed workflow template ID](/en/api-reference/adp-api/application-management/business-workflow-templates) as `application_id` and omit `release_version_id`. The service reuses a matching runnable application in the current account. If none exists, it creates and publishes one before starting the run.
+
+## Workflow guides
+
+Accounts payable, expense reimbursement, financial reporting, and custom workflows share this endpoint. Choose the application with `application_id`. See the guides for common scenarios, required documents, and setup steps.
+
+- [Accounts payable](/en/guide/workflows/finance-payable)
+- [Expense reimbursement](/en/guide/workflows/expense-reimbursement)
+- [Financial reporting](/en/guide/workflows/financial-statements)
+- [Custom workflows](/en/guide/workflows/custom-workflows)
+
+Create, test, and publish custom workflows in the ADP workspace before calling this endpoint.
+
+## Asynchronous runs and task management
+
+| Task | API reference |
+| --- | --- |
+| Submit a run and retrieve the result later | [Run a workflow (async)](/en/api-reference/adp-api/workflows/create-doc-flow-run-task) |
+| Check progress and results | [Get workflow run results](/en/api-reference/adp-api/workflows/query-doc-flow-run-task) |
+| Repeat a previous run | [Rerun a workflow](/en/api-reference/adp-api/workflows/rerun-doc-flow-run-task) |
+| Stop a run | [Cancel a workflow run](/en/api-reference/adp-api/workflows/cancel-doc-flow-run-task) |
+| Download run records | [Export workflow runs](/en/api-reference/adp-api/workflows/export-workflow-runs) |
+
+See [Get an application ID](/en/guide/get-application-id) to find your ID and [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates) to create and use a template application.

@@ -1,7 +1,26 @@
 ---
-title: Query routed extraction task
-description: Query the status and result of a routed extraction task.
-openapi: /en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/query/task/{task_id}
+title: "Get classify and extract results"
+openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/query/task/{task_id}"
+description: "Query task status and grouped extraction results."
 ---
 
-Use the `task_id` returned by [Create routed extraction task](/en/api-reference/adp-api/routed-extraction/create-routed-task). When processing completes, the response includes the matched applications and their grouped extraction results, with unclassified pages listed separately.
+Use the `task_id` returned by [Classify and extract (async)](/en/api-reference/adp-api/routed-extraction/create-routed-task). Once the task finishes, the response groups results by matching application and lists unclassified pages separately.
+
+The `data` object follows `AppDocRoutedResponse`. Its `status` can be `pending`, `running`, `success`, `partial_success`, or `failed`. If the task reports `partial_success`, check each document for failures. The `extraction_result` field groups results by application, so its structure differs from the field of the same name in single-application extraction. See [Result models by endpoint](/en/api-reference/request-guide#choose-the-result-model-by-endpoint).
+
+## The task succeeded but returned no extracted fields
+
+Suppose you submit a one-page invoice with only contract applications as candidates. This response excerpt shows that the task finished and page 1 matched no application.
+
+```json
+{
+  "code": "success",
+  "data": {
+    "status": "success",
+    "extraction_result": [],
+    "unclassified_pages": [1]
+  }
+}
+```
+
+Check that the candidates cover this document type and that their names and descriptions distinguish the different types. If you know the target application, use [single-application extraction](/en/api-reference/adp-api/document-extraction/extract-document). If some pages already have results, keep them and process only the unmatched or failed portions.

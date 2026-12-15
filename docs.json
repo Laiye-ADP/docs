@@ -28,114 +28,298 @@
         "navbar": {
           "links": [
             {
-              "href": "https://laiye-tech.feishu.cn/share/base/form/shrcn4jagFj6q2ZdER4T9hGS3Ug",
-              "label": "使用反馈"
+              "href": "https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=280v4a6b-0baf-48c2-bfe7-c26f2ef6478d",
+              "label": "技术支持"
             }
           ],
           "primary": {
             "type": "button",
             "label": "ADP 工作台",
-            "href": "https://adp.laiye.com"
+            "href": "https://adp.laiye.com/?utm_source=apidoc"
           }
         },
         "footer": {
           "socials": {
             "github": "https://github.com/Laiye-ADP",
-            "website": "https://adp.laiye.com/"
+            "website": "https://laiye.com/product/adp-platform"
           }
         },
-        "pages": [
+        "tabs": [
           {
-            "group": "技术连接文档",
-            "icon": "book-open",
-            "pages": [
+            "tab": "指南",
+            "groups": [
               {
-                "group": "ADP API",
-                "root": "products/adp-api",
-                "icon": "astroid",
+                "group": "快速入门",
+                "pages": [
+                  "guide/introduction",
+                  "guide/authentication"
+                ]
+              },
+              {
+                "group": "通用说明",
+                "pages": [
+                  "guide/file-limits",
+                  "guide/rate-limits",
+                  "guide/get-application-id"
+                ]
+              },
+              {
+                "group": "功能全览",
                 "pages": [
                   {
-                    "group": "海外发票和收据",
-                    "root": "api-reference/preset-overseas-documents",
+                    "group": "文档抽取",
+                    "icon": "scan-text",
+                    "expanded": false,
                     "pages": [
-                      "api-reference/preset-overseas-documents/extract-overseas-documents",
-                      "api-reference/preset-overseas-documents/create-overseas-document-extract-task",
-                      "api-reference/preset-overseas-documents/query-overseas-document-extract-task"
-                    ],
-                    "icon": "asterisk"
+                      "guide/extraction/overseas-invoices",
+                      "guide/extraction/domestic-bills",
+                      "guide/extraction/cards",
+                      "guide/extraction/purchase-orders",
+                      "guide/extraction/delivery-notes",
+                      "guide/extraction/custom-applications"
+                    ]
                   },
                   {
-                    "group": "采购订单",
-                    "root": "api-reference/preset-purchase-orders",
+                    "group": "工作流",
+                    "icon": "workflow",
+                    "expanded": false,
                     "pages": [
-                      "api-reference/preset-purchase-orders/extract-purchase-order",
-                      "api-reference/preset-purchase-orders/create-purchase-order-extract-task",
-                      "api-reference/preset-purchase-orders/query-purchase-order-extract-task"
-                    ],
-                    "icon": "asterisk"
+                      "guide/workflows/finance-payable",
+                      "guide/workflows/expense-reimbursement",
+                      "guide/workflows/financial-statements",
+                      "guide/workflows/custom-workflows"
+                    ]
+                  },
+                  "guide/classification",
+                  "guide/parsing",
+                  "guide/collaboration"
+                ]
+              },
+              {
+                "group": "复杂案例实践",
+                "pages": [
+                  "guide/advanced-cases/classify-then-extract",
+                  "guide/advanced-cases/split-then-extract"
+                ]
+              },
+              {
+                "group": "集成与拓展",
+                "pages": [
+                  "products/feishu-plugin-documentation",
+                  "products/integrations/workbuddy",
+                  "products/integrations/doubao-work",
+                  "products/integrations/qianwen",
+                  "products/n8n-nodes-adp"
+                ]
+              },
+              {
+                "group": "资源下载",
+                "pages": [
+                  "guide/offline"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API 文档",
+            "groups": [
+              {
+                "group": "前置工作",
+                "pages": [
+                  "api-reference/choose-api",
+                  "products/adp-api",
+                  "api-reference/request-guide",
+                  {
+                    "group": "模板市场",
+                    "icon": "layout-grid",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/template-market",
+                      "api-reference/add-template-application"
+                    ]
                   },
                   {
-                    "group": "国内通用票据",
-                    "root": "api-reference/preset-domestic-bills",
+                    "group": "应用 ID",
+                    "icon": "app-window",
+                    "expanded": false,
                     "pages": [
-                      "api-reference/preset-domestic-bills/extract-domestic-bill",
-                      "api-reference/preset-domestic-bills/create-domestic-bill-extract-task",
-                      "api-reference/preset-domestic-bills/query-domestic-bill-extract-task",
-                      "api-reference/preset-domestic-bills/verify-domestic-invoice"
+                      "api-reference/adp-api/application-management/list-applications"
+                    ]
+                  },
+                  "api-reference/error-codes"
+                ]
+              },
+              {
+                "group": "快速开始",
+                "pages": [
+                  {
+                    "group": "文档处理",
+                    "pages": [
+                      {
+                        "group": "获取文件 URL",
+                        "pages": [
+                          "api-reference/adp-api/workflow-files/upload-doc-flow-file",
+                          "api-reference/adp-api/workflow-files/get-doc-flow-file"
+                        ],
+                        "expanded": false
+                      },
+                      {
+                        "group": "文件转图片",
+                        "pages": [
+                          "api-reference/adp-api/document-conversion/convert-document",
+                          "api-reference/adp-api/document-conversion/create-document-convert-task",
+                          "api-reference/adp-api/document-conversion/query-document-convert-task"
+                        ],
+                        "expanded": false
+                      }
                     ],
-                    "icon": "asterisk"
+                    "expanded": false,
+                    "icon": "files"
                   },
                   {
-                    "group": "卡证",
-                    "root": "api-reference/preset-cards",
+                    "group": "文档抽取",
+                    "icon": "scan-text",
+                    "expanded": false,
                     "pages": [
-                      "api-reference/preset-cards/extract-card-document",
-                      "api-reference/preset-cards/create-card-document-extract-task",
-                      "api-reference/preset-cards/query-card-document-extract-task"
-                    ],
-                    "icon": "asterisk"
-                  },
-                  {
-                    "group": "自定义抽取应用",
-                    "root": "api-reference/adp-api/document-extraction/overview",
-                    "pages": [
+                      "api-reference/adp-api/document-extraction/extract-document-direct-fast",
                       "api-reference/adp-api/document-extraction/extract-document",
                       "api-reference/adp-api/document-extraction/create-document-extract-task",
                       "api-reference/adp-api/document-extraction/query-document-extract-task",
+                      {
+                        "group": "国内通用票据",
+                        "root": "api-reference/preset-domestic-bills",
+                        "pages": [
+                          "api-reference/preset-domestic-bills/extract-domestic-bill",
+                          "api-reference/preset-domestic-bills/create-domestic-bill-extract-task",
+                          "api-reference/preset-domestic-bills/query-domestic-bill-extract-task",
+                          "api-reference/preset-domestic-bills/verify-domestic-invoice"
+                        ],
+                        "expanded": false
+                      },
+                      {
+                        "group": "送货单",
+                        "root": "api-reference/preset-delivery-notes",
+                        "pages": [
+                          "api-reference/preset-delivery-notes/extract-delivery-note",
+                          "api-reference/preset-delivery-notes/create-delivery-note-extract-task",
+                          "api-reference/preset-delivery-notes/query-delivery-note-extract-task"
+                        ],
+                        "expanded": false
+                      }
+                    ]
+                  },
+                  {
+                    "group": "智能匹配抽取",
+                    "expanded": false,
+                    "pages": [
                       "api-reference/adp-api/routed-extraction/extract-routed-document",
                       "api-reference/adp-api/routed-extraction/create-routed-task",
                       "api-reference/adp-api/routed-extraction/query-routed-task"
                     ],
-                    "icon": "asterisk"
+                    "icon": "route"
                   },
                   {
-                    "group": "文档分类",
-                    "root": "api-reference/adp-api/document-classification/overview",
+                    "group": "工作流",
+                    "icon": "workflow",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/adp-api/workflows/list-workflow-applications",
+                      "api-reference/adp-api/workflows/get-workflow-application",
+                      "api-reference/adp-api/workflows/list-business-workflow-templates",
+                      "api-reference/adp-api/workflows/run-doc-flow-app",
+                      "api-reference/adp-api/workflows/create-doc-flow-run-task",
+                      "api-reference/adp-api/workflows/query-doc-flow-run-task",
+                      "api-reference/adp-api/workflows/rerun-doc-flow-run-task",
+                      "api-reference/adp-api/workflows/cancel-doc-flow-run-task",
+                      "api-reference/adp-api/workflows/export-workflow-runs"
+                    ],
+                    "root": "api-reference/workflows"
+                  },
+                  {
+                    "group": "文档拆分与分类",
                     "pages": [
                       "api-reference/adp-api/document-classification/classify-document",
                       "api-reference/adp-api/document-classification/create-classification-task",
                       "api-reference/adp-api/document-classification/query-classification-task"
                     ],
-                    "icon": "asterisk"
+                    "expanded": false,
+                    "icon": "tags"
                   },
                   {
-                    "group": "文档解析",
+                    "group": "解析",
                     "pages": [
                       "api-reference/adp-api/document-parsing/recognize-document",
                       "api-reference/adp-api/document-parsing/create-document-recognize-task",
                       "api-reference/adp-api/document-parsing/query-document-recognize-task"
                     ],
-                    "icon": "asterisk"
+                    "expanded": false,
+                    "icon": "file-text"
+                  }
+                ]
+              },
+              {
+                "group": "应用管理",
+                "pages": [
+                  {
+                    "group": "创建应用",
+                    "icon": "plus",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/adp-api/application-management/create-extraction-application",
+                      "api-reference/adp-api/application-management/create-classification-application",
+                      "api-reference/adp-api/application-management/create-workflow-application-from-template"
+                    ]
                   },
                   {
-                    "group": "文档转换",
+                    "group": "配置版本管理",
+                    "icon": "history",
+                    "expanded": false,
                     "pages": [
-                      "api-reference/adp-api/document-conversion/convert-document",
-                      "api-reference/adp-api/document-conversion/create-document-convert-task",
-                      "api-reference/adp-api/document-conversion/query-document-convert-task"
-                    ],
-                    "icon": "asterisk"
+                      "api-reference/adp-api/application-management/generate-extraction-field-config",
+                      "api-reference/adp-api/application-management/publish-application-version",
+                      "api-reference/adp-api/application-management/delete-application-configuration"
+                    ]
                   },
+                  {
+                    "group": "应用管理",
+                    "icon": "settings-2",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/adp-api/application-management/get-application-configuration",
+                      "api-reference/adp-api/application-management/update-extraction-application",
+                      "api-reference/adp-api/application-management/delete-extraction-application"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "人机协同",
+                "pages": [
+                  {
+                    "group": "协同规则管理",
+                    "icon": "list-checks",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/adp-api/collaboration/create-collaboration-rule",
+                      "api-reference/adp-api/collaboration/get-collaboration-rule",
+                      "api-reference/adp-api/collaboration/update-collaboration-rule",
+                      "api-reference/adp-api/collaboration/delete-collaboration-rule"
+                    ]
+                  },
+                  {
+                    "group": "运行与结果",
+                    "icon": "users",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/adp-api/collaboration/get-collaboration-task",
+                      "api-reference/adp-api/collaboration/update-collaboration-result"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "其他配置",
+                "pages": [
                   {
                     "group": "Webhook",
                     "pages": [
@@ -146,83 +330,111 @@
                       "api-reference/adp-api/webhooks/delete-webhook",
                       "api-reference/adp-api/webhooks/query-webhook-logs"
                     ],
-                    "icon": "asterisk"
-                  },
-                  {
-                    "group": "应用管理",
-                    "root": "api-reference/application-management",
-                    "pages": [
-                      "api-reference/adp-api/application-management/business-workflow-templates",
-                      "api-reference/adp-api/workflows/list-business-workflow-templates",
-                      "api-reference/adp-api/application-management/create-workflow-application-from-template",
-                      "api-reference/adp-api/application-management/create-extraction-application",
-                      "api-reference/adp-api/application-management/delete-extraction-application",
-                      "api-reference/adp-api/application-management/update-extraction-application",
-                      "api-reference/adp-api/application-management/list-applications",
-                      "api-reference/adp-api/application-management/get-application-configuration",
-                      "api-reference/adp-api/application-management/delete-application-configuration",
-                      "api-reference/adp-api/application-management/generate-extraction-field-config",
-                      "api-reference/adp-api/application-management/publish-application-version"
-                    ],
-                    "icon": "asterisk"
-                  },
-                  {
-                    "group": "人机协同",
-                    "root": "api-reference/collaboration",
-                    "icon": "messages-square",
-                    "pages": [
-                      "api-reference/adp-api/collaboration/create-collaboration-rule",
-                      "api-reference/adp-api/collaboration/get-collaboration-rule",
-                      "api-reference/adp-api/collaboration/update-collaboration-rule",
-                      "api-reference/adp-api/collaboration/delete-collaboration-rule",
-                      "api-reference/adp-api/collaboration/get-collaboration-task",
-                      "api-reference/adp-api/collaboration/update-collaboration-result"
-                    ]
-                  },
-                  {
-                    "group": "工作流",
-                    "root": "api-reference/workflows",
-                    "icon": "network",
-                    "pages": [
-                      "api-reference/adp-api/workflows/list-workflow-applications",
-                      "api-reference/adp-api/workflows/get-workflow-application",
-                      "api-reference/adp-api/workflows/run-doc-flow-app",
-                      "api-reference/adp-api/workflows/create-doc-flow-run-task",
-                      "api-reference/adp-api/workflows/query-doc-flow-run-task",
-                      "api-reference/adp-api/workflows/rerun-doc-flow-run-task",
-                      "api-reference/adp-api/workflows/cancel-doc-flow-run-task",
-                      "api-reference/adp-api/workflows/export-workflow-runs"
-                    ]
-                  },
-                  {
-                    "group": "获取文件URL",
-                    "pages": [
-                      "api-reference/adp-api/workflow-files/upload-doc-flow-file",
-                      "api-reference/adp-api/workflow-files/get-doc-flow-file"
-                    ],
-                    "icon": "file-output"
+                    "expanded": false,
+                    "icon": "webhook"
                   },
                   {
                     "group": "账户",
                     "icon": "circle-dollar-sign",
                     "pages": [
                       "api-reference/adp-api/account/get-user-payment"
+                    ],
+                    "expanded": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "SDK",
+            "groups": [
+              {
+                "group": "前置工作",
+                "pages": [
+                  "products/adp-sdk"
+                ]
+              },
+              {
+                "group": "后端 SDK",
+                "icon": "code",
+                "pages": [
+                  "sdk/python",
+                  "sdk/java",
+                  "sdk/nodejs"
+                ]
+              },
+              {
+                "group": "前端组件",
+                "icon": "panels-top-left",
+                "pages": [
+                  "sdk/frontend-components/extraction-parsing",
+                  "sdk/frontend-components/human-review"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "MCP",
+            "groups": [
+              {
+                "group": "开始使用",
+                "pages": [
+                  "products/adp-mcp"
+                ]
+              },
+              {
+                "group": "接入配置",
+                "pages": [
+                  "mcp/nodejs",
+                  {
+                    "group": "HTTP 连接",
+                    "icon": "globe",
+                    "expanded": false,
+                    "pages": [
+                      "mcp/http-api-key",
+                      "mcp/http-oauth"
                     ]
                   }
                 ]
               },
-              "products/adp-cli",
-              "products/adp-mcp"
+              {
+                "group": "参考与示例",
+                "pages": [
+                  "mcp/tools",
+                  "mcp/examples"
+                ]
+              }
             ]
           },
           {
-            "group": "其他文档",
-            "icon": "book-open",
-            "pages": [
-              "products/adp-skills",
-              "products/n8n-nodes-adp",
-              "products/feishu-plugin-documentation"
+            "tab": "CLI",
+            "groups": [
+              {
+                "group": "开始使用",
+                "pages": [
+                  "products/adp-cli",
+                  "cli/setup"
+                ]
+              },
+              {
+                "group": "命令与结果",
+                "pages": [
+                  "cli/documents",
+                  "cli/apps",
+                  "cli/tasks"
+                ]
+              },
+              {
+                "group": "智能体接入",
+                "pages": [
+                  "cli/agents"
+                ]
+              }
             ]
+          },
+          {
+            "tab": "更新日志",
+            "href": "https://laiye-tech.feishu.cn/wiki/RxJFwIkh3iAJvCk5nScckEbFn4g"
           }
         ]
       },
@@ -232,113 +444,297 @@
           "links": [
             {
               "href": "https://laiye-tech.feishu.cn/share/base/form/shrcnnA0Lmscjyixef5SprTTKke",
-              "label": "Feedback"
+              "label": "Technical Support"
             }
           ],
           "primary": {
             "type": "button",
             "label": "ADP Console",
-            "href": "https://adp-global.laiye.com"
+            "href": "https://adp-global.laiye.com/?utm_source=apidoc"
           }
         },
         "footer": {
           "socials": {
             "github": "https://github.com/Laiye-ADP",
-            "website": "https://adp-global.laiye.com/"
+            "website": "https://laiye.com/product/adp-platform"
           }
         },
-        "pages": [
+        "tabs": [
           {
-            "group": "Product docs",
-            "icon": "book-open",
-            "pages": [
+            "tab": "Guides",
+            "groups": [
               {
-                "group": "ADP API",
-                "root": "en/products/adp-api",
-                "icon": "astroid",
+                "group": "Getting started",
+                "pages": [
+                  "en/guide/introduction",
+                  "en/guide/authentication"
+                ]
+              },
+              {
+                "group": "General information",
+                "pages": [
+                  "en/guide/file-limits",
+                  "en/guide/rate-limits",
+                  "en/guide/get-application-id"
+                ]
+              },
+              {
+                "group": "Features",
                 "pages": [
                   {
-                    "group": "Global Invoices and receipts",
-                    "root": "en/api-reference/preset-overseas-documents",
+                    "group": "Document extraction",
+                    "icon": "scan-text",
+                    "expanded": false,
                     "pages": [
-                      "en/api-reference/preset-overseas-documents/extract-overseas-documents",
-                      "en/api-reference/preset-overseas-documents/create-overseas-document-extract-task",
-                      "en/api-reference/preset-overseas-documents/query-overseas-document-extract-task"
-                    ],
-                    "icon": "asterisk"
+                      "en/guide/extraction/overseas-invoices",
+                      "en/guide/extraction/domestic-bills",
+                      "en/guide/extraction/cards",
+                      "en/guide/extraction/purchase-orders",
+                      "en/guide/extraction/delivery-notes",
+                      "en/guide/extraction/custom-applications"
+                    ]
                   },
                   {
-                    "group": "Purchase orders",
-                    "root": "en/api-reference/preset-purchase-orders",
+                    "group": "Workflows",
+                    "icon": "workflow",
+                    "expanded": false,
                     "pages": [
-                      "en/api-reference/preset-purchase-orders/extract-purchase-order",
-                      "en/api-reference/preset-purchase-orders/create-purchase-order-extract-task",
-                      "en/api-reference/preset-purchase-orders/query-purchase-order-extract-task"
-                    ],
-                    "icon": "asterisk"
+                      "en/guide/workflows/finance-payable",
+                      "en/guide/workflows/expense-reimbursement",
+                      "en/guide/workflows/financial-statements",
+                      "en/guide/workflows/custom-workflows"
+                    ]
+                  },
+                  "en/guide/classification",
+                  "en/guide/parsing",
+                  "en/guide/collaboration"
+                ]
+              },
+              {
+                "group": "Advanced use cases",
+                "pages": [
+                  "en/guide/advanced-cases/classify-then-extract",
+                  "en/guide/advanced-cases/split-then-extract"
+                ]
+              },
+              {
+                "group": "Integrations",
+                "pages": [
+                  "en/products/feishu-plugin-documentation",
+                  "en/products/integrations/workbuddy",
+                  "en/products/integrations/doubao-work",
+                  "en/products/integrations/qianwen",
+                  "en/products/n8n-nodes-adp"
+                ]
+              },
+              {
+                "group": "Downloads",
+                "pages": [
+                  "en/guide/offline"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API reference",
+            "groups": [
+              {
+                "group": "Before you start",
+                "pages": [
+                  "en/api-reference/choose-api",
+                  "en/products/adp-api",
+                  "en/api-reference/request-guide",
+                  {
+                    "group": "Templates",
+                    "icon": "layout-grid",
+                    "expanded": false,
+                    "pages": [
+                      "en/api-reference/template-market",
+                      "en/api-reference/add-template-application"
+                    ]
                   },
                   {
-                    "group": "Domestic general bills",
-                    "root": "en/api-reference/preset-domestic-bills",
+                    "group": "Application IDs",
+                    "icon": "app-window",
+                    "expanded": false,
                     "pages": [
-                      "en/api-reference/preset-domestic-bills/extract-domestic-bill",
-                      "en/api-reference/preset-domestic-bills/create-domestic-bill-extract-task",
-                      "en/api-reference/preset-domestic-bills/query-domestic-bill-extract-task",
-                      "en/api-reference/preset-domestic-bills/verify-domestic-invoice"
+                      "en/api-reference/adp-api/application-management/list-applications"
+                    ]
+                  },
+                  "en/api-reference/error-codes"
+                ]
+              },
+              {
+                "group": "Quickstart",
+                "pages": [
+                  {
+                    "group": "Document processing",
+                    "pages": [
+                      {
+                        "group": "Get a file URL",
+                        "pages": [
+                          "en/api-reference/adp-api/workflow-files/upload-doc-flow-file",
+                          "en/api-reference/adp-api/workflow-files/get-doc-flow-file"
+                        ],
+                        "expanded": false
+                      },
+                      {
+                        "group": "Convert files to images",
+                        "pages": [
+                          "en/api-reference/adp-api/document-conversion/convert-document",
+                          "en/api-reference/adp-api/document-conversion/create-document-convert-task",
+                          "en/api-reference/adp-api/document-conversion/query-document-convert-task"
+                        ],
+                        "expanded": false
+                      }
                     ],
-                    "icon": "asterisk"
+                    "expanded": false,
+                    "icon": "files"
                   },
                   {
-                    "group": "Cards and certificates",
-                    "root": "en/api-reference/preset-cards",
+                    "group": "Document extraction",
+                    "icon": "scan-text",
+                    "expanded": false,
                     "pages": [
-                      "en/api-reference/preset-cards/extract-card-document",
-                      "en/api-reference/preset-cards/create-card-document-extract-task",
-                      "en/api-reference/preset-cards/query-card-document-extract-task"
-                    ],
-                    "icon": "asterisk"
-                  },
-                  {
-                    "group": "Custom extraction applications",
-                    "root": "en/api-reference/adp-api/document-extraction/overview",
-                    "pages": [
+                      "en/api-reference/adp-api/document-extraction/extract-document-direct-fast",
                       "en/api-reference/adp-api/document-extraction/extract-document",
                       "en/api-reference/adp-api/document-extraction/create-document-extract-task",
                       "en/api-reference/adp-api/document-extraction/query-document-extract-task",
+                      {
+                        "group": "Chinese invoices and receipts",
+                        "root": "en/api-reference/preset-domestic-bills",
+                        "pages": [
+                          "en/api-reference/preset-domestic-bills/extract-domestic-bill",
+                          "en/api-reference/preset-domestic-bills/create-domestic-bill-extract-task",
+                          "en/api-reference/preset-domestic-bills/query-domestic-bill-extract-task",
+                          "en/api-reference/preset-domestic-bills/verify-domestic-invoice"
+                        ],
+                        "expanded": false
+                      },
+                      {
+                        "group": "Delivery notes",
+                        "root": "en/api-reference/preset-delivery-notes",
+                        "pages": [
+                          "en/api-reference/preset-delivery-notes/extract-delivery-note",
+                          "en/api-reference/preset-delivery-notes/create-delivery-note-extract-task",
+                          "en/api-reference/preset-delivery-notes/query-delivery-note-extract-task"
+                        ],
+                        "expanded": false
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Classify and extract",
+                    "expanded": false,
+                    "pages": [
                       "en/api-reference/adp-api/routed-extraction/extract-routed-document",
                       "en/api-reference/adp-api/routed-extraction/create-routed-task",
                       "en/api-reference/adp-api/routed-extraction/query-routed-task"
                     ],
-                    "icon": "asterisk"
+                    "icon": "route"
                   },
                   {
-                    "group": "Document classification",
-                    "root": "en/api-reference/adp-api/document-classification/overview",
+                    "group": "Workflows",
+                    "icon": "workflow",
+                    "expanded": false,
+                    "pages": [
+                      "en/api-reference/adp-api/workflows/list-workflow-applications",
+                      "en/api-reference/adp-api/workflows/get-workflow-application",
+                      "en/api-reference/adp-api/workflows/list-business-workflow-templates",
+                      "en/api-reference/adp-api/workflows/run-doc-flow-app",
+                      "en/api-reference/adp-api/workflows/create-doc-flow-run-task",
+                      "en/api-reference/adp-api/workflows/query-doc-flow-run-task",
+                      "en/api-reference/adp-api/workflows/rerun-doc-flow-run-task",
+                      "en/api-reference/adp-api/workflows/cancel-doc-flow-run-task",
+                      "en/api-reference/adp-api/workflows/export-workflow-runs"
+                    ],
+                    "root": "en/api-reference/workflows"
+                  },
+                  {
+                    "group": "Document splitting and classification",
                     "pages": [
                       "en/api-reference/adp-api/document-classification/classify-document",
                       "en/api-reference/adp-api/document-classification/create-classification-task",
                       "en/api-reference/adp-api/document-classification/query-classification-task"
                     ],
-                    "icon": "asterisk"
+                    "expanded": false,
+                    "icon": "tags"
                   },
                   {
-                    "group": "Document recognition",
+                    "group": "Document parsing",
                     "pages": [
                       "en/api-reference/adp-api/document-parsing/recognize-document",
                       "en/api-reference/adp-api/document-parsing/create-document-recognize-task",
                       "en/api-reference/adp-api/document-parsing/query-document-recognize-task"
                     ],
-                    "icon": "asterisk"
+                    "expanded": false,
+                    "icon": "file-text"
+                  }
+                ]
+              },
+              {
+                "group": "Application management",
+                "pages": [
+                  {
+                    "group": "Create an application",
+                    "icon": "plus",
+                    "expanded": false,
+                    "pages": [
+                      "en/api-reference/adp-api/application-management/create-extraction-application",
+                      "en/api-reference/adp-api/application-management/create-classification-application",
+                      "en/api-reference/adp-api/application-management/create-workflow-application-from-template"
+                    ]
                   },
                   {
-                    "group": "Document conversion",
+                    "group": "Configuration versions",
+                    "icon": "history",
+                    "expanded": false,
                     "pages": [
-                      "en/api-reference/adp-api/document-conversion/convert-document",
-                      "en/api-reference/adp-api/document-conversion/create-document-convert-task",
-                      "en/api-reference/adp-api/document-conversion/query-document-convert-task"
-                    ],
-                    "icon": "asterisk"
+                      "en/api-reference/adp-api/application-management/generate-extraction-field-config",
+                      "en/api-reference/adp-api/application-management/publish-application-version",
+                      "en/api-reference/adp-api/application-management/delete-application-configuration"
+                    ]
                   },
+                  {
+                    "group": "Application management",
+                    "icon": "settings-2",
+                    "expanded": false,
+                    "pages": [
+                      "en/api-reference/adp-api/application-management/get-application-configuration",
+                      "en/api-reference/adp-api/application-management/update-extraction-application",
+                      "en/api-reference/adp-api/application-management/delete-extraction-application"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Human review",
+                "pages": [
+                  {
+                    "group": "Review rules",
+                    "icon": "list-checks",
+                    "expanded": false,
+                    "pages": [
+                      "en/api-reference/adp-api/collaboration/create-collaboration-rule",
+                      "en/api-reference/adp-api/collaboration/get-collaboration-rule",
+                      "en/api-reference/adp-api/collaboration/update-collaboration-rule",
+                      "en/api-reference/adp-api/collaboration/delete-collaboration-rule"
+                    ]
+                  },
+                  {
+                    "group": "Runs and results",
+                    "icon": "users",
+                    "expanded": false,
+                    "pages": [
+                      "en/api-reference/adp-api/collaboration/get-collaboration-task",
+                      "en/api-reference/adp-api/collaboration/update-collaboration-result"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Other settings",
+                "pages": [
                   {
                     "group": "Webhook",
                     "pages": [
@@ -349,82 +745,111 @@
                       "en/api-reference/adp-api/webhooks/delete-webhook",
                       "en/api-reference/adp-api/webhooks/query-webhook-logs"
                     ],
-                    "icon": "asterisk"
-                  },
-                  {
-                    "group": "Workflow",
-                    "root": "en/api-reference/workflows",
-                    "pages": [
-                      "en/api-reference/adp-api/workflows/list-workflow-applications",
-                      "en/api-reference/adp-api/workflows/get-workflow-application",
-                      "en/api-reference/adp-api/workflows/run-doc-flow-app",
-                      "en/api-reference/adp-api/workflows/create-doc-flow-run-task",
-                      "en/api-reference/adp-api/workflows/query-doc-flow-run-task",
-                      "en/api-reference/adp-api/workflows/rerun-doc-flow-run-task",
-                      "en/api-reference/adp-api/workflows/cancel-doc-flow-run-task",
-                      "en/api-reference/adp-api/workflows/export-workflow-runs"
-                    ],
-                    "icon": "network"
-                  },
-                  {
-                    "group": "Application Management",
-                    "root": "en/api-reference/application-management",
-                    "pages": [
-                      "en/api-reference/adp-api/application-management/business-workflow-templates",
-                      "en/api-reference/adp-api/workflows/list-business-workflow-templates",
-                      "en/api-reference/adp-api/application-management/create-workflow-application-from-template",
-                      "en/api-reference/adp-api/application-management/create-extraction-application",
-                      "en/api-reference/adp-api/application-management/delete-extraction-application",
-                      "en/api-reference/adp-api/application-management/update-extraction-application",
-                      "en/api-reference/adp-api/application-management/list-applications",
-                      "en/api-reference/adp-api/application-management/get-application-configuration",
-                      "en/api-reference/adp-api/application-management/delete-application-configuration",
-                      "en/api-reference/adp-api/application-management/generate-extraction-field-config",
-                      "en/api-reference/adp-api/application-management/publish-application-version"
-                    ],
-                    "icon": "asterisk"
-                  },
-                  {
-                    "group": "Human collaboration",
-                    "root": "en/api-reference/collaboration",
-                    "icon": "messages-square",
-                    "pages": [
-                      "en/api-reference/adp-api/collaboration/create-collaboration-rule",
-                      "en/api-reference/adp-api/collaboration/get-collaboration-rule",
-                      "en/api-reference/adp-api/collaboration/update-collaboration-rule",
-                      "en/api-reference/adp-api/collaboration/delete-collaboration-rule",
-                      "en/api-reference/adp-api/collaboration/get-collaboration-task",
-                      "en/api-reference/adp-api/collaboration/update-collaboration-result"
-                    ]
-                  },
-                  {
-                    "group": "Get file URL",
-                    "pages": [
-                      "en/api-reference/adp-api/workflow-files/upload-doc-flow-file",
-                      "en/api-reference/adp-api/workflow-files/get-doc-flow-file"
-                    ],
-                    "icon": "file-output"
+                    "expanded": false,
+                    "icon": "webhook"
                   },
                   {
                     "group": "Account",
                     "icon": "circle-dollar-sign",
                     "pages": [
                       "en/api-reference/adp-api/account/get-user-payment"
+                    ],
+                    "expanded": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "SDK",
+            "groups": [
+              {
+                "group": "Before you start",
+                "pages": [
+                  "en/products/adp-sdk"
+                ]
+              },
+              {
+                "group": "Server SDKs",
+                "icon": "code",
+                "pages": [
+                  "en/sdk/python",
+                  "en/sdk/java",
+                  "en/sdk/nodejs"
+                ]
+              },
+              {
+                "group": "Frontend components",
+                "icon": "panels-top-left",
+                "pages": [
+                  "en/sdk/frontend-components/extraction-parsing",
+                  "en/sdk/frontend-components/human-review"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "MCP",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "en/products/adp-mcp"
+                ]
+              },
+              {
+                "group": "Connect to MCP",
+                "pages": [
+                  "en/mcp/nodejs",
+                  {
+                    "group": "HTTP connection",
+                    "icon": "globe",
+                    "expanded": false,
+                    "pages": [
+                      "en/mcp/http-api-key",
+                      "en/mcp/http-oauth"
                     ]
                   }
                 ]
               },
-              "en/products/adp-cli",
-              "en/products/adp-mcp"
+              {
+                "group": "Reference and examples",
+                "pages": [
+                  "en/mcp/tools",
+                  "en/mcp/examples"
+                ]
+              }
             ]
           },
           {
-            "group": "Other docs",
-            "icon": "book-open",
-            "pages": [
-              "en/products/adp-skills",
-              "en/products/n8n-nodes-adp"
+            "tab": "CLI",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "en/products/adp-cli",
+                  "en/cli/setup"
+                ]
+              },
+              {
+                "group": "Commands and results",
+                "pages": [
+                  "en/cli/documents",
+                  "en/cli/apps",
+                  "en/cli/tasks"
+                ]
+              },
+              {
+                "group": "Agent integration",
+                "pages": [
+                  "en/cli/agents"
+                ]
+              }
             ]
+          },
+          {
+            "tab": "Changelog",
+            "href": "https://laiye-tech.feishu.cn/wiki/KTpCwoCjhi5UW5kGn9wcg709n7b"
           }
         ]
       }
@@ -471,12 +896,76 @@
   },
   "redirects": [
     {
+      "source": "/en/api-reference/adp-api/document-classification/overview",
+      "destination": "/en/guide/classification"
+    },
+    {
+      "source": "/api-reference/adp-api/document-classification/overview",
+      "destination": "/guide/classification"
+    },
+    {
       "source": "/api-reference/preset-overseas-invoices-fast",
       "destination": "/api-reference/preset-overseas-documents"
     },
     {
       "source": "/en/api-reference/preset-overseas-invoices-fast",
       "destination": "/en/api-reference/preset-overseas-documents"
+    },
+    {
+      "source": "/api-reference/file-limits",
+      "destination": "/guide/file-limits"
+    },
+    {
+      "source": "/api-reference/rate-limits",
+      "destination": "/guide/rate-limits"
+    },
+    {
+      "source": "/mcp/setup",
+      "destination": "/products/adp-mcp#选择接入方式"
+    },
+    {
+      "source": "/mcp/clients",
+      "destination": "/products/adp-mcp#选择接入方式"
+    },
+    {
+      "source": "/sdk/frontend-components",
+      "destination": "/sdk/frontend-components/extraction-parsing"
+    },
+    {
+      "source": "/api-reference/troubleshooting",
+      "destination": "/api-reference/request-guide"
+    },
+    {
+      "source": "/api-reference/get-application-id",
+      "destination": "/guide/get-application-id"
+    },
+    {
+      "source": "/en/api-reference/file-limits",
+      "destination": "/en/guide/file-limits"
+    },
+    {
+      "source": "/en/api-reference/rate-limits",
+      "destination": "/en/guide/rate-limits"
+    },
+    {
+      "source": "/en/mcp/setup",
+      "destination": "/en/products/adp-mcp#choose-a-connection"
+    },
+    {
+      "source": "/en/mcp/clients",
+      "destination": "/en/products/adp-mcp#choose-a-connection"
+    },
+    {
+      "source": "/en/sdk/frontend-components",
+      "destination": "/en/sdk/frontend-components/extraction-parsing"
+    },
+    {
+      "source": "/en/api-reference/troubleshooting",
+      "destination": "/en/api-reference/request-guide"
+    },
+    {
+      "source": "/en/api-reference/get-application-id",
+      "destination": "/en/guide/get-application-id"
     }
   ],
   "background": {

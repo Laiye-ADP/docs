@@ -1,0 +1,148 @@
+---
+title: "批量与任务管理"
+description: "批量处理文件，选择同步或异步模式，续查或取消原任务，并读取状态、退出码和积分用量。"
+icon: "list-check"
+---
+
+<span className="cli-docs-page" />
+
+`parse`、`extract` 和 `classify` 支持批量文件，每份文件独立处理。查询和取消操作放在对应业务组下，例如 `adp extract query` 与 `adp extract cancel`。
+
+## 批量输入
+
+CLI 可接收多个本地文件、目录或 HTTP(S) 下载地址。本地文件会自动上传；目录会递归展开为当前能力支持的文件，相同路径或 URL 会去重。
+
+```bash
+adp parse ./contracts/ --json
+adp extract ./invoice-1.pdf ./invoice-2.pdf --app overseas-invoice --json
+adp parse https://example.com/report.pdf --json
+```
+
+也可将输入保存为 UTF-8 清单，每行一项，例如 `inputs.txt`：
+
+```text
+./contract.pdf
+https://example.com/report.pdf
+```
+
+```bash
+adp parse --input-list inputs.txt --json
+```
+
+用 `--input-list -` 从标准输入读取。Bash、Zsh 可使用：
+
+```bash
+cat inputs.txt | adp parse --input-list - --json
+```
+
+PowerShell 可使用：
+
+```powershell
+Get-Content -LiteralPath ./inputs.txt -Encoding utf8 | adp parse --input-list - --json
+```
+
+输入文件必须能被执行 CLI 的环境读取。文件格式与处理限制按所选能力确定，见[文档处理](/cli/documents)。
+
+## 自动并发
+
+多份输入会自动按账号返回的并发额度调度，有效并发不超过输入数量与该额度的较小值，无需手动设置并发参数。查询和取消多个任务也采用同一策略。无法取得额度且没有匹配的历史缓存时，按并发 `1` 处理。
+
+同步处理时，一个并发位置等当前文件返回后再处理下一份。`--async` 会在该位置提交并等待原任务；结束、暂停、等待超时或查询失败后再处理下一份。`--no-wait` 只限制同时提交的数量，后台尚未结束的任务可能继续增加。账号额度由其他客户端共享，并不代表本次调用已预留处理位置。
+
+## 同步、异步与等待
+
+| 模式 | 行为 | `--timeout` 含义 |
+| --- | --- | --- |
+| 默认同步 | 直接返回每份文档结果 | 单次请求时限，默认 300 秒；解析与抽取显式设置时为 1～900 秒 |
+| `--async` | 提交异步任务并等待 | 每份文件成功提交后的轮询时限，默认 900 秒 |
+| `--no-wait` | 异步提交后立即返回引用 | 不轮询结果 |
+| `query --watch` | 等待已有任务 | 每个任务开始查询后的轮询时限，默认 900 秒 |
+
+```bash
+adp parse ./report.pdf --timeout 180 --json
+adp extract ./invoices/ --app overseas-invoice --async --timeout 120 --json
+```
+
+轮询时限按每个任务计算，不是整批截止时间；到时不会取消后台处理。一次性 `--fields` / `--fields-file` 抽取和发票独立验真只支持同步。同步文档结果应直接读取，不能依赖响应中可能为空的任务 ID 续查。
+
+## 用原任务续查
+
+需要后台处理时，保存提交回执：
+
+```bash
+adp extract ./invoices/ --app overseas-invoice --no-wait --export tasks.json --json
+adp extract query --file tasks.json --watch --timeout 120 --json
+```
+
+`--export` 保存 JSON 回执，保留各文件的 `task_ref`。查询命令须与引用的 `kind` 一致：
+
+| `task_ref.kind` | 读取当前状态 | 持续等待 |
+| --- | --- | --- |
+| `parse` | `adp parse query TASK_ID --json` | `adp parse query TASK_ID --watch --json` |
+| `extract` | `adp extract query TASK_ID --json` | `adp extract query TASK_ID --watch --json` |
+| `classify` | `adp classify query TASK_ID --json` | `adp classify query TASK_ID --watch --json` |
+
+每次选择一种标识：一个或多个任务 ID、`--file` 清单，或完整 `--task-ref`。以下内联 JSON 写法适用于 Bash、Zsh 和默认参数传递设置下的 PowerShell 7.3+；其他环境可优先使用清单。
+
+```bash
+adp extract query TASK_ID_1 TASK_ID_2 --json
+adp parse query --task-ref '{"kind":"parse","id":"TASK_ID"}' --json
+```
+
+不加 `--watch` 时只查一次。混合类型清单中的其他业务引用及未成功提交的条目会被跳过，并返回 `skipped_tasks` 和提示；请分别使用对应业务命令查询其余引用。
+
+## 取消排队任务
+
+取消尚未被领取的排队任务，使用对应业务的 `cancel`：
+
+```bash
+adp parse cancel TASK_ID --json
+adp extract cancel --file tasks.json --json
+adp classify cancel TASK_ID --json
+```
+
+取消不接受 `--watch`。成功时，单项操作 `status` 为 `succeeded`，`data.cancelled` 为 `true`，实际任务状态看 `data.status`。已经取消的任务保留原取消结果；任务已被领取、过期或结束时返回 `TASK_NOT_CANCELLABLE`。无法确认取消结果时，用原引用执行 `query`。
+
+## 读取状态与退出码
+
+文档批次返回顶层 `status` 与逐项 `files[]`。每项保留 `index`、原 `input`，并提供实际返回的 `data`、`task_ref` 或 `error`；结果导出也是 JSON，需要表格文件时由宿主另行整理。
+
+| 字段或状态 | 如何处理 |
+| --- | --- |
+| `succeeded` | 读取结果；取消回执表示取消操作成功 |
+| `pending` | 已有任务仍未结束，保留引用续查 |
+| `failed` | 检查单项 `error`，按原因恢复 |
+| `cancelled` | 原任务已取消 |
+| `partial_success` | 检查每项结果，保留成功数据 |
+| `wait_status=timeout` | 本次等待到时，后台任务可能仍在处理 |
+| `wait_status=query_failed` | 检查 `query_error`，用原引用恢复查询 |
+| `wait_status=paused` | 原任务处于暂停状态，按返回信息处理 |
+
+<Note>
+退出码 `0` 不等于文档处理完成。已接受的异步任务、等待到时的任务以及成功查询到已取消的任务都可能返回 `0`，仍需检查每项实际状态。
+</Note>
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 命令成功执行或任务已接受；检查状态判断是否完成 |
+| `1` | 其他错误，如网络或服务失败 |
+| `2` | 参数、配置或输入错误 |
+| `3` | 文件、任务或其他资源不可用 |
+| `4` | 凭据、权限或积分问题 |
+| `5` | 冲突，包括任务无法取消 |
+| `6` | 批次部分成功 |
+
+## 按项恢复
+
+- 保留已成功文件的数据，只处理失败项，避免重新提交整批。
+- 已有 `task_ref` 且尚未结束时，使用原引用续查。等待超时或 `query_error` 不能证明文档处理失败。
+- `error.acceptance_unknown=true` 表示无法确认原请求是否已受理。先核对已有引用或原请求的受理状态，再决定是否重新提交；不要直接改为异步模式重复提交同一工作。
+- 遇到 `RATE_LIMITED` 时，等待返回的 `retry_after`，减少提交频率或后续批次规模。凭据、区域或积分问题按返回的错误处理。
+
+## 积分用量
+
+用 `usage.credits_consumed` 或 `recorded_credits` 读取已记录积分；`usage.num_pages` 和 `usage.billing_breakdown` 可能同时返回。`usage_status=unavailable` 表示本次未取得积分金额，不能填成 `0`；明确返回的数值 `0` 则保留。
+
+查询账号余额用 `adp credit --json`。余额变化不能直接当作某次文档任务的用量，最终扣费以账单为准。
+
+更多命令见 [CLI 概览](/products/adp-cli)与[文档处理](/cli/documents)。连接问题见[安装与配置](/cli/setup)，规则复用见[应用管理](/cli/apps)，自动编排见 [Agent 接入](/cli/agents)。

@@ -1,0 +1,8 @@
+---
+title: "查询送货单抽取任务结果"
+openapi: "/api-reference/preset-delivery-notes.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{task_id}"
+---
+
+`data.status` 为 `1` 或 `2` 时可继续查询，为 `4` 时读取 `data.extraction_result`。任务失败或取消后停止轮询，可查看 `data.message` 了解处理情况。
+
+查看[送货单](/api-reference/preset-delivery-notes)了解文件要求、预置字段和可配置选项。

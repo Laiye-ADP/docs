@@ -1,0 +1,46 @@
+---
+title: "Add a template to My Applications"
+sidebarTitle: "Add a template to My Applications"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/applications/create-from-template"
+description: "Add an extraction or workflow template to your account."
+---
+
+Use this POST endpoint to add an extraction or workflow template to **My Applications**.
+
+## Choose a template
+
+[List templates](/en/api-reference/template-market) and copy the desired `template_key`. For example, choose a purchase order template for extraction or an accounts payable template for a workflow. The table shows three workflow examples.
+
+| Template | `template_key` |
+| --- | --- |
+| Accounts payable | `finance_payable` |
+| Expense reimbursement | `expense_reimbursement` |
+| Financial reporting | `financial_report_extraction` |
+
+To check availability, [list business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates).
+
+## Add the application
+
+Pass the selected `template_key` in the request body. This example uses the accounts payable template.
+
+```json
+{
+  "template_key": "finance_payable"
+}
+```
+
+## Run the application
+
+**Extraction.** Find the new application in [List applications](/en/api-reference/adp-api/application-management/list-applications) and pass its `id` as `app_id` to [Extract a document](/en/api-reference/adp-api/document-extraction/extract-document).
+
+**Workflow.** The endpoint creates and publishes an application for the account that owns the API key. If that account already has a runnable application for this template, the endpoint reuses it. Repeating the request will not create another runnable copy for the same template.
+
+Save `data.application_id` from the response and use it to run the workflow [synchronously](/en/api-reference/adp-api/workflows/run-doc-flow-app) or [asynchronously](/en/api-reference/adp-api/workflows/create-doc-flow-run-task). The `data.template_version` field identifies the template version used by the application. Reusing an existing application preserves its version.
+
+You can use the returned ID immediately without a separate lookup. To find an existing application later, see [Get an application ID](/en/guide/get-application-id). To adjust the workflow, edit, test, and republish it in the ADP workspace.
+
+## Add a template in the workspace
+
+Sign in to [ADP Global](https://adp-global.laiye.com/?utm_source=apidoc) or [ADP China](https://adp.laiye.com/?utm_source=apidoc). Open the template marketplace, select a template, and add it to **My Applications**. Then follow [Get an application ID](/en/guide/get-application-id).
+
+If the preset configuration already meets your needs, use a [preset template ID](/en/api-reference/template-market#use-preset-templates-directly) to call the corresponding API directly.

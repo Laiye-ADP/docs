@@ -1,79 +1,24 @@
 ---
-title: "ADP API"
-description: "本文档为来也 ADP 平台官方标准化 OpenAPI 接口规范。支持将文档解析、文档结构化抽取、智能工作流调度等核心智能能力通过标准 API 对外开放，支持企业各类业务系统快速对接集成。 "
+sidebarTitle: "API 认证"
+title: "API 认证"
+description: "获取账号 API Key，用于调用 ADP 接口。"
 icon: "circle-user-round"
 ---
 
-## OpenAPI 使用指南
+## 获取 API Key
 
-### 第一步：获取 API Key 与 APP ID
-
-`API Key` 是调用整套 ADP OpenAPI 的**全局身份凭证**，用于校验调用方企业 / 账号访问权限，所有接口发起请求时都必须携带该凭证鉴权，无合法 API Key 的请求会被网关直接拦截。
-
-`APP ID` 是 ADP 内单个应用的**唯一标识**，用于区分你要操作、调用的目标应用，在文档抽取、工作流执行、应用配置类接口中作为核心业务入参，确定能力归属。
-
-#### 如何获取 API Key？
-
-你需要前往 [ADP 平台](https://adp.laiye.com/?utm_source=apidoc) 获取 API Key。点击个人头像后，进入 **我的 API** 查看令牌。或者点击需要调用的应用卡片右上角的"..."
+API Key 是账号的接口调用凭证。请登录账号所属区域的 [ADP 中国区](https://adp.laiye.com/?from=getkey&utm_source=apidoc)或 [ADP 全球区](https://adp-global.laiye.com/?from=getkey&utm_source=apidoc)，在**我的账号**中点击**查看我的 API Key**获取。
 
 <Frame>
-  ![Screenshot 20260618 120010](/images/screenshot-20260618-120010.png)
+  ![在我的账号中查看 API Key](/images/api-key-masked.png)
 </Frame>
 
-#### 如何获取APP ID?
+请妥善保管 API Key。只在请求头中发送凭证，不要把它放进 URL、示例代码、日志或截图。
 
-方法一：前往 [ADP 平台](https://adp.laiye.com/?utm_source=apidoc) 点击需要调用的应用卡片右上角的"..."，即可查看到 APP ID 和 API Key
-
-方法二：通过接口查询名下完整应用列表，应用列表查询接口：[**查询应用列表或应用配置**](https://adp-doc.laiye.com/api-reference/adp-api/%E5%BA%94%E7%94%A8%E7%AE%A1%E7%90%86/%E6%9F%A5%E8%AF%A2%E5%BA%94%E7%94%A8%E5%88%97%E8%A1%A8%E6%88%96%E5%BA%94%E7%94%A8%E9%85%8D%E7%BD%AE)
-
-<Frame>
-  ![Image](/images/image.png)
-</Frame>
-
-<Frame>
-  ![Image](/images/image-1.png)
-</Frame>
-
-## 第二步：完成接口身份认证 
-
-调用 ADP 工作流、文档抽取、文档解析、应用管理、积分查询全部接口，均需在请求头携带 `X-API-KEY` 完成身份校验。
-
-## 第三步：配置接口基础访问地址（BaseURL）
-
-所有接口统一网关地址为
-
-```text
-https://adp.laiye.com
+```http
+X-API-KEY: <你的 API Key>
 ```
 
-## 第四步：同时判断 HTTP 状态和业务结果
+API Key、应用和服务地址应属于同一区域。详细设置见 [API 调用说明](/api-reference/request-guide)。
 
-HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功。调用方应先检查 HTTP 状态，再解析 JSON 并检查顶层 `code`；当 `code` 不是接口成功值时，应使用 `message` 和 `tips` 处理错误。文档抽取和文档解析还应检查 `data.status`，确认任务确实执行成功后再消费结果。
-
-各接口页面中的 Python 示例展示了这一判断方式。422 参数校验错误使用 FastAPI 的 `detail[]` 结构，与 HTTP 200 下的业务错误不是同一种响应。
-
-## 接口参考
-
-你可以在左侧导航的 **ADP API** 下查看所有接口。每个接口页面包含请求参数、响应结构和调用示例。也可以在顶部搜索栏查询需要调用的接口
-
-### 受限预览能力
-
-<Warning>
-  当前仅工作流应用详情和运行记录导出标记为“受限预览”，用于评估与受控集成。两者的接口合同、权限边界和可用性仍可能调整，不应作为生产 SLA 或关键业务链路依赖。
-</Warning>
-
-| 产品模块 | 接口文档目录 |
-| :-: | :-- |
-| 开箱即用应用 | [海外发票和收据](https://adp-doc.laiye.com/api-reference/preset-overseas-documents/%E6%B5%B7%E5%A4%96%E5%8F%91%E7%A5%A8%E5%92%8C%E6%94%B6%E6%8D%AE%E6%8A%BD%E5%8F%96/%E6%B5%B7%E5%A4%96%E5%8F%91%E7%A5%A8%E5%92%8C%E6%94%B6%E6%8D%AE%E6%8A%BD%E5%8F%96%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89)<br />[采购订单抽取](https://adp-doc.laiye.com/api-reference/preset-purchase-orders/%E9%87%87%E8%B4%AD%E8%AE%A2%E5%8D%95%E6%8A%BD%E5%8F%96/%E9%87%87%E8%B4%AD%E8%AE%A2%E5%8D%95%E6%8A%BD%E5%8F%96%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89)<br />[国内通用票据抽取](https://adp-doc.laiye.com/api-reference/preset-domestic-bills/%E5%9B%BD%E5%86%85%E9%80%9A%E7%94%A8%E7%A5%A8%E6%8D%AE%E6%8A%BD%E5%8F%96/%E5%9B%BD%E5%86%85%E9%80%9A%E7%94%A8%E7%A5%A8%E6%8D%AE%E6%8A%BD%E5%8F%96%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89)<br />[卡证抽取](https://adp-doc.laiye.com/api-reference/preset-cards/%E5%8D%A1%E8%AF%81%E6%8A%BD%E5%8F%96/%E5%8D%A1%E8%AF%81%E6%8A%BD%E5%8F%96%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89)<br />[文档解析](https://adp-doc.laiye.com/api-reference/adp-api/%E6%96%87%E6%A1%A3%E8%A7%A3%E6%9E%90/%E6%96%87%E6%A1%A3%E8%A7%A3%E6%9E%90%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89) |
-| 自定义抽取应用 | [自定义抽取应用](https://adp-doc.laiye.com/api-reference/adp-api/%E6%96%87%E6%A1%A3%E6%8A%BD%E5%8F%96/%E6%96%87%E6%A1%A3%E6%8A%BD%E5%8F%96%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89)<br />[自定义抽取应用-高速版](https://adp-doc.laiye.com/create) |
-| 工作流 | [工作流](https://adp-doc.laiye.com/api-reference/adp-api/%E5%B7%A5%E4%BD%9C%E6%B5%81/%E8%BF%90%E8%A1%8C%E5%BA%94%E7%94%A8%EF%BC%88%E5%90%8C%E6%AD%A5%E6%8E%A5%E5%8F%A3%EF%BC%89) |
-| 通用与其他 | [获取文件URL](https://adp-doc.laiye.com/api-reference/adp-api/%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%96%87%E4%BB%B6/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0)<br />[查询我的积分](https://adp-doc.laiye.com/api-reference/adp-api/%E8%B4%A6%E6%88%B7/%E6%9F%A5%E7%9C%8B%E7%94%A8%E6%88%B7%E7%A7%AF%E5%88%86%E4%BD%BF%E7%94%A8%E6%83%85%E5%86%B5) |
-
-## 文件传入方式
-
-ADP支持两种文件传入方式，`file_url` 和 `file_base64` 二选一即可
-
-- `file_url`：线上文件 URL。仅支持 HTTP 开头的地址。
-- `file_base64`：本地文件的 Base64 内容。
-
-ADP 为用户免费提供 [获取文件URL接口](https://adp-doc.laiye.com/api-reference/adp-api/%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%96%87%E4%BB%B6/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0) ，可上传本地文件至 ADP 服务器。
+获取凭证后，可先[验证连接与鉴权](/api-reference/request-guide#请求身份认证)，再[按任务选择接口](/api-reference/choose-api)。

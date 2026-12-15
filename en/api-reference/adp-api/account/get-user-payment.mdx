@@ -2,4 +2,45 @@
 title: "Get credit usage"
 sidebarTitle: "Get credit usage"
 openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/user/payment"
+description: "Query account credit totals and understand document usage and recorded credits."
 ---
+
+This endpoint returns total, used, expired, and remaining credits for the account associated with your API key. On success, it returns the account object directly without a `code/data` wrapper. These totals cover the whole account. They cannot tell you what a single task or request cost.
+
+## Document usage and recorded credits
+
+On supported versions, successful responses (`data.status=4`) from the following endpoints may include a top-level `usage` object.
+
+- [Synchronous extraction](/en/api-reference/adp-api/document-extraction/extract-document), including preset applications, waits briefly for credit records tied directly to the request. The service returns the result without waiting for final charges. If the wait times out or saving fails, extraction can still succeed without a credit total or breakdown.
+- [Synchronous parsing](/en/api-reference/adp-api/document-parsing/recognize-document) returns usage available at response time. It does not wait for additional records or estimate costs.
+- [Extraction queries](/en/api-reference/adp-api/document-extraction/query-document-extract-task), including preset applications, and [parsing queries](/en/api-reference/adp-api/document-parsing/query-document-recognize-task) may also return the top-level field `recorded_credits`. It totals credits recorded directly for this task in the current tenant and account. Later queries may include more records.
+
+### Read usage fields
+
+- `usage.credits_consumed` is the total recorded so far. It may be incomplete or appear on a later asynchronous query. The total can appear without a breakdown. When `recorded_credits` also appears, the two values match. This value represents neither an estimate nor a final charge.
+- `usage.num_pages` counts pages within the processing scope when a reliable count is available. Avoid using it as a count of successfully parsed pages, the full document length, or the billed quantity. The service omits this field when it cannot determine a page count, as with native Excel results without physical pages.
+- `usage.billing_breakdown` lists available recorded credits directly associated with this result in the current tenant and account. The only possible keys are `recognition` (parsing), `extraction`, `split_classification` (splitting and classification), `collaboration` (human review), and `invoice_verification`. When a total is present, the subtotals add up to it. They exclude charges recorded separately for related calls. They do not indicate rates or final charges.
+
+All members of `usage` are optional. If none are available, the response omits `usage`. An explicit `0` is valid. Treat missing values as unknown. Task creation responses and unsuccessful results omit these fields.
+
+Older versions may omit `usage` or `usage.credits_consumed`. Some asynchronous query responses include only `recorded_credits`. Do not resubmit a task, start polling a synchronous result, or use account balance changes to fill in missing usage.
+
+## Interpret processing metrics
+
+Depending on the file and endpoint, Excel results may include equivalent-page processing metrics. These are separate from the document usage details above.
+
+| API | Metric location |
+| --- | --- |
+| Document extraction | `data.spreadsheet_billing` |
+| Document parsing | `data.convert_result.billing` |
+| Document conversion | `data.billing` |
+
+`unit_type=excel_equivalent_page`, `units`, worksheet counts, and image counts measure processing volume. You cannot infer credit charges from them or from page counts such as `total_num` and `page_count`. Missing fields, `null`, or `{}` do not imply zero cost.
+
+Standalone [domestic invoice verification](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) checks one invoice per request. It reports `actual_consume_page_count` as `0` or `1` and `billable_pages` as `[]` or `[1]`. These values indicate whether a billing condition applied. They do not measure credits. A feature package may cover the charge.
+
+Concurrent processing, feature packages, and credit adjustments can all affect the balance. Avoid calculating a task's cost by subtracting balances before and after a call. You can skip the balance check before routine requests. If the response explicitly reports insufficient credits, stop resubmitting and add credits on the ADP platform in the same region before retrying.
+
+## Check your concurrency limit
+
+The top-level `concurrency` field in a successful response is the processing concurrency configured for the account associated with your API key. It does not measure requests per second, currently available slots, or queue capacity. Check this value before processing batches and after a plan change. Use it to limit the number of tasks in progress. See [Concurrency and queuing](/en/guide/rate-limits).

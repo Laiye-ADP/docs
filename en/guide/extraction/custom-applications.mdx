@@ -1,0 +1,58 @@
+---
+title: "Custom document extraction"
+description: "Create an extraction app with your own fields when the available templates differ significantly from your requirements."
+---
+
+Check the template marketplace first. **If a template already covers most of your fields**, add it to **My Apps**. You can add or remove individual fields and adjust their settings there.
+
+**If a template covers few of your fields or differs significantly from your needs**, create a custom extraction app. Start with the information your process requires. Define the fields, their types, and the extraction rules, then test and refine them with sample documents. Reuse the finished app for similar documents.
+
+## Choose a mode
+
+| Mode | When to use it |
+| --- | --- |
+| High-speed (recommended) | Set up custom fields quickly. Generate an initial configuration from samples, then improve extraction with tests and evaluations. |
+| Classic | Choose how to parse different layouts and configure options such as stamp recognition. |
+
+## Predefined fields
+
+Custom apps start without predefined business fields. Generate fields from samples or define field names, types, prompts, and table columns yourself.
+
+## Settings
+
+### Field settings
+
+Specify the information to extract. For example, create a field called “Contract amount” and use the prompt to say whether the amount should include tax. The table lists the matching API parameters for developers.
+
+| Setting | API parameter | Purpose |
+| --- | --- | --- |
+| Field key | `field_key` | Use a stable identifier to map the same field across business systems. |
+| Field name | `field_name` | Name the information you want to extract. |
+| Field type | `field_type` | Choose text, number, date, or table. |
+| Extraction prompt | `field_prompt` | Describe the field, where it appears, and the rules for extracting it. |
+| Field format | `format` | In High-speed mode, specify a consistent output format for numbers and dates. |
+
+Use a table to keep related values together. For example, put each product's name, quantity, unit price, and amount in the same row so you can match them reliably. You can reorder fields and table columns.
+
+Apply a format to numeric or date fields, including numeric and date columns in a table. For example, you can display amounts to two decimal places and dates as YYYY-MM-DD. Choose a preset format or describe your requirements in words. Leave the format unset for text fields and for the table as a whole.
+
+The app shows how many fields you can add.
+
+### Parsing and review options
+
+Choose options based on your documents and review process. Available settings vary by app.
+
+| Setting | API parameter | Purpose |
+| --- | --- | --- |
+| Parsing mode | `parse_mode` | Choose a mode for digital documents, scanned pages, or complex layouts. |
+| PDF Text First | `enable_pdf_parse` | In Classic, ADP first tries to extract text and tables directly from the PDF. It uses the selected mode for pages without usable text. |
+| Recognize stamps | `enable_stamp_recognition` | Read information from stamps. Define fields for any stamp details you need in structured results. |
+| Show source locations | `enable_highlight` | Keep the position of each field so reviewers can find the value in the original document. |
+| Calculate confidence scores | `enable_confidence` | Show a score for each field to help reviewers prioritize results to check. |
+| Translate field values | `enable_field_value_translation` | Translate extracted values so reviewers can check documents in other languages. |
+
+High-speed mode selects the parsing method automatically. To process multiple international invoices or receipts in one file separately, use the [Global invoices and receipts template](/en/guide/extraction/overseas-invoices).
+
+The app processes files using your saved settings. Through the API, you can override source highlighting, confidence scoring, and translation for a single request without changing those settings.
+
+To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

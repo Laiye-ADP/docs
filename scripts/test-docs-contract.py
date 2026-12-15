@@ -1,0 +1,532 @@
+"""Offline contract regression tests using only checked-in public schemas.
+
+All instance data below is anonymous, synthetic test data. These checks exercise
+schema constraints and regression guards, not production response correctness or
+SDK runtime acceptance. No backend checkout, private captures, or API Key is used.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+import importlib.util
+import json
+import re
+from pathlib import Path
+import unittest
+
+import yaml
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+
+
+ROOT = Path(__file__).resolve().parents[1]
+loader = importlib.util.spec_from_file_location(
+    "docs_contract_validator", ROOT / "scripts/validate-docs-contract.py"
+)
+contract = importlib.util.module_from_spec(loader)
+loader.loader.exec_module(contract)
+
+EXPECTED = {
+    "extractDocument": "DocumentExtractData",
+    "queryDocumentExtractTask": "DocumentExtractData",
+    "recognizeDocument": "DocumentRecognizeData",
+    "queryDocumentRecognizeTask": "DocumentRecognizeData",
+    "convertDocument": "DocumentConvertData",
+    "queryDocumentConvertTask": "DocumentConvertData",
+    "classifyDocument": "AppDocClassifyResponse",
+    "createClassificationTask": "AppDocClassifyResponse",
+    "queryClassificationTask": "AppDocClassifyResponse",
+    "extractRoutedDocument": "AppDocRoutedResponse",
+    "createRoutedExtractionTask": "AppDocRoutedResponse",
+    "queryRoutedExtractionTask": "AppDocRoutedResponse",
+}
+ACKS = {
+    "createDocumentExtractTask", "createDocumentRecognizeTask",
+    "createDocumentConvertTask",
+}
+SYNTHETIC_DATA = {
+    "DocumentExtractData": {"task_id": "test-task", "status": 4, "extraction_result": []},
+    "DocumentRecognizeData": {"task_id": "test-task", "status": 4, "doc_recognize_result": []},
+    "DocumentConvertData": {
+        "task_id": "test-task", "img_detail_list": [], "total_num": 0,
+        "metadata": {}, "file_type": "pdf", "source_file_type": "pdf",
+        "spreadsheet_manifest_file_id": "", "spreadsheet_manifest_url": "",
+        "view_type": "", "page_count": 0, "sheet_count": 0,
+        "logical_unit_count": 0, "document_contents": [], "document_details": [],
+        "warnings": [], "billing": {},
+    },
+    "AppDocClassifyResponse": {
+        "task_id": "test-task", "status": "success", "app_id": "test-app",
+        "config_version": "test-version", "segments": [], "unclassified_pages": [],
+    },
+    "AppDocRoutedResponse": {
+        "task_id": "test-task", "status": "partial_success",
+        "extraction_result": [], "unclassified_pages": [],
+    },
+}
+
+
+def operations(spec):
+    return {operation["operationId"]: operation
+            for item in spec["paths"].values()
+            for method, operation in item.items() if method in contract.METHODS}
+
+
+def response_schema(spec, operation_id):
+    response = contract.resolve(spec, operations(spec)[operation_id]["responses"]["200"])
+    return response["content"]["application/json"]["schema"]
+
+
+def instance_validator(spec, schema):
+    # Keep inline schemas and local references in one resource base.
+    uri = "urn:adp-offline-contract-test"
+    resource = Resource.from_contents({
+        "$schema": Draft202012Validator.META_SCHEMA["$id"], **spec,
+        "$defs": {**spec.get("$defs", {}), "contract_test": schema},
+    })
+    return Draft202012Validator(
+        {"$ref": uri + "#/$defs/contract_test"},
+        registry=Registry().with_resource(uri, resource),
+    )
+
+
+def replace_extract_binding(spec, replacement):
+    data = contract.find_data_schema(spec, response_schema(spec, "extractDocument"))
+    data.clear()
+    data.update(replacement)
+
+
+def required_type_tag(spec):
+    model = spec["components"]["schemas"]["DocumentExtractData"]
+    model["properties"]["response_type"] = {"type": "string", "const": "extract"}
+    model.setdefault("required", []).append("response_type")
+
+
+def result_mutations():
+    mutations = [
+        ("extract_bound_to_recognition", lambda spec: replace_extract_binding(spec, {
+            "anyOf": [{"$ref": "#/components/schemas/DocumentRecognizeData"}, {"enum": [None]}],
+        })),
+        ("five_result_models_in_one_of", lambda spec: replace_extract_binding(spec, {
+            "oneOf": [{"$ref": "#/components/schemas/" + model}
+                      for model in sorted(set(EXPECTED.values()))],
+        })),
+        ("nullable_result_removed", lambda spec: replace_extract_binding(spec, {
+            "$ref": "#/components/schemas/DocumentExtractData",
+        })),
+        ("fabricated_discriminator", lambda spec: replace_extract_binding(spec, {
+            "anyOf": [{"$ref": "#/components/schemas/DocumentExtractData"}, {"enum": [None]}],
+            "discriminator": {"propertyName": "response_type"},
+        })),
+        ("fabricated_required_type_tag", required_type_tag),
+        ("extract_status_changed_to_string", lambda spec:
+         spec["components"]["schemas"]["DocumentExtractData"]["properties"].__setitem__(
+             "status", {"type": "string", "enum": ["pending", "running", "success", "failed"]})),
+        ("classification_status_changed_to_integer", lambda spec:
+         spec["components"]["schemas"]["AppDocClassifyResponse"]["properties"].__setitem__(
+             "status", {"type": "integer", "enum": [0, 1, 2, 4, 5, 6]})),
+        ("routing_partial_success_removed", lambda spec:
+         spec["components"]["schemas"]["AppDocRoutedResponse"]["properties"]["status"].__setitem__(
+             "enum", ["pending", "running", "success", "failed"])),
+        ("conversion_fabricated_common_status", lambda spec:
+         spec["components"]["schemas"]["DocumentConvertData"]["properties"].__setitem__(
+             "status", {"type": "integer"})),
+    ]
+    for operation_id in sorted(ACKS):
+        def replace_ack(spec, operation_id=operation_id):
+            operations(spec)[operation_id]["responses"]["200"] = {
+                "$ref": "#/components/responses/DocumentExtractResponse",
+            }
+        mutations.append((operation_id + "_claims_final_result", replace_ack))
+    return mutations
+
+
+class DocsContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.specs = {
+            language: yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))
+            for language, path in (("cn", "api-reference/adp-api.yaml"),
+                                   ("en", "en/api-reference/adp-api.yaml"))
+        }
+
+    def test_classification_segmentation_switch(self):
+        flag = "enable_page_segmentation"
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                schemas = spec["components"]["schemas"]
+                for name in ("ClassificationAppCreateRequest", "ClassificationAppUpdateRequest",
+                             "ClassificationAppResponse"):
+                    schema = schemas[name]
+                    switch = schema["properties"][flag]
+                    self.assertEqual(switch["type"], "boolean")
+                    if name == "ClassificationAppCreateRequest":
+                        self.assertIs(switch["default"], False)
+                    elif name == "ClassificationAppUpdateRequest":
+                        self.assertNotIn("default", switch)
+                    else:
+                        self.assertNotIn(flag, schema.get("required", []))
+                update = instance_validator(spec, schemas["ClassificationAppUpdateRequest"])
+                for value in (True, False):
+                    update.validate({"app_id": "demo", flag: value})
+                for value in (None, "true", 1):
+                    self.assertFalse(update.is_valid({"app_id": "demo", flag: value}))
+                request = instance_validator(spec, schemas["AppDocClassifyRequest"])
+                payload = {"app_id": "demo", "file_url": "https://example.com/example.pdf"}
+                request.validate(payload)
+                self.assertNotIn("default", schemas["AppDocClassifyRequest"]["properties"][flag])
+                for value in (True, False):
+                    request.validate({**payload, flag: value, "model_params": {"pages": [1]}})
+                for value in (None, "true", 1):
+                    self.assertFalse(request.is_valid({**payload, flag: value}))
+                for name in ("classifyDocument", "createClassificationTask"):
+                    media = operations(spec)[name]["requestBody"]["content"]["application/json"]
+                    self.assertEqual(media["schema"]["$ref"], "#/components/schemas/AppDocClassifyRequest")
+                    request.validate(media["example"])
+                    self.assertIs(media["example"][flag], True)
+                self.assertFalse(request.is_valid({**payload, "model_params": {flag: True}}))
+
+    def test_classification_navigation_and_scenario_links(self):
+        docs = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))
+        redirects = {r["source"]: r["destination"] for r in docs["redirects"]}
+
+        def groups(node):
+            if isinstance(node, dict):
+                if "group" in node:
+                    yield node
+                for child in node.values():
+                    yield from groups(child)
+            elif isinstance(node, list):
+                for child in node:
+                    yield from groups(child)
+
+        for prefix in ("", "en/"):
+            with self.subTest(prefix=prefix):
+                base = prefix + "api-reference/adp-api/document-classification/"
+                pages = [base + name for name in (
+                    "classify-document", "create-classification-task", "query-classification-task",
+                )]
+                group, = (g for g in groups(docs["navigation"]) if pages[0] in g.get("pages", []))
+                self.assertNotIn("root", group)
+                self.assertEqual(group["pages"], pages)
+                self.assertEqual(redirects["/" + base + "overview"], "/" + prefix + "guide/classification")
+                guide = (ROOT / prefix / "guide/classification.mdx").read_text(encoding="utf-8")
+                table = guide.split("\n| ", 1)[1].split("\n\n", 1)[0]
+                anchors = re.findall(r"^\| \[[^\]]+\]\(#([^)]+)\) \|", table, re.M)
+                self.assertEqual(len(anchors), 4)
+                self.assertEqual(len(set(anchors)), 4)
+                headings = re.findall(r"^#{2,4} (.+)$", guide, re.M)
+                targets = {h.lower().replace(" ", "-") for h in headings}
+                self.assertTrue(set(anchors) <= targets, anchors)
+
+    def test_classification_region_examples(self):
+        for language, spec in self.specs.items():
+            schemas = spec["components"]["schemas"]
+            for name in ("classifyDocument", "queryClassificationTask"):
+                with self.subTest(language=language, operation=name):
+                    media = operations(spec)[name]["responses"]["200"]["content"]["application/json"]
+                    validate = instance_validator(spec, media["schema"])
+                    examples = {k: contract.resolve(spec, v)["value"]
+                                for k, v in media["examples"].items()}
+                    for value in examples.values():
+                        validate.validate(value)
+                    pages = examples["example"]["data"]
+                    self.assertEqual(pages["granularity"], "page")
+                    self.assertTrue(all("page_regions" not in item for item in pages["segments"]))
+                    regions_only = examples["mixed"]["data"]
+                    self.assertEqual(regions_only["granularity"], "mixed")
+                    self.assertTrue(all(item["page_regions"] for item in regions_only["segments"]))
+                    mixed = examples["pagesAndRegions"]["data"]
+                    self.assertEqual(mixed["unclassified_pages"], [5])
+                    self.assertEqual([s["pages"] for s in mixed["segments"]], [[1, 2], [3], [4], [4]])
+                    self.assertEqual(mixed["granularity"], "mixed")
+                    self.assertTrue(any("page_regions" not in item for item in mixed["segments"]))
+                    regions = [r for item in mixed["segments"] for r in item.get("page_regions", [])]
+                    self.assertEqual([r["page"] for r in regions], [4, 4])
+                    self.assertNotEqual(regions[0]["bbox_2d"], regions[1]["bbox_2d"])
+            with self.subTest(language=language):
+                region = instance_validator(spec, schemas["ClassificationPageRegion"])
+                region.validate({"page": 1, "bbox_2d": [0, 0, 1000, 1000]})
+                self.assertFalse(region.is_valid({"page": 0, "bbox_2d": [0, 0, 20, 30]}))
+                for box in ([0, 0, 1], [0, 0, 1, 2, 3], [-1, 0, 10, 10],
+                            [0, 0, 1001, 10], [0, 0, 3.5, 10]):
+                    self.assertFalse(region.is_valid({"page": 1, "bbox_2d": box}))
+
+    def test_document_operation_bindings(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                self.assertEqual(contract.document_response_bindings(spec), EXPECTED)
+                self.assertEqual(contract.check_document_response_routing(spec), 15)
+
+    def test_workflow_run_file_requires_only_url(self):
+        run = "/open/agentic_engine/laiye/v1/app/run"
+        app = {"application_id": "test-app"}
+        file = {"url": "https://files.example.com/report.pdf"}
+        details = {"name": "report.pdf", "mime_type": "application/pdf"}
+        for language, spec in self.specs.items():
+            for path in (run, run + "/create/task"):
+                with self.subTest(language=language, path=path):
+                    body = contract.resolve(spec, spec["paths"][path]["post"]["requestBody"])
+                    validator = instance_validator(spec, body["content"]["application/json"]["schema"])
+                    validator.validate(app)
+                    validator.validate({**app, "files": [file]})
+                    validator.validate({**app, "files": [file, {**file, **details}]})
+                    self.assertFalse(validator.is_valid({**app, "files": [file, details]}))
+                    for key in details:
+                        validator.validate({**app, "files": [{**file, key: details[key]}]})
+                        self.assertFalse(validator.is_valid({**app, "files": [{**file, key: None}]}))
+
+    def test_classification_and_routing_require_one_file(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                url = {"file_url": "https://files.example.com/input.pdf"}
+                raw = {"file_base64": "JVBERi0xLjQK"}
+                for operation_id, identity in (
+                    ("classifyDocument", {"app_id": "test-app"}),
+                    ("createClassificationTask", {"app_id": "test-app"}),
+                    ("extractRoutedDocument", {"app_ids": ["test-app"]}),
+                    ("createRoutedExtractionTask", {"app_ids": ["test-app"]}),
+                ):
+                    body = contract.resolve(spec, operations(spec)[operation_id]["requestBody"])
+                    validator = instance_validator(spec, body["content"]["application/json"]["schema"])
+                    with self.subTest(operation=operation_id):
+                        for source in (url, raw, {**url, "file_base64": None}):
+                            validator.validate({**identity, **source})
+                        for source in ({}, {**url, **raw}, {"file_url": " "}, {"file_base64": ""},
+                                       {"file_url": None, "file_base64": None}):
+                            self.assertFalse(validator.is_valid({**identity, **source}))
+
+    def test_validation_examples_reference_real_query_parameters(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                for operation_id, operation in operations(spec).items():
+                    response = contract.resolve(spec, operation["responses"].get("422", {}))
+                    media = response.get("content", {}).get("application/json", {})
+                    if "example" not in media:
+                        continue
+                    with self.subTest(operation=operation_id):
+                        instance_validator(spec, media["schema"]).validate(media["example"])
+                        params = [contract.resolve(spec, item) for item in operation.get("parameters", [])]
+                        for error in media["example"]["detail"]:
+                            loc = error["loc"]
+                            if loc[0] == "query":
+                                self.assertIn(loc[1], [p["name"] for p in params if p["in"] == "query"])
+
+    def test_high_speed_field_limits(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                schemas = spec["components"]["schemas"]
+
+                def field(key):
+                    return {"field_name": key, "field_key": key, "field_type": "string"}
+
+                def fields(text, tables, columns=1):
+                    return [field(f"f{i}") for i in range(text)] + [
+                        {**field(f"table{i}"), "field_type": "table",
+                         "sub_fields": [field(f"c{i}_{j}") for j in range(columns)]}
+                        for i in range(tables)
+                    ]
+
+                for name in ("HighSpeedExtractionAppCreateRequest", "HighSpeedExtractionAppUpdateRequest"):
+                    validator = instance_validator(spec, schemas[name]["properties"]["extract_fields"])
+                    with self.subTest(model=name):
+                        validator.validate(fields(51, 0))
+                        validator.validate(fields(100, 10, 30))
+                        for invalid in (fields(101, 0), fields(0, 11), fields(0, 1, 31)):
+                            self.assertFalse(validator.is_valid(invalid))
+
+    def test_mixed_segments_are_specific_to_standalone_classification(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                schemas = spec["components"]["schemas"]
+                standalone = instance_validator(spec, schemas["AppDocClassifyResponse"])
+                routed = instance_validator(spec, schemas["AppDocRoutedResponse"])
+                region = {"page": 1, "bbox_2d": [20, 30, 950, 400]}
+                mixed = {**SYNTHETIC_DATA["AppDocClassifyResponse"], "granularity": "mixed",
+                         "segments": [{"category_key": "invoice", "category_name": "Invoice",
+                                       "pages": [1], "page_regions": [region]}]}
+                standalone.validate(mixed)
+                region["bbox_2d"][2] = 1001
+                self.assertFalse(standalone.is_valid(mixed))
+                self.assertFalse(routed.is_valid({**SYNTHETIC_DATA["AppDocRoutedResponse"], "granularity": "mixed"}))
+
+    def test_workflow_examples_distinguish_acceptance_and_result(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                for operation_id, status in (("createDocFlowRunTask", "running"),
+                                             ("rerunDocFlowRunTask", "pending"),
+                                             ("cancelDocFlowRunTask", "cancelled")):
+                    if language == "en":
+                        operation_id = operation_id.replace("DocFlow", "Workflow")
+                    response = contract.resolve(spec, operations(spec)[operation_id]["responses"]["200"])
+                    data = response["content"]["application/json"]["example"]["data"]
+                    self.assertEqual(data["status"], status)
+                    self.assertIsNone(data.get("output"))
+
+    def test_document_extract_input_compatibility(self):
+        identities = [
+            {"app_id": "test-app"},
+            {"app_key": "test-key", "app_secret": "test-secret"},
+            {"app_id": None, "app_key": "test-key", "app_secret": "test-secret"},
+            {"app_id": "test-app", "app_key": "test-key", "app_secret": "test-secret"},
+        ]
+        files = [
+            {"file_url": "https://files.example.com/test.pdf"},
+            {"file_base64": "JVBERi0xLjQK"},
+            {"file_url": "https://files.example.com/test.pdf", "file_base64": "JVBERi0xLjQK"},
+        ]
+        invalid_identities = [
+            {}, {"app_id": None}, {"app_id": ""}, {"app_id": " "},
+            {"app_key": "test-key"}, {"app_secret": "test-secret"},
+            {"app_key": "test-key", "app_secret": " "},
+        ]
+        invalid_files = [
+            {}, {"file_url": None}, {"file_url": ""}, {"file_url": " "},
+            {"file_base64": None}, {"file_base64": ""}, {"file_base64": " "},
+        ]
+        for language, main_spec in self.specs.items():
+            overseas_path = (ROOT / ("en" if language == "en" else "")
+                             / "api-reference/preset-overseas-documents.yaml")
+            overseas_spec = yaml.safe_load(overseas_path.read_text(encoding="utf-8"))
+            for name, spec in (("main", main_spec), ("overseas", overseas_spec)):
+                validator = instance_validator(spec, spec["components"]["schemas"]["DocumentExtractRequest"])
+                for identity in identities:
+                    for source in files:
+                        with self.subTest(language=language, spec=name, identity=identity, source=source):
+                            self.assertTrue(validator.is_valid({**identity, **source}))
+                for identity in invalid_identities:
+                    with self.subTest(language=language, spec=name, invalid_identity=identity):
+                        self.assertFalse(validator.is_valid({**identity, **files[0]}))
+                for source in invalid_files:
+                    with self.subTest(language=language, spec=name, invalid_source=source):
+                        self.assertFalse(validator.is_valid({**identities[0], **source}))
+
+    def test_mcp_public_catalog_keeps_regional_tools_in_discovery(self):
+        for name in ("mcp/tools.mdx", "en/mcp/tools.mdx"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            with self.subTest(page=name):
+                contract.check_mcp_public_catalog(text, name)
+                for changed in (
+                    text.replace("| `get_task` |", "| `verify_invoice` |"),
+                    text + "\nUse verify_invoice for regional processing.\n",
+                ):
+                    with self.assertRaises(AssertionError):
+                        contract.check_mcp_public_catalog(changed, name)
+
+    def test_twelve_result_guard_mutations_are_rejected(self):
+        self.assertEqual(len(result_mutations()), 12)
+        for language, spec in self.specs.items():
+            for name, mutate in result_mutations():
+                with self.subTest(language=language, mutation=name):
+                    candidate = deepcopy(spec)
+                    mutate(candidate)
+                    with self.assertRaises(AssertionError):
+                        contract.check_document_response_routing(candidate)
+
+    def test_nullable_field_collection_detects_drift(self):
+        for language, spec in self.specs.items():
+            nullable = {"anyOf": [{"$ref": "#/components/schemas/DocumentExtractData"}, {"enum": [None]}]}
+            for composition, node in (
+                ("anyOf", nullable), ("oneOf", {"oneOf": nullable["anyOf"]}),
+                ("allOf", {"allOf": [nullable]}),
+            ):
+                with self.subTest(language=language, composition=composition):
+                    baseline = contract.schema_fields(spec, node)
+                    self.assertTrue({"task_id", "status", "extraction_result"} <= baseline)
+                    candidate = deepcopy(spec)
+                    candidate["components"]["schemas"]["DocumentExtractData"]["properties"]["test_only_field"] = {"type": "string"}
+                    self.assertEqual(contract.schema_fields(candidate, node) - baseline, {"test_only_field"})
+
+    def test_twelve_results_accept_null_and_synthetic_untagged_data(self):
+        for language, spec in self.specs.items():
+            for operation_id, model in EXPECTED.items():
+                with self.subTest(language=language, operation=operation_id):
+                    validate = instance_validator(spec, response_schema(spec, operation_id))
+                    for data in (None, SYNTHETIC_DATA[model]):
+                        validate.validate({"code": "success", "message": "success", "tips": None, "data": data})
+
+    def test_required_tag_rejects_current_shape_synthetic_samples(self):
+        for language, spec in self.specs.items():
+            for operation_id, model in EXPECTED.items():
+                with self.subTest(language=language, operation=operation_id):
+                    sample = SYNTHETIC_DATA[model]
+                    self.assertNotIn("response_type", sample)
+                    tagged = {"allOf": [
+                        {"$ref": "#/components/schemas/" + model},
+                        {"type": "object", "properties": {"response_type": {"const": "test-kind"}},
+                         "required": ["response_type"]},
+                    ]}
+                    self.assertFalse(instance_validator(spec, tagged).is_valid(sample))
+
+    def test_const_and_default_neither_require_nor_insert_tag(self):
+        for model, sample in SYNTHETIC_DATA.items():
+            with self.subTest(model=model):
+                candidate = deepcopy(sample)
+                Draft202012Validator({"type": "object", "properties": {
+                    "response_type": {"const": "test-kind", "default": "test-kind"},
+                }}).validate(candidate)
+                self.assertEqual(candidate, sample)
+                self.assertNotIn("response_type", candidate)
+
+    def test_untagged_five_model_one_of_has_overlapping_branches(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                branches = [{"$ref": "#/components/schemas/" + model}
+                            for model in sorted(set(EXPECTED.values()))]
+                self.assertGreaterEqual(sum(instance_validator(spec, branch).is_valid({})
+                                            for branch in branches), 2)
+                self.assertTrue(instance_validator(spec, {"anyOf": branches}).is_valid({}))
+                self.assertFalse(instance_validator(spec, {"oneOf": branches}).is_valid({}))
+
+    def test_authentication_guard_controls(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language, control="positive"):
+                self.assertEqual(contract.check_api_key_auth(spec), 53)
+            for name, mutate in (
+                ("noncanonical_header", lambda candidate:
+                 candidate["components"]["securitySchemes"]["ApiKeyAuth"].__setitem__("name", "X-API-Key")),
+                ("anonymous_operation", lambda candidate:
+                 operations(candidate)["extractDocument"].__setitem__("security", [])),
+            ):
+                with self.subTest(language=language, mutation=name):
+                    candidate = deepcopy(spec)
+                    mutate(candidate)
+                    with self.assertRaises(AssertionError):
+                        contract.check_api_key_auth(candidate)
+        contract.check_header_spelling("X-API-KEY")
+        with self.assertRaises(AssertionError):
+            contract.check_header_spelling("X-API-Key")
+
+    def test_tenant_guard_controls(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language, control="positive"):
+                self.assertEqual(contract.check_tenant_parameters(spec), {
+                    "parameterized_tenant_operations": 41, "literal_tenant_operations": 12,
+                })
+            for field, value in (("default", "laiye"), ("const", "laiye"), ("minLength", 0)):
+                with self.subTest(language=language, mutation=field):
+                    candidate = deepcopy(spec)
+                    parameter = next(node for _, node in contract.walk(candidate)
+                                     if node.get("in") == "path" and node.get("name") == "tenant_name")
+                    parameter["schema"][field] = value
+                    with self.assertRaises(AssertionError):
+                        contract.check_tenant_parameters(candidate)
+
+    def test_region_guard_controls(self):
+        for language, spec in self.specs.items():
+            expected = "https://adp.laiye.com" if language == "cn" else "https://adp-global.laiye.com"
+            with self.subTest(language=language, control="positive"):
+                self.assertEqual(contract.check_region_servers(spec, expected), 2)
+            for name, mutate in (
+                ("missing_region", lambda candidate: candidate["servers"].pop()),
+                ("reversed_default", lambda candidate: candidate["servers"].reverse()),
+                ("missing_key_guidance", lambda candidate: candidate["servers"][0].__setitem__("description", "")),
+            ):
+                with self.subTest(language=language, mutation=name):
+                    candidate = deepcopy(spec)
+                    mutate(candidate)
+                    with self.assertRaises(AssertionError):
+                        contract.check_region_servers(candidate, expected)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,148 @@
+---
+title: "Batch processing and tasks"
+description: "Process batches, select synchronous or asynchronous execution, resume or cancel tasks, and read states, exit codes and usage."
+icon: "list-check"
+---
+
+<span className="cli-docs-page" />
+
+`parse`, `extract`, and `classify` accept multiple files and process each independently. Query and cancellation commands live under the matching business group, such as `adp extract query` and `adp extract cancel`.
+
+## Batch inputs
+
+The CLI accepts multiple local files, directories, or HTTP(S) download URLs. Local files are uploaded automatically. Directories are expanded recursively to files supported by the selected capability, and repeated paths or URLs are deduplicated.
+
+```bash
+adp parse ./contracts/ --json
+adp extract ./invoice-1.pdf ./invoice-2.pdf --app overseas-invoice --json
+adp parse https://example.com/report.pdf --json
+```
+
+Alternatively, save one input per line in a UTF-8 list, such as `inputs.txt`:
+
+```text
+./contract.pdf
+https://example.com/report.pdf
+```
+
+```bash
+adp parse --input-list inputs.txt --json
+```
+
+Use `--input-list -` to read standard input. In Bash or Zsh:
+
+```bash
+cat inputs.txt | adp parse --input-list - --json
+```
+
+In PowerShell:
+
+```powershell
+Get-Content -LiteralPath ./inputs.txt -Encoding utf8 | adp parse --input-list - --json
+```
+
+The execution environment must be able to read local files. Formats and limits depend on the selected capability. See [Document processing](/en/cli/documents).
+
+## Automatic concurrency
+
+For multiple inputs, the CLI schedules work using the account's reported concurrency allowance. Effective concurrency does not exceed the smaller of the input count and that allowance. No manual concurrency option is needed. Multiple queries and cancellations use the same policy. Without an available allowance or matching historical cache, concurrency falls back to `1`.
+
+For synchronous execution, each worker waits for its document before starting another. With `--async`, a worker submits and waits for the original task until it ends, pauses, reaches its waiting budget, or encounters a polling failure. With `--no-wait`, concurrency bounds simultaneous submissions, while unfinished backend tasks can continue to accumulate. Other clients share the account allowance; this invocation does not reserve idle execution slots.
+
+## Synchronous, asynchronous, and waiting modes
+
+| Mode | Behavior | Meaning of `--timeout` |
+| --- | --- | --- |
+| Default synchronous | Return each document's result directly | Request budget, default 300 seconds; explicit parsing and extraction limits are 1–900 seconds |
+| `--async` | Submit asynchronously and wait | Polling budget per file after successful submission, default 900 seconds |
+| `--no-wait` | Submit asynchronously and return references immediately | No result polling |
+| `query --watch` | Wait for an existing task | Polling budget per task when its query worker starts, default 900 seconds |
+
+```bash
+adp parse ./report.pdf --timeout 180 --json
+adp extract ./invoices/ --app overseas-invoice --async --timeout 120 --json
+```
+
+Polling budgets apply per task, not to the whole batch. Reaching a budget does not cancel processing. One-off `--fields` / `--fields-file` extraction and standalone invoice verification only support synchronous execution. Read synchronous document results directly; do not depend on a task ID that may be empty or unavailable for follow-up queries.
+
+## Resume the original task
+
+For background processing, save the submission receipt:
+
+```bash
+adp extract ./invoices/ --app overseas-invoice --no-wait --export tasks.json --json
+adp extract query --file tasks.json --watch --timeout 120 --json
+```
+
+`--export` saves the JSON receipt, including each file's `task_ref`. The query group must match its `kind`:
+
+| `task_ref.kind` | Read current status | Wait for completion |
+| --- | --- | --- |
+| `parse` | `adp parse query TASK_ID --json` | `adp parse query TASK_ID --watch --json` |
+| `extract` | `adp extract query TASK_ID --json` | `adp extract query TASK_ID --watch --json` |
+| `classify` | `adp classify query TASK_ID --json` | `adp classify query TASK_ID --watch --json` |
+
+Select one identifier form per call: one or more task IDs, a `--file` manifest, or a complete `--task-ref`. The inline JSON below works in Bash, Zsh, and PowerShell 7.3+ with default argument passing. Prefer a manifest in other environments.
+
+```bash
+adp extract query TASK_ID_1 TASK_ID_2 --json
+adp parse query --task-ref '{"kind":"parse","id":"TASK_ID"}' --json
+```
+
+Without `--watch`, each task is queried once. In a mixed manifest, references of other kinds and entries without accepted task IDs are skipped, with `skipped_tasks` and warnings. Use their matching business commands to query the remaining references.
+
+## Cancel queued tasks
+
+To cancel a queued task that has not been claimed, use the matching group's `cancel` command:
+
+```bash
+adp parse cancel TASK_ID --json
+adp extract cancel --file tasks.json --json
+adp classify cancel TASK_ID --json
+```
+
+Cancellation does not accept `--watch`. On success, the item's operation `status` is `succeeded` and `data.cancelled` is `true`; read `data.status` for the actual task state. An already cancelled task retains its cancelled result. A task that has been claimed, expired, or finished returns `TASK_NOT_CANCELLABLE`. If cancellation cannot be confirmed, query the original reference.
+
+## Read states and exit codes
+
+Document batches return a top-level `status` and individual `files[]` entries. Entries retain `index` and the original `input`, plus any returned `data`, `task_ref`, or `error`. Exported results are JSON; creating a spreadsheet requires a separate host capability.
+
+| Field or state | What to do |
+| --- | --- |
+| `succeeded` | Read the result; a cancellation receipt means the cancellation operation succeeded |
+| `pending` | Keep the reference and query the unfinished task |
+| `failed` | Inspect the item's `error` and recover according to its cause |
+| `cancelled` | The original task was cancelled |
+| `partial_success` | Inspect every item and preserve successful data |
+| `wait_status=timeout` | This wait ended; processing may continue |
+| `wait_status=query_failed` | Inspect `query_error` and resume queries with the original reference |
+| `wait_status=paused` | The original task is paused; follow the returned information |
+
+<Note>
+Exit code `0` does not prove document processing finished. Accepted asynchronous tasks, tasks whose waiting budget expired, and successful queries of cancelled tasks can all return `0`. Check each task's actual state.
+</Note>
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Command succeeded or a task was accepted; inspect its state for completion |
+| `1` | Other errors, such as network or service failures |
+| `2` | Invalid arguments, configuration, or input |
+| `3` | File, task, or another resource unavailable |
+| `4` | Credential, permission, or credit issue |
+| `5` | Conflict, including a task that cannot be cancelled |
+| `6` | Partial batch success |
+
+## Recover per item
+
+- Preserve successful data and handle only failed items instead of resubmitting the batch.
+- Resume unfinished tasks with their original `task_ref`. A waiting timeout or `query_error` does not establish that processing failed.
+- `error.acceptance_unknown=true` means acceptance of the original request could not be confirmed. Check its existing reference or acceptance state before deciding whether to submit again. Do not repeat the same work asynchronously merely to recover from an uncertain response.
+- For `RATE_LIMITED`, wait for the returned `retry_after` and reduce submission frequency or subsequent batch sizes. Follow the returned error for credential, region, or credit issues.
+
+## Credit usage
+
+Read recorded credits from `usage.credits_consumed` or `recorded_credits`. `usage.num_pages` and `usage.billing_breakdown` may also be returned. `usage_status=unavailable` means no credit amount was available in this response; do not replace it with `0`. Preserve an explicitly returned numeric zero.
+
+Use `adp credit --json` to query the account balance. A balance change is not the usage of an individual document task. Final charges follow the bill.
+
+See the [CLI overview](/en/products/adp-cli) and [Document processing](/en/cli/documents) for more commands. Read [Install and configure](/en/cli/setup) for connection issues, [Application management](/en/cli/apps) for reusable rules, and [Agent integration](/en/cli/agents) for orchestration.

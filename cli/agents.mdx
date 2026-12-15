@@ -1,0 +1,96 @@
+---
+title: "在 Agent 中使用"
+description: "让智能体读取当前 CLI 指南、发现命令，在工作目录中处理文件并恢复已有任务。"
+icon: "bot"
+---
+
+<span className="cli-docs-page" />
+
+智能体可以通过终端调用 ADP CLI，按用户目标选择文档处理方式并整理结果。先在实际执行命令的环境中完成 [CLI 安装与账号配置](/cli/setup)，再按 [ADP Skill 说明](/products/adp-skills)添加独立 Skill。
+
+## 读取当前版本的指南
+
+命令、参数和预制能力随 CLI 版本维护。已安装后，智能体先定位或直接读取配套指南：
+
+```bash
+adp version
+adp skills
+adp skills show
+adp skills show extract
+```
+
+`adp skills` 的标准输出第一行是指南目录的绝对路径。在同一执行环境打开其中的 `README.md`，再按任务读取其链接的参考文件。`adp skills show <topic>` 可直接显示对应主题及命令帮助。
+
+| 任务 | 指南主题 |
+| --- | --- |
+| 连接、升级和排障 | `adp skills show connection` |
+| 全文解析和分类 | `adp skills show parse` |
+| 字段抽取和预制应用 | `adp skills show extract` |
+| 应用查找与维护 | `adp skills show apps` |
+| 批量、任务和用量 | `adp skills show tasks` |
+
+指南与命令发现可离线使用，不需要 API Key；实际文档处理使用执行环境中生效的账号配置。
+
+## 发现命令和参数
+
+只读取任务所需的命令定义，避免沿用另一版本的参数：
+
+```bash
+adp extract --help
+adp schema extract
+adp schema extract query
+adp schema apps create
+```
+
+`adp schema` 输出已配置区域中可用的命令和参数；指定命令路径可缩小范围。需要结构化业务结果时，在对应命令上使用 `--json`。账号与语言通过[连接配置](/cli/setup)维护。
+
+全文阅读用 `parse`，指定字段用 `extract`，文种和原始页码定位用 `classify`。已有团队应用可先查找再复用；命令示例见[文档处理](/cli/documents)与[应用管理](/cli/apps)。
+
+## 工作目录和文件访问
+
+本地路径相对于执行命令的工作目录。远程宿主或容器使用自身能访问的路径；处理用户电脑上的文件时，先确保文件已在该环境中可读。CLI 会上传可读取的本地输入，也可直接接收可下载的 HTTP(S) 地址。
+
+路径含空格时加双引号。字段配置文件、输入清单和输出文件也由同一环境读取或写入。例如，已在工作目录准备好 `contract.pdf` 和 UTF-8 编码的 `fields.json` 后，可执行：
+
+```bash
+adp extract ./contract.pdf --fields-file ./fields.json --json --export ./contract-result.json
+```
+
+`fields.json` 的格式见[文档处理](/cli/documents)。保存前确认输出位置和用户要求；只有实际写入成功后才提供文件链接或路径。API Key 保存在执行环境或宿主凭据配置中，无需通过对话传递。
+
+## 保留批次和原任务
+
+多份文件按来源维护处理清单，保留业务目标、所用应用或字段配置、实际状态、任务引用和输出位置。不同案件或公司的材料应保持各自业务关系。
+
+需要提交后继续查询时，可把原始任务回执保存到工作目录：
+
+```bash
+adp extract ./invoices --app overseas-invoice --no-wait --export ./tasks.json
+adp extract query --file ./tasks.json --watch --json
+```
+
+按照 `task_ref.kind` 使用对应的 `parse query`、`extract query` 或 `classify query`。跨会话继续处理时，需要宿主保留任务清单并提供原文件和任务的映射。
+
+查询超时不代表任务失败，已有任务沿用原引用续查。用户要求停止整批时，先停止后续提交，再核对已受理任务能否取消。同步请求超时或受理状态未知时，先核实，避免自动换一种方式重提。并发、等待和取消规则见[批量与任务管理](/cli/tasks)。
+
+## 向用户交付结果
+
+| 内容 | 交付要求 |
+| --- | --- |
+| 单份或批量结果 | 检查 `files[]` 中每项状态和实际业务数据，逐项保留来源 |
+| 字段和表格明细 | 保留字段原值与明细关系，标明缺失值和未确定项 |
+| 摘要和计算 | 与 CLI 返回的原始结果区分，保留依据 |
+| 保存文件 | `--export` 保存 JSON；Excel 或其他格式由具备对应能力的宿主生成 |
+| 未完成项 | 列出失败、处理中或待确认项目，以及原任务引用和继续方式 |
+| 用量 | 报告实际返回的已记录积分，缺失时说明未知，最终扣费以账单为准 |
+
+例如，用户要求“汇总发票到表格”时，先按文件提取数据，再由宿主按所需格式保存汇总。实际读取邮箱、生成工作簿或写入外部系统，需要宿主另有对应能力和用户授权。
+
+## 接入检查
+
+- 智能体能在当前执行环境运行 `adp version`，并读取 `adp skills` 返回的指南。
+- 文件、字段配置和输出目录均可从当前工作目录访问。
+- 命令来自已安装版本的帮助或 `schema`，业务任务使用生效的账号配置。
+- 输出包括真实结果、来源、未完成项和实际保存位置。
+
+终端使用入口见 [ADP CLI](/products/adp-cli)，Skill 获取与注册见 [ADP Skills](/products/adp-skills)。

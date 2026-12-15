@@ -1,0 +1,369 @@
+<Tabs sync={false}>
+
+<Tab title="Cursor">
+
+[Open the OAuth setup in Cursor](https://cursor.com/install-mcp?name=adp&config=eyJ1cmwiOiJodHRwczovL2FkcC1nbG9iYWwubGFpeWUuY29tL3dlYi9hZ2VudGljX2RvY19wcm9jZXNzb3IvbGFpeWUvbWNwL3YyIn0%3D)
+
+Alternatively, merge one configuration below into the project’s `.cursor/mcp.json` or global `~/.cursor/mcp.json`. For OAuth, save and sign in to ADP when prompted.
+
+<CodeGroup>
+
+```json HTTP · OAuth 2.0
+{
+  "mcpServers": {
+    "adp": {
+      "url": "https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2"
+    }
+  }
+}
+```
+
+```json HTTP · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "url": "https://adp-global.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "YOUR_ADP_API_KEY"
+      }
+    }
+  }
+}
+```
+
+```json STDIO · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@laiye-adp/mcp@2.0.0"
+      ],
+      "env": {
+        "ADP_API_KEY": "YOUR_ADP_API_KEY",
+        "ADP_ACCEPT_LANGUAGE": "en"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+[Cursor configuration reference](https://cursor.com/guides/coding-agent-mcp)
+
+</Tab>
+
+<Tab title="Claude Code">
+
+Add ADP from your terminal, then open Claude Code and run `/mcp` to check the connection. These examples use user-level configuration. Replace `YOUR_ADP_API_KEY` with your key.
+
+<CodeGroup>
+
+```bash HTTP · API Key
+claude mcp add --transport http --scope user adp https://adp-global.laiye.com/mcp/v2 --header "X-API-KEY: YOUR_ADP_API_KEY"
+```
+
+```bash STDIO · API Key
+claude mcp add --scope user --env "ADP_API_KEY=YOUR_ADP_API_KEY" "ADP_ACCEPT_LANGUAGE=en" --transport stdio adp -- npx -y @laiye-adp/mcp@2.0.0
+```
+
+</CodeGroup>
+
+Use an API Key for this setup: Claude Code’s OAuth callback may be incompatible with ADP client registration requirements. A successful add command saves configuration; check `/mcp` to confirm tools are available.
+
+[Claude Code configuration reference](https://code.claude.com/docs/en/mcp)
+
+</Tab>
+
+<Tab title="Claude">
+
+For a remote connection, open **Customize → Connectors → + Add → Add custom connector** in Claude. Some versions show **Settings → Connectors**. An organization administrator may need to enable custom connectors.
+
+<Tabs sync={false}>
+
+<Tab title="HTTP · OAuth 2.0">
+
+Set the name to `ADP`, paste the URL below, and choose OAuth. If asked for the client identity, select **Automatic registration (DCR)**. Sign in to ADP in your browser and approve access.
+
+```text
+https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2
+```
+
+</Tab>
+
+<Tab title="HTTP · API Key">
+
+Set the name to `ADP` and use the URL below. Choose **API key**, send it as a **Custom header**, set the header name to `X-API-KEY`, and enter your ADP API Key as the value.
+
+```text
+https://adp-global.laiye.com/mcp/v2
+```
+
+</Tab>
+
+<Tab title="STDIO · API Key">
+
+For Claude Desktop only, open **Settings → Developer → Edit Config**, merge the following into `claude_desktop_config.json`, then quit and restart the app. On Windows, the file is `%APPDATA%\Claude\claude_desktop_config.json`.
+
+```json
+{
+  "mcpServers": {
+    "adp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@laiye-adp/mcp@2.0.0"
+      ],
+      "env": {
+        "ADP_API_KEY": "YOUR_ADP_API_KEY",
+        "ADP_ACCEPT_LANGUAGE": "en"
+      }
+    }
+  }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+[Claude connector reference](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
+
+</Tab>
+
+<Tab title="VS Code">
+
+[Open the OAuth setup in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522adp%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fadp-global.laiye.com%252Fweb%252Fagentic_doc_processor%252Flaiye%252Fmcp%252Fv2%2522%257D)
+
+Alternatively, run **MCP: Add Server** in the command palette, select HTTP, and enter the server URL. For manual configuration, current Copilot uses project `.mcp.json` or global `~/.copilot/mcp-config.json`. Choose one configuration below.
+
+<CodeGroup>
+
+```json HTTP · OAuth 2.0
+{
+  "mcpServers": {
+    "adp": {
+      "type": "http",
+      "url": "https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2"
+    }
+  }
+}
+```
+
+```json HTTP · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "type": "http",
+      "url": "https://adp-global.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "YOUR_ADP_API_KEY"
+      }
+    }
+  }
+}
+```
+
+```json STDIO · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@laiye-adp/mcp@2.0.0"
+      ],
+      "env": {
+        "ADP_API_KEY": "YOUR_ADP_API_KEY",
+        "ADP_ACCEPT_LANGUAGE": "en"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+If you use editor-managed `.vscode/mcp.json`, the root key is `servers` rather than `mcpServers`. See the compatibility examples for [HTTP API Key](/en/mcp/http-api-key) and [Node.js](/en/mcp/nodejs). Complete browser authorization for OAuth, or replace the key placeholder for API Key authentication.
+
+[VS Code configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+
+</Tab>
+
+<Tab title="ChatGPT">
+
+Open [ChatGPT Plugins](https://chatgpt.com/plugins), select the plus button, then **Add custom MCP server**. Enter:
+
+- Name: `ADP`
+- Server URL: the OAuth URL below
+- Authentication: **OAuth**
+
+```text
+https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2
+```
+
+Follow the prompts to complete authorization and **Create as a plugin**. Install it, then select ADP with `@` in a new conversation. Custom MCP creation depends on your account and workspace permissions.
+
+Use remote OAuth here. The ChatGPT website cannot run local `npx` commands. Do not configure the API Key endpoint with “No authentication”.
+
+[ChatGPT custom MCP reference](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+
+</Tab>
+
+<Tab title="Codex">
+
+For API Key authentication, first set `ADP_API_KEY` in the terminal that launches Codex.
+
+<CodeGroup>
+
+```powershell PowerShell
+$env:ADP_API_KEY = "YOUR_ADP_API_KEY"
+```
+
+```bash Bash
+export ADP_API_KEY="YOUR_ADP_API_KEY"
+```
+
+</CodeGroup>
+
+Add one configuration below to `~/.codex/config.toml`. Values in `env_http_headers` are environment variable names. Keep only one `adp` entry.
+
+<CodeGroup>
+
+```toml HTTP · API Key
+[mcp_servers.adp]
+url = "https://adp-global.laiye.com/mcp/v2"
+env_http_headers = { "X-API-KEY" = "ADP_API_KEY" }
+```
+
+```toml STDIO · API Key
+[mcp_servers.adp]
+command = "npx"
+args = ["-y", "@laiye-adp/mcp@2.0.0"]
+env_vars = ["ADP_API_KEY"]
+env = { ADP_ACCEPT_LANGUAGE = "en" }
+```
+
+</CodeGroup>
+
+<Accordion title="Use OAuth">
+
+If the client can complete ADP OAuth registration and callbacks, use these commands instead; no API Key is needed. Remove an existing entry with the same name from Codex MCP settings before adding it again.
+
+```bash
+codex mcp add adp --url https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2
+codex mcp login adp
+```
+
+If registration or the callback fails, use the API Key configuration above.
+
+</Accordion>
+
+After saving, reopen Codex and check ADP in MCP settings or `/mcp`.
+
+[Codex MCP configuration reference](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+</Tab>
+
+<Tab title="Windsurf">
+
+Open the raw configuration from **Cascade → MCP settings**. The traditional file is `~/.codeium/windsurf/mcp_config.json`; use the file opened by your installed client. Choose one configuration:
+
+<CodeGroup>
+
+```json HTTP · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "serverUrl": "https://adp-global.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "YOUR_ADP_API_KEY"
+      }
+    }
+  }
+}
+```
+
+```json STDIO · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@laiye-adp/mcp@2.0.0"
+      ],
+      "env": {
+        "ADP_API_KEY": "YOUR_ADP_API_KEY",
+        "ADP_ACCEPT_LANGUAGE": "en"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+Save and refresh the MCP server list, then enable ADP tools in Cascade. Windsurf uses `serverUrl` for remote configuration; do not substitute Cursor’s `url` field.
+
+[Windsurf configuration format reference](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-windsurf.md)
+
+</Tab>
+
+<Tab title="Other clients">
+
+Choose a remote **Streamable HTTP** connection and use the URL for your account region. For OAuth, authorize in your browser. For API Key authentication, send the key in `X-API-KEY`. The JSON below applies to clients using `mcpServers` and `url`; use your client’s settings for other formats.
+
+<CodeGroup>
+
+```json HTTP · OAuth 2.0
+{
+  "mcpServers": {
+    "adp": {
+      "url": "https://adp-global.laiye.com/web/agentic_doc_processor/laiye/mcp/v2"
+    }
+  }
+}
+```
+
+```json HTTP · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "url": "https://adp-global.laiye.com/mcp/v2",
+      "headers": {
+        "X-API-KEY": "YOUR_ADP_API_KEY"
+      }
+    }
+  }
+}
+```
+
+```json STDIO · API Key
+{
+  "mcpServers": {
+    "adp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@laiye-adp/mcp@2.0.0"
+      ],
+      "env": {
+        "ADP_API_KEY": "YOUR_ADP_API_KEY",
+        "ADP_ACCEPT_LANGUAGE": "en"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+See [OAuth setup](/en/mcp/http-oauth), [API Key setup](/en/mcp/http-api-key), and [STDIO setup](/en/mcp/nodejs) for requirements.
+
+</Tab>
+
+</Tabs>

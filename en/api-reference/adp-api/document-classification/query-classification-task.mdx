@@ -1,7 +1,17 @@
 ---
-title: Query classification task
-description: Query the status and result of an asynchronous classification task.
-openapi: /en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}
+title: "Get classification results"
+openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}"
+description: "Query the status and result of an asynchronous classification task."
 ---
 
-Use the `task_id` returned by [Create classification task](/en/api-reference/adp-api/document-classification/create-classification-task). When processing completes, the response includes pages by category and any unclassified pages; a `task_id` returned by the synchronous endpoint is not queried here.
+Use the `task_id` from [asynchronous classification](/en/api-reference/adp-api/document-classification/create-classification-task). The [synchronous endpoint](/en/api-reference/adp-api/document-classification/classify-document) returns a task ID that cannot be queried here. Once classification finishes, the result lists pages by category and any unclassified pages.
+
+The `data` object follows `AppDocClassifyResponse`. Its `status` is a string with one of five values, `pending`, `running`, `success`, `failed`, or `cancelled`. On success, read `segments` and `unclassified_pages`. The `classify_result` field and numeric statuses used by standard extraction do not apply here. See [Result models by endpoint](/en/api-reference/request-guide#choose-the-result-model-by-endpoint).
+
+Check that `data.config_version` matches the expected version. If `data.granularity` is `mixed`, inspect `segments[].page_regions` for each document. See the [classification examples](/en/guide/classification#read-page-numbers-and-regions) and [pixel conversion](/en/guide/classification#convert-region-coordinates-to-pixels).
+
+## Cancel a queued task
+
+To cancel an asynchronous task before processing picks it up, send `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/cancel/task/{task_id}` with the same `X-API-KEY` and no request body.
+
+Check `data.cancelled` even if you receive HTTP 200. If the task has already been picked up, is running, or has finished, cancellation has no effect and `data.status` reports the current state. If you repeat a successful cancellation, both `cancelled` and `already_cancelled` are `true`. After cancellation, the query endpoint returns `data.status=cancelled`. Cancellation does not confirm a refund. Recorded credits can differ from the final charge.

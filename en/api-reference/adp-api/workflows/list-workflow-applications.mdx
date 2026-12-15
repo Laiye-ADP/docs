@@ -2,4 +2,11 @@
 title: "List runnable workflow applications"
 sidebarTitle: "List runnable workflow applications"
 openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/v1/app/applications"
+description: "Find published workflows your API key can run and get the application ID for uploads and runs."
 ---
+
+1. Search by workflow name with `search`. Check names, descriptions, and tags in `data.list`, then copy the target application's `id`.
+2. To use a local file, pass that ID as `application_id` when you [upload the file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file). Save the returned `data.download_url`.
+3. Use the same `application_id` to run the workflow [synchronously](/en/api-reference/adp-api/workflows/run-doc-flow-app) or [asynchronously](/en/api-reference/adp-api/workflows/create-doc-flow-run-task).
+
+The list is paginated. For a page size of 20, request `offset=0`, `offset=20`, then `offset=40`, and so on. If the application is missing, clear the search filter and check that you have published the application in the ADP workspace and that your API key grants access. If you have no workflow yet, [create one from a template](/en/api-reference/adp-api/application-management/create-workflow-application-from-template).

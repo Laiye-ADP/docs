@@ -3,6 +3,8 @@ title: "Cards and certificates"
 description: "Use ADP preset applications to extract fields from cards and certificates."
 ---
 
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, size, page count, and files per call.
+
 ## Overview
 
 Cards and certificates use the document extraction API.
@@ -22,7 +24,7 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `tenant_name` | string | Yes | Tenant name. Default: `laiye`. |
+| `tenant_name` | string | Yes | Explicitly send `laiye` for public cloud, or the tenant name assigned by your administrator for another deployment. Do not omit this path segment. |
 | `app_id` | string | Yes | Unique ID of the card and certificate preset application. |
 | `file_base64` | string | Optional | Base64 content of the file. Use either `file_base64` or `file_url`. |
 | `file_url` | string | Optional | Online file URL. Use either `file_url` or `file_base64`. Only HTTP URLs are supported. |
@@ -31,19 +33,224 @@ GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/query/task/{tas
 
 ## Supported document types
 
-| Type | Typical fields |
-| --- | --- |
-| Vehicle certificate of conformity | Certificate number, vehicle manufacturer, brand, model, VIN/frame number, engine number, manufacture date |
-| Exit-entry permit for Hong Kong and Macao | Name, English name, date of birth, gender, validity period, issuing authority, certificate number |
-| Household register | Household type, head of household, household number, address, member name, relationship, ID number |
-| Driver license | License number, name, gender, nationality, date of birth, permitted vehicle class, issuing authority |
-| Account opening permit | Approval number, number, basic deposit account, legal representative, bank, account number |
-| ID card | Name, gender, ethnicity, date of birth, address, ID number, issuing authority, validity period |
-| Vehicle license | Plate number, vehicle type, owner, usage nature, brand and model, VIN, engine number, registration date |
-| Bank card | Card number, issuing institution, validity period, card type |
-| Business license | Unified social credit code, name, type, business scope, registered capital, legal representative |
-| Chinese passport | Name, English name, gender, date of birth, place of birth, passport number, issuing place, validity period |
-| Organization code certificate | Organization code, organization name, organization type, address, validity period, issuing authority |
+<AccordionGroup>
+  <Accordion title="Vehicle certificate of conformity">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | Certificate of conformity number | `certificate_of_conformity_number` | Text |
+    | Issue date | `issuance_date` | Text |
+    | Vehicle manufacturer | `vehicle_manufacturer_enterprise_name` | Text |
+    | Vehicle brand | `vehicle_brand` | Text |
+    | Vehicle name | `vehicle_name` | Text |
+    | Chassis category | `chassis_category` | Text |
+    | Vehicle model | `vehicle_model` | Text |
+    | Chassis model | `chassis_model` | Text |
+    | Body color | `body_color` | Text |
+    | Vehicle identification number (VIN) or chassis number | `vehicle_identification_number_frame_number` | Text |
+    | Engine model | `engine_model` | Text |
+    | Engine number | `engine_number` | Text |
+    | Fuel type | `fuel_type` | Text |
+    | Emission standard | `emission_standard` | Text |
+    | Steering system | `steering_form` | Text |
+    | Number of tires | `tire_count` | Text |
+    | Tire specifications | `tire_specification` | Text |
+    | Front track width | `front_wheel_track` | Text |
+    | Rear track width | `rear_wheel_track` | Text |
+    | Wheelbase | `wheelbase` | Text |
+    | Axle load | `axle_load` | Text |
+    | Number of axles | `axis_number` | Text |
+    | Overall dimensions | `overall_dimensions` | Text |
+    | Number of spring leaves | `spring_leaf_count` | Text |
+    | Gross weight | `total_mass` | Text |
+    | Curb weight | `curb_mass` | Text |
+    | Maximum permissible fifth-wheel load | `semi_trailer_kingpin_max_allowed_total_mass` | Text |
+    | Gross towing weight | `towing_total_mass` | Text |
+    | Cab seating capacity | `cab_occupancy` | Text |
+    | Maximum design speed | `maximum_design_speed` | Text |
+    | Manufacture date | `vehicle_manufacture_date` | Text |
+    | Remarks | `remark` | Text |
+    | Manufacturer details | `vehicle_manufacturing_enterprise_info` | Text |
+    | Engine displacement | `displacement` | Text |
+    | Power | `power` | Text |
+
+  </Accordion>
+  <Accordion title="Exit-entry permit for Hong Kong and Macao">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | Name | `name` | Text |
+    | Name in English | `english_name` | Text |
+    | Date of birth | `date_of_birth` | Text |
+    | Sex | `gender` | Text |
+    | Validity period | `validity_period` | Text |
+    | Issuing authority | `issuing_authority` | Text |
+    | Document number | `certificate_number` | Text |
+    | Place of issue | `issuance_place` | Text |
+    | Machine-readable code | `document_machine_readable_code` | Text |
+
+  </Accordion>
+  <Accordion title="Household register">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | Household type | `household_type` | Text |
+    | Head of household | `householder_name` | Text |
+    | Household number | `household_number` | Text |
+    | Home address | `residential_address` | Text |
+    | Name | `member_name` | Text |
+    | Relationship to head of household | `relationship_with_head_of_household` | Text |
+    | Previous names | `previous_names` | Text |
+    | Sex | `gender` | Text |
+    | Place of birth | `place_of_birth` | Text |
+    | Ethnicity | `nationality` | Text |
+    | Ancestral home | `hometown` | Text |
+    | Date of birth | `date_of_birth` | Text |
+    | Other address in the same city | `this_city_other_address` | Text |
+    | Religion | `religious_belief` | Text |
+    | National ID number | `id_number` | Text |
+    | Height | `height` | Text |
+    | Blood type | `blood_type` | Text |
+    | Education level | `education_level` | Text |
+    | Marital status | `marital_status` | Text |
+    | Employer | `service_place` | Text |
+    | Occupation | `occupation` | Text |
+    | Date of entry in the register | `registration_date` | Text |
+    | Number | `number` | Text |
+
+  </Accordion>
+  <Accordion title="Driver's license">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | Driver's license number | `driver_license_number` | Text |
+    | Name | `name` | Text |
+    | Sex | `gender` | Text |
+    | Nationality | `nationality` | Text |
+    | Date of birth | `date_of_birth` | Text |
+    | First license issue date | `first_license_issue_date` | Text |
+    | Authorized vehicle classes | `driving_permit_type` | Text |
+    | Validity start and end dates | `validity_period_start_end` | Text |
+    | Issuing authority | `issuing_agency` | Text |
+    | Home address | `residential_address` | Text |
+    | File number | `file_number` | Text |
+
+  </Accordion>
+  <Accordion title="Account opening permit">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | Approval number | `approval_number` | Text |
+    | Number | `number` | Text |
+    | Basic deposit account | `basic_deposit_account` | Text |
+    | Legal representative | `legal_representative` | Text |
+    | Bank name | `opening_bank` | Text |
+    | Account number | `account` | Text |
+
+  </Accordion>
+  <Accordion title="ID card">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | Name | `name` | Text |
+    | Sex | `gender` | Text |
+    | Ethnicity | `ethnicity` | Text |
+    | Date of birth | `birth_date` | Text |
+    | Home address | `address` | Text |
+    | National ID number | `id_number` | Text |
+    | Issuing authority | `issuing_authority` | Text |
+    | Validity period | `valid_period` | Text |
+
+  </Accordion>
+  <Accordion title="Vehicle registration">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | License plate number | `license_plate_number` | Text |
+    | Vehicle type | `vehicle_type` | Text |
+    | Owner | `all_people` | Text |
+    | Vehicle use | `usage_nature` | Text |
+    | Make and model | `brand_model` | Text |
+    | Vehicle identification number (VIN) | `vehicle_identification_number` | Text |
+    | Engine number | `engine_number` | Text |
+    | Registration date | `registration_date` | Text |
+    | Issue date | `issuance_date` | Text |
+    | License plate number on supplementary page | `license_plate_number_supplement` | Text |
+    | File number | `file_number` | Text |
+    | Rated passenger capacity | `rated_passenger_capacity` | Text |
+    | Gross weight | `total_mass` | Text |
+    | Curb weight | `curb_weight` | Text |
+    | Rated payload | `rated_load_capacity` | Text |
+    | Overall dimensions | `overall_dimensions` | Text |
+    | Maximum permitted towing weight | `towing_mass_total_mass` | Text |
+    | Inspection record | `inspection_record` | Text |
+    | Remarks | `remark` | Text |
+    | Fuel type | `fuel_type` | Text |
+    | Home address | `residential_address` | Text |
+
+  </Accordion>
+  <Accordion title="Bank card">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | Card number | `card_number` | Text |
+    | Card issuer | `issuing_institution` | Text |
+    | Validity period | `validity_period` | Text |
+    | Card type | `card_type` | Text |
+
+  </Accordion>
+  <Accordion title="Business license">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | Unified social credit code | `unified_social_credit_code` | Text |
+    | Duplicate copy indicator | `is_copy` | Text |
+    | Name | `name` | Text |
+    | Type | `type` | Text |
+    | Business scope | `business_scope` | Text |
+    | Registered capital | `registered_capital` | Text |
+    | Operating period | `business_operation_period` | Text |
+    | Business address | `business_place` | Text |
+    | Form of organization | `composition_form` | Text |
+    | Operator | `operator` | Text |
+    | Registration date | `registration_date` | Text |
+    | Date of entry in the register | `registration_date` | Text |
+
+  </Accordion>
+  <Accordion title="Chinese passport">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | Type | `type` | Text |
+    | Country code | `country_code` | Text |
+    | Passport number | `passport_number` | Text |
+    | Name | `name` | Text |
+    | Name in Pinyin | `name_pinyin` | Text |
+    | Sex | `gender` | Text |
+    | Nationality | `nationality` | Text |
+    | Date of birth | `date_of_birth` | Text |
+    | Place of birth | `birth_place` | Text |
+    | Issue date | `issuance_date` | Text |
+    | Place of issue | `issuance_place` | Text |
+    | Validity period | `validity_period` | Text |
+    | Issuing authority | `issuing_authority` | Text |
+
+  </Accordion>
+  <Accordion title="Organization code certificate">
+
+    | Field | Field key | Type |
+    | --- | --- | --- |
+    | Code | `code` | Text |
+    | Organization name | `institution_name` | Text |
+    | Organization type | `institution_type` | Text |
+    | Legal representative | `legal_representative` | Text |
+    | Address | `address` | Text |
+    | Validity period | `validity_period` | Text |
+    | Issuing authority | `issuing_organization` | Text |
+    | Registration number | `registration_number` | Text |
+
+  </Accordion>
+</AccordionGroup>
 
 ## Response
 

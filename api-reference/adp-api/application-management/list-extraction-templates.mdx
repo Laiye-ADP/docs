@@ -1,0 +1,12 @@
+---
+title: "查询抽取应用模板"
+sidebarTitle: "查询抽取应用模板"
+description: "查询可用于创建账号应用的抽取模板，并按需查看模板的输出字段。"
+openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates"
+---
+
+使用这个接口查找适合业务场景的抽取模板。响应包含模板名称、说明、模板标识 `template_key` 和功能编号 `ai_function`。需要查看模板的输出字段时，传入 `with_output_schema=true`。
+
+已知要使用哪个预置应用时，可以直接从相应的能力页获取 `app_id` 并调用抽取接口。可查阅[海外发票和收据](/api-reference/preset-overseas-documents)、[采购订单](/api-reference/preset-purchase-orders)、[国内通用票据](/api-reference/preset-domestic-bills)和[卡证](/api-reference/preset-cards)。
+
+需要通过 API 查找可直接运行的预置应用 ID 时，调用[查询应用列表](/api-reference/adp-api/application-management/list-applications)，传入 `active_template_only=true`，保留 `with_extra` 的默认值，读取列表中的 `id`。

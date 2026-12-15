@@ -1,0 +1,56 @@
+---
+title: "送货单"
+description: "使用预置送货单应用抽取交付信息和货物明细。"
+---
+
+送货单是公有云预置应用，用于抽取交付信息和货物明细。同一送货单跨多页时，明细按原文页序和行序汇总到一个表格。一个文件请提交一份送货单。
+
+## 获取应用 ID
+
+直接使用预置应用 `app_id=ootb_adpgo8999_delivery_note`，或在模板市场添加送货单模板后，从该应用的 **查看 API** 获取自己的应用 ID。也可以[查询应用列表](/api-reference/adp-api/application-management/list-applications)，通过 `app_type=0` 和 `ai_function=1427` 查找送货单应用。可用性以所属区域和账号权限为准。
+
+模板标识 `delivery-note` 用于查询和识别模板。发起抽取时应填写应用 ID。
+
+## 调用接口
+
+1. [送货单抽取（同步）](/api-reference/preset-delivery-notes/extract-delivery-note)
+1. [创建送货单抽取异步任务](/api-reference/preset-delivery-notes/create-delivery-note-extract-task)
+1. [查询送货单抽取任务结果](/api-reference/preset-delivery-notes/query-delivery-note-extract-task)
+
+同步抽取和创建异步任务使用同一请求体。提供 `app_id` 和一种文件来源（`file_url` 或 `file_base64`）。使用 Base64，或 URL 无法识别文件名时，传入带扩展名的 `file_name`。文件要求见[文件格式与处理限制](/guide/file-limits)。
+
+### 可选请求开关
+
+以下开关放在请求体顶层。传 `true` 或 `false` 只覆盖本次调用，省略或传 `null` 沿用已保存的应用设置。
+
+| 参数 | 用途 | 预置默认值 |
+| --- | --- | --- |
+| `enable_highlight` | 显示字段的原文位置。 | `true` |
+| `enable_confidence` | 计算字段置信度。 | `false` |
+| `enable_field_value_translation` | 有可用译文时，随原值一并返回。 | `false` |
+
+## 如何读取结果
+
+`data.status=4` 时读取 `data.extraction_result`。普通字段从 `field_values` 读取。`line_items` 的 `table_values` 外层为行，内层为该行的单元格。用 `field_key` 匹配字段和列。日期默认按 `YYYY-MM-DD` 格式返回，当前应用有自定义字段或格式时以其保存的配置为准。
+
+## 预置字段
+
+| 字段 | 字段键 | 类型 |
+| --- | --- | --- |
+| 送货单号 | `delivery_note_number` | 文本 |
+| 送货单日期 | `delivery_note_date` | 日期 |
+| 送货/交付日期 | `delivery_date` | 日期 |
+| 采购订单号 | `po_number` | 文本 |
+| 供应商名称 | `supplier_name` | 文本 |
+| 发货/送货单位名称 | `shipper_name` | 文本 |
+| 收货单位名称 | `receiver_name` | 文本 |
+| 送达地址 | `delivery_address` | 文本 |
+| 送货明细表格 | `line_items` | 表格 |
+| 行号 | `line_items_line_number` | 表格列 |
+| 行级采购订单号 | `line_items_po_number` | 表格列 |
+| 物料编码 | `line_items_material_code` | 表格列 |
+| 货物名称 | `line_items_name` | 表格列 |
+| 货物补充描述 | `line_items_description` | 表格列 |
+| 批号/批次号 | `line_items_batch_number` | 表格列 |
+| 本次送货数量 | `line_items_delivered_quantity` | 表格列 |
+| 计量单位 | `line_items_unit` | 表格列 |

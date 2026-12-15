@@ -8,7 +8,9 @@ info:
     identifier: MIT
 servers:
   - url: https://adp-global.laiye.com
-    description: ADP global production endpoint
+    description: Global region; use an API Key obtained from the Global platform
+  - url: https://adp.laiye.com
+    description: China region; use an API Key obtained from the China platform
 tags:
   - name: Purchase order extraction
     description: Extract fields from purchase orders.
@@ -28,7 +30,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractSyncResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task:
@@ -62,7 +64,7 @@ paths:
         - $ref: '#/components/parameters/TaskId'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
 components:
@@ -76,10 +78,12 @@ components:
       name: tenant_name
       in: path
       required: true
-      description: "Tenant name. Default: laiye."
+      description: Tenant routing name. Use laiye for the public cloud examples. For a dedicated deployment or an assigned tenant, use the tenant name supplied with that environment; an unknown name returns HTTP 404. This is not a user ID, API Key or region selector. The path value must be sent explicitly; laiye is the public cloud example value and does not omit the path segment.
       schema:
         type: string
-        default: laiye
+        minLength: 1
+        x-default: laiye
+      example: laiye
     TaskId:
       name: task_id
       in: path
@@ -91,7 +95,7 @@ components:
       name: accept-language
       in: header
       required: false
-      description: Field name language. Use zh for Chinese or en for English.
+      description: Field name language. Use zh for Chinese or en for English. Does not change the request host or the API Key's region.
       schema:
         type: string
         enum: [zh, en]
@@ -128,6 +132,18 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractResponse'
+    DocumentExtractSyncResponse:
+      description: Synchronous document extraction result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncResponse'
+    DocumentExtractTaskQueryResponse:
+      description: Document extraction task query result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractTaskQueryResponse'
     TaskCreateResponse:
       description: Task creation result.
       content:
@@ -141,6 +157,74 @@ components:
           schema:
             $ref: '#/components/schemas/HTTPValidationError'
   schemas:
+    DocumentExtractSyncResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentExtractTaskQueryResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            recorded_credits:
+              type: number
+              minimum: 0
+              readOnly: true
+              description: Supporting deployments return this only for a successful task (data.status=4) when records are available. It is the sum of credits recorded directly for the task in the current tenant and account, excluding charges recorded separately from the task. It can increase on later queries and is not the final deduction. An omitted field does not mean zero; 0 means the available records sum to zero.
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentTaskUsage:
+      type: object
+      minProperties: 1
+      readOnly: true
+      additionalProperties: false
+      description: Optional usage details for a successful task (data.status=4) on supporting deployments. Each member is optional and omitted when unavailable. The response omits usage if no members are available.
+      properties:
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: Sum of currently available recorded credits for this result in the current tenant and account. It may be partial or appear on a later async query. It can be returned without a billing breakdown and is neither an estimate nor the final deduction. If the async response also returns recorded_credits, the two totals agree. An omitted field does not mean zero.
+        num_pages:
+          type: integer
+          minimum: 0
+          description: Number of pages in the task's processing range when reliable page coverage is available. This is not the number of pages successfully parsed, the full document page count, or a billing unit count. Omitted when a reliable page count is unavailable, for example for native Excel results without a physical page count.
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          propertyNames:
+            enum: [recognition, extraction, split_classification, collaboration, invoice_verification]
+          additionalProperties:
+            type: number
+            minimum: 0
+          description: Credits by category from available records directly associated with this result in the current tenant and account. Excludes separately recorded child charges. The subtotal sum agrees with usage.credits_consumed or recorded_credits when those totals are present. Missing categories are not zero; an explicit 0 is valid. Records may be partial, and later async task queries may show more. These are not rates, estimates, or final deductions.
+    AdpOpenError:
+      type: object
+      description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.
+      properties:
+        code:
+          type: string
+          enum: [FILE_SOURCE_REQUIRED, APPLICATION_NOT_AVAILABLE, TASK_NOT_AVAILABLE]
+        retryable:
+          type: boolean
+          const: false
+          enum: [false]
+          description: Correct the request or resource condition before a new attempt; never automatically replay the unchanged request.
+        fix:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: Localized remediation guidance, not a stable enum or permission to resubmit a chargeable operation.
+      required: [code, retryable, fix]
+    AdpOpenErrorEnvelope:
+      type: object
+      description: Optional details for selected document Open API failures. Supporting service versions preserve the existing HTTP status and outer code/message/tips. Older deployments and unsupported errors may omit error; absence is not success.
+      properties:
+        error:
+          $ref: '#/components/schemas/AdpOpenError'
+          readOnly: true
     DocumentExtractRequest:
       oneOf:
         - title: Use file URL
@@ -148,7 +232,7 @@ components:
           additionalProperties: false
           properties:
             file_url:
-              default: *purchaseOrderFileUrl
+              example: *purchaseOrderFileUrl
               type: string
               format: uri
               description: File URL. Use either file_url or file_base64.
@@ -156,7 +240,7 @@ components:
               type: string
               description: File name. Provide it for Base64 input or when the name cannot be determined from the URL.
             app_id:
-              default: *purchaseOrderAppId
+              example: *purchaseOrderAppId
               type: string
               description: Unique identifier of the preset application.
             with_rec_result:
@@ -169,14 +253,14 @@ components:
           additionalProperties: false
           properties:
             file_base64:
-              default: *purchaseOrderFileBase64
+              example: *purchaseOrderFileBase64
               type: string
               description: Base64-encoded file. Use either file_base64 or file_url.
             file_name:
               type: string
               description: File name. Provide it for Base64 input or when the name cannot be determined from the URL.
             app_id:
-              default: *purchaseOrderAppId
+              example: *purchaseOrderAppId
               type: string
               description: Unique identifier of the preset application.
             with_rec_result:
@@ -227,37 +311,89 @@ components:
     TaskCreateResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                task_id:
-                  type: string
-                metadata:
-                  type: object
-                  additionalProperties: true
-                  description: Document processing task metadata.
+              anyOf:
+                - type: object
+                  properties:
+                    response_type:
+                      type: string
+                      const: extract
+                      enum: [extract]
+                      readOnly: true
+                      description: Fixed extraction tag from upgraded services. Optional for older responses; null is not valid.
+                    task_id:
+                      type: string
+                    metadata:
+                      type: object
+                      additionalProperties: true
+                      description: Document processing task metadata.
+                - enum: [null]
     DocumentExtractResponse:
+      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. Upgraded services return response_type=extract; older responses may omit it. Select the model by the called endpoint when absent.
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:
-              type: object
-              additionalProperties: true
-              properties:
-                message:
-                  type: string
-                  description: Task status or processing result message.
-                extract_config_version:
-                  type: string
-                  description: Extraction configuration version used for this request.
-                metadata:
-                  type: [object, 'null']
+              anyOf:
+                - type: object
                   additionalProperties: true
-                  description: Document processing task metadata.
-                aigc:
-                  type: [object, 'null']
-                  additionalProperties: true
-                  description: AI-generated content compliance label.
+                  properties:
+                    response_type:
+                      type: string
+                      const: extract
+                      enum: [extract]
+                      readOnly: true
+                      description: Fixed extraction tag from upgraded services. Optional for older responses; null is not valid.
+                    task_id:
+                      type: string
+                    file_url:
+                      type: string
+                    status:
+                      type: integer
+                      enum: [0, 1, 2, 4, 5, 6]
+                      description: 0=unknown, 1=ready, 2=running, 4=success, 5=failed, 6=cancelled or rejected.
+                    message:
+                      type: string
+                    extract_config_version:
+                      type: string
+                    metadata:
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: true
+                    aigc:
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: true
+                    doc_recognize_result:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: true
+                    extraction_result:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: true
+                    classify_result:
+                      anyOf:
+                      - $ref: '#/components/schemas/ExtractionClassificationSummary'
+                      - enum: [null]
+                - enum: [null]
+    ExtractionClassificationSummary:
+      type: object
+      description: Optional classification summary attached to an extraction application. It is not the standalone page-classification response.
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        confidence_score:
+          type: number
+        classification_method:
+          type: string

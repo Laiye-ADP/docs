@@ -1,12 +1,27 @@
 ---
-title: Create document extraction task
-sidebarTitle: Create document extraction task
-openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task
-description: Create an asynchronous document extraction task with one specified application.
+title: "Extract a document (async)"
+sidebarTitle: "Extract a document (async)"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task"
+description: "Submit an asynchronous document extraction task to a single application."
 ---
 
-Provide an application identity and one file source. The endpoint immediately returns a `task_id`; then use [Query document extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task) to retrieve the status and extraction result. High-speed custom extraction does not enter human collaboration.
+See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
 
-[Parameter applicability and native-file examples](/en/api-reference/adp-api/document-extraction/extract-document)
+Submit an application ID (`app_id`) and one file source. The endpoint immediately returns a `task_id`. Use it to [query the status and extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task). High-speed custom extraction skips human review.
 
-Task status 0/1/2/4/5/6 means unknown/ready/running/success/failed/cancelled-or-rejected. Invoice multi-ticket results can include both tickets and type-grouped extraction_result, representing the same results; do not record them twice.
+[Supported parameters and native file examples](/en/api-reference/adp-api/document-extraction/extract-document)
+
+## Check task status
+
+A successful submission only confirms that the service accepted the request. Use the returned `task_id` to [query the result](/en/api-reference/adp-api/document-extraction/query-document-extract-task) and check `data.status`.
+
+| Status | Meaning |
+| --- | --- |
+| `0` | Unknown |
+| `1` | Ready |
+| `2` | Running |
+| `4` | Succeeded. Read the extracted fields. |
+| `5` | Failed |
+| `6` | Cancelled or rejected |
+
+For multiple global invoices or receipts, the response can include both `tickets` and `extraction_result` grouped by type. These represent the same batch of results. Record each invoice only once.

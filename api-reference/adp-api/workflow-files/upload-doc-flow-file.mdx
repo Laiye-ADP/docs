@@ -2,4 +2,24 @@
 title: "文件上传"
 sidebarTitle: "文件上传"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/files/upload"
+description: "上传本地文件并保存下载地址，供工作流或其他支持文件 URL 的接口使用。"
 ---
+
+文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
+
+使用 `multipart/form-data` 提交，文件字段名为 `chunk`。每次上传一个文件。
+
+## 选择共享范围
+
+- **用于指定工作流**。保留默认的 `sharing_scope=application`，同时传入[可运行的工作流列表](/api-reference/adp-api/workflows/list-workflow-applications)中的 `id` 作为 `application_id`。从模板创建的应用也可以使用创建响应中的 `data.application_id`。如果省略应用 ID 或填入模板固定 ID，需要校验文件归属的工作流可能无法读取文件。
+- **供当前账号使用**。需要在当前账号下使用文件且不绑定某个应用时，选择 `sharing_scope=user`，可省略 `application_id`。
+
+## 上传后保存哪些字段
+
+| 上传响应 | 后续用途 |
+| --- | --- |
+| `data.download_url` | 填入工作流的 `files[].url`，或文档处理接口的 `file_url` |
+| `data.id` | 作为 `file_id` [查询文件信息](/api-reference/adp-api/workflow-files/get-doc-flow-file) |
+| `data.file_name`、`data.content_type` | 如需明确指定工作流文件名或类型，可分别填入 `files[].name`、`files[].mime_type` |
+
+确认 `data.download_url` 非空后再[运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app)。文件信息查询不会返回下载地址，若已遗失地址且没有其他可用链接，请重新上传原文件。分享日志或截图前，请遮盖下载地址和 API Key。

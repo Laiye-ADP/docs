@@ -1,0 +1,181 @@
+---
+icon: "tags"
+title: "文档分类"
+description: "按页拆分混合文件、识别独立文件的类别、区分同页多张票据，或在分类后抽取业务字段。"
+---
+
+| 场景 | 输入材料示例 | 需要得到的结果 |
+| --- | --- | --- |
+| [按页拆分](#场景一：拆分) | 一份包含多份合同和发票的 PDF | 每份材料的原始页码 |
+| [分类](#场景二：分类) | 多份独立文件，例如一份合同 PDF、一张发票图片，逐份提交 | 文件 A 是合同，文件 B 是发票 |
+| [页内拆分](#场景三：页内拆分) | 同一张照片或 PDF 的同一页上有多张票据 | 每张票据的类别、原始页码和区域坐标 |
+| [分类＋抽取](#场景四：分类＋抽取) | 提交包含发票或合同的采购材料 | 匹配对应抽取应用，返回发票号码、金额或合同编号等字段 |
+
+前三种场景都使用文档分类接口，每次提交一个文件。系统默认按页分类。要分别定位同一页上的多份材料，可以在分类应用中开启页内拆分，也可以只为本次请求开启。
+
+## 场景一：拆分
+
+以一份 5 页 PDF 为例。第 1～2 页是同一份采购合同，第 3 页是另一份合同，第 4 页并排放着两张发票，第 5 页不属于已配置的类别。
+
+### 1. 创建并配置用于拆分的分类应用
+
+[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)时，将 `ai_function` 设为 `1426`，在 `classify_types` 中定义 1～10 个类别。这份 PDF 需要“发票”和“采购合同”两个类别。
+
+为每个类别填写唯一的类别名称（`type_name`）和类别标识（`category_key`）。可选的类别描述（`description`）可以帮助区分相似材料。
+
+| 类别名称 | 类别标识 | 类别描述 |
+| --- | --- | --- |
+| 发票 | `invoice` | 记录交易和开票信息的凭证，通常包含发票号码、开票日期、交易双方及金额。 |
+| 采购合同 | `contract` | 约定交易双方权利义务的文件，包含标的、价款、履行条款等内容，包括合同正文和签章页。 |
+
+保存创建成功后返回的 `app_id`。要复用已有分类应用，可在[查询应用列表](/api-reference/adp-api/application-management/list-applications)中按 `ai_function=1426` 筛选。
+
+#### 同一页有多份材料时
+
+在支持页内拆分的环境中，创建或[修改分类应用](/api-reference/adp-api/application-management/update-extraction-application)时可在请求顶层设置 `enable_page_segmentation`。以下示例只开启页内拆分，保留已有类别。请将 `app_id` 替换为实际的分类应用 ID。
+
+```json
+{
+  "app_id": "c59abf0e24d84789930a41e4de6e1c7b",
+  "ai_function": 1426,
+  "enable_page_segmentation": true
+}
+```
+
+创建时默认关闭。修改时省略开关会保留原值，传 `false` 可关闭。仅切换开关时请省略 `classify_types`，传入该字段会替换全部类别。
+
+[查询应用配置](/api-reference/adp-api/application-management/get-application-configuration)默认返回最新保存的版本。分类优先使用已发布版本。如果应用已有发布版本，修改类别或开关后请[发布新配置](/api-reference/adp-api/application-management/publish-application-version)。分类结果中的 `data.config_version` 表示本次实际使用的版本。
+
+### 2. 提交混合文件
+
+调用[文档分类（同步）](/api-reference/adp-api/document-classification/classify-document)，传入上一步的应用 ID，以及一份需要拆分的混合文件，例如包含发票和合同的 PDF。系统根据配置的类别识别文件内容，判断每份材料所在的页面。需要后台处理时，使用[文档分类（异步）](/api-reference/adp-api/document-classification/create-classification-task)，再[查询分类结果](/api-reference/adp-api/document-classification/query-classification-task)。
+
+#### 仅为本次分类设置页内拆分
+
+同步分类和异步提交都可以在请求顶层设置 `enable_page_segmentation`。传 `true` 开启，传 `false` 关闭，省略时沿用本次使用的应用版本配置。此设置只对本次请求生效，不修改应用，也不生成新版本。异步任务在提交时确定开关值。
+
+例如，应用默认按页分类，只有这份文件含同页发票时，可按下例提交。将应用 ID 和文件地址替换为实际值。`file_url` 和 `file_base64` 二选一。
+
+```json
+{
+  "app_id": "c59abf0e24d84789930a41e4de6e1c7b",
+  "file_url": "https://files.example.com/materials.pdf",
+  "enable_page_segmentation": true
+}
+```
+
+处理整份文件时，无需填写 `model_params.pages`，系统会处理全部页面。只有需要限定处理范围时才填写，例如 `[1, 2, 3]` 表示仅处理原文件的第 1～3 页，不代表这三页属于同一种材料。
+
+### 3. 读取分类结果
+
+#### 读取页码和区域
+
+当 `data.status` 为 `success` 时，逐项读取 `data.segments` 中的类别和原始页码。以上面的 5 页 PDF 为例，开启页内拆分后，第 4 页的两张发票可以分别定位。
+
+| 原始页码 | 关闭页内拆分 | 开启页内拆分 |
+| --- | --- | --- |
+| 第 1～2 页 | 一份跨页合同 | 一份跨页合同 |
+| 第 3 页 | 另一份合同 | 另一份合同 |
+| 第 4 页 | 一条发票记录，`pages: [4]` | 两条发票记录，页码均为 4，各有一个位置框 |
+| 第 5 页 | `unclassified_pages: [5]` | `unclassified_pages: [5]` |
+
+`data.granularity` 表示结果中是否包含页内区域。即使开关已开启，也可能只返回整页结果。
+
+- `page` 表示没有页内区域。按每条记录的 `pages` 读取从 1 开始的原文件页码。
+- `mixed` 表示至少一条记录包含 `page_regions`，也可能全部是页内区域。没有该字段的记录按整页处理。
+
+下面是第 4 页两张发票的 `data.segments` 节选。两条记录的类别和页码相同，位置框不同，请分别保留。
+
+```json
+[
+  {
+    "category_key": "invoice",
+    "category_name": "发票",
+    "pages": [4],
+    "page_regions": [{"page": 4, "bbox_2d": [60, 100, 460, 900]}]
+  },
+  {
+    "category_key": "invoice",
+    "category_name": "发票",
+    "pages": [4],
+    "page_regions": [{"page": 4, "bbox_2d": [540, 100, 940, 900]}]
+  }
+]
+```
+
+#### 将区域坐标换算为像素
+
+`page_regions[].page` 是原文件页码。`bbox_2d` 依次给出左、上、右、下四条边的位置，以原页左上角为原点，横纵坐标分别归一化到 0～1000。
+
+左右坐标乘以原图宽度再除以 1000，上下坐标乘以原图高度再除以 1000。例如，第 4 页宽 1200 像素、高 1600 像素时，第一张发票的 `[60, 100, 460, 900]` 对应像素框 `[72, 160, 552, 1440]`。
+
+接口只返回分类及定位信息。如需单独文件，请按页码和区域裁切原件。后续需要提取字段时，参见[先拆分后抽取](/guide/advanced-cases/split-then-extract)。
+
+## 场景二：分类
+
+对多份独立文件逐份判断类型，例如“文件 A 是合同、文件 B 是发票”，得到类别后结束处理，不继续抽取字段。也可以只处理一份独立文件。
+
+### 1. 创建并配置分类器
+
+通过[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)创建“合同与发票分类器”，按[类别配置示例](#1-创建并配置用于拆分的分类应用)填写名称和标识，按需补充类别描述。保存创建成功后返回的应用 ID；已有合适的分类应用时可直接复用。
+
+### 2. 提交待分类材料
+
+调用[文档分类（同步）](/api-reference/adp-api/document-classification/classify-document)，每次传入分类应用 ID 和一份文件。不填写 `model_params.pages` 即处理该文件的全部页面。多份文件逐个提交，异步处理时先[创建分类任务](/api-reference/adp-api/document-classification/create-classification-task)，再[查询结果](/api-reference/adp-api/document-classification/query-classification-task)，批量提交安排见[并发说明](/guide/rate-limits)。
+
+### 3. 读取类别，结束处理
+
+处理成功后，读取 `data.segments` 中的类别名称（`category_name`），用于展示“合同”或“发票”；程序可使用类别标识（`category_key`）判断材料类型，并将结果与提交的文件对应保存。
+
+若返回多个类别，应分别保留，不要只取第一项作为整份文件的类型。未匹配页面仍需检查 `data.unclassified_pages`。
+
+## 场景三：页内拆分
+
+员工报销时，可能将多张餐饮小票拍在一张照片里，或扫描到 PDF 的同一页。开启页内拆分后，财务人员可以根据区域坐标逐张定位小票，核对每笔支出。
+
+### 1. 配置票据类别
+
+[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)时，在 `classify_types` 中配置“餐饮小票”类别。类别描述可填写“记录单次餐饮消费的凭证，通常包含商户名称、消费日期、菜品明细和实付金额”。
+
+如果经常处理同页多张小票，可在[创建或修改应用时开启页内拆分](#同一页有多份材料时)。
+
+### 2. 提交整张照片或 PDF
+
+调用[文档分类（同步）](/api-reference/adp-api/document-classification/classify-document)，传入分类应用 ID 和原文件。应用已开启页内拆分时可沿用默认配置。如果只有这份材料需要拆分，可在[本次请求](#仅为本次分类设置页内拆分)的顶层传入 `enable_page_segmentation: true`。
+
+### 3. 按区域逐张核对
+
+例如，一张照片中识别出 3 张小票，`data.segments` 中就有 3 条记录，页码 `pages` 都是 `[1]`。即使类别和页码相同，也要保留每条记录。
+
+当 `data.granularity` 为 `mixed` 时，逐条查看 `page_regions`。其中 `page` 表示原文件页码，`bbox_2d` 表示这张票据在页面上的[区域坐标](#读取页码和区域)。没有区域坐标的记录仍按整页处理。
+
+分类接口只返回类别和位置信息。如需为每张小票单独存档，可根据坐标从原图裁剪并保存。
+
+## 场景四：分类＋抽取
+
+适用于材料类型不固定、且需要继续提取业务信息的情况。例如，发票需要提取发票号码和金额，合同需要提取签约主体和合同金额。
+
+### 1. 准备并配置候选抽取应用
+
+为不同材料[准备候选抽取应用](/api-reference/adp-api/routed-extraction/extract-routed-document#调用准备)，并[获取应用 ID](/guide/get-application-id)。目前支持高速版自定义抽取、海外发票（国际通用模式）和海外发票（东南亚模式），一次可提交 1～10 个候选应用。
+
+明确各应用的名称、描述和所需字段。例如，“采购合同”应用描述适用的合同内容，字段配置中包含签约主体、合同编号和合同金额。应用名称与描述用于匹配材料，字段配置决定匹配后抽取哪些信息。
+
+这种方式使用智能匹配抽取，无需另建独立分类器。
+
+### 2. 提交候选应用和文件
+
+调用[智能匹配抽取（同步）](/api-reference/adp-api/routed-extraction/extract-routed-document)，每次提交一份独立文件和候选应用 ID，不设置 `model_params.pages`，处理整份文件。系统在一次请求中完成应用匹配和字段抽取，无需拿到匹配结果后再次提交抽取请求。
+
+需要后台处理时，使用[智能匹配抽取（异步）](/api-reference/adp-api/routed-extraction/create-routed-task)，再[查询智能匹配抽取结果](/api-reference/adp-api/routed-extraction/query-routed-task)。
+
+### 3. 查看各类材料的抽取结果
+
+读取 `data.extraction_result` 中按应用分组的结果：`app_id` 表示匹配到的应用，`object_values` 包含对应材料的页码和抽取字段。检查整体及各份材料的处理状态，并关注 `unclassified_pages` 中未匹配的页面。完整示例见[先分类后抽取](/guide/advanced-cases/classify-then-extract)。
+
+## 使用注意事项
+
+- 先确认请求与任务处理成功，再读取结果；处理成功不代表所有页面都匹配到了类别。
+- 分类结果使用原文件页码；同一页内容可能属于多个类别，未能归类的页面会单独列出，后续处理前应检查。
+- 异步调用后保存任务 ID，按任务类型[查询分类结果](/api-reference/adp-api/document-classification/query-classification-task)或[查询智能匹配抽取结果](/api-reference/adp-api/routed-extraction/query-routed-task)；同步分类返回的任务编号不用于异步查询。
+- 文件格式与大小要求见[文件格式与处理限制](/guide/file-limits)。

@@ -1,8 +1,17 @@
 ---
-title: Create application
-sidebarTitle: Create application
-openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create
-description: Create a classic extraction, high-speed custom extraction, or standalone classification application and return its application ID.
+title: "Create an extraction application"
+sidebarTitle: "Create extraction application"
+openapi: "/en/api-reference/create-extraction-application.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create"
+description: "Create a high-speed or standard custom extraction application and get its ID."
 ---
 
-Select the application type through `ai_function` and provide the corresponding `extract_fields` or `classify_types`. Field-value translation, source highlighting, and confidence evaluation are off by default for new high-speed custom extraction applications; publishing is optional.
+Choose an application type, then define the fields in `extract_fields`.
+
+| Type | `ai_function` | Field configuration |
+| --- | --- | --- |
+| High-speed | `1425` | Up to 100 individual fields and 10 tables, with up to 30 columns per table. Give each field, table, and column a unique `field_key`. |
+| Standard | `1406` | Up to 20 fields. Specify `parse_mode` when you create the application. |
+
+For high-speed extraction, you can [generate fields from a sample file](/en/api-reference/adp-api/application-management/generate-extraction-field-config). Field value translation, source highlighting, and confidence scores are off by default.
+
+Save the returned `data.app_id` for [document extraction](/en/api-reference/adp-api/document-extraction/extract-document). To pin a configuration for future runs, [publish a version](/en/api-reference/adp-api/application-management/publish-application-version). To split a document by category, [create a classification application](/en/api-reference/adp-api/application-management/create-classification-application).

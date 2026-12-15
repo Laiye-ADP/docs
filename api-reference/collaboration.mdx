@@ -12,7 +12,7 @@ description: "配置人工审核触发规则，查询待处理任务，并将人
 - 使用异步抽取接口。同步抽取默认不启用协同，高速版自定义抽取不支持协同。
 - 首次接入使用专用测试应用，分别准备会命中和不会命中规则的文档，确认规则判断和修正结果后再用于业务。
 
-以下为 Bash / curl 示例。替换 API Key、应用 ID 和文档 URL；`tenant_name` 默认为 `laiye`，其他部署请使用实际租户名称和地址。
+以下为 Bash / curl 示例。替换 API Key、应用 ID 和文档 URL；公有云的 `tenant_name` 需显式填写 `laiye`，其他部署使用管理员分配的租户名称和地址，路径段不可省略。
 
 ```bash
 export ADP_API_BASE="https://adp.laiye.com/open/agentic_doc_processor/laiye"
@@ -140,7 +140,7 @@ export ADP_API_KEY="<your-api-key>"
     **表格按整块替换。** 从任务详情复制完整 `table_values`，只修改需要修正的 `field_values[].field_value`，保留所有需要的行、列、`field_key` 及已有 `references` 等属性，不要根据显示名称猜测字段标识。示例引用为空；实际结果带有引用时应原样保留，避免修正后丢失文档定位信息。
   </Step>
   <Step title="回查任务和最终抽取结果">
-    更新成功返回 `data.file_status=4`。再次查询协同任务，确认 `task_state=4`，并核对保存的字段值；然后使用原来的抽取 `task_id` 调用[查询文档抽取任务结果](/api-reference/adp-api/document-extraction/query-document-extract-task)。
+    更新成功返回 `data.file_status=4`。再次查询协同任务，确认 `task_state=4`，并核对保存的字段值；然后使用原来的抽取 `task_id` 调用[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)。
 
     ```bash
     curl "$ADP_API_BASE/v1/collaboration/task/$ADP_COLLAB_TASK_ID" \

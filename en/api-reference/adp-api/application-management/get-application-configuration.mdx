@@ -1,9 +1,13 @@
 ---
-title: Query application configuration
-sidebarTitle: Query application configuration
-openapi: /en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/config
-description: Manage extraction/classification apps, field formats and configuration
-  versions.
+title: "Get application configuration"
+sidebarTitle: "Get application configuration"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/config"
+description: "Retrieve extraction fields or classification categories for an application ID and optional version."
 ---
 
-Supports classic extraction, high-speed custom extraction, invoices and standalone classification.
+Use the actual `app_id` of a standard extraction, high-speed extraction, global invoice and receipt, or standalone classification application. Omit `config_version` to retrieve the latest saved version. To inspect the configuration used in a particular run, specify that version, such as `v1`.
+
+- For **extraction**, read `data.extract_fields`. When updating high-speed extraction, preserve each existing `field_key` and the `sub_fields` of each table.
+- For **standalone classification**, read `data.classify_types`. The [in-page splitting setting](/en/guide/classification#split-multiple-documents-on-one-page) in `data.enable_page_segmentation` belongs to this saved version. [Per-request overrides](/en/guide/classification#override-in-page-splitting-for-one-request) leave it unchanged.
+
+To rename an application, send only `app_id` and `app_name` to [Update application configuration](/en/api-reference/adp-api/application-management/update-extraction-application).

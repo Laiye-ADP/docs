@@ -1,0 +1,56 @@
+---
+title: "Financial statements"
+description: "Extract line items and amounts from balance sheets, income statements, and cash flow statements."
+---
+
+The financial reporting workflow reads reports from your company or suppliers. It extracts company details, reporting periods, and amounts by line item across the three main financial statements. Use the results for analysis or entry into a business system.
+
+The template is a starting point. Add it to **My Apps**, then adjust the required documents, statements, line items, review rules, and processing steps in the ADP workspace. Test your changes before use.
+
+## When to use this workflow
+
+- **Supplier records.** Capture company details and key figures from suppliers' financial reports.
+- **Financial analysis.** Organize line items and amounts by statement and period.
+- **Business system entry.** Standardize the data and reduce manual transcription.
+
+## Example document sets
+
+Adapt the inputs, line items, and steps to your requirements.
+
+| Task | Documents to submit |
+| --- | --- |
+| Organize supplier financial reports | PDFs, scans, or photos of the reports, including all required statements and continuation pages |
+| Extract selected line items | A financial report and an Excel file listing the fields to extract |
+
+Keep statement titles, reporting periods, units, and currencies visible. Include all continuation pages.
+
+## Run the workflow
+
+1. Add the **Financial reporting** workflow from the template marketplace to your apps.
+2. Select the statements and line items you need. Decide whether to use consolidated or parent-company figures.
+3. Test with complete statements, including continuation pages. Verify the results and publish the workflow.
+4. Submit the financial reports and start the workflow.
+5. When the run finishes, check the line items, amounts, and periods for each statement.
+
+The workflow identifies and splits the reports, locates the company details and target statements, extracts each statement's line items and amounts, and combines the results.
+
+## Review and export results
+
+| Section | Typical fields |
+| --- | --- |
+| Report details | Company name and code, reporting period, amount unit, and currency |
+| Balance sheet | Major asset, liability, and equity accounts |
+| Income statement | Revenue, costs, expenses, profit, net income, and earnings per share |
+| Cash flow statement | Cash flows from operating, investing, and financing activities, plus cash balances |
+
+The workflow supports consolidated and parent-company statements for the current and previous periods. Keep the reporting scope, period, units, and currency with each amount so that totals remain comparable.
+
+Review the report details and all three statements, checking key figures against the source pages. Export results as Markdown, Word, HTML, Excel, or JSON, or send them to a business system through the API.
+
+The workflow extracts and organizes financial data. Credit ratings, lending decisions, and investment conclusions remain outside its scope.
+
+## API integration
+
+To submit documents and retrieve results from your business system, follow [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates). Configure, test, and publish the app in ADP before using it in production.
+
+See [File formats and processing limits](/en/guide/file-limits).

@@ -12,3 +12,341 @@ button[data-api-required-blocked="true"] {
   button[data-testid$=".model_params.additional-property-button"] {
   display: none !important;
 }
+
+/* The classification form always sends its single required application type. */
+[data-testid="api-playground-modal"]
+  [data-testid="api-input-ai_function"]:has([data-component-part="field-required-pill"]):has(select > option[value="1426"]:nth-child(2):last-child)
+  button:is([aria-label="删除项目"], [aria-label="Delete item" i]) {
+  display: none;
+}
+
+.app-list-capability {
+  width: 100%;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--border, #a1a1aa80);
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  appearance: auto;
+}
+
+/* Keep authentication channel names readable on a single line. */
+.auth-methods-table th:first-child,
+.auth-methods-table td:first-child {
+  min-width: 12rem;
+  white-space: nowrap;
+}
+
+/* Include code, strong text, table headers and list markers in the pending color. */
+.purchase-api-pending,
+.purchase-api-pending *,
+.purchase-api-pending li::marker {
+  color: #dc2626 !important;
+}
+
+/* Keep documentation tables compact and expose their horizontal scrollbar. */
+[data-table-wrapper] table {
+  width: max-content !important;
+  min-width: 100%;
+  table-layout: auto;
+}
+[data-table-wrapper] th,
+[data-table-wrapper] td,
+[data-table-wrapper] th *,
+[data-table-wrapper] td * {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+[data-table-wrapper] .base-ui-disable-scrollbar {
+  overflow-x: auto !important;
+  scrollbar-width: auto !important;
+  scrollbar-color: #94a3b8 transparent;
+  -ms-overflow-style: auto !important;
+}
+[data-table-wrapper] .base-ui-disable-scrollbar::-webkit-scrollbar {
+  display: block !important;
+  height: 10px !important;
+}
+[data-table-wrapper] .base-ui-disable-scrollbar::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 5px;
+}
+[data-table-wrapper] .base-ui-disable-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Give desktop documentation more reading space while keeping both navigation rails. */
+@media (min-width: 1024px) {
+  #sidebar-content {
+    --sidebar-width: 15rem;
+    width: var(--sidebar-width);
+  }
+  #content-container {
+    min-width: 0;
+    max-width: none;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    column-gap: 1.5rem;
+  }
+  #content-area {
+    width: auto;
+    flex: 1 1 0%;
+    min-width: 0;
+    max-width: none;
+  }
+}
+@media (min-width: 1280px) {
+  #content-side-layout,
+  #table-of-contents-layout {
+    width: 13.75rem;
+    flex-shrink: 0;
+  }
+  #table-of-contents-layout {
+    padding-left: 1.5rem;
+  }
+  #table-of-contents {
+    width: 100%;
+  }
+}
+
+.app-id-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0 0 0 0.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  vertical-align: middle;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: color 120ms, background-color 120ms;
+}
+.app-id-copy-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.app-id-copy:hover,
+.app-id-copy:active,
+.app-id-copy[data-copy-state="copied"] {
+  color: #8b5cf6;
+  background: #8b5cf614;
+}
+.app-id-copy[data-copy-state="copied"] .app-id-copy-icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E");
+}
+.app-id-copy[data-copy-state="error"] { color: #dc2626; }
+.app-id-copy:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+.app-id-copy:disabled { cursor: default; }
+td:has(.app-id-copy) { vertical-align: middle; }
+td:has(.app-id-copy) code {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* MCP and CLI references need wrapped descriptions and copyable endpoint URLs. */
+body:has(:is(.mcp-docs-page, .cli-docs-page)) [data-table-wrapper] table {
+  width: 100% !important;
+}
+body:has(:is(.mcp-docs-page, .cli-docs-page)) [data-table-wrapper] :is(th, td, th *, td *) {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+
+/* Align copy icons in one fixed column, independent of ID length. */
+td:has(> .app-id-value) {
+  width: 1%;
+  min-width: 0;
+}
+.app-id-value {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) 1.375rem;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+}
+.app-id-value > code {
+  justify-self: start;
+}
+.app-id-value > code {
+  margin: 0 !important;
+}
+.app-id-value > .app-id-copy {
+  margin: 0;
+  place-self: center;
+}
+
+/* Shared typography for document content; navigation and controls keep their UI sizing. */
+#page-title {
+  font-size: 2rem !important;
+  line-height: 1.3 !important;
+}
+#content {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+#content h1 { font-size: 2rem !important; line-height: 1.3 !important; }
+#content h2 { font-size: 1.5rem !important; line-height: 1.4 !important; }
+#content h3 { font-size: 1.25rem !important; line-height: 1.5 !important; }
+#content h4 { font-size: 1.125rem !important; line-height: 1.5 !important; }
+#content :is(h5, h6) { font-size: 1rem !important; line-height: 1.5 !important; }
+#content :is(p, li, blockquote) {
+  font-size: 1rem !important;
+  line-height: 1.75 !important;
+}
+#content :is(a, strong, em) {
+  font-size: inherit !important;
+  line-height: inherit;
+}
+#content :is(th, td),
+#content :is(th, td) :is(p, li) {
+  font-size: 0.875rem !important;
+  line-height: 1.6 !important;
+}
+#content code:not(pre code) {
+  font-size: 0.875em !important;
+}
+#content pre,
+#content pre code {
+  font-size: 0.875rem !important;
+  line-height: 1.6 !important;
+}
+
+/* API descriptions wrap; identifiers and copy controls stay compact. */
+body:has(a[href="/api-reference/template-market"]) #content td {
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+}
+#content td :is(p, li, a, strong) {
+  white-space: normal !important;
+}
+#content :is(th, td) code:not(pre code) {
+  font-size: 0.875rem !important;
+}
+#content .app-id-value,
+#content .app-id-value code {
+  white-space: nowrap !important;
+}
+
+/* Integration links: give the label space; the external arrow must not take half the row. */
+#sidebar-content li[data-title^="在"] > a {
+  padding-left: 1rem !important;
+  align-items: center;
+}
+#sidebar-content li[data-title^="在"] > a > div {
+  align-items: center;
+}
+#sidebar-content li[data-title^="在"] > a > div > div:has(svg) {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+#sidebar-content li[data-title^="在"] > a span {
+  white-space: nowrap;
+  word-break: normal;
+  hyphens: none;
+}
+
+/* Indent supporting copy without changing advantage titles or the page TOC. */
+#content .advantage-description {
+  margin-inline-start: 1em;
+}
+
+
+/* Compact searchable document selector. */
+#content .document-type-row { display: flex; align-items: center; gap: .5rem; margin: 1.25rem 0; }
+#content .document-type-row > label { flex-shrink: 0; font-size: 1rem; font-weight: 600; }
+#content .document-type-control { position: relative; width: 22rem; max-width: 100%; min-width: 0; }
+#content .document-type-control input { width: 100%; height: 2.625rem; padding: .5rem 2.5rem .5rem .875rem; border: 1px solid #d4d4d8; border-radius: .625rem; background: #fafafa; color: inherit; font: inherit; font-size: .875rem; box-shadow: 0 1px 2px #00000005; transition: border-color .15s, box-shadow .15s; }
+#content .document-type-control input:hover { border-color: #a1a1aa; }
+#content .document-type-control input:focus { outline: none; border-color: #a78bfa; box-shadow: 0 0 0 3px #a78bfa20; background: #fff; }
+#content .document-type-control::after { content: ""; position: absolute; right: 1rem; top: 1rem; width: .4rem; height: .4rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); pointer-events: none; opacity: .5; }
+#content .document-type-options { position: absolute; top: calc(100% + .375rem); left: 0; right: 0; z-index: 30; max-height: 18rem; overflow-y: auto; background: #fff; color: #27272a; border: 1px solid #e4e4e7; border-radius: .75rem; box-shadow: 0 8px 24px #00000012; padding: .375rem; font-size: .875rem; }
+#content .document-type-options [role="option"] { padding: .6rem 1.75rem .6rem .75rem; border-radius: .375rem; cursor: pointer; position: relative; line-height: 1.5; }
+#content .document-type-options [role="option"]:hover, #content .document-type-options .is-active { background: #f4f4f5; }
+#content .document-type-options [aria-selected="true"] { background: #f5f3ff; color: #7c3aed; }
+#content .document-type-options [aria-selected="true"]::after { content: "✓"; position: absolute; right: .625rem; }
+#content .document-type-empty { padding: .75rem; color: #71717a; }
+#content .document-type-picker [hidden] { display: none !important; }
+.dark #content .document-type-control input, .dark #content .document-type-options { background: #18181b; color: #e4e4e7; border-color: #3f3f46; }
+.dark #content .document-type-options [role="option"]:hover, .dark #content .document-type-options .is-active { background: #27272a; }
+.dark #content .document-type-options [aria-selected="true"] { background: #302147; color: #c4b5fd; }
+
+/* Keep the MCP tool reference on single lines with horizontal table scrolling. */
+body:has(.mcp-tools-page) [data-table-wrapper] table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+}
+body:has(.mcp-tools-page) [data-table-wrapper] :is(th, td, th *, td *) {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+body:has(.mcp-tools-page) [data-table-wrapper] .base-ui-disable-scrollbar {
+  overflow-x: auto !important;
+  scrollbar-width: thin !important;
+}
+
+#content .card:has(a[href$="/adp-docs-offline.zip"]) [data-component-part="card-icon"] {
+  align-self: flex-start;
+  margin-top: 0;
+}
+#content .card:has(a[href$="/adp-docs-offline.zip"]) [data-component-part="card-title"] {
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+}
+
+#content .sdk-entry-cards [data-component-part="card-title"],
+#content .mcp-connection-cards [data-component-part="card-title"] {
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+}
+
+#content .mcp-connection-cards [data-component-part="card-content-container"] {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  column-gap: .625rem;
+  align-items: center;
+}
+#content .mcp-connection-cards [data-component-part="card-icon"] {
+  grid-column: 1;
+  grid-row: 1;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+#content .mcp-connection-cards [data-component-part="card-icon"] > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+#content .mcp-connection-cards [data-component-part="card-content-container"] > .w-full {
+  display: contents;
+}
+#content .mcp-connection-cards [data-component-part="card-title"] {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 !important;
+}
+#content .mcp-connection-cards [data-component-part="card-content"] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: .75rem;
+}
+
+[data-testid="api-input-tenant_name"] input[readonly] { background: #f4f4f5 !important; color: #71717a !important; cursor: not-allowed; }
+.dark [data-testid="api-input-tenant_name"] input[readonly] { background: #27272a !important; color: #a1a1aa !important; }
+
+/* Keep the language selector while hiding its optional-field removal control. */
+[data-testid="api-input-accept-language"] button:has(svg use[href$="-Trash"]) {
+  display: none !important;
+}

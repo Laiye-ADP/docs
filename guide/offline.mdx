@@ -1,0 +1,48 @@
+---
+title: "离线文档"
+description: "下载 ADP 中英文文档，在断网环境中浏览和搜索指南、API 文档、SDK、MCP 和 CLI 使用说明。"
+icon: "download"
+---
+
+<Card horizontal title="下载 ADP 离线文档（ZIP）" icon="download" href="https://github.com/Laiye-ADP/docs/raw/refs/heads/main/downloads/adp-docs-offline.zip">
+  2026 年 12 月 15 日更新 · 中文和英文 · 约 27 MB
+</Card>
+
+离线包支持在本机浏览文档、搜索关键词和复制代码示例。打开 ADP 工作台、调用 API 或访问飞书等外部链接时，仍需连接相应服务。
+
+## 使用环境
+
+准备一台安装了浏览器和 [Node.js](https://nodejs.org/zh-cn/download) 的 Windows、macOS 或 Linux 电脑。推荐使用 Node.js 24，可在终端运行 `node --version` 确认版本。
+
+如果目标电脑无法联网，请提前下载对应系统的 Node.js 安装包，和文档压缩包一起拷贝到目标电脑。阅读文档无需安装其他依赖，也无需 API Key。
+
+## 启动和关闭
+
+1. 将 ZIP 完整解压到一个新文件夹，保留目录结构。
+2. 在解压后的文件夹中启动文档服务。
+   - **Windows** 双击 `Start Docs.bat`。
+   - **macOS** 双击 `Start Docs.command`。
+   - **Linux 或手动启动** 在 `serve.js` 所在目录打开终端，运行 `node serve.js`。Windows 和 macOS 也可以使用这条命令。
+3. 保持终端窗口打开。如果浏览器没有自动打开，请访问 [http://localhost:3000](http://localhost:3000)。直接双击 HTML 文件可能导致页面显示不完整。
+4. 阅读结束后，在终端按 `Ctrl+C` 停止服务。
+
+## 常见问题
+
+<Accordion title="端口 3000 已被占用怎么办？">
+  在 `serve.js` 所在目录打开终端，按系统选择命令。启动后访问 [http://localhost:3001](http://localhost:3001)。
+
+  <CodeGroup>
+    ```powershell Windows PowerShell
+    $env:PORT = "3001"
+    node serve.js
+    ```
+
+    ```bash macOS / Linux
+    PORT=3001 node serve.js
+    ```
+  </CodeGroup>
+</Accordion>
+
+<Accordion title="如何更新离线文档？">
+  离线包保留下载页面标注日期的内容，不会自动更新。停止旧版服务后，从本页下载新版，解压到新文件夹并重新启动。
+</Accordion>

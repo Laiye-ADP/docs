@@ -1,7 +1,26 @@
 ---
-title: 查询路由抽取任务
-description: 查询自动路由抽取任务的状态与结果。
+title: 查询智能匹配抽取结果
+description: 查询智能匹配抽取任务的状态与结果。
 openapi: /api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/query/task/{task_id}
 ---
 
-使用[创建路由抽取任务](/api-reference/adp-api/routed-extraction/create-routed-task)返回的 `task_id` 查询。任务完成后，响应包含命中的应用及其分组抽取结果，并单独列出未分类页。
+使用[智能匹配抽取（异步）](/api-reference/adp-api/routed-extraction/create-routed-task)返回的 `task_id` 查询。任务完成后，响应包含命中的应用及其分组抽取结果，并单独列出未分类页。
+
+`data` 使用 `AppDocRoutedResponse`，字符串 `status` 为 `pending/running/success/partial_success/failed`。`partial_success` 需逐实例检查失败，不能当作全部成功；`extraction_result` 按应用分组，与单应用抽取的同名字段结构不同。见[各能力结果模型](/api-reference/request-guide#按调用接口选择结果类型)。
+
+## 任务成功却没有抽取结果
+
+例如，一份单页发票只配置了合同类候选应用。下列响应节选表示任务已完成，第 1 页未匹配到应用。
+
+```json
+{
+  "code": "success",
+  "data": {
+    "status": "success",
+    "extraction_result": [],
+    "unclassified_pages": [1]
+  }
+}
+```
+
+先核对候选应用是否覆盖这类材料，以及名称和描述能否区分不同类型。已知目标应用时，可改用[单应用抽取](/api-reference/adp-api/document-extraction/extract-document)。如果部分页面已有结果，请保留这些结果，只处理未匹配或失败的部分。

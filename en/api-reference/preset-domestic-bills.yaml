@@ -8,7 +8,9 @@ info:
     identifier: MIT
 servers:
   - url: https://adp-global.laiye.com
-    description: ADP global production endpoint
+    description: Global region; use an API Key obtained from the Global platform
+  - url: https://adp.laiye.com
+    description: China region; use an API Key obtained from the China platform
 tags:
   - name: Domestic bill extraction
     description: Extract fields from domestic general bills.
@@ -29,7 +31,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentExtractRequest'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractSyncResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/create/task:
@@ -62,7 +64,7 @@ paths:
         - $ref: '#/components/parameters/TaskId'
       responses:
         '200':
-          $ref: '#/components/responses/DocumentExtractResponse'
+          $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/invoice/verify:
@@ -127,16 +129,18 @@ components:
     ApiKeyAuth:
       type: apiKey
       in: header
-      name: X-API-Key
+      name: X-API-KEY
       description: ADP API Key.
   parameters:
     TenantName:
       name: tenant_name
       in: path
       required: true
-      description: Tenant name. This path parameter must be provided explicitly.
+      description: Tenant routing name. Use laiye for the public cloud examples. For a dedicated deployment or an assigned tenant, use the tenant name supplied with that environment; an unknown name returns HTTP 404. This is not a user ID, API Key or region selector. The path value must be sent explicitly; laiye is the public cloud example value and does not omit the path segment.
       schema:
         type: string
+        minLength: 1
+        x-default: laiye
       example: laiye
     TaskId:
       name: task_id
@@ -367,7 +371,7 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractResponse'
-          examples:
+          examples: &documentExtractResponseExamples
             invoiceVerification:
               summary: Extraction result containing invoice verification fields
               value:
@@ -417,6 +421,20 @@ components:
               $ref: '#/components/examples/MissingRequiredElementResponse'
             frameworkBusinessError:
               $ref: '#/components/examples/FrameworkBusinessErrorResponse'
+    DocumentExtractSyncResponse:
+      description: Synchronous document extraction result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractSyncResponse'
+          examples: *documentExtractResponseExamples
+    DocumentExtractTaskQueryResponse:
+      description: Document extraction task query result.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DocumentExtractTaskQueryResponse'
+          examples: *documentExtractResponseExamples
     TaskCreateResponse:
       description: Task creation result.
       content:
@@ -447,7 +465,7 @@ components:
                   fpDate: '2026-08-25'
                   fpAmount: '100.00'
     UnauthorizedError:
-      description: A valid API Key was not provided.
+      description: No API Key was sent. An unrecognized Key can instead return HTTP 404; do not check only for 401. The detail text is explanatory, not a stable error-code enum.
       headers:
         X-Process-Time:
           $ref: '#/components/headers/ProcessTime'
@@ -456,7 +474,7 @@ components:
           schema:
             $ref: '#/components/schemas/HTTPError'
           example:
-            detail: Invalid API Key
+            detail: Access key is required
     TenantNotFoundError:
       description: The tenant in the request path does not exist.
       headers:
@@ -479,6 +497,74 @@ components:
             type: string
           example: Internal server error
   schemas:
+    DocumentExtractSyncResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentExtractTaskQueryResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocumentExtractResponse'
+        - type: object
+          properties:
+            recorded_credits:
+              type: number
+              minimum: 0
+              readOnly: true
+              description: Supporting deployments return this only for a successful task (data.status=4) when records are available. It is the sum of credits recorded directly for the task in the current tenant and account, excluding charges recorded separately from the task. It can increase on later queries and is not the final deduction. An omitted field does not mean zero; 0 means the available records sum to zero.
+            usage:
+              $ref: '#/components/schemas/DocumentTaskUsage'
+    DocumentTaskUsage:
+      type: object
+      minProperties: 1
+      readOnly: true
+      additionalProperties: false
+      description: Optional usage details for a successful task (data.status=4) on supporting deployments. Each member is optional and omitted when unavailable. The response omits usage if no members are available.
+      properties:
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: Sum of currently available recorded credits for this result in the current tenant and account. It may be partial or appear on a later async query. It can be returned without a billing breakdown and is neither an estimate nor the final deduction. If the async response also returns recorded_credits, the two totals agree. An omitted field does not mean zero.
+        num_pages:
+          type: integer
+          minimum: 0
+          description: Number of pages in the task's processing range when reliable page coverage is available. This is not the number of pages successfully parsed, the full document page count, or a billing unit count. Omitted when a reliable page count is unavailable, for example for native Excel results without a physical page count.
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          propertyNames:
+            enum: [recognition, extraction, split_classification, collaboration, invoice_verification]
+          additionalProperties:
+            type: number
+            minimum: 0
+          description: Credits by category from available records directly associated with this result in the current tenant and account. Excludes separately recorded child charges. The subtotal sum agrees with usage.credits_consumed or recorded_credits when those totals are present. Missing categories are not zero; an explicit 0 is valid. Records may be partial, and later async task queries may show more. These are not rates, estimates, or final deductions.
+    AdpOpenError:
+      type: object
+      description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.
+      properties:
+        code:
+          type: string
+          enum: [FILE_SOURCE_REQUIRED, APPLICATION_NOT_AVAILABLE, TASK_NOT_AVAILABLE]
+        retryable:
+          type: boolean
+          const: false
+          enum: [false]
+          description: Correct the request or resource condition before a new attempt; never automatically replay the unchanged request.
+        fix:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: Localized remediation guidance, not a stable enum or permission to resubmit a chargeable operation.
+      required: [code, retryable, fix]
+    AdpOpenErrorEnvelope:
+      type: object
+      description: Optional details for selected document Open API failures. Supporting service versions preserve the existing HTTP status and outer code/message/tips. Older deployments and unsupported errors may omit error; absence is not success.
+      properties:
+        error:
+          $ref: '#/components/schemas/AdpOpenError'
+          readOnly: true
     DocumentExtractRequest:
       oneOf:
         - title: Use file URL
@@ -486,7 +572,7 @@ components:
           additionalProperties: false
           properties:
             file_url:
-              default: *domesticBillsFileUrl
+              example: *domesticBillsFileUrl
               type: string
               format: uri
               description: File URL. Use either file_url or file_base64.
@@ -494,7 +580,7 @@ components:
               type: string
               description: File name. Provide it for Base64 input or when the name cannot be determined from the URL.
             app_id:
-              default: *domesticBillsAppId
+              example: *domesticBillsAppId
               type: string
               description: Unique identifier of the domestic general bills preset application.
             enable_invoice_verify:
@@ -506,14 +592,14 @@ components:
           additionalProperties: false
           properties:
             file_base64:
-              default: *domesticBillsFileBase64
+              example: *domesticBillsFileBase64
               type: string
               description: Base64-encoded file. Use either file_base64 or file_url.
             file_name:
               type: string
               description: File name. Provide it for Base64 input or when the name cannot be determined from the URL.
             app_id:
-              default: *domesticBillsAppId
+              example: *domesticBillsAppId
               type: string
               description: Unique identifier of the domestic general bills preset application.
             enable_invoice_verify:
@@ -576,17 +662,26 @@ components:
     TaskCreateResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:
-              type: object
-              properties:
-                task_id:
-                  type: string
-                metadata:
-                  type: object
-                  additionalProperties: true
-                  description: Document processing task metadata.
+              anyOf:
+                - type: object
+                  properties:
+                    response_type:
+                      type: string
+                      const: extract
+                      enum: [extract]
+                      readOnly: true
+                      description: Fixed extraction tag from upgraded services. Optional for older responses; null is not valid.
+                    task_id:
+                      type: string
+                    metadata:
+                      type: object
+                      additionalProperties: true
+                      description: Document processing task metadata.
+                - enum: [null]
     InvoiceVerifyRequest:
       description: Select a request model by invoice type. After choosing type_key, the API reference shows only the verification fields for that type. Existing callers can use compatibility mode and omit type_key.
       oneOf:
@@ -676,7 +771,7 @@ components:
             data:
               oneOf:
                 - $ref: '#/components/schemas/InvoiceVerifyData'
-                - type: 'null'
+                - enum: [null]
               description: |-
                 Verification data when the request enters the business flow. It can be null or omitted for framework-level business errors.
     InvoiceVerifyResult:
@@ -786,8 +881,10 @@ components:
         - billable_pages
       properties:
         trace_id:
-          type: string
-          description: Trace ID. Include it in support requests when troubleshooting.
+          anyOf:
+            - type: string
+              description: Trace ID. Include it in support requests when troubleshooting.
+            - enum: [null]
         attempt_verify_page_count:
           type: integer
           enum: [0, 1]
@@ -806,48 +903,59 @@ components:
             type: integer
             const: 1
     DocumentExtractResponse:
+      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. Upgraded services return response_type=extract; older responses may omit it. Select the model by the called endpoint when absent.
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
           properties:
             data:
-              type: object
-              additionalProperties: true
-              properties:
-                task_id:
-                  type: string
-                file_url:
-                  type: string
-                message:
-                  type: string
-                  description: Task status or processing result message.
-                status:
-                  type: integer
-                  enum: [0, 1, 2, 4, 5, 6]
-                  description: 0=unknown, 1=ready, 2=running, 4=succeeded, 5=failed, 6=cancelled or rejected.
-                doc_recognize_result:
-                  type: array
-                  items:
-                    type: object
-                    additionalProperties: true
-                extraction_result:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/ExtractionResult'
-                extract_config_version:
-                  type: string
-                  description: Extraction configuration version used for this request.
-                metadata:
-                  type: [object, 'null']
+              anyOf:
+                - type: object
                   additionalProperties: true
-                  description: Document processing task metadata.
-                aigc:
-                  type: [object, 'null']
-                  additionalProperties: true
-                  description: AI-generated content compliance label.
-                classify_result:
-                  type: object
-                  additionalProperties: true
+                  properties:
+                    response_type:
+                      type: string
+                      const: extract
+                      enum: [extract]
+                      readOnly: true
+                      description: Fixed extraction tag from upgraded services. Optional for older responses; null is not valid.
+                    task_id:
+                      type: string
+                    file_url:
+                      type: string
+                    message:
+                      type: string
+                      description: Task status or processing result message.
+                    status:
+                      type: integer
+                      enum: [0, 1, 2, 4, 5, 6]
+                      description: 0=unknown, 1=ready, 2=running, 4=succeeded, 5=failed, 6=cancelled or rejected.
+                    doc_recognize_result:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: true
+                    extraction_result:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/ExtractionResult'
+                    extract_config_version:
+                      type: string
+                      description: Extraction configuration version used for this request.
+                    metadata:
+                      type: [object, 'null']
+                      additionalProperties: true
+                      description: Document processing task metadata.
+                    aigc:
+                      type: [object, 'null']
+                      additionalProperties: true
+                      description: AI-generated content compliance label.
+                    classify_result:
+                      anyOf:
+                      - $ref: '#/components/schemas/ExtractionClassificationSummary'
+                      - enum: [null]
+                - enum: [null]
     ExtractionResult:
       type: object
       additionalProperties: true
@@ -1281,6 +1389,17 @@ components:
         fpAmount:
           type: string
           description: Tax-inclusive total, total amount, or fare, without a currency symbol or thousands separator.
+    ExtractionClassificationSummary:
+      type: object
+      description: Optional classification summary attached to an extraction application. It is not the standalone page-classification response.
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        confidence_score:
+          type: number
+        classification_method:
+          type: string
   headers:
     ProcessTime:
       description: Server processing time in seconds.

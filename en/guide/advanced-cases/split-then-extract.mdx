@@ -1,0 +1,123 @@
+---
+title: "Split, then extract"
+icon: "scissors"
+description: "Find document boundaries in a combined shipment PDF and use the original page ranges to match extraction apps."
+---
+
+## Scenario
+
+A shipment of imported goods arrives with **one PDF** containing a dispatch note, a delivery note, a commercial invoice, and a signed goods receipt. Purchasing, warehouse, and finance teams need item details, delivery information, settlement amounts, and the quantities actually received.
+
+First identify the pages that belong to each document. Then pass those page ranges to extraction apps. This example uses a sample eight-page PDF. Your documents and page ranges will vary.
+
+## Procedure
+
+### 1. Prepare extraction apps
+
+Use the global invoice template for the commercial invoice and high-speed [custom extraction apps](/en/guide/extraction/custom-applications) for the other documents.
+
+| Extraction app | Document | Setup and fields |
+| --- | --- | --- |
+| [Global invoices and receipts (Global mode)](/en/guide/extraction/overseas-invoices) | Commercial invoice | Add the template and reuse fields for invoice number, buyer, seller, line items, currency, and amount. |
+| Dispatch notes | Dispatch note from the shipper | Create a high-speed [custom extraction app](/en/guide/extraction/custom-applications) for dispatch number, date, shipper, recipient, items, and quantities shipped. |
+| Delivery notes | Delivery note accompanying the goods | Create a high-speed [custom extraction app](/en/guide/extraction/custom-applications) for delivery note number, destination, items, and quantities delivered. |
+| Signed goods receipts | Receipt signed at delivery | Create a high-speed [custom extraction app](/en/guide/extraction/custom-applications) for the related delivery note number, signer, date, quantities received, and exception notes. |
+
+Test the apps with samples, then [get each extraction app ID](/en/guide/get-application-id). Use only candidates supported by routed extraction. This example excludes the domestic general bills preset.
+
+### 2. Identify document boundaries
+
+#### Create a splitter
+
+[Create a classification app](/en/api-reference/adp-api/application-management/create-classification-application) for inbound shipment documents. Splitting uses the classification endpoint to identify each document and its pages.
+
+| Parameter | Value |
+| --- | --- |
+| `ai_function` | `1426` |
+| `app_name` | Inbound shipment document splitter |
+| `description` | Identify dispatch notes, delivery notes, commercial invoices, and signed goods receipts in a combined PDF. |
+| `classify_types` | Add the categories below. Include `type_name`, `category_key`, and `description` for each category. |
+
+| Category name | Category key | Example description |
+| --- | --- | --- |
+| Dispatch note | `dispatch_note` | A record issued when goods leave the shipper, showing dispatch date, shipper, recipient, items, and quantities shipped. |
+| Delivery note | `delivery_note` | A document accompanying the goods, showing delivery number, recipient, destination, and items delivered in this shipment. |
+| Commercial invoice | `commercial_invoice` | A seller's trade settlement document with an invoice number, buyer, seller, goods, currency, and amount. |
+| Signed goods receipt | `receipt_note` | Confirmation of delivery with the signer's name, date, quantities received, and notes on shortages or damage. |
+
+Save the classification app ID. Leave page ranges out of the app configuration and omit `model_params.pages` when classifying. ADP needs to examine the complete PDF to find the document boundaries.
+
+#### Run classification and inspect page ranges
+
+[Classify the document synchronously](/en/api-reference/adp-api/document-classification/classify-document) with the splitter's app ID and the complete file.
+
+```json
+{
+  "app_id": "<splitter-app-id>",
+  "file_url": "https://files.example.com/import-documents.pdf"
+}
+```
+
+After processing succeeds, read each category and its original page numbers from `data.segments`. A sample result follows.
+
+| Category (`category_name`) | Key (`category_key`) | Original page numbers (`pages`) |
+| --- | --- | --- |
+| Dispatch note | `dispatch_note` | `[1, 2]` |
+| Delivery note | `delivery_note` | `[3, 4]` |
+| Commercial invoice | `commercial_invoice` | `[5, 6]` |
+| Signed goods receipt | `receipt_note` | `[7]` |
+
+If `unclassified_pages` is `[8]`, review page 8 separately. The result contains categories and page numbers. ADP leaves the PDF intact, so use the same original file in the next step.
+
+Use supplier samples to distinguish dispatch notes from delivery notes in your descriptions. If a delivery page also contains a signed receipt, decide how to handle the overlap before extracting to avoid duplicates.
+
+### 3. Match an app and extract fields
+
+#### Configure routed extraction
+
+For each segment, call [Synchronous routed extraction](/en/api-reference/adp-api/routed-extraction/extract-routed-document). Send the original file, the candidate apps, and the page numbers for that document.
+
+| Parameter | Value for this example |
+| --- | --- |
+| `app_ids` | Candidate extraction app IDs from step 1. Exclude the splitter ID. |
+| `file_url` | URL of the complete PDF used in step 2. |
+| `model_params.pages` | **Use the current segment's `pages`** to restrict extraction to that document. |
+
+For example, process the delivery note on pages 3–4.
+
+```json
+{
+  "app_ids": [
+    "<dispatch-note-app-id>",
+    "<delivery-note-app-id>",
+    "<global-invoice-app-id>",
+    "<signed-receipt-app-id>"
+  ],
+  "file_url": "https://files.example.com/import-documents.pdf",
+  "model_params": {
+    "pages": [3, 4]
+  }
+}
+```
+
+ADP examines only pages 3–4, matches a candidate app, and extracts the fields. For the remaining documents, send `[1, 2]`, `[5, 6]`, and `[7]` in separate requests. Always use the original page numbers returned by classification. Avoid hardcoding page ranges or restarting the numbering at 1.
+
+| Original pages | Document type | Expected extraction app |
+| --- | --- | --- |
+| 1–2 | Dispatch note | Dispatch notes |
+| 3–4 | Delivery note | Delivery notes |
+| 5–6 | Commercial invoice | Global invoices and receipts (Global mode) |
+| 7 | Signed goods receipt | Signed goods receipts |
+
+Routed extraction uses the selected pages and candidate app names and descriptions. It does not accept the classifier's `category_key`. If multiple documents have the same category, process each segment separately and keep its page range intact.
+
+### 4. Organize the results
+
+Read the matched app from `data.extraction_result` and the fields from `object_values`. Store each JSON result with the original file, document type, and page numbers. Send successful results to purchasing, warehouse, or finance systems. Follow up on unmatched documents and failures separately.
+
+| Next step | How to use the results |
+| --- | --- |
+| Register goods received | Record items, quantities delivered, and the delivery address from the delivery note. Add the quantities actually received from the signed receipt. |
+| Reconcile quantities | Compare items and quantities across dispatch notes, delivery notes, and signed receipts. Check for shortages, damage, or partial shipments. |
+| Reconcile settlement amounts | Associate invoice items, quantities, currencies, and amounts with the delivery records for this shipment so finance can check them. |
+| Investigate exceptions | Find differences by delivery note number or item and use the original page numbers to check the supporting documents. |

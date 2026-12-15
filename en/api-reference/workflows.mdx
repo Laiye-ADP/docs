@@ -1,5 +1,5 @@
 ---
-title: "Workflow"
+title: "Workflows"
 description: "Learn when to use ADP workflow applications, how to create them, and how to call them through OpenAPI."
 ---
 
@@ -7,41 +7,49 @@ Workflow applications combine document processing, business decisions, human rev
 
 <Columns cols={2}>
   <Card title="Business workflow templates" icon="layout-template">
-    ADP provides preset business processes for accounts payable, expense reimbursement, and financial reporting. We recommend creating and publishing an application with a `template_key` before running it. Alternatively, run with a fixed template ID.
+    ADP provides templates for accounts payable, expense reimbursement, and financial reporting. We recommend creating and publishing an application with a `template_key` before running it. Alternatively, run with a fixed template ID.
   </Card>
   <Card title="Custom workflows" icon="messages-square">
-    Use the AI conversational assistant in the official ADP platform to create, refine, and publish a workflow for your documents, business rules, and desired outcomes.
+    Use the AI conversational assistant on the ADP platform to create, refine, and publish a workflow for your documents, business rules, and desired outcomes.
   </Card>
 </Columns>
 
 <Warning>
-  OpenAPI does not currently support creating custom workflows. Go to the [official ADP platform](https://adp-global.laiye.com/?utm_source=apidoc) and use the AI conversational assistant to describe your business requirements and create a workflow. Test and publish it in the platform before using the OpenAPIs in this section to discover and run it.
+  OpenAPI does not currently support creating custom workflows. Go to the [official ADP platform](https://adp-global.laiye.com/?utm_source=apidoc) and use the AI conversational assistant to describe your business requirements and create a workflow. Test and publish it on the platform before using the APIs in this section to discover and run it.
 </Warning>
 
-## Create and call a workflow
+## Create and run a workflow
 
-1. **Choose how to create it**: Use an existing business workflow template, or use the AI conversational assistant in the official ADP platform to create a custom workflow.
-2. **Create and publish the application**: For an official template, call [Create an application from a workflow template](/en/api-reference/adp-api/application-management/create-workflow-application-from-template) to obtain a runnable application. Test and publish custom workflows in the platform.
-3. **Obtain the application ID**: For an application created from a template, use `data.application_id` from the creation response. For an application created and published on the website, use the `id` returned by List runnable workflow applications.
-4. **Run the workflow**: Choose synchronous execution when you need to wait for the result, or create an asynchronous task and then query, rerun, or cancel the run as needed.
+1. **Choose how to create the workflow.** Start with a business workflow template or describe a custom workflow to the AI assistant on the ADP platform.
+2. **Create and publish the application.** For a template, [create an application from the template](/en/api-reference/adp-api/application-management/create-workflow-application-from-template). You can run it as soon as the request succeeds. Test and publish custom workflows on the platform.
+3. **Get the application ID.** For a template application, use `data.application_id` from the creation response. For an application created and published on the website, use `data.list[].id` from [List runnable workflow applications](/en/api-reference/adp-api/workflows/list-workflow-applications).
+4. **Run the workflow.** For a local file, [upload it](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) and save `data.download_url`. Run the workflow [synchronously](/en/api-reference/adp-api/workflows/run-doc-flow-app) or [asynchronously](/en/api-reference/adp-api/workflows/create-doc-flow-run-task). For an asynchronous run, [query the result](/en/api-reference/adp-api/workflows/query-doc-flow-run-task) using `run_id`.
 
 <Info>
-  For templates, we recommend querying templates, creating and publishing an application, then uploading files and running it. Alternatively, pass a fixed template ID as `application_id` directly to a run endpoint: the service creates and publishes an account application if no corresponding runnable application exists, or reuses an existing one. See [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates) for examples. Workflow changes are currently available only through the ADP website interface; test and publish the modified application before running it through OpenAPI.
+  For a template integration, first list templates, then create and publish an application, upload files, and run the application. Alternatively, pass a fixed template ID directly as `application_id`. The service reuses a matching runnable application in the current account or creates and publishes one before running it. See [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates) for examples. You can currently edit workflows only on the ADP website. Test and republish your changes before calling the run API.
 </Info>
 
-Applications created from the accounts payable, expense reimbursement, and financial reporting templates share the run APIs in this section. See [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates) under Application Management for the templates and integration example.
+Applications created from the accounts payable, expense reimbursement, and financial reporting templates share the same run endpoints. For templates and examples, see [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates).
 
-## OpenAPI capabilities
+## OpenAPI operations
 
-| Goal | Endpoint |
-| --- | --- |
-| List business workflow templates | `GET /open/agentic_engine/laiye/v1/app/templates` |
-| Create and publish an application from a workflow template | `POST /open/agentic_engine/laiye/v1/app/applications/create-from-template` |
-| List workflow applications that the current account can run | `GET /open/agentic_engine/laiye/v1/app/applications` |
-| Get workflow application details (limited preview) | `GET /open/agentic_engine/laiye/v1/app/applications/{application_id}` |
-| Run a workflow synchronously | `POST /open/agentic_engine/laiye/v1/app/run` |
-| Create an asynchronous run task | `POST /open/agentic_engine/laiye/v1/app/run/create/task` |
-| Query an asynchronous run result | `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}` |
-| Rerun or cancel a run | `POST /open/agentic_engine/laiye/v1/app/run/{run_id}/rerun`, `POST /open/agentic_engine/laiye/v1/app/run/{run_id}/cancel` |
+Public cloud paths for workflows and files already include `laiye`. No additional `tenant_name` is required. For a dedicated deployment, use the full endpoint supplied by your administrator.
 
-OpenAPI supports business workflow template discovery, explicit application creation and publication, and direct execution with a fixed template ID that creates or reuses an account application. Published applications also support application queries and run management. Create, refine, and publish custom workflows in the official ADP platform.
+When generating a client from the English OpenAPI specification, use the `operationId` to locate each method. Generators may change method names, so verify calls against the HTTP method and path.
+
+All paths below are relative to `/open/agentic_engine/laiye`.
+
+| Operation | Method and path | `operationId` |
+| --- | --- | --- |
+| [List runnable applications](/en/api-reference/adp-api/workflows/list-workflow-applications) | `GET /v1/app/applications` | `listWorkflowApplications` |
+| [Get application details](/en/api-reference/adp-api/workflows/get-workflow-application) | `GET /v1/app/applications/{application_id}` | `getWorkflowApplication` |
+| [List business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates) | `GET /v1/app/templates` | `listBusinessWorkflowTemplates` |
+| [Create an application from a template](/en/api-reference/adp-api/application-management/create-workflow-application-from-template) | `POST /v1/app/applications/create-from-template` | `createWorkflowApplicationFromTemplate` |
+| [Upload a file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) | `POST /files/upload` | `uploadWorkflowFile` |
+| [Get file information](/en/api-reference/adp-api/workflow-files/get-doc-flow-file) | `GET /files/{file_id}` | `getWorkflowFile` |
+| [Run a workflow (sync)](/en/api-reference/adp-api/workflows/run-doc-flow-app) | `POST /v1/app/run` | `runWorkflowApp` |
+| [Run a workflow (async)](/en/api-reference/adp-api/workflows/create-doc-flow-run-task) | `POST /v1/app/run/create/task` | `createWorkflowRunTask` |
+| [Get run results](/en/api-reference/adp-api/workflows/query-doc-flow-run-task) | `GET /v1/app/run/query/task/{run_id}` | `queryWorkflowRunTask` |
+| [Rerun a workflow](/en/api-reference/adp-api/workflows/rerun-doc-flow-run-task) | `POST /v1/app/run/{run_id}/rerun` | `rerunWorkflowRunTask` |
+| [Cancel a run](/en/api-reference/adp-api/workflows/cancel-doc-flow-run-task) | `POST /v1/app/run/{run_id}/cancel` | `cancelWorkflowRunTask` |
+| [Export workflow runs](/en/api-reference/adp-api/workflows/export-workflow-runs) | `POST /v1/app/runs/export` | `exportWorkflowRuns` |
