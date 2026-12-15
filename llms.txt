@@ -18,7 +18,7 @@
 - [国内通用票据](https://adp-doc.laiye.com/guide/extraction/domestic-bills.md): 识别国内财务票据，并按需执行发票验真。
 - [国内常见卡证](https://adp-doc.laiye.com/guide/extraction/cards.md): 自动识别常见卡证类别，提取对应的身份、账户、企业或车辆信息。
 - [采购订单](https://adp-doc.laiye.com/guide/extraction/purchase-orders.md): 识别采购订单要素和商品明细，为采购录入、对账与履约核对准备数据。
-- [送货单](https://adp-doc.laiye.com/guide/extraction/delivery-notes.md): 使用独立的送货单开箱即用模板，整理交付信息与货品明细。
+- [送货单](https://adp-doc.laiye.com/guide/extraction/delivery-notes.md): 使用送货单预置应用抽取交付信息和货品明细，通过通用文档抽取接口接入业务系统。
 - [自定义文档抽取](https://adp-doc.laiye.com/guide/extraction/custom-applications.md): 当现有模板的字段与业务需求差异较大时，自定义需要抽取的信息，创建适合业务的文档抽取应用。
 - [财务应付](https://adp-doc.laiye.com/guide/workflows/finance-payable.md): 审核向供应商等外部单位支付的采购款、服务费和项目款，核对付款依据与合同约定。
 - [费用报销](https://adp-doc.laiye.com/guide/workflows/expense-reimbursement.md): 审核向内部员工报销的差旅、招待等费用，核对报销凭证与企业制度。
@@ -56,10 +56,6 @@
 - [创建国内通用票据抽取异步任务](https://adp-doc.laiye.com/api-reference/preset-domestic-bills/create-domestic-bill-extract-task.md)
 - [查询国内通用票据抽取任务结果](https://adp-doc.laiye.com/api-reference/preset-domestic-bills/query-domestic-bill-extract-task.md): 查询预制抽取任务结果及可用的已记录积分。
 - [国内发票验真](https://adp-doc.laiye.com/api-reference/preset-domestic-bills/verify-domestic-invoice.md)
-- [送货单](https://adp-doc.laiye.com/api-reference/preset-delivery-notes.md): 使用预置送货单应用抽取交付信息和货物明细。
-- [送货单抽取（同步）](https://adp-doc.laiye.com/api-reference/preset-delivery-notes/extract-delivery-note.md)
-- [创建送货单抽取异步任务](https://adp-doc.laiye.com/api-reference/preset-delivery-notes/create-delivery-note-extract-task.md)
-- [查询送货单抽取任务结果](https://adp-doc.laiye.com/api-reference/preset-delivery-notes/query-delivery-note-extract-task.md)
 - [智能匹配抽取（同步）](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/extract-routed-document.md): 在一次请求中按候选应用分类，再使用匹配的应用抽取字段。
 - [智能匹配抽取（异步）](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/create-routed-task.md): 提交文件和候选抽取应用，后台完成应用匹配与字段抽取。
 - [查询智能匹配抽取结果](https://adp-doc.laiye.com/api-reference/adp-api/routed-extraction/query-routed-task.md): 查询智能匹配抽取任务的状态与结果。
@@ -128,7 +124,7 @@
 - [Domestic general bills](https://adp-doc.laiye.com/en/guide/extraction/domestic-bills.md): Identify Chinese bills and invoices, extract their fields, and optionally verify eligible invoices.
 - [Cards and certificates](https://adp-doc.laiye.com/en/guide/extraction/cards.md): Identify common Chinese cards and certificates and extract personal, bank account, business, or vehicle details.
 - [Purchase orders](https://adp-doc.laiye.com/en/guide/extraction/purchase-orders.md): Extract order details and line items for data entry, reconciliation, and fulfillment checks.
-- [Delivery notes](https://adp-doc.laiye.com/en/guide/extraction/delivery-notes.md): Extract shipment details and line items with the preset delivery note template.
+- [Delivery notes](https://adp-doc.laiye.com/en/guide/extraction/delivery-notes.md): Extract shipment details and line items with the delivery note preset and the standard document extraction API.
 - [Custom document extraction](https://adp-doc.laiye.com/en/guide/extraction/custom-applications.md): Create an extraction app with your own fields when the available templates differ significantly from your requirements.
 - [Accounts payable](https://adp-doc.laiye.com/en/guide/workflows/finance-payable.md): Check purchase, service, and project payments to suppliers against contracts and supporting documents.
 - [Expense reimbursement](https://adp-doc.laiye.com/en/guide/workflows/expense-reimbursement.md): Review employee travel and business entertainment claims against supporting documents and company policy.
@@ -166,10 +162,6 @@
 - [Create domestic bill extraction task](https://adp-doc.laiye.com/en/api-reference/preset-domestic-bills/create-domestic-bill-extract-task.md)
 - [Query domestic bill extraction task](https://adp-doc.laiye.com/en/api-reference/preset-domestic-bills/query-domestic-bill-extract-task.md): Query a preset extraction task result and any recorded task credits.
 - [Verify a domestic invoice](https://adp-doc.laiye.com/en/api-reference/preset-domestic-bills/verify-domestic-invoice.md)
-- [Delivery notes](https://adp-doc.laiye.com/en/api-reference/preset-delivery-notes.md): Extract delivery details and line items with the preset delivery note application.
-- [Extract delivery note (synchronous)](https://adp-doc.laiye.com/en/api-reference/preset-delivery-notes/extract-delivery-note.md)
-- [Create a delivery note extraction task](https://adp-doc.laiye.com/en/api-reference/preset-delivery-notes/create-delivery-note-extract-task.md)
-- [Get delivery note extraction task results](https://adp-doc.laiye.com/en/api-reference/preset-delivery-notes/query-delivery-note-extract-task.md)
 - [Classify and extract (sync)](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/extract-routed-document.md): Classify documents using candidate applications and extract fields with the matching applications in one request.
 - [Classify and extract (async)](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/create-routed-task.md): Submit a file and candidate extraction applications for background classification and extraction.
 - [Get classify and extract results](https://adp-doc.laiye.com/en/api-reference/adp-api/routed-extraction/query-routed-task.md): Query task status and grouped extraction results.

@@ -195,16 +195,6 @@
                           "api-reference/preset-domestic-bills/verify-domestic-invoice"
                         ],
                         "expanded": false
-                      },
-                      {
-                        "group": "送货单",
-                        "root": "api-reference/preset-delivery-notes",
-                        "pages": [
-                          "api-reference/preset-delivery-notes/extract-delivery-note",
-                          "api-reference/preset-delivery-notes/create-delivery-note-extract-task",
-                          "api-reference/preset-delivery-notes/query-delivery-note-extract-task"
-                        ],
-                        "expanded": false
                       }
                     ]
                   },
@@ -610,16 +600,6 @@
                           "en/api-reference/preset-domestic-bills/verify-domestic-invoice"
                         ],
                         "expanded": false
-                      },
-                      {
-                        "group": "Delivery notes",
-                        "root": "en/api-reference/preset-delivery-notes",
-                        "pages": [
-                          "en/api-reference/preset-delivery-notes/extract-delivery-note",
-                          "en/api-reference/preset-delivery-notes/create-delivery-note-extract-task",
-                          "en/api-reference/preset-delivery-notes/query-delivery-note-extract-task"
-                        ],
-                        "expanded": false
                       }
                     ]
                   },
@@ -895,6 +875,46 @@
     "library": "lucide"
   },
   "redirects": [
+    {
+      "source": "/api-reference/preset-delivery-notes",
+      "destination": "/guide/extraction/delivery-notes"
+    },
+    {
+      "source": "/api-reference/preset-delivery-notes/extract-delivery-note",
+      "destination": "/api-reference/adp-api/document-extraction/extract-document"
+    },
+    {
+      "source": "/api-reference/preset-delivery-notes/create-delivery-note-extract-task",
+      "destination": "/api-reference/adp-api/document-extraction/create-document-extract-task"
+    },
+    {
+      "source": "/api-reference/preset-delivery-notes/query-delivery-note-extract-task",
+      "destination": "/api-reference/adp-api/document-extraction/query-document-extract-task"
+    },
+    {
+      "source": "/api-reference/preset-delivery-notes.yaml",
+      "destination": "/api-reference/adp-api.yaml"
+    },
+    {
+      "source": "/en/api-reference/preset-delivery-notes",
+      "destination": "/en/guide/extraction/delivery-notes"
+    },
+    {
+      "source": "/en/api-reference/preset-delivery-notes/extract-delivery-note",
+      "destination": "/en/api-reference/adp-api/document-extraction/extract-document"
+    },
+    {
+      "source": "/en/api-reference/preset-delivery-notes/create-delivery-note-extract-task",
+      "destination": "/en/api-reference/adp-api/document-extraction/create-document-extract-task"
+    },
+    {
+      "source": "/en/api-reference/preset-delivery-notes/query-delivery-note-extract-task",
+      "destination": "/en/api-reference/adp-api/document-extraction/query-document-extract-task"
+    },
+    {
+      "source": "/en/api-reference/preset-delivery-notes.yaml",
+      "destination": "/en/api-reference/adp-api.yaml"
+    },
     {
       "source": "/en/api-reference/adp-api/document-classification/overview",
       "destination": "/en/guide/classification"
