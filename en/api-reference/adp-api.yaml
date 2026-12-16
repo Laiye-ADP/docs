@@ -79,7 +79,7 @@ paths:
       summary: Extract document (sync)
       description: For a user-uploaded document, call the specified document extraction application and extract content from
         the file based on the application configuration and rules. The same endpoint applies to custom extraction applications,
-        overseas invoices, receipts, purchase orders, domestic general bills, and cards. Synchronous extraction disables human
+        overseas invoices, receipts, purchase orders, delivery notes, goods receipt notes, domestic general bills, and cards. Synchronous extraction disables human
         collaboration by default; use the asynchronous create and query endpoints for human review. High-speed apps accept top-level
         enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. Omitted/null inherits app
         settings without creating a version. 1425 sync and async both bypass human collaboration. See the guide for legacy file-source
@@ -653,7 +653,7 @@ paths:
       - name: ai_function
         in: query
         required: false
-        description: Filter by capability code. 1425 selects high-speed custom extraction, 1426 selects standalone classification, and 1427 selects delivery note extraction.
+        description: Filter by capability code. 1425 selects high-speed custom extraction, 1426 selects standalone classification, 1427 selects delivery note extraction, and 1428 selects goods receipt note extraction.
           Omit the filter to list accessible applications other than standalone classification applications.
         schema:
           type: integer
@@ -664,6 +664,7 @@ paths:
           - 1425
           - 1426
           - 1427
+          - 1428
       - name: app_type
         in: query
         required: false
@@ -2116,6 +2117,11 @@ components:
               value:
                 app_id: app_abc123
                 file_url: jobid://11111111111141118111111111111111
+            receivingNote:
+              summary: Goods receipt note (replace the file URL)
+              value:
+                app_id: ootb_receiving_note
+                file_url: https://files.example.com/receiving-note.pdf
             highSpeedCrossPage:
               summary: Cross-page PDF table enhancement (high-speed)
               value:
@@ -4776,8 +4782,9 @@ components:
           items:
             $ref: '#/components/schemas/RecognizePage'
         extraction_result:
-          description: 1425 scalar/table results; invoice/receipt groups for legacy high-speed multi-ticket calls. tickets and
-            grouped results are compatible projections of the same data; consume one.
+          description: High-speed custom extraction (1425), delivery notes (1427), and goods receipt notes (1428) return fields and tables.
+            For goods receipt notes, find the table with field_key received_items and read received_quantity and unit from each row of table_values.
+            Legacy high-speed multi-ticket calls group results by invoice/receipt. The tickets array and grouped results represent the same data; consume one.
           type: array
           items:
             anyOf:
@@ -5172,8 +5179,9 @@ components:
             items:
               type: object
               additionalProperties: true
-      description: 1425 missing scalar values/cells in existing rows return field_value=""; absent tables return table_values=[]
-        without fabricated rows. Zero and valid multiple values are preserved.
+      description: For goods receipt notes (1428), a header field or line-item cell with no extracted value has an empty field_values array.
+        For high-speed custom extraction (1425), missing scalar values or cells in existing rows return field_value="";
+        absent tables return table_values=[] without fabricated rows. Zero and valid multiple values are preserved.
     ExtractionFieldConfig:
       type: object
       additionalProperties: false

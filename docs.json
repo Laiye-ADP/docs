@@ -76,6 +76,7 @@
                       "guide/extraction/cards",
                       "guide/extraction/purchase-orders",
                       "guide/extraction/delivery-notes",
+                      "guide/extraction/receiving-notes",
                       "guide/extraction/custom-applications"
                     ]
                   },
@@ -481,6 +482,7 @@
                       "en/guide/extraction/cards",
                       "en/guide/extraction/purchase-orders",
                       "en/guide/extraction/delivery-notes",
+                      "en/guide/extraction/receiving-notes",
                       "en/guide/extraction/custom-applications"
                     ]
                   },

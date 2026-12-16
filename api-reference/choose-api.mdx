@@ -12,7 +12,7 @@ icon: "signpost"
 | 我想做什么 | 从哪里开始 | 调用前要准备什么 |
 | --- | --- | --- |
 | 提取发票号码、金额等常见票面字段 | [国内通用票据](/api-reference/preset-domestic-bills) | 使用预置 `app_id`。仅核验已有票面信息时用[发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice) |
-| 处理采购订单、送货单、卡证等固定单据 | [模板市场](/api-reference/template-market#直接使用预置模板) | 找到对应的预置 `app_id` |
+| 处理采购订单、送货单、收货单、卡证等固定单据 | [模板市场](/api-reference/template-market#直接使用预置模板) | 找到对应的预置 `app_id` |
 | 临时指定字段，例如合同编号 | [直接抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast) | 文件和字段列表 `fields` |
 | 按已配置的字段批量抽取 | [单应用抽取](/api-reference/adp-api/document-extraction/extract-document) | [查询抽取应用](/api-reference/adp-api/application-management/list-applications)，使用返回的 `id` 作为 `app_id` |
 | 读取文档全文、表格和位置 | [文档解析](/api-reference/adp-api/document-parsing/recognize-document) | 解析应用的 `app_id`，可直接使用接口示例中的预置 ID |

@@ -1,3 +1,105 @@
 ---
 title: "Goods receipt notes"
+description: "Extract receipt dates, receiving organizations, and quantities received for each item to reconcile deliveries against orders."
 ---
+
+A goods receipt note (GRN) records what the recipient actually received. Use **received quantity** to post inventory. To check what the supplier shipped, use a [delivery note](/en/guide/extraction/delivery-notes).
+
+Add the **Receiving Note** template from the [template marketplace](/en/api-reference/template-market), then open the app in **My Apps** to upload files or select **View API**. Submit one goods receipt note per file. If a note spans several pages, keep them in the same file.
+
+## Extract a goods receipt note
+
+Use the standard document extraction endpoints. Send the request to the service in your account's region and include the `X-API-KEY` header. See the [API request guide](/en/api-reference/request-guide).
+
+- **Use the public cloud preset**: Set `app_id` to `ootb_receiving_note`. The template key `receiving-note` is not an application ID.
+- **Select a specific application**: To use its published fields and settings, [list applications](/en/api-reference/adp-api/application-management/list-applications) with `ai_function=1428`. Find the app in `data.list` and pass its `id` as `app_id`. Add `app_type=0` only to limit the list to system presets.
+
+Synchronous extraction and asynchronous task creation accept the same request body. Replace `file_url` with a direct download URL that the service can access.
+
+```json
+{
+  "app_id": "ootb_receiving_note",
+  "file_url": "https://files.example.com/receiving-note.pdf"
+}
+```
+
+To send the file as Base64, replace `file_url` with `file_base64`. Include `file_name` with the extension, such as `receiving-note.pdf`, when using Base64 or when the URL does not indicate the file type. See [file formats and limits](/en/guide/file-limits).
+
+- [Extract a document synchronously](/en/api-reference/adp-api/document-extraction/extract-document) to receive the result in the same response.
+- [Create an extraction task](/en/api-reference/adp-api/document-extraction/create-document-extract-task) and save `data.task_id` to [query the result](/en/api-reference/adp-api/document-extraction/query-document-extract-task). A successful submission only means that the task was accepted.
+
+## Read the receipt and its line items
+
+After the HTTP request succeeds, check that `code` is `success` and `data.status` is `4`. In `data.extraction_result`, match each field by `field_key`, not its position or display name.
+
+- **Header fields**: For example, find `receipt_date` and read `field_values[].field_value`. An empty `field_values` array means no value is available. Do not substitute the document date for a missing receipt date.
+- **Line items**: Find `received_items` and iterate over `table_values`. Each row is an array of cells. Match the cells by `field_key`: `quantity` is the planned quantity, and `received_quantity` is the actual quantity received. Neither key has a table prefix.
+
+In this example, the goods arrived on December 8, and the note was issued on December 9. The order called for 10 units of item `00048-B`, but only 8 arrived. To record the receipt, read `received_quantity` and `unit` from the same row: **8 PCS**.
+
+```json
+{
+  "code": "success",
+  "data": {
+    "status": 4,
+    "extraction_result": [
+      { "field_key": "document_date", "field_values": [{ "field_value": "9 Dec 2026" }] },
+      { "field_key": "receipt_date", "field_values": [{ "field_value": "8 Dec 2026" }] },
+      {
+        "field_key": "received_items",
+        "table_values": [
+          [
+            { "field_key": "material_code", "field_values": [{ "field_value": "00048-B" }] },
+            { "field_key": "quantity", "field_values": [{ "field_value": "10" }] },
+            { "field_key": "received_quantity", "field_values": [{ "field_value": "8" }] },
+            { "field_key": "unit", "field_values": [{ "field_value": "PCS" }] }
+          ]
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Preset fields
+
+The preset has **19 fields**: 9 header fields and 10 line-item columns. The table container `received_items` does not count as a field. Values are strings. Preserve leading zeros in identifiers and read dates as printed rather than assuming a fixed format.
+
+### Header fields
+
+| Field | Field key | Meaning |
+| --- | --- | --- |
+| Receiving note number | `document_number` | Identifier of the receipt or goods-in document |
+| Document date | `document_date` | Date the document was issued or processed |
+| Actual receipt date | `receipt_date` | Date the recipient received, signed for, or accepted the goods |
+| Purchase order number | `purchase_order_number` | Purchase order associated with the receipt |
+| Related invoice | `invoice_number` | Invoice number shown on the receipt |
+| Supplier name | `supplier_name` | Organization supplying the goods |
+| Shipper name | `shipper_name` | Explicitly named shipper, delivery company, or carrier. Do not assume it is the supplier |
+| Receiving organization | `receiver_company_name` | Organization that received the goods |
+| Total goods amount | `total_amount` | Total amount shown for the goods, including currency when specified |
+
+### Line items (`received_items`)
+
+| Field | Cell key | Meaning |
+| --- | --- | --- |
+| Line number | `line_number` | Row number printed on the document |
+| Item code | `material_code` | Product number, item identifier, or SKU |
+| Description | `description` | Item name and description |
+| Specification | `specification` | Separately identified specification or model |
+| Planned quantity | `quantity` | Ordered or expected quantity |
+| Received quantity | `received_quantity` | Quantity actually received. A single generic `Qty` column is treated as the received quantity |
+| Unit | `unit` | Unit of measure for this row's quantity |
+| Weight | `weight` | Weight and its unit for this row |
+| Unit price | `unit_price` | Price per unit |
+| Line amount | `line_amount` | Amount for this line item |
+
+## Adjust extraction settings
+
+| Parameter | Preset default | Purpose |
+| --- | --- | --- |
+| `enable_highlight` | `true` | Include source locations when available. Read `page_no` and `points` from the field value's `references[]` |
+| `enable_confidence` | `false` | Use `field_confidence` to prioritize review when enabled. When disabled, the default value is not a score |
+| `enable_field_value_translation` | `false` | Read translations from `field_value_translation` when available. The original value stays in `field_value` |
+
+Set these options to `true` or `false` at the top level of the synchronous or asynchronous creation request to override settings for that call only. Omit an option or pass `null` to keep the application's setting. When highlighting is off, read the values without requiring coordinates.
