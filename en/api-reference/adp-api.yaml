@@ -77,13 +77,12 @@ paths:
       tags:
       - Document extraction
       summary: Extract document (sync)
-      description: For a user-uploaded document, call the specified document extraction application and extract content from
-        the file based on the application configuration and rules. The same endpoint applies to custom extraction applications,
-        overseas invoices, receipts, purchase orders, domestic general bills, and cards. Synchronous extraction disables human
-        collaboration by default; use the asynchronous create and query endpoints for human review. High-speed apps accept top-level
-        enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. Omitted/null inherits app
-        settings without creating a version. 1425 sync and async both bypass human collaboration. See the guide for legacy file-source
-        and app-credential compatibility.
+      description: |-
+        Extract fields from a document using the specified application. This endpoint supports custom extraction applications, overseas invoices, receipts, purchase orders, domestic general bills, and cards.
+
+        High-speed and standard custom extraction both support human review. Synchronous requests skip review by default. Set model_params.disable_collaboration to 0 to apply the app’s enabled review rules. To track review progress, we recommend the asynchronous creation and query endpoints.
+
+        High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
       operationId: extractDocument
       security:
       - ApiKeyAuth: []
@@ -102,12 +101,12 @@ paths:
       tags:
       - Document extraction
       summary: Create document extraction task
-      description: "Create a document extraction task and return task_id immediately. Use this endpoint for large documents\
-        \ or long-running extraction tasks.\n\nWith human collaboration enabled, data.metadata.collaboration_task_id is the\
-        \ collaboration task ID, while data.task_id is the asynchronous extraction task ID. They are not interchangeable. High-speed\
-        \ custom extraction does not support human collaboration.\n High-speed apps accept top-level enable_highlight, enable_field_value_translation\
-        \ and enable_confidence, plus enable_cross_page_enhancement for this call only. Omitted/null inherits app settings without creating a version. 1425 sync\
-        \ and async both bypass human collaboration. See the guide for legacy file-source and app-credential compatibility."
+      description: |-
+        Create a document extraction task and return task_id immediately. Use this endpoint for large documents or long-running extraction tasks.
+
+        High-speed and standard custom extraction both support human review. Asynchronous requests apply the app’s enabled review rules by default. Set model_params.disable_collaboration to 1 to skip review for this request. If the response includes data.metadata.collaboration_task_id, use it to check the review task. Use data.task_id to retrieve the extraction result.
+
+        High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
       operationId: createDocumentExtractTask
       security:
       - ApiKeyAuth: []
@@ -4570,7 +4569,7 @@ components:
                 enum:
                 - 0
                 - 1
-              description: Sync defaults to 1; 1425 forces 1 for sync/async and cannot enable human collaboration.
+              description: High-speed and standard custom extraction both support human review. Set 1 or true to skip review (synchronous default). Set 0 or false to apply the app’s enabled review rules (asynchronous default).
             keep_content:
               type: boolean
               default: false
@@ -6562,7 +6561,7 @@ components:
       properties:
         app_id:
           type: string
-          description: Application ID. Use the actual ID of a published standard custom extraction application owned by the current account.
+          description: ID of a published high-speed or standard custom extraction application owned by the current account.
           example: app_abc123
       required:
         - app_id
@@ -6584,7 +6583,7 @@ components:
       properties:
         app_id:
           type: string
-          description: Application ID. Use the actual ID of a published standard custom extraction application owned by the current account.
+          description: ID of a published high-speed or standard custom extraction application owned by the current account.
           example: app_abc123
         rule_name:
           type: string

@@ -7,9 +7,9 @@ description: "配置人工审核触发规则，查询待处理任务，并将人
 
 ## 接入前准备
 
-- 准备一个已发布的**标准版自定义抽取应用**及其 `app_id`，确认字段名称、类型和表格子字段。
+- 使用已发布的高速版（`ai_function=1425`）或经典版（`ai_function=1406`）自定义抽取应用。准备好 `app_id`，确认字段名称、类型和表格子字段。
 - 获取具有该应用访问权限的 API Key，所有请求携带 `X-API-KEY`。规则接口使用 `app_id`，无需传入旧版应用密钥。
-- 使用异步抽取接口。同步抽取默认不启用协同，高速版自定义抽取不支持协同。
+- 建议使用异步抽取接口，便于跟踪审核进度。异步请求默认按应用已启用的规则处理。同步请求默认跳过协同，如需应用规则，请将 `model_params.disable_collaboration` 设为 `0`。
 - 首次接入使用专用测试应用，分别准备会命中和不会命中规则的文档，确认规则判断和修正结果后再用于业务。
 
 以下为 Bash / curl 示例。替换 API Key、应用 ID 和文档 URL；公有云的 `tenant_name` 需显式填写 `laiye`，其他部署使用管理员分配的租户名称和地址，路径段不可省略。
@@ -81,7 +81,7 @@ export ADP_API_KEY="<your-api-key>"
     }
     ```
 
-    若未返回 `collaboration_task_id`，先核对应用类型和协同配置；不要使用抽取任务 ID 代替。
+    若未返回 `collaboration_task_id`，请确认应用已启用协同规则，且本次请求未将 `model_params.disable_collaboration` 设为 `1`。请勿用抽取任务 ID 代替。
   </Step>
   <Step title="等待协同判断并读取待处理内容">
     使用 `collaboration_task_id` 调用[查询协同任务](/api-reference/adp-api/collaboration/get-collaboration-task)。`task_state=1` 时等待后再查；只有 `task_state=2` 时提交人工修正。`task_state=3` 表示自动通过，无需修正。

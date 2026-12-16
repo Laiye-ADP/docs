@@ -195,11 +195,12 @@ Optional: published `inputs`, version ID. `data.run_id` → `GET /open/agentic_e
 
 To extract fields defined for a single request, use [Extract document](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast). Pass one `file` and 1–20 `fields`, then read the synchronous result in `data.extraction_result`.
 Create only when requested: `{"ai_function":1425,"app_name":"Invoice","extract_fields":[{"field_key":"no","field_name":"Number","field_type":"string"}]}`. Tables require `field_type=table` plus `sub_fields`. A returned `config_version` is not publication; publish as needed.
-Single-app top-level `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement`: omitted/null inherit, false disables; one call. Cross-page requires highlight/confidence=false. Fast: no review/parsing output, even `with_rec_result=true`.
+Single-app top-level `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement`: omitted/null inherit, false disables; one call. Cross-page requires highlight/confidence=false. High-speed extraction omits parsing results even with `with_rec_result=true`.
 
 ### 4. Human review
 
-Published standard app + async only. Create: `ai_function=1406`, app_name/extract_fields/parse_mode required, not fast1425. `rule_dimension`:actual field; `rule_setting`:review trigger; `rule_logic`:1 OR/2 AND. Verify toggles with new files.
+High-speed (`ai_function=1425`) and standard (`1406`) custom extraction both support human review. Enable review rules on a published app. Set `model_params.disable_collaboration` to `0` to apply the rules (async default) or `1` to skip review (sync default). Use async extraction to track progress.
+Use the actual field name for `rule_dimension` and the review trigger for `rule_setting`. Set `rule_logic` to 1 for OR or 2 for AND. Verify rule changes with new files.
 Save extraction `data.task_id` and `data.metadata.collaboration_task_id`. The latter goes in `/collaboration/task/{task_id}` and correction `file_task_id`, not extraction ID/task_number/data_id. `task_state`:1 waiting/2 review/3 auto-pass/4 reviewed/5 failed/6 cancelled; submit only at2.
 Correction: `{"file_task_id":"<review-id>","collaboration_result":[{"field_name":"Number","field_type":"string","field_values":["corrected"]}]}`. Table `table_values`:rows→cells, values `[{"field_value":"corrected","references":[]}]`; replaces whole table, preserve rows/field_key/references. Submission completes review; re-query even on error. Extract ID gives final `output_result`.
 
@@ -372,8 +373,8 @@ Shared item shapes: doc_recognize_result → Page; ordinary extraction_result/ou
 ```json
 {
   "S1":{"template_key":"X","template_version":"X","application_id":"id1","application_name":"X","release_version_id":"id1","application_status":"published","can_run":true},
-  "S2":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[],"collaboration_result":[],"output_result":[],"metadata":{"collaboration_task_id":"id1"},"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{"page":1,"ticket_index":1}]},
-  "S3":{"task_id":"id1","response_type":"extract","metadata":{"collaboration_task_id":"id1"}},
+  "S2":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[],"collaboration_result":[],"output_result":[],"metadata":{"collaboration_task_id":"review-id"},"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{"page":1,"ticket_index":1}]},
+  "S3":{"task_id":"id1","response_type":"extract","metadata":{"collaboration_task_id":"review-id"}},
   "S4":{"task_id":"b2140f5fc6434e428caf35df0abf7862","status":"cancelled","cancelled":true,"already_cancelled":false},
   "S5":{"response_type":"recognize","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"metadata":{}},
   "S6":{"task_id":"id1","response_type":"recognize","metadata":{}},

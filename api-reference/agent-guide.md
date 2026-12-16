@@ -194,11 +194,12 @@ console.log(result.data);
 
 只处理本次指定的字段时，调用[文档抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast)。直接提交一个 `file` 和 1–20 个 `fields`，使用 `data.extraction_result` 读取同步结果。
 仅新建时用例 `{"ai_function":1425,"app_name":"Invoice","extract_fields":[{"field_key":"no","field_name":"Number","field_type":"string"}]}`；表格 `field_type=table` 需 `sub_fields`。返回 `config_version` 不等于发布，可按需发布。
-单应用 `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement` 放顶层：省略/null 继承，false 关闭，仅本次生效。跨页增强需同时关闭 highlight/confidence。高速不支持协同，`with_rec_result=true` 也不返回解析。
+单应用 `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement` 放顶层：省略/null 继承，false 关闭，仅本次生效。跨页增强需同时关闭 highlight/confidence。高速版即使传 `with_rec_result=true` 也不返回解析结果。
 
 ### 4. 人机协同
 
-需已发布标准版+异步抽取；标准创建 `ai_function=1406`，必填 app_name/extract_fields/parse_mode，非高速1425。规则 `rule_dimension` 用实际字段名，`rule_setting` 为转人工条件；`rule_logic`:1 OR/2 AND。启停用新文档核验。
+高速版（`ai_function=1425`）和经典版（`1406`）自定义抽取均支持人机协同。在已发布的应用上启用规则。`model_params.disable_collaboration` 为 `0` 时按规则处理（异步默认），为 `1` 时跳过协同（同步默认）。建议使用异步抽取跟踪审核进度。
+规则 `rule_dimension` 用实际字段名，`rule_setting` 为转人工条件；`rule_logic`:1 OR/2 AND。启停用新文档核验。
 保存抽取 `data.task_id` 和 `data.metadata.collaboration_task_id`。后者查询 `/collaboration/task/{task_id}`，并作为修正 `file_task_id`，非抽取ID/task_number/data_id。`task_state`:1等待/2待审核/3自动通过/4人工完成/5失败/6取消，仅2可提交。
 修正例 `{"file_task_id":"<review-id>","collaboration_result":[{"field_name":"Number","field_type":"string","field_values":["corrected"]}]}`。表格 `table_values`:行→单元格，值用 `[{"field_value":"corrected","references":[]}]`。整表替换需保留全部行/field_key/references；提交即完成，错误也先回查。用原抽取ID读最终 `output_result`。
 
@@ -371,8 +372,8 @@ WebhookEventType：doc_parse_completed/doc_extract_completed/collaboration_start
 ```json
 {
   "S1":{"template_key":"X","template_version":"X","application_id":"id1","application_name":"X","release_version_id":"id1","application_status":"published","can_run":true},
-  "S2":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[],"collaboration_result":[],"output_result":[],"metadata":{"collaboration_task_id":"id1"},"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{"page":1,"ticket_index":1}]},
-  "S3":{"task_id":"id1","response_type":"extract","metadata":{"collaboration_task_id":"id1"}},
+  "S2":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[],"collaboration_result":[],"output_result":[],"metadata":{"collaboration_task_id":"review-id"},"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{"page":1,"ticket_index":1}]},
+  "S3":{"task_id":"id1","response_type":"extract","metadata":{"collaboration_task_id":"review-id"}},
   "S4":{"task_id":"b2140f5fc6434e428caf35df0abf7862","status":"cancelled","cancelled":true,"already_cancelled":false},
   "S5":{"response_type":"recognize","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"metadata":{}},
   "S6":{"task_id":"id1","response_type":"recognize","metadata":{}},

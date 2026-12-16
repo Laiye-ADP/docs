@@ -223,6 +223,8 @@ def _sample(spec: dict, schema: dict, field: str = "", depth: int = 0) -> object
             return "invoice_no"
         if field in {"field_value", "text", "document_content"}:
             return "INV-001"
+        if field == "collaboration_task_id":
+            return "review-id"
         if field.endswith("_id") or field == "id":
             return "id1"
         if field == "config_version":

@@ -47,7 +47,7 @@ description: 使用一个指定应用同步抽取文档字段。
 | --- | --- | --- |
 | 页面缩放比例 | `scale` | 页面图片转换比例，默认 1；不保证影响原生 XLSX/Markdown |
 | 处理页码 | `pages` | 原始页码；原生 Markdown 只有逻辑页 1 |
-| 关闭人机协同 | `disable_collaboration` | 同步默认 1；高速版自定义抽取（`ai_function=1425`）同步和异步均强制为 `1`，不能开启人机协同 |
+| 关闭人机协同 | `disable_collaboration` | 高速版和经典版均支持[人机协同](/api-reference/collaboration)。同步默认 `1`，跳过协同。传 `0` 时按应用已启用的规则判断是否转人工 |
 | 保留解析内容 | `keep_content` | 经典抽取的大文档解析结果返回链接时，可同时保留内联内容；不使高速版自定义抽取返回解析结果 |
 | 逐页结果等待时限 | `page_task_timeout_seconds` | 大文档解析结果逐页整理/上传的等待时限，不是每页推理或整次抽取超时 |
 | 卡证类型 | `card_type` | 仅支持卡证选择的应用；显式顶层 card_type 优先 |

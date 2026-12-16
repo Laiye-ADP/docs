@@ -77,8 +77,12 @@ paths:
       tags:
       - 文档抽取
       summary: 文档抽取（同步）
-      description: 针对用户上传的文档，调用指定的文档抽取应用，根据应用配置和规则从文件中提取指定内容。同一接口适用于自定义抽取应用、海外发票、收据、采购订单、国内通用票据和卡证等场景。 同步抽取默认禁用人机协同；需要人工审核时请使用异步创建与查询接口。
-        高速版的临时开关enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement均位于顶层；省略/null沿用应用配置，不生成版本。 1425同步和异步均不进入人机协同；文件与历史应用凭证的兼容规则见调用说明。
+      description: |-
+        使用指定应用从文档中抽取字段，适用于自定义抽取应用、海外发票、收据、采购订单、国内通用票据和卡证等场景。
+
+        高速版和经典版自定义抽取均支持人机协同。同步请求默认跳过协同。将 model_params.disable_collaboration 设为 0 时，按应用已启用的协同规则判断是否转人工。需要跟踪审核进度时，建议使用异步创建与查询接口。
+
+        高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
       operationId: extractDocument
       security:
       - ApiKeyAuth: []
@@ -97,9 +101,12 @@ paths:
       tags:
       - 文档抽取
       summary: 创建文档抽取异步任务
-      description: "创建文档抽取任务并立即返回 task_id。适用于大文档或长时间抽取任务。\n\n启用人机协同时，data.metadata.collaboration_task_id 是协同任务 ID，data.task_id\
-        \ 是异步抽取任务 ID，二者不能互换。高速自定义抽取不支持人机协同。\n 高速版的临时开关enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement均位于顶层；省略/null沿用应用配置，不生成版本。\
-        \ 1425同步和异步均不进入人机协同；文件与历史应用凭证的兼容规则见调用说明。"
+      description: |-
+        创建文档抽取任务并立即返回 task_id。适用于大文档或长时间抽取任务。
+
+        高速版和经典版自定义抽取均支持人机协同。异步请求默认按应用已启用的协同规则处理。将 model_params.disable_collaboration 设为 1 可跳过本次协同。若返回 data.metadata.collaboration_task_id，用它查询协同任务。使用 data.task_id 查询抽取结果。
+
+        高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
       operationId: createDocumentExtractTask
       security:
       - ApiKeyAuth: []
@@ -4484,7 +4491,7 @@ components:
                 enum:
                 - 0
                 - 1
-              description: 同步默认1；1425同步/异步均强制1，不能开启人机协同。
+              description: 高速版和经典版自定义抽取均支持人机协同。1 或 true 跳过本次协同（同步默认值）。0 或 false 按应用已启用的规则判断是否转人工（异步默认行为）。
             keep_content:
               type: boolean
               default: false
@@ -6408,7 +6415,7 @@ components:
       properties:
         app_id:
           type: string
-          description: 应用 ID。请使用当前账号已发布的标准自定义抽取应用的实际 ID。
+          description: 当前账号已发布的高速版或经典版自定义抽取应用的 ID。
           example: app_abc123
       required:
         - app_id
@@ -6429,7 +6436,7 @@ components:
       properties:
         app_id:
           type: string
-          description: 应用 ID。请使用当前账号已发布的标准自定义抽取应用的实际 ID。
+          description: 当前账号已发布的高速版或经典版自定义抽取应用的 ID。
           example: app_abc123
         rule_name:
           type: string

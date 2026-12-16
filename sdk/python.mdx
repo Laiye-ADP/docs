@@ -69,7 +69,7 @@ print(result.get("data"))
 
 ## 人机协同
 
-对支持并开启了人机协同的异步抽取应用，使用异步抽取创建响应中的 `data.metadata.collaboration_task_id` 作为协同任务 ID，先查询任务并确认审核权限。高速自定义抽取不进入人机协同。只有业务人员完成核对且任务状态为 `2` 时才提交；以下字段和值须替换为当前任务实际内容：
+高速版和经典版自定义抽取均支持[人机协同](/api-reference/collaboration)。应用启用协同规则后，从创建异步抽取任务的响应中获取 `data.metadata.collaboration_task_id`，用它查询协同任务并确认审核权限。只有业务人员完成核对且任务状态为 `2` 时才提交；以下字段和值须替换为当前任务实际内容：
 
 ```python
 review_id = "YOUR_COLLABORATION_TASK_ID"

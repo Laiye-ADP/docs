@@ -69,7 +69,7 @@ Use `client.applications.templates()` to discover extraction application templat
 
 ## Human review
 
-For an asynchronous extraction application that supports and has enabled human review, use `data.metadata.collaboration_task_id` from its creation response as the collaboration task ID, and check the reviewer’s authorization. High-speed custom extraction does not enter human review. Submit only after a person has verified the fields and the task state is `2`. Replace the example field and value with those from the current task:
+High-speed and standard custom extraction both support [human review](/en/api-reference/collaboration). With review rules enabled, use `data.metadata.collaboration_task_id` from the asynchronous task creation response to retrieve the review task. Check the reviewer’s authorization. Submit only after a person has verified the fields and the task state is `2`. Replace the example field and value with those from the current task:
 
 ```python
 review_id = "YOUR_COLLABORATION_TASK_ID"

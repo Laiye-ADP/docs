@@ -7,9 +7,15 @@ description: "Submit an asynchronous document extraction task to a single applic
 
 See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
 
-Submit an application ID (`app_id`) and one file source. The endpoint immediately returns a `task_id`. Use it to [query the status and extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task). High-speed custom extraction skips human review.
+Submit an application ID (`app_id`) and one file source. The endpoint immediately returns a `task_id`. Use it to [query the status and extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task).
 
 [Supported parameters and native file examples](/en/api-reference/adp-api/document-extraction/extract-document)
+
+## Human review
+
+High-speed and standard custom extraction both support [human review](/en/api-reference/collaboration). Omit `model_params.disable_collaboration` or set it to `0` to apply the app’s enabled review rules. Set it to `1` to skip review for this request only.
+
+If the response includes `data.metadata.collaboration_task_id`, use it to [check the review task](/en/api-reference/adp-api/collaboration/get-collaboration-task). Use `data.task_id` to retrieve the extraction result.
 
 ## Check task status
 

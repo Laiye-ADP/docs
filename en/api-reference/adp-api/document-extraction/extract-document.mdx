@@ -47,7 +47,7 @@ Set `app_id` to choose the application. The request and response structures on t
 | --- | --- | --- |
 | Page scale | `scale` | Scale for converting pages to images. Defaults to 1. May have no effect on native XLSX or Markdown files. |
 | Pages to process | `pages` | Original page numbers. Native Markdown has one logical page, page 1. |
-| Disable human review | `disable_collaboration` | Defaults to `1` for synchronous requests. High-speed custom extraction (`ai_function=1425`) enforces `1` for both synchronous and asynchronous requests. |
+| Disable human review | `disable_collaboration` | High-speed and standard custom extraction support [human review](/en/api-reference/collaboration). Synchronous requests default to `1` to skip review. Set `0` to apply the app’s enabled review rules. |
 | Keep parsed content | `keep_content` | Classic extraction can include inline content when it returns large parsing results by URL. High-speed custom extraction omits parsing results regardless of this setting. |
 | Page result timeout | `page_task_timeout_seconds` | Limits the wait for preparing and uploading each page of a large parsing result. It does not set a timeout for page processing or the entire extraction. |
 | Card type | `card_type` | Applies to applications with card type selection. An explicit top-level `card_type` takes precedence. |

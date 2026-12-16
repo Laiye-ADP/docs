@@ -7,9 +7,9 @@ Human collaboration routes documents that match your rules to human review after
 
 ## Prerequisites
 
-- Prepare a published **standard custom extraction application** and its `app_id`. Confirm the field names, types, and table columns.
+- Use a published high-speed (`ai_function=1425`) or standard (`ai_function=1406`) custom extraction application and its `app_id`. Confirm the field names, types, and table columns.
 - Obtain an API Key with access to the application. Include `X-API-KEY` in every request. Rule endpoints use `app_id`; legacy application credentials are unnecessary.
-- Use asynchronous extraction. Synchronous extraction disables collaboration by default, and high-speed custom extraction does not support collaboration.
+- We recommend asynchronous extraction to track review progress. Asynchronous requests apply the app’s enabled review rules by default. Synchronous requests skip review by default. To apply the rules, set `model_params.disable_collaboration` to `0`.
 - Start with a dedicated test application. Use documents that match and do not match the rules to verify review routing and corrections before using the integration for business documents.
 
 The examples use Bash and curl. Replace the API Key, application ID, and document URL. Explicitly send `laiye` as `tenant_name` for public cloud. For another deployment, use the address and tenant name assigned by your administrator. Do not omit this path segment.
@@ -81,7 +81,7 @@ export ADP_API_KEY="<your-api-key>"
     }
     ```
 
-    If `collaboration_task_id` is absent, check the application type and collaboration configuration. Do not substitute the extraction task ID.
+    If `collaboration_task_id` is absent, check that the app has enabled review rules and that the request did not set `model_params.disable_collaboration` to `1`. Do not substitute the extraction task ID.
   </Step>
   <Step title="Wait for the review decision and retrieve the content">
     Call [Get collaboration task](/en/api-reference/adp-api/collaboration/get-collaboration-task) with `collaboration_task_id`. When `task_state=1`, wait and query again. Submit corrections only when `task_state=2`. A task with `task_state=3` passed automatically and needs no correction.

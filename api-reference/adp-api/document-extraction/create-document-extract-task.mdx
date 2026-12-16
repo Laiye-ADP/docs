@@ -7,9 +7,15 @@ description: 使用一个指定应用创建文档抽取异步任务。
 
 文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
 
-传入应用 ID（`app_id`）和一个文件来源，接口立即返回 `task_id`；随后调用[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)获取状态和抽取结果。高速自定义抽取不进入人机协同。
+传入应用 ID（`app_id`）和一个文件来源，接口立即返回 `task_id`；随后调用[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)获取状态和抽取结果。
 
 [完整参数适用范围与原生文件示例](/api-reference/adp-api/document-extraction/extract-document)
+
+## 人机协同
+
+高速版和经典版自定义抽取均支持[人机协同](/api-reference/collaboration)。省略 `model_params.disable_collaboration` 或传 `0` 时，按应用已启用的规则判断是否转人工。传 `1` 仅跳过本次协同。
+
+若响应中包含 `data.metadata.collaboration_task_id`，使用它[查询协同任务](/api-reference/adp-api/collaboration/get-collaboration-task)。查询抽取结果仍使用 `data.task_id`。
 
 ## 查询任务状态
 
