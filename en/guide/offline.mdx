@@ -1,48 +1,35 @@
 ---
 title: "Offline documentation"
-description: "Browse and search the ADP guides, API reference, SDK, MCP, and CLI documentation in English and Chinese without internet access."
+description: "Download the ADP guides, API reference, and developer tool instructions in English. All three formats work offline without a local server."
 icon: "download"
 ---
 
-<Card horizontal title="Download ADP offline documentation (ZIP)" icon="download" href="https://github.com/Laiye-ADP/docs/raw/refs/heads/main/downloads/adp-docs-offline.zip">
-  Updated December 16, 2026 · English and Chinese · About 26 MB
-</Card>
+## Choose a format
 
-You can browse pages, search by keyword, and copy code examples offline. Opening the ADP workspace, calling an API, or following an external link still requires a connection to the relevant service.
+[Latest release and update time](https://github.com/Laiye-ADP/docs/releases/latest) · [中文版](/guide/offline)
 
-## Requirements
+<div className="offline-downloads">
+  <Card horizontal title="Download HTML (recommended)" icon="globe" href="https://github.com/Laiye-ADP/docs/releases/latest/download/adp-docs-en-html.zip">
+    Extract the HTML file from the ZIP and open it in your browser to read and search the manual.
+  </Card>
 
-Use a Windows, macOS, or Linux computer with a browser and [Node.js](https://nodejs.org/en/download). We recommend Node.js 24. Run `node --version` in a terminal to check your version.
+  <Card horizontal title="Download Word document" icon="file-text" href="https://github.com/Laiye-ADP/docs/releases/latest/download/adp-docs-en.docx">
+    Open the DOCX file in Word or WPS Office to add comments, edit, or print.
+  </Card>
 
-If the computer is offline, download the Node.js installer for its operating system in advance and transfer it along with the ZIP file. You can read the docs without installing additional packages or providing an API key.
+  <Card horizontal title="Download Markdown files" icon="folder-archive" href="https://github.com/Laiye-ADP/docs/releases/latest/download/adp-docs-en-markdown.zip">
+    The ZIP includes individual topics, images, and the OpenAPI specification for your knowledge base.
+  </Card>
+</div>
 
-## Start and stop the docs
+## Read offline
 
-1. Extract the entire ZIP file to a new folder. Keep the folder structure intact.
-2. Start the documentation server from the extracted folder.
-   - **Windows** — Double-click `Start Docs.bat`.
-   - **macOS** — Double-click `Start Docs.command`.
-   - **Linux or manual startup** — Open a terminal in the folder containing `serve.js` and run `node serve.js`. This command also works on Windows and macOS.
-3. Keep the terminal open. If your browser doesn't open automatically, go to [http://localhost:3000](http://localhost:3000). Opening an HTML file directly may leave parts of the page missing.
-4. When you're done, press `Ctrl+C` in the terminal to stop the server.
+Copy the download to the offline computer and follow the instructions for your format.
 
-## Frequently asked questions
+- **HTML** — Filter titles in the sidebar. Press `Ctrl+F` (`⌘F` on macOS) to search the full text.
+- **Word** — Select a chapter on the contents page or open **View** > **Navigation Pane** to browse by heading.
+- **Markdown** — Extract the entire archive and open `README.md` in a Markdown viewer. Keep the folders together so images and links work.
 
-<Accordion title="What if port 3000 is already in use?">
-  Open a terminal in the folder containing `serve.js` and run the command for your system. Then go to [http://localhost:3001](http://localhost:3001).
+This page links to the latest release. Downloaded copies don't update automatically. Check the update time (UTC+8) at the top of the HTML sidebar, on the first page of the Word document, or in the Markdown `README.md`. Download a new copy when needed.
 
-  <CodeGroup>
-    ```powershell Windows PowerShell
-    $env:PORT = "3001"
-    node serve.js
-    ```
-
-    ```bash macOS / Linux
-    PORT=3001 node serve.js
-    ```
-  </CodeGroup>
-</Accordion>
-
-<Accordion title="How do I update the offline docs?">
-  The archive contains the documentation as of the date shown on this page. It doesn't update automatically. Stop the server, download the new ZIP, extract it to a new folder, and start the server from that folder.
-</Accordion>
+Accessing the ADP workspace, calling APIs, and opening external links still require a connection to the relevant service.

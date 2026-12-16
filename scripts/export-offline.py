@@ -10,7 +10,8 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "downloads/adp-docs-offline.zip"
+# Keep the server-based Mintlify export local. Public downloads use export-readable.py.
+OUTPUT = ROOT / "output/mintlify-local/adp-docs-offline.zip"
 SITE_FILES = ("style.css", "api-playground-required.js", "app-id-copy.js", "document-type-picker.js")
 PAGE = re.compile(r"(?:en/)?(?:guide|api-reference|products|sdk|mcp|cli)/[\w/-]+")
 REFERENCE = re.compile(
@@ -106,7 +107,7 @@ def package(archive: Path, site: Path, pages: set[str]):
     """Exclude source snippets copied to public/ and preserve the macOS launcher on Windows."""
     required = {"index.html", "serve.js", "Start Docs.bat", "Start Docs.command",
                 "_mintlify/search-index.json"} | {f"{p}/index.html" for p in pages}
-    OUTPUT.parent.mkdir(exist_ok=True)
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     pending = OUTPUT.with_suffix(".zip.tmp")
     try:
         with ZipFile(archive) as bundle, ZipFile(pending, "w", ZIP_DEFLATED) as clean:

@@ -291,15 +291,12 @@ body:has(.mcp-tools-page) [data-table-wrapper] .base-ui-disable-scrollbar {
   scrollbar-width: thin !important;
 }
 
-#content .card:has(a[href$="/adp-docs-offline.zip"]) [data-component-part="card-icon"] {
+#content .offline-downloads [data-component-part="card-icon"] {
   align-self: flex-start;
   margin-top: 0;
 }
-#content .card:has(a[href$="/adp-docs-offline.zip"]) [data-component-part="card-title"] {
-  font-size: 1rem !important;
-  line-height: 1.5 !important;
-}
 
+#content .offline-downloads [data-component-part="card-title"],
 #content .sdk-entry-cards [data-component-part="card-title"],
 #content .mcp-connection-cards [data-component-part="card-title"] {
   font-size: 1rem !important;

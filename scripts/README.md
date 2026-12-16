@@ -75,17 +75,45 @@ python scripts/test-openapi-sdk-python.py --generate --fixtures temp/response-fi
 
 响应样例及报告可能包含敏感数据，只保存在忽略目录或受控的外部目录，不提交 API Key、业务文件、私有响应或临时下载地址。默认 CI 只检查该工具的输入校验，不依赖本地私有样例，也不宣称生产响应已验证。
 
-## 更新离线文档包
+## 生成免安装阅读版
 
-在能联网的构建机上安装 Python、Node.js 24 和支持 `mint export` 的 Mintlify CLI，然后运行以下命令。
+在文档仓库根目录用 Python 3.11 或更高版本运行以下命令。首次安装依赖后即可断网生成，无需启动 Mintlify，也不依赖之前生成的 ZIP。
 
 ```bash
-python scripts/export-offline.py
+python -m pip install -r scripts/requirements-readable.txt
+python scripts/export-readable.py
 ```
 
-脚本在独立临时目录中构建，仅收集导航页、正文链接到的页面及其依赖。不要直接在仓库根目录运行 `mint export`，以免扫描本地工程、历史产物和未引用的图片。构建通过后，脚本会替换 `downloads/adp-docs-offline.zip`。
+默认在 `output/adp-readable/` 下分别生成中文和英文手册。客户按需接收以下任一格式即可，阅读时无需安装 Python 或 Node.js。
 
-解压后在 `serve.js` 所在目录运行 `node serve.js`，检查中英文导航、离线搜索、图片和 API 示例。将压缩包与 `guide/offline.mdx`、`en/guide/offline.mdx` 中的更新日期和大小一同发布。下载卡片指向公开仓库的 `main` 分支，发布后需核对下载文件与构建产物一致。
+| 格式 | 使用方式 |
+| --- | --- |
+| HTML | 用浏览器双击打开单个文件。左侧按标题筛选，按 Ctrl+F 或 ⌘F 搜索全文。禁用脚本后仍可阅读和跳转。 |
+| DOCX | 用 Word 打开，点击章节目录或使用导航窗格查找主题。图片和表格包含在文档中。 |
+| Markdown ZIP | 完整解压并打开 `README.md`，保留相邻目录以便加载图片和跳转到其他页面。 |
+
+只生成中文 HTML 和 Word 时，可运行 `python scripts/export-readable.py --lang cn --formats html docx`。英文使用 `--lang en`，Markdown 使用 `--formats md`。用 `--output` 指定其他输出目录。
+
+转换沿用现有离线包的页面清单，将选项卡和字段选择器展开为正文。API 页面从公开规范补充参数、主要响应字段及示例，字段表最多展开三层，请求和响应各选取一条已有示例。完整主规范随 Markdown 包提供，也可在 HTML 的版本策略页下载。外部指南保留在线入口，调用 API 和访问外部网站仍需连通目标服务。
+
+## 自动发布离线文档
+
+每次推送到 `main` 后，GitHub Actions 的 **Publish offline documentation** 会生成并检查中英文各三份文件。如果需要重新生成，在 Actions 中选择该工作流，点击 **Run workflow** 并选择 `main`。其他分支不会发布。工作流使用仓库自带的 `GITHUB_TOKEN`，需要 `contents: write` 权限。
+
+每次发布创建一条带有北京时间的 GitHub Release，标签格式为 `offline-<run_id>-<run_attempt>`。如果构建期间 `main` 已有新提交，旧任务会跳过发布。生成或校验失败时，原下载链接仍指向上次成功发布的版本。可修复后重新运行，不需要手动提交压缩包、更新日期或修改文件大小。
+
+`guide/offline.mdx` 和 `en/guide/offline.mdx` 使用固定的 `releases/latest/download/<文件名>` 链接。请将本仓库的 Latest 保留给离线文档，发布其他类型的 Release 时关闭 **Set as the latest release**。首次部署后，检查最新 Release 的 6 个附件及两页下载链接。
+
+本地复现构建和校验时，安装上面的 Python 依赖后运行以下命令。
+
+```bash
+python scripts/export-readable.py --prepare-downloads
+python scripts/check-offline-downloads.py
+```
+
+脚本在独立临时目录中处理导航页、正文链接到的页面及其依赖，跳过下载页。它只把本次生成的指定文件打包到 `downloads/`，不会遍历输出目录。中文使用 `adp-docs-zh-cn` 前缀，英文使用 `adp-docs-en` 前缀。每种语言提供 `-html.zip`（内含一个网页）、`.docx` 和 `-markdown.zip`。旧的 `export-offline.py` 只供本地调试，产物保存在 `output/mintlify-local/`。
+
+校验脚本核对页面链接、文档数量、文件完整性和六份文件的更新时间。修改转换逻辑时，另行断网检查 HTML 的目录和图片、Word 的章节跳转和 Markdown 的相对链接。修改页面描述后重新运行 `python scripts/generate-agent-guide.py`。
 
 ## 文档构建
 

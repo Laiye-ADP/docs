@@ -20,10 +20,13 @@ adp-sdk/
 laiye-adp-cli-v2/
 laiye-adp-codex-plugin/
 
-# Served from GitHub. Do not copy the offline archive into a Mintlify build.
-downloads/adp-docs-offline.zip
-downloads/adp-docs-offline.zip.tmp
+# GitHub serves the offline downloads separately.
+downloads/adp-docs-*
 scripts/export-offline.py
+scripts/export-readable.py
+scripts/check-offline-downloads.py
+scripts/offline_*.py
+scripts/requirements-readable.txt
 
 # Error-reference maintenance metadata is not public documentation.
 scripts/data/

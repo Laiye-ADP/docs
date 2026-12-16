@@ -34,7 +34,7 @@
 - [在豆包工作使用](https://adp-doc.laiye.com/products/integrations/doubao-work.md)
 - [在千问办公使用](https://adp-doc.laiye.com/products/integrations/qianwen.md)
 - [在 n8n 使用](https://adp-doc.laiye.com/products/n8n-nodes-adp.md): 在 n8n 中使用 Laiye ADP 节点，构建端到端的发票与文档自动化工作流
-- [离线文档](https://adp-doc.laiye.com/guide/offline.md): 下载 ADP 中英文文档，在断网环境中浏览和搜索指南、API 文档、SDK、MCP 和 CLI 使用说明。
+- [离线文档](https://adp-doc.laiye.com/guide/offline.md): 下载 ADP 中文手册，离线查阅指南、API 参考和开发工具使用说明。三种格式都无需启动本地服务。
 - [按任务选择 API](https://adp-doc.laiye.com/api-reference/choose-api.md): 从一份文件开始，选择抽取、解析、分类或工作流接口，判断需要哪个应用 ID，以及怎样确认结果。
 - [API 认证](https://adp-doc.laiye.com/products/adp-api.md): 获取账号 API Key，用于调用 ADP 接口。
 - [API 调用说明](https://adp-doc.laiye.com/api-reference/request-guide.md): 配置请求头、服务地址和租户，理解状态与结果。
@@ -140,7 +140,7 @@
 - [Use ADP in Doubao Work](https://adp-doc.laiye.com/en/products/integrations/doubao-work.md)
 - [Use ADP in Qianwen Office](https://adp-doc.laiye.com/en/products/integrations/qianwen.md)
 - [Use ADP in n8n](https://adp-doc.laiye.com/en/products/n8n-nodes-adp.md): Use Laiye ADP nodes in n8n to build end-to-end invoice and document automation workflows.
-- [Offline documentation](https://adp-doc.laiye.com/en/guide/offline.md): Browse and search the ADP guides, API reference, SDK, MCP, and CLI documentation in English and Chinese without internet access.
+- [Offline documentation](https://adp-doc.laiye.com/en/guide/offline.md): Download the ADP guides, API reference, and developer tool instructions in English. All three formats work offline without a local server.
 - [Choose an API by task](https://adp-doc.laiye.com/en/api-reference/choose-api.md): Start with a file, select the right API for extraction, parsing, classification, or workflows, and learn which ID to send and how to verify the result.
 - [API authentication](https://adp-doc.laiye.com/en/products/adp-api.md): Get the API key for your account to call ADP APIs.
 - [API request guide](https://adp-doc.laiye.com/en/api-reference/request-guide.md): Configure request headers, the base URL, and the tenant, then check the status and read the result.

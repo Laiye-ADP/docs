@@ -1,0 +1,48 @@
+name: Publish offline documentation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: offline-docs-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: scripts/requirements-readable.txt
+      - run: python -m pip install -r scripts/requirements-readable.txt
+      - name: Build both editions and check all six downloads
+        run: |
+          python scripts/export-readable.py --prepare-downloads
+          updated=$(python scripts/check-offline-downloads.py)
+          echo "UPDATED=$updated" >> "$GITHUB_ENV"
+      - name: Publish the verified files as a new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is on main. Skipping this release."
+            exit 0
+          fi
+          gh release create "offline-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "ADP 离线文档 · ADP offline docs · $UPDATED" \
+            --notes "中文手册使用 zh-cn 文件，英文手册使用 en 文件。Choose zh-cn for Chinese or en for English." \
+            downloads/adp-docs-{zh-cn,en}{-html.zip,.docx,-markdown.zip}
