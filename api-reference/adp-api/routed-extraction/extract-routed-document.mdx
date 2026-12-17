@@ -23,6 +23,29 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 
 `model_params.pages` 是可选的处理范围，不是拆分或分类的模式开关，也不是填写期望返回的页码。
 
+## 同页多份材料的抽取
+
+将 `model_params.enable_page_segmentation` 设为 `true`，系统会为同一页上的每份独立材料匹配应用，分别抽取字段。连续多页的同一份文档仍一起抽取。
+
+<Note>
+  **默认按整页处理。** 省略此开关或传 `false` 时，原有请求和返回结构保持不变。该开关只对本次请求生效，仅接受布尔值。请勿传入 `null`、数字或字符串。
+</Note>
+
+例如，PDF 第 2 页并排放着两张发票。将示例中的应用 ID 和文件地址替换为实际值。`pages` 指定处理范围，`enable_page_segmentation` 决定是否在选中的页内拆分。
+
+```json
+{
+  "app_ids": ["a169e8d06df811f19b5e0242ac120002"],
+  "file_url": "https://files.example.com/invoices.pdf",
+  "model_params": {
+    "pages": [2],
+    "enable_page_segmentation": true
+  }
+}
+```
+
+识别到两张发票后，同一应用的 `object_values` 中有两项，`pages` 均为 `[2]`。请保留两项，按各自的 [`page_regions` 读取原页位置](/api-reference/adp-api/routed-extraction/query-routed-task#读取页内实例)。
+
 ## 读取结果
 
 - `data.extraction_result` 按命中的应用分组；每组的 `app_id` 表示实际使用的应用，`object_values` 包含各份文档的页码与抽取结果。

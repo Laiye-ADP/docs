@@ -155,15 +155,16 @@ console.log(result.data);
 
 Prefer published fast options; never invent fast IDs. Do not list custom apps/workflows unless requested; use known owned `app_id` directly.
 
-### 1. Invoices, cards, purchase orders, and delivery notes
+### 1. Invoices, cards, purchase orders, delivery notes, and goods receipt notes
 
 Public preset `app_id` values; no private inventory needed:
 | Capability | `app_id` | Selection |
 | --- | --- | --- |
 | Domestic bills | `ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7` | preset |
 | Purchase orders | `ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5` | preset |
-| [Delivery notes](/en/guide/extraction/delivery-notes) | `ootb_adpgo8999_delivery_note` | preset |
+| [Delivery notes](/en/guide/extraction/delivery-notes) | `ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4` | preset |
 | Document parsing | `ootb_k7m2x9p4v1n8w3q6r5t0y2b4` | preset |
+| [Goods receipt notes](/en/guide/extraction/receiving-notes) | `ootb_receiving_note` | preset |
 | Overseas: High-speed (global) | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | preset |
 | Overseas: Southeast Asia | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | preset |
 | Overseas: Standard | `ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1` | preset |
@@ -207,7 +208,7 @@ Correction: `{"file_task_id":"<review-id>","collaboration_result":[{"field_name"
 ### 5. Classification and classify-and-extract
 
 Classification app: `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`. `/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`; read `segments[].category_key/category_name/pages` and `unclassified_pages`. Where supported, set `enable_page_segmentation` at the top level when creating or updating the app. It defaults to false and keeps its value if omitted on update. For synchronous or asynchronous classification, pass top-level `enable_page_segmentation` to override just that request. Omit it to inherit the app setting. For `granularity=mixed`, read `page` and `bbox_2d` for each entry in `segments[].page_regions`. Treat entries without regions as whole pages. Keep separate instances with the same category and page. Where version publishing is supported, classification uses the published version first. Check `data.config_version`.
-Routing `/app/doc/extract/routed/create/task`: `app_ids`=1–10 types1425/1423/1424; trimmed names case-insensitively unique, used with descriptions for selection. Query `/app/doc/extract/routed/query/task/{task_id}`. Switches in `model_params`, not top-level. App-grouped `extraction_result[].object_values[]`; inspect `partial_success` instances.
+Submit `app_ids` with 1–10 apps of types 1425/1423/1424 to `/app/doc/extract/routed` or `/app/doc/extract/routed/create/task`. Matching uses names and descriptions. Trimmed names must be unique ignoring case. Query `/app/doc/extract/routed/query/task/{task_id}` for async tasks. Set `model_params.enable_page_segmentation=true` for multiple documents on one page. Iterate `extraction_result[].object_values[]` grouped by app. For `granularity=mixed` inspect each entry for `page_regions` and keep distinct entries with the same page number. Check each `status` on `partial_success`.
 Both: PDF/PNG/JPEG, ≤200 MB/260 original pages; exactly one file source, pages start at1. Classification states: pending/running/success/failed/cancelled. Routing states: pending/running/success/partial_success/failed. Sync classification task_id cannot be queried asynchronously.
 
 ## Results and SDKs
@@ -342,7 +343,7 @@ Concrete synthetic minimum examples; replace IDs, URLs, field names and values w
   "HighSpeedExtractionFieldConfig":{"field_key":"items","field_name":"Items","field_type":"table","sub_fields":[{"field_key":"item_name","field_name":"Item","field_type":"string"}]},
   "ExtractionFieldConfig":{"field_name":"Invoice number","field_type":"string"},
   "ClassificationCategory":{"category_key":"contract","type_name":"Contract","description":"Signed contract"},
-  "RoutedExtractionModelParams":{"pages":[1],"enable_highlight":false,"enable_field_value_translation":false,"enable_confidence":false},
+  "RoutedExtractionModelParams":{"pages":[1],"enable_page_segmentation":true,"enable_highlight":false,"enable_field_value_translation":false,"enable_confidence":false},
   "WorkflowInputFile":{"url":"https://example.com/report.pdf"},
   "CollaborationRuleItem":{"rule_dimension":"Invoice number","rule_setting":"equals INV-001"},
   "CollaborationResultField":{"field_name":"Invoice number","field_type":"string","field_values":["INV-001"]},
@@ -352,7 +353,7 @@ Concrete synthetic minimum examples; replace IDs, URLs, field names and values w
 Set the following fields inside `model_params.recognize_config`. Choose `recognize_mode` from standard/advance/agentic/fast_vlm/agentic_v2/thai_ocr. If omitted, ADP uses the application setting or the environment default when none is saved. Use 0/1 for `enable_highlight` and booleans for `remove_header_footer`, `enable_pdf_parse`, and `enable_stamp_recognition`.
 Source highlighting supports standard/agentic/fast_vlm/agentic_v2. Header and footer removal supports standard/agentic/agentic_v2. `pdf_pic_second_parsing` is retained for compatibility. When selecting PDF pages, disable `enable_pdf_parse` and verify `page_num`.
 High-speed fields require field_key/field_name/field_type; types string/number/date/table. Table sub_fields: 1–30 columns, requiring field_key/field_name; field_type defaults to string, accepts string/number/date. Provide at least one entry in `extract_fields`, with up to 100 regular fields and 10 tables. Keys `[A-Za-z0-9][A-Za-z0-9_]{0,63}` are case-insensitively unique across fields/tables/columns. Standard ai_function=1406 (not 0); ExtractionFieldConfig uses string/date/table, field_key optional. Advanced format/long_doc_config: omit, never guess.
-ClassificationCategory requires category_key/type_name: key starts with a letter and contains letters/digits/underscores (1–64); names are trimmed, 1–100 characters, case-insensitively unique and not UNCLASSIFIED. `ClassificationModelParams` contains only optional pages (1-based); `RoutedExtractionModelParams` adds the three nullable switches shown above, omitted/null inheriting saved settings.
+ClassificationCategory requires category_key/type_name: key starts with a letter and contains letters/digits/underscores (1–64); names are trimmed, 1–100 characters, case-insensitively unique and not UNCLASSIFIED. `ClassificationModelParams` contains only optional pages (1-based); `RoutedExtractionModelParams.enable_page_segmentation` accepts only a boolean and defaults to false. The other three extraction options inherit app settings if omitted or null.
 Standard creation explicitly uses ai_function=1406 (omitted defaults to 1406); app_name/extract_fields/parse_mode are required. parse_mode uses the six recognize_mode choices above, for example standard. ExtractionFieldConfig requires field_name/field_type; its table sub_fields require field_name (type string/date, default string). High-speed/classification creation explicitly uses 1425/1426; defaults in P are branch-specific, never a shared API default.
 Each `WorkflowInputFile` requires only `url`. The fields `name`, `mime_type`, `size`, and `metadata` are optional.
 Rule items require rule_dimension/rule_setting: rule_setting is a natural-language review trigger, not a published expression language. Corrections require field_name/field_type (string/date/table, matching the original) plus ordinary field_values or full table_values; use existing names/keys. References are optional locator arrays, possibly empty.

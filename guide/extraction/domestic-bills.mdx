@@ -1415,14 +1415,30 @@ description: "识别国内财务票据，并按需执行发票验真。"
 
 </div>
 
-
-
 ## 支持参数配置
 
 | 中文名称 | 参数名 | 用途 |
 | --- | --- | --- |
 | 本次抽取开启发票验真 | `enable_invoice_verify` | 选择本次提取票面信息时，是否同时查验发票 |
 
-发票验真仅适用于支持的票种，查验范围及结果含义见[国内发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice)。
+### 支持验真的发票类型
+
+以下 11 种发票支持验真。上传票据文件时，可以在抽取票面信息的同时开启验真。已有票面信息时，可直接调用[国内发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice)，每次查验一张发票。
+
+单独验真时，每张发票都需提供**发票号码**和**票面日期**（按票种填写开票日期、填制日期或乘车日期）。其他必填信息见下表。
+
+| 发票类型 | 票种标识（`type_key`） | 还需提供的信息 |
+| --- | --- | --- |
+| 电子发票普通发票 | `vat_electronic_invoice_new` | 价税合计 |
+| 电子发票增值税专用发票 | `vat_electronic_special_invoice_new` | 价税合计 |
+| 增值税普通发票 | `vat_common_invoice` | 发票代码、校验码 |
+| 增值税电子普通发票 | `vat_electronic_invoice` | 发票代码、校验码 |
+| 增值税普通发票（卷票） | `vat_roll_invoice` | 发票代码、校验码 |
+| 增值税专用发票 | `vat_special_invoice` | 发票代码、不含税金额 |
+| 增值税电子专用发票 | `vat_electronic_special_invoice` | 发票代码、不含税金额 |
+| 机动车销售统一发票 | `motor_vehicle_sale_invoice` | 发票代码、不含税金额 |
+| 二手车销售统一发票 | `used_car_purchase_invoice` | 发票代码、合计金额 |
+| 电子发票航空运输电子客票行程单 | `electronic_air_transport` | 合计金额 |
+| 电子发票铁路电子客票 | `electronic_train_ticket` | 票价 |
 
 如需将抽取功能接入企业系统，可将[文档抽取接口说明](/api-reference/adp-api/document-extraction/extract-document)交给开发人员。使用前可查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。

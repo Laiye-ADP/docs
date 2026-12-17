@@ -8,6 +8,44 @@ Use the `task_id` returned by [Classify and extract (async)](/en/api-reference/a
 
 The `data` object follows `AppDocRoutedResponse`. Its `status` can be `pending`, `running`, `success`, `partial_success`, or `failed`. If the task reports `partial_success`, check each document for failures. The `extraction_result` field groups results by application, so its structure differs from the field of the same name in single-application extraction. See [Result models by endpoint](/en/api-reference/request-guide#choose-the-result-model-by-endpoint).
 
+## Read in-page results
+
+If you enabled `model_params.enable_page_segmentation` in a synchronous request or when creating a task, check `data.granularity` in the completed response.
+
+- `page` means there are no in-page documents. Whole-page and multi-page documents identify their source using `pages` and omit `page_regions`.
+- `mixed` means at least one document has a region, even if all documents have regions. Check each entry in `data.extraction_result[].object_values[]` for `page_regions`.
+
+<Tip>
+  Two invoices on the same page produce separate entries even when both match the same application. Keep both entries. Deduplicating by page number would discard one invoice.
+</Tip>
+
+For example, page 2 contains two invoices. This excerpt from one application's `object_values` shows only the invoice numbers and source locations.
+
+```json
+{
+  "object_values": [
+    {
+      "pages": [2],
+      "page_regions": [{"page": 2, "bbox_2d": [33, 66, 467, 919]}],
+      "extraction_result": [
+        {"field_key": "invoice_number", "field_values": [{"field_value": "INV-3217"}]}
+      ]
+    },
+    {
+      "pages": [2],
+      "page_regions": [{"page": 2, "bbox_2d": [533, 66, 967, 919]}],
+      "extraction_result": [
+        {"field_key": "invoice_number", "field_values": [{"field_value": "INV-4859"}]}
+      ]
+    }
+  ]
+}
+```
+
+The `page` field gives the original page number starting at 1. The four values in `bbox_2d` are left, top, right and bottom, measured from the top-left corner. Both axes use a scale of 0 to 1000. With source highlighting enabled, `references[].points` for fields and table cells already use original page pixels. No offset is needed.
+
+If extraction fails for an in-page document, its entry retains `pages` and `page_regions`. Check its `status` and `error` and keep the other successful entries. A page appears in `unclassified_pages` only if no candidate matched any document on that page.
+
 ## The task succeeded but returned no extracted fields
 
 Suppose you submit a one-page invoice with only contract applications as candidates. This response excerpt shows that the task finished and page 1 matched no application.

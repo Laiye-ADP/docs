@@ -7,7 +7,7 @@ description: "List applications you can access and filter by capability, creator
 
 Choose an application from `data.list` and pass its `id` as `app_id` in your extraction, parsing, or classification request. To run a workflow, [list runnable workflow applications](/en/api-reference/adp-api/workflows/list-workflow-applications) to avoid selecting a draft.
 
-Use the `ai_function` dropdown to filter by capability. For example, `1425` selects high-speed custom extraction, `1426` selects standalone classification, and `1427` selects delivery notes. Omitting this parameter lists all accessible applications except standalone classification applications. Account and deployment permissions apply to every filter.
+Use the `ai_function` dropdown to filter by capability. For example, `1425` selects high-speed custom extraction, `1426` selects standalone classification, `1427` selects delivery notes, and `1428` selects goods receipt notes. Omitting this parameter lists all accessible applications except standalone classification applications. Account and deployment permissions apply to every filter.
 
 <Warning>
   The list can include credentials. When debugging, log only the `id`, `app_name`, and `ai_function` you need. Avoid saving or sharing the full response.

@@ -97,8 +97,10 @@
           if (option) choose(options.indexOf(option));
         }
       });
+      const requested = new URLSearchParams(window.location.search).get('type');
+      const selectedIndex = names.indexOf(requested);
       const defaultIndex = panels.findIndex(panel => panel.dataset.documentType === root.dataset.defaultType);
-      choose(defaultIndex >= 0 ? defaultIndex : 0);
+      choose(selectedIndex >= 0 ? selectedIndex : Math.max(0, defaultIndex));
     });
   }
   initialize();

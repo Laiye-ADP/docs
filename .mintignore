@@ -33,7 +33,3 @@ scripts/data/
 scripts/download-index-images.js
 scripts/generate-error-codes.py
 scripts/error_code_examples.py
-
-# Unpublished guide pages
-guide/extraction/receiving-notes.mdx
-en/guide/extraction/receiving-notes.mdx

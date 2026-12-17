@@ -9,21 +9,24 @@ To extract a few fields from one file, start with the [example below](#extract-o
 
 ## Choose a starting point
 
-| What do you want to do? | Start here | What you need |
+| What do you want to do? | Which endpoint should you call? | What you need |
 | --- | --- | --- |
-| Extract common invoice fields such as the invoice number or amount | [Domestic general bills](/en/api-reference/preset-domestic-bills) | Use the preset `app_id`. To check existing invoice details only, use [invoice verification](/en/api-reference/preset-domestic-bills/verify-domestic-invoice). |
-| Process purchase orders, delivery notes, cards, or other standard forms | [Template marketplace](/en/api-reference/template-market#use-preset-templates-directly) | Find the preset `app_id` for your document type. |
-| Specify fields for one request, such as a contract number | [Direct extraction](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast) | A file and a list of `fields`. |
-| Extract the same configured fields across a batch of files | [Single-application extraction](/en/api-reference/adp-api/document-extraction/extract-document) | [List extraction applications](/en/api-reference/adp-api/application-management/list-applications) and use the returned `id` as `app_id`. |
-| Read full text, tables, and their positions | [Document parsing](/en/api-reference/adp-api/document-parsing/recognize-document) | A parsing application's `app_id`. You can use the preset ID from the endpoint example. |
-| Convert a PDF into one image per page | [Document conversion](/en/api-reference/adp-api/document-conversion/convert-document) | A file. No application ID is required. |
-| Identify document types and their page numbers | [Standalone classification](/en/api-reference/adp-api/document-classification/classify-document) | A classification application's `app_id`. Filter by `ai_function=1426` when listing applications. |
-| Automatically select an application and extract fields | [Classify and extract](/en/api-reference/adp-api/routed-extraction/extract-routed-document) | A list of candidate extraction application IDs in `app_ids`. |
-| Run a published business workflow | [List runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) | Use `data.list[].id` as `application_id` when you [run the workflow](/en/api-reference/adp-api/workflows/run-doc-flow-app). |
+| Extract common invoice fields such as invoice number and amount | [Extract a document (sync)](/en/api-reference/adp-api/document-extraction/extract-document) | The [domestic general bills application ID](/en/api-reference/adp-api/application-management/list-applications) (`app_id`) |
+| Extract fields from purchase orders, delivery notes, cards, or certificates | [Extract a document (sync)](/en/api-reference/adp-api/document-extraction/extract-document) | The [extraction application ID for the document type](/en/api-reference/adp-api/application-management/list-applications) (`app_id`) |
+| Specify fields for a single request, such as a contract number | [Direct extraction](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast) | A file (`file`) and a field list (`fields`). No application ID is required. |
+| Extract the same configured fields from a batch of files, one task per file | [Extract a document (async)](/en/api-reference/adp-api/document-extraction/create-document-extract-task) | The [extraction application ID](/en/api-reference/adp-api/application-management/list-applications) (`app_id`) |
+| Verify a Chinese invoice using the details you already have | [Verify a domestic invoice](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) | The invoice number, issue date, and other fields required for the invoice type. No application ID is required. |
+| Read text, tables, and their locations in a document | [Parse a document (sync)](/en/api-reference/adp-api/document-parsing/recognize-document) | The [parsing application ID](/en/api-reference/adp-api/application-management/list-applications) (`app_id`) |
+| Convert a PDF into one image per page | [Convert a document to images (sync)](/en/api-reference/adp-api/document-conversion/convert-document) | A PDF file. No application ID is required. |
+| Identify document types and their page ranges | [Classify a document (sync)](/en/api-reference/adp-api/document-classification/classify-document) | The [classification application ID](/en/api-reference/adp-api/application-management/list-applications) (`app_id`). Set `ai_function=1426` when listing applications. |
+| Automatically select an application and extract fields | [Classify and extract (sync)](/en/api-reference/adp-api/routed-extraction/extract-routed-document) | 1–10 [candidate extraction application IDs](/en/api-reference/adp-api/application-management/list-applications) in `app_ids` |
+| Run a published workflow | [Run a workflow (sync)](/en/api-reference/adp-api/workflows/run-doc-flow-app) | The [runnable workflow application ID](/en/api-reference/adp-api/workflows/list-workflow-applications) (`application_id`) |
+
+For a quantity check, use a [delivery note](/en/guide/extraction/delivery-notes) to see what was shipped and a [goods receipt note](/en/guide/extraction/receiving-notes) to see what was received.
 
 ## Extract one field from a local file
 
-This Python 3 example extracts an invoice number from a local PDF. Running it sends a real extraction request and may consume credits. To check only your API key, start with the [read-only request](/en/api-reference/request-guide#authenticate-requests).
+This Python 3 example uses [direct extraction](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast) to read an invoice number from a local PDF without an application ID. Running it sends a real extraction request and may consume credits. To check only your API key, start with the [read-only request](/en/api-reference/request-guide#authenticate-requests).
 
 1. [Get an API key](/en/products/adp-api) and set the `ADP_API_KEY` environment variable.
 2. Save a test invoice as `invoice.pdf` in your current directory. The example uses the Global endpoint. For another region, change both the [base URL](/en/api-reference/request-guide) and the API key.

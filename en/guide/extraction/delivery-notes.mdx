@@ -9,7 +9,7 @@ Add **Delivery notes** from the template marketplace and upload your files in **
 
 ## Extract delivery notes through the API
 
-Use the standard document extraction endpoints and select the delivery note application with `app_id`. The public cloud preset ID is `ootb_adpgo8999_delivery_note`. If you customized an application after adding it from the [template marketplace](/en/api-reference/template-market), use the ID shown under **View API** in that application to apply your saved fields and settings.
+Use the standard document extraction endpoints and select the delivery note application with `app_id`. The public cloud preset ID is `ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4`. If you customized an application after adding it from the [template marketplace](/en/api-reference/template-market), use the ID shown under **View API** in that application to apply your saved fields and settings.
 
 You can also [list applications](/en/api-reference/adp-api/application-management/list-applications) with `app_type=0` and `ai_function=1427` to find delivery note applications available to your account in your region. The template key `delivery-note` cannot be used as the `app_id`.
 
@@ -17,7 +17,7 @@ Synchronous and asynchronous extraction use the same request body. Replace `file
 
 ```json
 {
-  "app_id": "ootb_adpgo8999_delivery_note",
+  "app_id": "ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4",
   "file_url": "https://example.com/delivery-note.pdf"
 }
 ```
@@ -65,3 +65,5 @@ When the synchronous response or task query returns `code=success` and `data.sta
 | Translate field values | `enable_field_value_translation` | Translate extracted values so reviewers can check documents in other languages. |
 
 By default, the preset includes source locations and leaves confidence scores and field value translation off. You can save settings in the application. To override a setting for one synchronous request or asynchronous task, pass `true` or `false` at the top level of the request body. Omit the parameter or pass `null` to use the saved setting.
+
+To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

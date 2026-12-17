@@ -36,6 +36,7 @@ description: 使用一个指定应用同步抽取文档字段。
 
 - [海外发票](/guide/extraction/overseas-invoices)
 - [国内通用票据](/guide/extraction/domestic-bills)
+- [收货单](/guide/extraction/receiving-notes)
 - [采购订单](/guide/extraction/purchase-orders)
 - [送货单](/guide/extraction/delivery-notes)
 - [卡证](/guide/extraction/cards)
@@ -116,7 +117,7 @@ Markdown 按完整源文档作为一个逻辑页处理，`pages` 只应选择 1�
 
 ## 异步处理与相关接口
 
-预置应用和自定义抽取应用共用本接口。通过 `app_id` 选择应用，按对应指南核对可用参数和返回字段。
+本页的统一抽取接口通过 `app_id` 选择应用，适用于海外发票、国内通用票据、采购订单、送货单、收货单、卡证及自定义抽取。各应用支持的参数以对应指南和接口定义为准。
 
 | 处理需求 | 接口文档 |
 | --- | --- |

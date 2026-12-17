@@ -14,6 +14,7 @@
     ['1423', '海外发票和收据（高速版，国际通用）', 'Overseas invoices and receipts (high-speed, global)'],
     ['1424', '海外发票和收据（东南亚版）', 'Overseas invoices and receipts (Southeast Asia)'],
     ['1427', '送货单', 'Delivery notes'],
+    ['1428', '收货单', 'Goods receipt notes'],
   ];
   const REQUEST_SCHEMA_TABS = {
     classification: [

@@ -9,7 +9,7 @@ description: "使用送货单预置应用抽取交付信息和货品明细，通
 
 ## 通过 API 抽取送货单
 
-送货单使用通用文档抽取接口。公有云可直接将 `app_id` 设为 `ootb_adpgo8999_delivery_note`。如果已从[模板市场](/api-reference/template-market)添加应用并调整过字段或设置，请在该应用中选择**查看 API**，复制自己的应用 ID。
+送货单使用通用文档抽取接口。公有云可直接将 `app_id` 设为 `ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4`。如果已从[模板市场](/api-reference/template-market)添加应用并调整过字段或设置，请在该应用中选择**查看 API**，复制自己的应用 ID。
 
 也可以[查询应用列表](/api-reference/adp-api/application-management/list-applications)，用 `app_type=0` 和 `ai_function=1427` 筛选当前账号在所属区域可用的送货单应用。`delivery-note` 是模板标识，不能用作 `app_id`。
 
@@ -17,7 +17,7 @@ description: "使用送货单预置应用抽取交付信息和货品明细，通
 
 ```json
 {
-  "app_id": "ootb_adpgo8999_delivery_note",
+  "app_id": "ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4",
   "file_url": "https://example.com/delivery-note.pdf"
 }
 ```
@@ -65,3 +65,5 @@ description: "使用送货单预置应用抽取交付信息和货品明细，通
 | 字段值翻译 | `enable_field_value_translation` | 翻译抽取出的内容，方便跨语言阅读和核对。 |
 
 预置应用默认开启来源位置，关闭置信度计算和字段值翻译。可以在应用中保存设置。只需临时调整时，在同步抽取或创建异步任务的请求体顶层传入对应参数。`true` 或 `false` 只对本次调用生效，省略参数或传 `null` 沿用已保存的设置。
+
+如需将抽取功能接入企业系统，可将[文档抽取接口说明](/api-reference/adp-api/document-extraction/extract-document)交给开发人员。使用前可查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。
