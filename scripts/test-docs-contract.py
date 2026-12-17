@@ -334,12 +334,11 @@ class DocsContractTests(unittest.TestCase):
                         for invalid in (fields(101, 0), fields(0, 11), fields(0, 1, 31)):
                             self.assertFalse(validator.is_valid(invalid))
 
-    def test_mixed_segments_are_specific_to_standalone_classification(self):
+    def test_classification_mixed_segment_bounds(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language):
                 schemas = spec["components"]["schemas"]
                 standalone = instance_validator(spec, schemas["AppDocClassifyResponse"])
-                routed = instance_validator(spec, schemas["AppDocRoutedResponse"])
                 region = {"page": 1, "bbox_2d": [20, 30, 950, 400]}
                 mixed = {**SYNTHETIC_DATA["AppDocClassifyResponse"], "granularity": "mixed",
                          "segments": [{"category_key": "invoice", "category_name": "Invoice",
@@ -347,7 +346,55 @@ class DocsContractTests(unittest.TestCase):
                 standalone.validate(mixed)
                 region["bbox_2d"][2] = 1001
                 self.assertFalse(standalone.is_valid(mixed))
-                self.assertFalse(routed.is_valid({**SYNTHETIC_DATA["AppDocRoutedResponse"], "granularity": "mixed"}))
+
+    def test_routed_in_page_switch(self):
+        flag = "enable_page_segmentation"
+        for language, spec in self.specs.items():
+            params = spec["components"]["schemas"]["RoutedExtractionModelParams"]
+            self.assertIs(params["properties"][flag]["default"], False)
+            for name in ("extractRoutedDocument", "createRoutedExtractionTask"):
+                with self.subTest(language=language, operation=name):
+                    body = contract.resolve(spec, operations(spec)[name]["requestBody"])
+                    media = body["content"]["application/json"]
+                    request = instance_validator(spec, media["schema"])
+                    examples = {k: contract.resolve(spec, v)["value"] for k, v in media["examples"].items()}
+                    for value in examples.values():
+                        request.validate(value)
+                    self.assertEqual(examples["mixed"]["model_params"], {"pages": [2], flag: True})
+                    base = {"app_ids": ["invoice"], "file_url": "https://files.example.com/invoices.pdf"}
+                    request.validate(base)
+                    request.validate({**base, "model_params": {flag: False}})
+                    self.assertFalse(request.is_valid({**base, flag: True}))
+                    for invalid in (None, 0, 1, "true", "false"):
+                        self.assertFalse(request.is_valid({**base, "model_params": {flag: invalid}}))
+
+    def test_routed_page_and_region_results(self):
+        for language, spec in self.specs.items():
+            for name in ("extractRoutedDocument", "queryRoutedExtractionTask"):
+                with self.subTest(language=language, operation=name):
+                    media = operations(spec)[name]["responses"]["200"]["content"]["application/json"]
+                    response = instance_validator(spec, media["schema"])
+                    examples = {k: contract.resolve(spec, v)["value"] for k, v in media["examples"].items()}
+                    for value in examples.values():
+                        response.validate(value)
+                    whole = examples["example"]["data"]
+                    self.assertEqual(whole["granularity"], "page")
+                    for group in whole["extraction_result"]:
+                        for item in group["object_values"]:
+                            self.assertNotIn("page_regions", item)
+                    mixed = examples["mixed"]["data"]
+                    self.assertEqual(mixed["granularity"], "mixed")
+                    left, right = mixed["extraction_result"][0]["object_values"]
+                    self.assertEqual([left["pages"], right["pages"]], [[2], [2]])
+                    regions = [doc["page_regions"][0] for doc in (left, right)]
+                    self.assertEqual([r["page"] for r in regions], [2, 2])
+                    self.assertNotEqual(regions[0]["bbox_2d"], regions[1]["bbox_2d"])
+                    schemas = spec["components"]["schemas"]
+                    routed = instance_validator(spec, schemas["AppDocRoutedResponse"])
+                    self.assertFalse(routed.is_valid({**mixed, "granularity": "region"}))
+                    document = instance_validator(spec, schemas["RoutedDocument"])
+                    for invalid in (None, [], [{"page": 2, "bbox_2d": [0, 0, 1001, 50]}]):
+                        self.assertFalse(document.is_valid({**left, "page_regions": invalid}))
 
     def test_workflow_examples_distinguish_acceptance_and_result(self):
         for language, spec in self.specs.items():

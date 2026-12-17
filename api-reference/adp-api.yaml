@@ -1446,9 +1446,11 @@ paths:
                             message: Document extraction failed.
                       unclassified_pages:
                       - 5
+                mixed:
+                  $ref: '#/components/examples/RoutedWithRegions'
         '422':
           $ref: '#/components/responses/ValidationError'
-      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大 200 MB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
+      description: 使用创建任务时返回的 task_id 查询。页内拆分由提交时的 model_params.enable_page_segmentation 决定。按应用遍历 extraction_result 中的 object_values。若 granularity 为 mixed，逐份读取 page_regions。同页多份材料保留相同页码。全部页面未匹配时状态仍为 success，请检查 unclassified_pages。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task:
     post:
       tags:
@@ -1488,22 +1490,27 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AppDocRoutedRequest'
-            example:
-              app_ids:
-              - 8f4b2c506df811f1a3d90242ac120002
-              - a169e8d06df811f19b5e0242ac120002
-              file_url: https://files.example.com/materials.pdf
-              model_params:
-                pages:
-                - 1
-                - 2
-                - 3
-                - 4
-                - 5
-                enable_highlight: true
-                enable_field_value_translation: false
-                enable_confidence: true
-      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大 200 MB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
+            examples:
+              example:
+                summary: 按整页匹配抽取
+                value:
+                  app_ids:
+                  - 8f4b2c506df811f1a3d90242ac120002
+                  - a169e8d06df811f19b5e0242ac120002
+                  file_url: https://files.example.com/materials.pdf
+                  model_params:
+                    pages:
+                    - 1
+                    - 2
+                    - 3
+                    - 4
+                    - 5
+                    enable_highlight: true
+                    enable_field_value_translation: false
+                    enable_confidence: true
+              mixed:
+                $ref: '#/components/examples/RoutedRegionRequest'
+      description: 选择 1～10 个高速版自定义抽取或海外发票及收据应用（国际通用或东南亚模式）。应用名去除首尾空格后须唯一，忽略大小写。每次提交一个 PDF、PNG 或 JPEG 文件，最大 200 MB、最多 260 页。按应用名称和描述匹配。将 model_params.enable_page_segmentation 设为 true 可分别抽取同页的多份材料，默认关闭。原文定位、字段翻译和置信度开关省略或传 null 时各自沿用应用配置。 保存 task_id，任务完成后查询分组结果。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed:
     post:
       tags:
@@ -1609,6 +1616,8 @@ paths:
                             message: Document extraction failed.
                       unclassified_pages:
                       - 5
+                mixed:
+                  $ref: '#/components/examples/RoutedWithRegions'
         '422':
           $ref: '#/components/responses/FileSourceValidationError'
       requestBody:
@@ -1617,22 +1626,27 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AppDocRoutedRequest'
-            example:
-              app_ids:
-              - 8f4b2c506df811f1a3d90242ac120002
-              - a169e8d06df811f19b5e0242ac120002
-              file_url: https://files.example.com/materials.pdf
-              model_params:
-                pages:
-                - 1
-                - 2
-                - 3
-                - 4
-                - 5
-                enable_highlight: true
-                enable_field_value_translation: false
-                enable_confidence: true
-      description: 支持 1～10 个候选应用，可选高速版自定义抽取、海外发票和收据高速版（国际通用）及东南亚版。应用名称去除首尾空格后不区分大小写判重。按应用名称与描述分类并逐文档实例抽取。单文件PDF/PNG/JPEG，最大 200 MB，原文件最多260页。model_params中三个临时开关作用于所有子应用，省略/null沿用各自配置。结果只返回extraction_result，不重复返回tickets。异步状态pending/running/success/partial_success/failed；全部未分类仍为success。
+            examples:
+              example:
+                summary: 按整页匹配抽取
+                value:
+                  app_ids:
+                  - 8f4b2c506df811f1a3d90242ac120002
+                  - a169e8d06df811f19b5e0242ac120002
+                  file_url: https://files.example.com/materials.pdf
+                  model_params:
+                    pages:
+                    - 1
+                    - 2
+                    - 3
+                    - 4
+                    - 5
+                    enable_highlight: true
+                    enable_field_value_translation: false
+                    enable_confidence: true
+              mixed:
+                $ref: '#/components/examples/RoutedRegionRequest'
+      description: 选择 1～10 个高速版自定义抽取或海外发票及收据应用（国际通用或东南亚模式）。应用名去除首尾空格后须唯一，忽略大小写。每次提交一个 PDF、PNG 或 JPEG 文件，最大 200 MB、最多 260 页。按应用名称和描述匹配。将 model_params.enable_page_segmentation 设为 true 可分别抽取同页的多份材料，默认关闭。原文定位、字段翻译和置信度开关省略或传 null 时各自沿用应用配置。 按应用遍历 extraction_result 中的 object_values。若 granularity 为 mixed，逐份读取 page_regions。同页多份材料保留相同页码。全部页面未匹配时状态仍为 success，请检查 unclassified_pages。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}:
     get:
       tags:
@@ -1918,6 +1932,52 @@ components:
         enum: [zh, en]
         default: zh
   examples:
+    RoutedRegionRequest:
+      summary: 只处理第 2 页并开启页内拆分
+      value:
+        app_ids: [a169e8d06df811f19b5e0242ac120002]
+        file_url: https://files.example.com/invoices.pdf
+        model_params:
+          pages: [2]
+          enable_page_segmentation: true
+    RoutedWithRegions:
+      summary: 第 2 页的两张发票分别返回
+      value:
+        code: success
+        message: ''
+        data:
+          response_type: routed_extract
+          task_id: b2140f5fc6434e428caf35df0abf7862
+          status: success
+          granularity: mixed
+          extraction_result:
+          - app_id: a169e8d06df811f19b5e0242ac120002
+            app_name: 海外发票及收据
+            config_version: v1
+            object_values:
+            - doc_type: invoice
+              pages: [2]
+              page_regions:
+              - page: 2
+                bbox_2d: [33, 66, 467, 919]
+              status: success
+              extraction_result:
+              - field_key: invoice_number
+                field_name: 发票号码
+                field_values:
+                - field_value: INV-3217
+            - doc_type: invoice
+              pages: [2]
+              page_regions:
+              - page: 2
+                bbox_2d: [533, 66, 967, 919]
+              status: success
+              extraction_result:
+              - field_key: invoice_number
+                field_name: 发票号码
+                field_values:
+                - field_value: INV-4859
+          unclassified_pages: []
     ClassificationWithRegions:
       summary: 同一页有两张发票（需开启页内拆分）
       value:
@@ -6991,8 +7051,8 @@ components:
           title: Status
           type: string
         granularity:
-          description: 分类粒度，当前固定为 page（页）。
-          const: page
+          description: 结果中至少有一份文档含 page_regions 时为 mixed，否则为 page。仅开启页内拆分并不保证返回 mixed。
+          enum: [page, mixed]
           default: page
           title: Granularity
           type: string
@@ -7040,6 +7100,12 @@ components:
             type: integer
           title: Pages
           type: array
+        page_regions:
+          type: array
+          minItems: 1
+          description: 仅页内实例返回，标明在原页上的区域。即使该实例抽取失败也保留。整页和跨页实例省略此字段，同页多份文档可有相同的 pages。
+          items:
+            $ref: '#/components/schemas/ClassificationPageRegion'
         status:
           description: 当前文档实例的抽取状态。
           enum:
@@ -7153,7 +7219,7 @@ components:
           default: null
           title: File Name
         model_params:
-          description: 页码范围及本次调用的临时开关。
+          description: 本次请求的处理页码、页内拆分和抽取开关。
           $ref: '#/components/schemas/RoutedExtractionModelParams'
       required:
       - app_ids
@@ -7175,6 +7241,11 @@ components:
           - enum: [null]
           default: null
           title: Pages
+        enable_page_segmentation:
+          type: boolean
+          default: false
+          title: Enable Page Segmentation
+          description: 仅对本次智能匹配抽取生效。传 true 时识别同页的独立材料，分别交给匹配的应用抽取。省略或传 false 时按整页处理。仅接受布尔值，不接受 null。
         enable_highlight:
           anyOf:
           - type: boolean

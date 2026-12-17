@@ -7,3 +7,9 @@ description: "Submit a file and candidate extraction applications for background
 See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
 
 Supply 1–10 candidate application IDs in `app_ids` and exactly one of `file_url` or `file_base64`. Once the service accepts the request, it returns `data.task_id`. Use this ID to [query the status and extraction results grouped by application](/en/api-reference/adp-api/routed-extraction/query-routed-task).
+
+## Enable in-page splitting at submission
+
+For multiple invoices or receipts on a page, set `model_params.enable_page_segmentation` to `true` alongside `pages`. This option accepts only a boolean. Omit it or set it to `false` for whole-page processing. You can reuse the [synchronous request example](/en/api-reference/adp-api/routed-extraction/extract-routed-document#extract-multiple-documents-on-one-page).
+
+The task keeps the settings you submit. The initial receipt may show `granularity: page`. Wait for the task to finish before you [read in-page results](/en/api-reference/adp-api/routed-extraction/query-routed-task#read-in-page-results).

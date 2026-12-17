@@ -1471,12 +1471,11 @@ paths:
                             message: Document extraction failed.
                       unclassified_pages:
                       - 5
+                mixed:
+                  $ref: '#/components/examples/RoutedWithRegions'
         '422':
           $ref: '#/components/responses/ValidationError'
-      description: 'Select 1–10 apps from High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
-        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 200 MB and 260 original pages. Three model_params overrides affect all
-        children; omitted/null inherits each app setting. Returns extraction_result without duplicate tickets. Async states:
-        pending/running/success/partial_success/failed. All-unclassified input still succeeds.'
+      description: Query with the task_id returned at submission. The original model_params.enable_page_segmentation setting applies throughout the task. Read object_values for each application in extraction_result. When granularity is mixed, check each document for page_regions. Multiple documents can share a page number. Check unclassified_pages even on success because all pages may be unmatched.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task:
     post:
       tags:
@@ -1516,25 +1515,27 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AppDocRoutedRequest'
-            example:
-              app_ids:
-              - 8f4b2c506df811f1a3d90242ac120002
-              - a169e8d06df811f19b5e0242ac120002
-              file_url: https://files.example.com/materials.pdf
-              model_params:
-                pages:
-                - 1
-                - 2
-                - 3
-                - 4
-                - 5
-                enable_highlight: true
-                enable_field_value_translation: false
-                enable_confidence: true
-      description: 'Select 1–10 apps from High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
-        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 200 MB and 260 original pages. Three model_params overrides affect all
-        children; omitted/null inherits each app setting. Returns extraction_result without duplicate tickets. Async states:
-        pending/running/success/partial_success/failed. All-unclassified input still succeeds.'
+            examples:
+              example:
+                summary: Extract whole pages
+                value:
+                  app_ids:
+                  - 8f4b2c506df811f1a3d90242ac120002
+                  - a169e8d06df811f19b5e0242ac120002
+                  file_url: https://files.example.com/materials.pdf
+                  model_params:
+                    pages:
+                    - 1
+                    - 2
+                    - 3
+                    - 4
+                    - 5
+                    enable_highlight: true
+                    enable_field_value_translation: false
+                    enable_confidence: true
+              mixed:
+                $ref: '#/components/examples/RoutedRegionRequest'
+      description: Choose 1–10 high-speed custom extraction or global invoice and receipt apps (international or Southeast Asia mode). Names must be unique after trimming spaces and ignoring case. Submit one PDF, PNG or JPEG up to 200 MB and 260 pages. Matching uses app names and descriptions. Set model_params.enable_page_segmentation to true to extract multiple documents on one page separately. It defaults to false. Source locations, translation and confidence inherit app settings when omitted or null. Save task_id to retrieve grouped results when the task finishes.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed:
     post:
       tags:
@@ -1640,6 +1641,8 @@ paths:
                             message: Document extraction failed.
                       unclassified_pages:
                       - 5
+                mixed:
+                  $ref: '#/components/examples/RoutedWithRegions'
         '422':
           $ref: '#/components/responses/FileSourceValidationError'
       requestBody:
@@ -1648,25 +1651,27 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AppDocRoutedRequest'
-            example:
-              app_ids:
-              - 8f4b2c506df811f1a3d90242ac120002
-              - a169e8d06df811f19b5e0242ac120002
-              file_url: https://files.example.com/materials.pdf
-              model_params:
-                pages:
-                - 1
-                - 2
-                - 3
-                - 4
-                - 5
-                enable_highlight: true
-                enable_field_value_translation: false
-                enable_confidence: true
-      description: 'Select 1–10 apps from High-speed custom extraction or the High-speed (global) and Southeast Asia versions for global invoices and receipts.
-        Use distinct names after trimming whitespace and ignoring case. The API classifies by app name and description, then extracts each instance. One PDF/PNG/JPEG, 200 MB and 260 original pages. Three model_params overrides affect all
-        children; omitted/null inherits each app setting. Returns extraction_result without duplicate tickets. Async states:
-        pending/running/success/partial_success/failed. All-unclassified input still succeeds.'
+            examples:
+              example:
+                summary: Extract whole pages
+                value:
+                  app_ids:
+                  - 8f4b2c506df811f1a3d90242ac120002
+                  - a169e8d06df811f19b5e0242ac120002
+                  file_url: https://files.example.com/materials.pdf
+                  model_params:
+                    pages:
+                    - 1
+                    - 2
+                    - 3
+                    - 4
+                    - 5
+                    enable_highlight: true
+                    enable_field_value_translation: false
+                    enable_confidence: true
+              mixed:
+                $ref: '#/components/examples/RoutedRegionRequest'
+      description: Choose 1–10 high-speed custom extraction or global invoice and receipt apps (international or Southeast Asia mode). Names must be unique after trimming spaces and ignoring case. Submit one PDF, PNG or JPEG up to 200 MB and 260 pages. Matching uses app names and descriptions. Set model_params.enable_page_segmentation to true to extract multiple documents on one page separately. It defaults to false. Source locations, translation and confidence inherit app settings when omitted or null. Read object_values for each application in extraction_result. When granularity is mixed, check each document for page_regions. Multiple documents can share a page number. Check unclassified_pages even on success because all pages may be unmatched.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}:
     get:
       tags:
@@ -1980,6 +1985,52 @@ components:
             enable_pdf_parse: true
             pdf_pic_second_parsing: false
             enable_stamp_recognition: false
+    RoutedRegionRequest:
+      summary: Enable in-page splitting for page 2 only
+      value:
+        app_ids: [a169e8d06df811f19b5e0242ac120002]
+        file_url: https://files.example.com/invoices.pdf
+        model_params:
+          pages: [2]
+          enable_page_segmentation: true
+    RoutedWithRegions:
+      summary: Two separate invoices on page 2
+      value:
+        code: success
+        message: ''
+        data:
+          response_type: routed_extract
+          task_id: b2140f5fc6434e428caf35df0abf7862
+          status: success
+          granularity: mixed
+          extraction_result:
+          - app_id: a169e8d06df811f19b5e0242ac120002
+            app_name: Global invoices and receipts
+            config_version: v1
+            object_values:
+            - doc_type: invoice
+              pages: [2]
+              page_regions:
+              - page: 2
+                bbox_2d: [33, 66, 467, 919]
+              status: success
+              extraction_result:
+              - field_key: invoice_number
+                field_name: Invoice number
+                field_values:
+                - field_value: INV-3217
+            - doc_type: invoice
+              pages: [2]
+              page_regions:
+              - page: 2
+                bbox_2d: [533, 66, 967, 919]
+              status: success
+              extraction_result:
+              - field_key: invoice_number
+                field_name: Invoice number
+                field_values:
+                - field_value: INV-4859
+          unclassified_pages: []
     ClassificationWithRegions:
       summary: Two invoices on one page with in-page splitting enabled
       value:
@@ -7162,8 +7213,8 @@ components:
           title: Status
           type: string
         granularity:
-          description: Classification granularity. Currently always page.
-          const: page
+          description: Returns mixed if at least one document has page_regions, otherwise page. Enabling in-page splitting alone does not guarantee mixed.
+          enum: [page, mixed]
           default: page
           title: Granularity
           type: string
@@ -7211,6 +7262,12 @@ components:
             type: integer
           title: Pages
           type: array
+        page_regions:
+          type: array
+          minItems: 1
+          description: Source regions for in-page documents, retained even when extraction fails. Whole-page and multi-page documents omit this field. Separate documents can share the same pages.
+          items:
+            $ref: '#/components/schemas/ClassificationPageRegion'
         status:
           description: Extraction status for this document instance.
           enum:
@@ -7332,7 +7389,7 @@ components:
           default: null
           title: File Name
         model_params:
-          description: Original page numbers and per-request temporary switches.
+          description: Page selection, in-page splitting and extraction options for this request.
           $ref: '#/components/schemas/RoutedExtractionModelParams'
       required:
       - app_ids
@@ -7354,6 +7411,11 @@ components:
           - enum: [null]
           default: null
           title: Pages
+        enable_page_segmentation:
+          type: boolean
+          default: false
+          title: Enable Page Segmentation
+          description: Set true to match and extract each distinct document on the same page separately for this request. Omit or set false to process whole pages. Accepts only a boolean. Null is invalid.
         enable_highlight:
           anyOf:
           - type: boolean

@@ -23,6 +23,29 @@ The service matches documents using each candidate's name and description. You c
 
 The optional `model_params.pages` parameter limits the input pages to process. It does not select a splitting or classification mode or specify which page numbers to return.
 
+## Extract multiple documents on one page
+
+Set `model_params.enable_page_segmentation` to `true` to match each distinct document on a page to an application and extract its fields separately. Pages of a single multi-page document stay together.
+
+<Note>
+  **Whole-page processing is the default.** Omit this option or set it to `false` to keep the existing request and response structure. It applies only to this request and accepts only a boolean. Avoid `null`, numbers and strings.
+</Note>
+
+Suppose page 2 of a PDF contains two invoices side by side. Replace the application ID and file URL with your own. The `pages` field selects the pages to process. The `enable_page_segmentation` option controls splitting within those pages.
+
+```json
+{
+  "app_ids": ["a169e8d06df811f19b5e0242ac120002"],
+  "file_url": "https://files.example.com/invoices.pdf",
+  "model_params": {
+    "pages": [2],
+    "enable_page_segmentation": true
+  }
+}
+```
+
+When both invoices match the same application, its `object_values` array has two entries with `pages: [2]`. Keep both entries and [use `page_regions` to locate each invoice](/en/api-reference/adp-api/routed-extraction/query-routed-task#read-in-page-results).
+
 ## Read the result
 
 - `data.extraction_result` groups results by matching application. Each group's `app_id` identifies the application used, and `object_values` contains page numbers and extracted fields for each document.

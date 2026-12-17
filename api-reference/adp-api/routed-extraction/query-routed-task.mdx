@@ -8,6 +8,44 @@ openapi: /api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_nam
 
 `data` 使用 `AppDocRoutedResponse`，字符串 `status` 为 `pending/running/success/partial_success/failed`。`partial_success` 需逐实例检查失败，不能当作全部成功；`extraction_result` 按应用分组，与单应用抽取的同名字段结构不同。见[各能力结果模型](/api-reference/request-guide#按调用接口选择结果类型)。
 
+## 读取页内实例
+
+在同步请求或创建异步任务时开启 `model_params.enable_page_segmentation` 后，先查看完成结果的 `data.granularity`。
+
+- `page` 表示没有页内实例。整页和跨页实例只用 `pages` 标明来源，省略 `page_regions`。
+- `mixed` 表示至少有一个页内实例，即使所有结果都是页内实例也返回此值。逐项读取 `data.extraction_result[].object_values[]`，检查每项是否包含 `page_regions`。
+
+<Tip>
+  同一页的两张发票即使匹配到同一应用，也会各自返回一项。请逐项处理，按页码去重会漏掉其中一张。
+</Tip>
+
+例如，原文件第 2 页有两张发票。下面节选同一应用的 `object_values`，仅展示发票号和来源。
+
+```json
+{
+  "object_values": [
+    {
+      "pages": [2],
+      "page_regions": [{"page": 2, "bbox_2d": [33, 66, 467, 919]}],
+      "extraction_result": [
+        {"field_key": "invoice_number", "field_values": [{"field_value": "INV-3217"}]}
+      ]
+    },
+    {
+      "pages": [2],
+      "page_regions": [{"page": 2, "bbox_2d": [533, 66, 967, 919]}],
+      "extraction_result": [
+        {"field_key": "invoice_number", "field_values": [{"field_value": "INV-4859"}]}
+      ]
+    }
+  ]
+}
+```
+
+`page` 是从 1 开始的原文件页码。`bbox_2d` 按左、上、右、下排列，以原页左上角为原点，宽高分别归一化到 0～1000。开启原文定位后，字段和表格单元格的 `references[].points` 已是原页像素坐标，无需再加区域偏移。
+
+某份材料抽取失败时，该项保留 `pages` 和 `page_regions`，检查其 `status` 和 `error` 即可。其他成功项仍可使用。只有整页未匹配任何候选应用时，页码才列入 `unclassified_pages`。
+
 ## 任务成功却没有抽取结果
 
 例如，一份单页发票只配置了合同类候选应用。下列响应节选表示任务已完成，第 1 页未匹配到应用。

@@ -147,6 +147,8 @@ Routed extraction works without a separate classifier.
 
 Call [Routed extraction synchronously](/en/api-reference/adp-api/routed-extraction/extract-routed-document) with one file and the candidate app IDs. Omit `model_params.pages` to process the entire file. The same request matches an app and extracts the fields.
 
+To extract multiple documents from the same page, set `model_params.enable_page_segmentation` to `true` in the [routed extraction request](/en/api-reference/adp-api/routed-extraction/extract-routed-document#extract-multiple-documents-on-one-page). It defaults to `false`. Standalone classification takes the same option at the top level.
+
 For background processing, [create a routed extraction task](/en/api-reference/adp-api/routed-extraction/create-routed-task) and [query the result](/en/api-reference/adp-api/routed-extraction/query-routed-task).
 
 ### 3. Read the extracted fields

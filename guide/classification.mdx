@@ -167,6 +167,8 @@ description: "按页拆分混合文件、识别独立文件的类别、区分同
 
 调用[智能匹配抽取（同步）](/api-reference/adp-api/routed-extraction/extract-routed-document)，每次提交一份独立文件和候选应用 ID，不设置 `model_params.pages`，处理整份文件。系统在一次请求中完成应用匹配和字段抽取，无需拿到匹配结果后再次提交抽取请求。
 
+同一页有多份材料时，可以在[智能匹配抽取请求](/api-reference/adp-api/routed-extraction/extract-routed-document#同页多份材料的抽取)中设置 `model_params.enable_page_segmentation` 为 `true`，直接逐份抽取。此开关默认关闭。独立分类接口的同名开关放在请求顶层。
+
 需要后台处理时，使用[智能匹配抽取（异步）](/api-reference/adp-api/routed-extraction/create-routed-task)，再[查询智能匹配抽取结果](/api-reference/adp-api/routed-extraction/query-routed-task)。
 
 ### 3. 查看各类材料的抽取结果
