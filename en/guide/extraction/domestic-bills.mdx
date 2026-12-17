@@ -1351,6 +1351,24 @@ Select a bill type to see its fields. Search by name or type ID.
 | --- | --- | --- |
 | Verify invoices during extraction | `enable_invoice_verify` | Check the authenticity of eligible invoices as part of this extraction request. |
 
-Only certain invoice types support verification. See [Verify domestic invoices](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) for eligible types and how to interpret the results.
+### Invoice types eligible for verification
+
+ADP supports verification for the 11 invoice types below. When uploading a file, you can verify the invoice during extraction. If you already have the invoice details, use [Verify a domestic invoice](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) to check one invoice per request.
+
+For standalone verification, provide the **invoice number** and **date** on each invoice. Use the issue date, date of preparation, or travel date as applicable. The table lists the additional details required for each type.
+
+| Invoice type | Type ID (`type_key`) | Additional required details |
+| --- | --- | --- |
+| New VAT electronic invoice | `vat_electronic_invoice_new` | Total including tax |
+| New VAT electronic special invoice | `vat_electronic_special_invoice_new` | Total including tax |
+| VAT common invoice | `vat_common_invoice` | Invoice code and verification code |
+| VAT electronic invoice | `vat_electronic_invoice` | Invoice code and verification code |
+| VAT roll invoice | `vat_roll_invoice` | Invoice code and verification code |
+| VAT special invoice | `vat_special_invoice` | Invoice code and amount before tax |
+| VAT electronic special invoice | `vat_electronic_special_invoice` | Invoice code and amount before tax |
+| Motor vehicle sales invoice | `motor_vehicle_sale_invoice` | Invoice code and amount before tax |
+| Used car sales invoice | `used_car_purchase_invoice` | Invoice code and total amount |
+| Electronic air transport e-ticket itinerary | `electronic_air_transport` | Total amount |
+| Electronic train ticket | `electronic_train_ticket` | Ticket fare |
 
 To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

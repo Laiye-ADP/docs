@@ -6,13 +6,13 @@ description: "了解 ADP 统一的文件上传方式、支持后缀与处理限�
 
 ## 文件上传方式
 
-ADP 支持以下三种文件上传方式，各方式支持的端口见下表。
-
-| 上传方式 | 示例 | 支持端口 | 说明 |
-| --- | --- | --- | --- |
-| 本地文件 | `invoice.pdf` | ✅ SDK、✅ MCP（STDIO）、✅ CLI | SDK 可先上传本地文件，再使用返回的 URL 提交处理。 |
-| 文件链接（File URL） | `https://example.com/invoice.pdf` | ✅ API、✅ SDK、✅ MCP（STDIO）、✅ MCP（HTTP）、✅ CLI | 提供公开可访问、可直接下载原文件的 HTTP(S) 地址。 |
-| Base64 | `JVBERi0xLjQK…` | ✅ API、✅ SDK、✅ MCP（STDIO）、✅ MCP（HTTP） | 由业务系统把文件转换成一段文字编码后传入，一般由开发人员处理。 |
+| 端口 | 支持方式 |
+| --- | --- |
+| API | ✅ 文件 URL、✅ Base64 |
+| SDK | ✅ 文件 URL、✅ Base64、✅ 本地文件 |
+| MCP（STDIO） | ✅ 文件 URL |
+| MCP（HTTP） | ✅ 文件 URL |
+| CLI | ✅ 文件 URL、✅ 本地文件 |
 
 ### 如何获取文件 URL？
 
@@ -36,7 +36,7 @@ ADP 支持通过插件中心连接云文档服务，目前已支持飞书云文�
 | Office | `.xls`、`.xlsx`、`.doc`、`.docx`、`.ppt`、`.pptx` |
 | 其他 | `.pdf`、`.ofd`、`.md`、`.markdown`、`.html` |
 
-以上为平台格式总览。使用前还需确认所选应用是否支持该格式。
+以上为平台格式总览。使用前，请确认所选应用是否支持您的文件格式。如需支持其他文件格式，请联系[技术支持](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=280v4a6b-0baf-48c2-bfe7-c26f2ef6478d)。
 
 ## 文件处理限制
 

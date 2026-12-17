@@ -126,7 +126,6 @@
               {
                 "group": "前置工作",
                 "pages": [
-                  "api-reference/choose-api",
                   "products/adp-api",
                   "api-reference/request-guide",
                   {
@@ -152,6 +151,7 @@
               {
                 "group": "快速开始",
                 "pages": [
+                  "api-reference/choose-api",
                   {
                     "group": "文档处理",
                     "pages": [
@@ -184,28 +184,7 @@
                       "api-reference/adp-api/document-extraction/extract-document-direct-fast",
                       "api-reference/adp-api/document-extraction/extract-document",
                       "api-reference/adp-api/document-extraction/create-document-extract-task",
-                      "api-reference/adp-api/document-extraction/query-document-extract-task",
-                      {
-                        "group": "国内通用票据",
-                        "root": "api-reference/preset-domestic-bills",
-                        "pages": [
-                          "api-reference/preset-domestic-bills/extract-domestic-bill",
-                          "api-reference/preset-domestic-bills/create-domestic-bill-extract-task",
-                          "api-reference/preset-domestic-bills/query-domestic-bill-extract-task",
-                          "api-reference/preset-domestic-bills/verify-domestic-invoice"
-                        ],
-                        "expanded": false
-                      },
-                      {
-                        "group": "送货单",
-                        "root": "api-reference/preset-delivery-notes",
-                        "pages": [
-                          "api-reference/preset-delivery-notes/extract-delivery-note",
-                          "api-reference/preset-delivery-notes/create-delivery-note-extract-task",
-                          "api-reference/preset-delivery-notes/query-delivery-note-extract-task"
-                        ],
-                        "expanded": false
-                      }
+                      "api-reference/adp-api/document-extraction/query-document-extract-task"
                     ]
                   },
                   {
@@ -254,6 +233,14 @@
                     ],
                     "expanded": false,
                     "icon": "file-text"
+                  },
+                  {
+                    "group": "发票验真",
+                    "pages": [
+                      "api-reference/preset-domestic-bills/verify-domestic-invoice"
+                    ],
+                    "expanded": false,
+                    "icon": "badge-check"
                   }
                 ]
               },
@@ -541,7 +528,6 @@
               {
                 "group": "Before you start",
                 "pages": [
-                  "en/api-reference/choose-api",
                   "en/products/adp-api",
                   "en/api-reference/request-guide",
                   {
@@ -567,6 +553,7 @@
               {
                 "group": "Quickstart",
                 "pages": [
+                  "en/api-reference/choose-api",
                   {
                     "group": "Document processing",
                     "pages": [
@@ -599,28 +586,7 @@
                       "en/api-reference/adp-api/document-extraction/extract-document-direct-fast",
                       "en/api-reference/adp-api/document-extraction/extract-document",
                       "en/api-reference/adp-api/document-extraction/create-document-extract-task",
-                      "en/api-reference/adp-api/document-extraction/query-document-extract-task",
-                      {
-                        "group": "Chinese invoices and receipts",
-                        "root": "en/api-reference/preset-domestic-bills",
-                        "pages": [
-                          "en/api-reference/preset-domestic-bills/extract-domestic-bill",
-                          "en/api-reference/preset-domestic-bills/create-domestic-bill-extract-task",
-                          "en/api-reference/preset-domestic-bills/query-domestic-bill-extract-task",
-                          "en/api-reference/preset-domestic-bills/verify-domestic-invoice"
-                        ],
-                        "expanded": false
-                      },
-                      {
-                        "group": "Delivery notes",
-                        "root": "en/api-reference/preset-delivery-notes",
-                        "pages": [
-                          "en/api-reference/preset-delivery-notes/extract-delivery-note",
-                          "en/api-reference/preset-delivery-notes/create-delivery-note-extract-task",
-                          "en/api-reference/preset-delivery-notes/query-delivery-note-extract-task"
-                        ],
-                        "expanded": false
-                      }
+                      "en/api-reference/adp-api/document-extraction/query-document-extract-task"
                     ]
                   },
                   {
@@ -669,6 +635,14 @@
                     ],
                     "expanded": false,
                     "icon": "file-text"
+                  },
+                  {
+                    "group": "Invoice verification",
+                    "pages": [
+                      "en/api-reference/preset-domestic-bills/verify-domestic-invoice"
+                    ],
+                    "expanded": false,
+                    "icon": "badge-check"
                   }
                 ]
               },
@@ -966,6 +940,70 @@
     {
       "source": "/en/api-reference/get-application-id",
       "destination": "/en/guide/get-application-id"
+    },
+    {
+      "source": "/api-reference/preset-domestic-bills",
+      "destination": "/guide/extraction/domestic-bills"
+    },
+    {
+      "source": "/api-reference/preset-domestic-bills/extract-domestic-bill",
+      "destination": "/api-reference/adp-api/document-extraction/extract-document"
+    },
+    {
+      "source": "/api-reference/preset-domestic-bills/create-domestic-bill-extract-task",
+      "destination": "/api-reference/adp-api/document-extraction/create-document-extract-task"
+    },
+    {
+      "source": "/api-reference/preset-domestic-bills/query-domestic-bill-extract-task",
+      "destination": "/api-reference/adp-api/document-extraction/query-document-extract-task"
+    },
+    {
+      "source": "/api-reference/preset-delivery-notes",
+      "destination": "/guide/extraction/delivery-notes"
+    },
+    {
+      "source": "/api-reference/preset-delivery-notes/extract-delivery-note",
+      "destination": "/api-reference/adp-api/document-extraction/extract-document"
+    },
+    {
+      "source": "/api-reference/preset-delivery-notes/create-delivery-note-extract-task",
+      "destination": "/api-reference/adp-api/document-extraction/create-document-extract-task"
+    },
+    {
+      "source": "/api-reference/preset-delivery-notes/query-delivery-note-extract-task",
+      "destination": "/api-reference/adp-api/document-extraction/query-document-extract-task"
+    },
+    {
+      "source": "/en/api-reference/preset-domestic-bills",
+      "destination": "/en/guide/extraction/domestic-bills"
+    },
+    {
+      "source": "/en/api-reference/preset-domestic-bills/extract-domestic-bill",
+      "destination": "/en/api-reference/adp-api/document-extraction/extract-document"
+    },
+    {
+      "source": "/en/api-reference/preset-domestic-bills/create-domestic-bill-extract-task",
+      "destination": "/en/api-reference/adp-api/document-extraction/create-document-extract-task"
+    },
+    {
+      "source": "/en/api-reference/preset-domestic-bills/query-domestic-bill-extract-task",
+      "destination": "/en/api-reference/adp-api/document-extraction/query-document-extract-task"
+    },
+    {
+      "source": "/en/api-reference/preset-delivery-notes",
+      "destination": "/en/guide/extraction/delivery-notes"
+    },
+    {
+      "source": "/en/api-reference/preset-delivery-notes/extract-delivery-note",
+      "destination": "/en/api-reference/adp-api/document-extraction/extract-document"
+    },
+    {
+      "source": "/en/api-reference/preset-delivery-notes/create-delivery-note-extract-task",
+      "destination": "/en/api-reference/adp-api/document-extraction/create-document-extract-task"
+    },
+    {
+      "source": "/en/api-reference/preset-delivery-notes/query-delivery-note-extract-task",
+      "destination": "/en/api-reference/adp-api/document-extraction/query-document-extract-task"
     }
   ],
   "background": {

@@ -7,8 +7,6 @@ The Delivery notes template extracts shipment details and line items from suppli
 
 Add **Delivery notes** from the template marketplace and upload your files in **My Apps**. Submit one delivery note per file. If a note spans multiple pages, ADP combines its line items into one table in their original order.
 
-To connect your business system, see the [delivery note extraction API](/en/api-reference/preset-delivery-notes).
-
 ## Predefined fields
 
 | Field | Field key | Type | Applies to |
@@ -39,6 +37,4 @@ To connect your business system, see the [delivery note extraction API](/en/api-
 | Calculate confidence scores | `enable_confidence` | Show a score for each field to help reviewers prioritize results to check. |
 | Translate field values | `enable_field_value_translation` | Translate extracted values so reviewers can check documents in other languages. |
 
-By default, the preset app includes source locations and leaves confidence scores and field value translation off. You can save these settings in the app or override them for a single synchronous extraction request or asynchronous task.
-
-See [File formats and processing limits](/en/guide/file-limits) for upload requirements.
+To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

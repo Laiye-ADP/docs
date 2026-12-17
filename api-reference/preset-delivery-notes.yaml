@@ -110,14 +110,14 @@ components:
     file_url:
       summary: 使用文件 URL
       value:
-        app_id: ootb_adpgo8999_delivery_note
+        app_id: ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4
         file_url: https://example.com/delivery-note.pdf
         enable_highlight: true
         enable_confidence: false
     file_base64:
       summary: 使用文件 Base64
       value:
-        app_id: ootb_adpgo8999_delivery_note
+        app_id: ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4
         file_base64: BASE64_ENCODED_FILE
         file_name: delivery-note.pdf
   requestBodies:
@@ -329,7 +329,7 @@ components:
             type: string
             description: 文件名（含扩展名）。使用文件 Base64，或无法从 URL 判断文件名时传入。
           app_id:
-            example: ootb_adpgo8999_delivery_note
+            example: ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4
             type: string
             description: 预置送货单应用 ID，或从该模板创建的应用 ID。
           enable_highlight:
@@ -362,7 +362,7 @@ components:
             type: string
             description: 文件名（含扩展名）。使用文件 Base64，或无法从 URL 判断文件名时传入。
           app_id:
-            example: ootb_adpgo8999_delivery_note
+            example: ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4
             type: string
             description: 预置送货单应用 ID，或从该模板创建的应用 ID。
           enable_highlight:

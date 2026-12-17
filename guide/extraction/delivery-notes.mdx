@@ -7,8 +7,6 @@ description: "使用独立的送货单开箱即用模板，整理交付信息与
 
 在模板市场添加**送货单**模板，即可在**我的应用**中上传文件。每个文件提交一份送货单。同一送货单跨页时，明细按原文顺序合并到一张表。
 
-需要接入业务系统时，参见[送货单抽取 API](/api-reference/preset-delivery-notes)。
-
 ## 预定义抽取字段
 
 | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
@@ -39,6 +37,4 @@ description: "使用独立的送货单开箱即用模板，整理交付信息与
 | 置信度计算 | `enable_confidence` | 显示系统对字段结果的把握程度，帮助确定人工复核重点。 |
 | 字段值翻译 | `enable_field_value_translation` | 翻译抽取出的内容，方便跨语言阅读和核对。 |
 
-预置应用默认开启来源位置，关闭置信度计算和字段值翻译。可以在应用中保存这些设置，也可以在同步抽取或创建异步任务时覆盖本次调用的设置。
-
-文件要求参见[文件格式与处理限制](/guide/file-limits)。
+如需将抽取功能接入企业系统，可将[文档抽取接口说明](/api-reference/adp-api/document-extraction/extract-document)交给开发人员。使用前可查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。

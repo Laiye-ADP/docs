@@ -6,11 +6,13 @@ description: "Check how to submit a file, which extensions ADP accepts, and the 
 
 ## Ways to submit files
 
-| Input | Example | Supported integrations | How it works |
-| --- | --- | --- | --- |
-| Local file | `invoice.pdf` | SDK, MCP (stdio), CLI | With the SDK, upload the local file first and submit the returned URL for processing. |
-| File URL | `https://example.com/invoice.pdf` | API, SDK, MCP (stdio and HTTP), CLI | Supply a public HTTP or HTTPS URL that downloads the original file directly. |
-| Base64 | `JVBERi0xLjQK…` | API, SDK, MCP (stdio and HTTP) | Your application encodes the file as text before submitting it. |
+| Integration | Supported methods |
+| --- | --- |
+| API | ✅ File URL, ✅ Base64 |
+| SDK | ✅ File URL, ✅ Base64, ✅ Local file |
+| MCP (STDIO) | ✅ File URL |
+| MCP (HTTP) | ✅ File URL |
+| CLI | ✅ File URL, ✅ Local file |
 
 ### Get a file URL
 
@@ -34,7 +36,7 @@ Use this connection for Feishu share links that require sign-in. Those links can
 | Office documents | `.xls`, `.xlsx`, `.doc`, `.docx`, `.ppt`, `.pptx` |
 | Other | `.pdf`, `.ofd`, `.md`, `.markdown`, `.html` |
 
-This table covers the platform as a whole. Check that your app accepts the format you plan to use.
+This table covers the platform as a whole. Check that your app accepts the format you plan to use. To request support for another file format, contact [Technical Support](https://laiye-tech.feishu.cn/share/base/form/shrcnnA0Lmscjyixef5SprTTKke).
 
 ## File processing limits
 

@@ -43,7 +43,7 @@ def preset_catalog(en: bool) -> list[dict]:
     specs = load_specs(en)
     directory = ROOT / ("en/api-reference" if en else "api-reference")
     delivery = yaml.safe_load((directory / "preset-delivery-notes.yaml").read_text(encoding="utf-8"))
-    delivery_url = "/" + (directory / "preset-delivery-notes").relative_to(ROOT).as_posix()
+    delivery_url = "/en/guide/extraction/delivery-notes" if en else "/guide/extraction/delivery-notes"
     labels = ("Domestic bills", "Purchase orders", "Document parsing") if en else ("国内通用票据", "采购订单", "文档解析")
     result = []
     for namespace, label in zip(("domestic", "orders"), labels):

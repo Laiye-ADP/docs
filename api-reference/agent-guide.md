@@ -162,7 +162,7 @@ console.log(result.data);
 | --- | --- | --- |
 | 国内通用票据 | `ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7` | 内置 |
 | 采购订单 | `ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5` | 内置 |
-| [送货单](/api-reference/preset-delivery-notes) | `ootb_adpgo8999_delivery_note` | 内置 |
+| [送货单](/guide/extraction/delivery-notes) | `ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4` | 内置 |
 | 文档解析 | `ootb_k7m2x9p4v1n8w3q6r5t0y2b4` | 内置 |
 | 海外票据：高速版（国际通用） | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | 内置 |
 | 海外票据：东南亚版 | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | 内置 |
