@@ -210,7 +210,7 @@ def intro(en: bool, sample: str, smoke: dict, catalog: list[dict]) -> list[str]:
         tr("优先已公开高速版，不编造高速 ID。默认不列自定义应用/工作流；仅用户要求时列举，已知自有 `app_id` 直接用。",
            "Prefer published fast options; never invent fast IDs. Do not list custom apps/workflows unless requested; use known owned `app_id` directly."),
         "",
-        tr("### 1. 票据、卡证、采购订单与送货单", "### 1. Invoices, cards, purchase orders, and delivery notes"), "",
+        tr("### 1. 票据、卡证、采购订单、送货单与收货单", "### 1. Invoices, cards, purchase orders, delivery notes, and goods receipt notes"), "",
         tr("公开预置 `app_id`，无需查私有列表：", "Public preset `app_id` values; no private inventory needed:"),
         tr("| 能力 | `app_id` | 选择规则 |", "| Capability | `app_id` | Selection |"),
         "| --- | --- | --- |",

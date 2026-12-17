@@ -17,6 +17,7 @@
 - [海外发票](https://adp-doc.laiye.com/guide/extraction/overseas-invoices.md): 从海外发票与收据中抽取交易信息，配置多票拆分、翻译与结果增强。
 - [国内通用票据](https://adp-doc.laiye.com/guide/extraction/domestic-bills.md): 识别国内财务票据，并按需执行发票验真。
 - [国内常见卡证](https://adp-doc.laiye.com/guide/extraction/cards.md): 自动识别常见卡证类别，提取对应的身份、账户、企业或车辆信息。
+- [收货单](https://adp-doc.laiye.com/guide/extraction/receiving-notes.md): 从收货单中提取实际收货日期、收货单位和逐行实收数量，核对订单与到货差异。
 - [采购订单](https://adp-doc.laiye.com/guide/extraction/purchase-orders.md): 识别采购订单要素和商品明细，为采购录入、对账与履约核对准备数据。
 - [送货单](https://adp-doc.laiye.com/guide/extraction/delivery-notes.md): 使用独立的送货单开箱即用模板，整理交付信息与货品明细。
 - [自定义文档抽取](https://adp-doc.laiye.com/guide/extraction/custom-applications.md): 当现有模板的字段与业务需求差异较大时，自定义需要抽取的信息，创建适合业务的文档抽取应用。
@@ -119,6 +120,7 @@
 - [Global invoices and receipts](https://adp-doc.laiye.com/en/guide/extraction/overseas-invoices.md): Extract transaction details from international invoices and receipts, split files by document, and translate field values.
 - [Domestic general bills](https://adp-doc.laiye.com/en/guide/extraction/domestic-bills.md): Identify Chinese bills and invoices, extract their fields, and optionally verify eligible invoices.
 - [Cards and certificates](https://adp-doc.laiye.com/en/guide/extraction/cards.md): Identify common Chinese cards and certificates and extract personal, bank account, business, or vehicle details.
+- [Goods receipt notes](https://adp-doc.laiye.com/en/guide/extraction/receiving-notes.md): Extract receipt dates, receiving organizations, and quantities received for each item to reconcile deliveries against orders.
 - [Purchase orders](https://adp-doc.laiye.com/en/guide/extraction/purchase-orders.md): Extract order details and line items for data entry, reconciliation, and fulfillment checks.
 - [Delivery notes](https://adp-doc.laiye.com/en/guide/extraction/delivery-notes.md): Extract shipment details and line items with the preset delivery note template.
 - [Custom document extraction](https://adp-doc.laiye.com/en/guide/extraction/custom-applications.md): Create an extraction app with your own fields when the available templates differ significantly from your requirements.

@@ -639,7 +639,7 @@ paths:
       - name: ai_function
         in: query
         required: false
-        description: 按能力编号筛选。1425 表示高速版自定义抽取，1426 表示独立分类，1427 表示送货单。省略时返回权限范围内的非独立分类应用。
+        description: 按能力编号筛选。1425 表示高速版自定义抽取，1426 表示独立分类，1427 表示送货单，1428 表示收货单。省略时返回权限范围内的非独立分类应用。
         schema:
           type: integer
           examples:
@@ -649,6 +649,7 @@ paths:
           - 1425
           - 1426
           - 1427
+          - 1428
       - name: app_type
         in: query
         required: false
@@ -2070,6 +2071,11 @@ components:
               value:
                 app_id: app_abc123
                 file_url: jobid://11111111111141118111111111111111
+            receivingNote:
+              summary: 收货单（请替换文件地址）
+              value:
+                app_id: ootb_receiving_note
+                file_url: https://files.example.com/receiving-note.pdf
             highSpeedCrossPage:
               summary: 高速版 PDF 表格跨页增强
               value:
@@ -4668,7 +4674,7 @@ components:
           items:
             $ref: '#/components/schemas/RecognizePage'
         extraction_result:
-          description: 1425普通字段/表格结果；海外高速多票时按invoice/receipt分组。旧tickets与分组结果是同批数据的兼容投影，消费其中一份即可。
+          description: 高速版自定义抽取（1425）、送货单（1427）和收货单（1428）返回普通字段和表格。收货单明细表的 field_key 为 received_items，逐行读取 table_values 中的实收数量 received_quantity 和单位 unit。海外高速多票时按 invoice/receipt 分组。旧 tickets 与分组结果是同批数据的兼容投影，消费其中一份即可。
           type: array
           items:
             anyOf:
@@ -5062,7 +5068,7 @@ components:
             items:
               type: object
               additionalProperties: true
-      description: 1425缺失普通字段/已有行的空单元格返回field_value=""；空表table_values=[]，不制造空行；保留数值0和有效多值。
+      description: 收货单（1428）的普通字段或明细单元格未抽取到值时，field_values 为空数组。高速版自定义抽取（1425）缺失普通字段或已有行的空单元格返回 field_value=""；空表返回 table_values=[]，不制造空行；保留数值 0 和有效多值。
     ExtractionFieldConfig:
       type: object
       additionalProperties: false

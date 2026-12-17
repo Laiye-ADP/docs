@@ -5,7 +5,7 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Find available templates and add a template to your applications."
 ---
 
-The ADP template marketplace offers extraction templates for global invoices and receipts, domestic bills, purchase orders, delivery notes, and cards and certificates. It also includes workflows for accounts payable, expense reimbursement, and financial reporting. Add a template to **My Applications** to reuse its preset fields or workflow.
+The ADP template marketplace offers extraction templates for global invoices and receipts, domestic bills, purchase orders, delivery notes, goods receipt notes, and cards and certificates. It also includes workflows for accounts payable, expense reimbursement, and financial reporting. Add a template to **My Applications** to reuse its preset fields or workflow.
 
 ## List templates
 
@@ -18,6 +18,8 @@ GET https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/
 Each entry includes the template name, description, and `template_key`. Set `with_output_schema=true` to include available output fields. See the endpoint reference on this page for parameters and response details.
 
 A `template_key` identifies a template. Running an application requires its application ID.
+
+For example, to add the [goods receipt note template](/en/guide/extraction/receiving-notes), use `receiving-note` as the `template_key`. To run the public cloud preset directly, set `app_id` to <span className="app-id-value"><code>ootb_receiving_note</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_receiving_note" aria-label="Copy application ID for Goods receipt notes" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span>.
 
 To check whether a workflow is ready to run, see [List business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates).
 

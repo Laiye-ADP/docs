@@ -5,7 +5,7 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 description: "查询可用模板，将适合的模板添加为自己的应用。"
 ---
 
-ADP 模板市场提供海外发票与收据、国内通用票据、采购订单、送货单、卡证等抽取模板，以及财务应付、费用报销、财务报表等工作流模板。您可以复用预设字段和处理流程，将合适的模板添加到“我的应用”。
+ADP 模板市场提供海外发票与收据、国内通用票据、采购订单、送货单、收货单、卡证等抽取模板，以及财务应付、费用报销、财务报表等工作流模板。您可以复用预设字段和处理流程，将合适的模板添加到“我的应用”。
 
 ## 查询模板列表
 
@@ -18,6 +18,8 @@ GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templat
 响应包含模板名称、说明、模板标识 `template_key` 等信息。需要查看可用的输出字段时，传入 `with_output_schema=true`。参数与响应结构见本页接口说明。
 
 `template_key` 是模板标识，不是运行应用时使用的应用 ID。
+
+例如，添加[收货单](/guide/extraction/receiving-notes)模板时，`template_key` 为 `receiving-note`。直接调用公有云预置应用时，`app_id` 为 <span className="app-id-value"><code>ootb_receiving_note</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_receiving_note" aria-label="复制收货单应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span>。
 
 如需查看工作流模板是否已添加、能否直接运行，可另行[查询业务工作流模板](/api-reference/adp-api/workflows/list-business-workflow-templates)。
 

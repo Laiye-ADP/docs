@@ -55,6 +55,12 @@ def preset_catalog(en: bool) -> list[dict]:
                    "app_id": delivery["components"]["examples"]["file_url"]["value"]["app_id"],
                    "mode": "preset" if en else "内置"})
     result.append({"label": labels[2], "app_id": smoke_payload(en)["app_id"], "mode": "preset" if en else "内置"})
+    extract = specs["main"]["components"]["requestBodies"]["DocumentExtractRequest"]
+    receiving = extract["content"]["application/json"]["examples"]["receivingNote"]["value"]
+    receiving_url = ("/en" if en else "") + "/guide/extraction/receiving-notes"
+    receiving_label = "Goods receipt notes" if en else "收货单"
+    result.append({"label": f"[{receiving_label}]({receiving_url})",
+                   "app_id": receiving["app_id"], "mode": "preset" if en else "内置"})
     # Read version labels/IDs from the public product table, not private config.
     source = (directory / "preset-overseas-documents.mdx").read_text(encoding="utf-8")
     for label, app_id in re.findall(r"^\|\s*([^|]+?)\s*\|\s*`(ootb_[^`]+)`\s*\|", source, re.MULTILINE):

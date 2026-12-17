@@ -22,6 +22,8 @@ To extract a few fields from one file, start with the [example below](#extract-o
 | Automatically select an application and extract fields | [Classify and extract (sync)](/en/api-reference/adp-api/routed-extraction/extract-routed-document) | 1–10 [candidate extraction application IDs](/en/api-reference/adp-api/application-management/list-applications) in `app_ids` |
 | Run a published workflow | [Run a workflow (sync)](/en/api-reference/adp-api/workflows/run-doc-flow-app) | The [runnable workflow application ID](/en/api-reference/adp-api/workflows/list-workflow-applications) (`application_id`) |
 
+For a quantity check, use a [delivery note](/en/guide/extraction/delivery-notes) to see what was shipped and a [goods receipt note](/en/guide/extraction/receiving-notes) to see what was received.
+
 ## Extract one field from a local file
 
 This Python 3 example uses [direct extraction](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast) to read an invoice number from a local PDF without an application ID. Running it sends a real extraction request and may consume credits. To check only your API key, start with the [read-only request](/en/api-reference/request-guide#authenticate-requests).

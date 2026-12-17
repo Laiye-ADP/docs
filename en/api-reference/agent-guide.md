@@ -155,7 +155,7 @@ console.log(result.data);
 
 Prefer published fast options; never invent fast IDs. Do not list custom apps/workflows unless requested; use known owned `app_id` directly.
 
-### 1. Invoices, cards, purchase orders, and delivery notes
+### 1. Invoices, cards, purchase orders, delivery notes, and goods receipt notes
 
 Public preset `app_id` values; no private inventory needed:
 | Capability | `app_id` | Selection |
@@ -164,6 +164,7 @@ Public preset `app_id` values; no private inventory needed:
 | Purchase orders | `ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5` | preset |
 | [Delivery notes](/en/guide/extraction/delivery-notes) | `ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4` | preset |
 | Document parsing | `ootb_k7m2x9p4v1n8w3q6r5t0y2b4` | preset |
+| [Goods receipt notes](/en/guide/extraction/receiving-notes) | `ootb_receiving_note` | preset |
 | Overseas: High-speed (global) | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | preset |
 | Overseas: Southeast Asia | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | preset |
 | Overseas: Standard | `ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1` | preset |
