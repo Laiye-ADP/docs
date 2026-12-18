@@ -1,0 +1,4 @@
+interface:
+  display_name: "ADP 文档更新"
+  short_description: "区分 ADP 功能与接口变更，更新中英文文档并核对导航、参数和示例"
+  default_prompt: "请使用 $adp-docs-update 判断本次变更是否新增接口，按需更新中英文指南和接口文档，检查导航、参数及示例，并提供本地预览。"
