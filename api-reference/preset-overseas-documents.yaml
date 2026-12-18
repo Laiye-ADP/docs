@@ -573,6 +573,7 @@ components:
                       additionalProperties: true
               - enum: [null]
     InvoiceTicketGroup:
+      title: 按发票和收据分组
       type: object
       properties:
         field_key:
@@ -621,6 +622,7 @@ components:
           items:
             $ref: '#/components/schemas/InvoiceField'
     InvoiceField:
+      title: 普通字段和表格
       type: object
       additionalProperties: true
       properties:

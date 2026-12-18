@@ -587,6 +587,7 @@ components:
                       additionalProperties: true
               - enum: [null]
     InvoiceTicketGroup:
+      title: Grouped invoices and receipts
       type: object
       properties:
         field_key:
@@ -635,6 +636,7 @@ components:
           items:
             $ref: '#/components/schemas/InvoiceField'
     InvoiceField:
+      title: Fields and tables
       type: object
       additionalProperties: true
       properties:

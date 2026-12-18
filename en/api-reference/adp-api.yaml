@@ -3889,9 +3889,12 @@ components:
       type: object
       additionalProperties: false
       anyOf:
-        - required: [webhook_url]
-        - required: [event_types]
-        - required: [app_id]
+        - title: Change callback URL
+          required: [webhook_url]
+        - title: Change subscribed events
+          required: [event_types]
+        - title: Change application scope
+          required: [app_id]
       properties:
         webhook_id:
           type: string
@@ -5078,9 +5081,10 @@ components:
           items:
             $ref: '#/components/schemas/DirectDocumentExtractField'
     DirectDocumentExtractFile:
-      description: File input. Choose a downloadable HTTP(S) URL or Base64 content.
+      description: Provide either a downloadable HTTP(S) URL or the Base64-encoded file content, but not both.
       oneOf:
-      - type: object
+      - title: Use a file URL
+        type: object
         additionalProperties: false
         required: [url]
         properties:
@@ -5089,7 +5093,8 @@ components:
             format: uri
             pattern: '^https?://'
             description: Downloadable HTTP(S) file URL.
-      - type: object
+      - title: Use Base64 content
+        type: object
         additionalProperties: false
         required: [base64]
         properties:
@@ -5189,6 +5194,7 @@ components:
               type: object
               additionalProperties: true
     ExtractionField:
+      title: Fields and tables
       type: object
       additionalProperties: true
       properties:
@@ -7846,6 +7852,7 @@ components:
       - $ref: '#/components/schemas/DatePresetFormat'
       - $ref: '#/components/schemas/CustomFieldFormat'
     InvoiceTicketGroup:
+      title: Grouped invoices and receipts
       type: object
       properties:
         field_key:
