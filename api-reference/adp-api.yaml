@@ -3832,9 +3832,12 @@ components:
       type: object
       additionalProperties: false
       anyOf:
-        - required: [webhook_url]
-        - required: [event_types]
-        - required: [app_id]
+        - title: 修改回调地址
+          required: [webhook_url]
+        - title: 修改订阅事件
+          required: [event_types]
+        - title: 修改应用范围
+          required: [app_id]
       properties:
         webhook_id:
           type: string
@@ -4984,9 +4987,10 @@ components:
           items:
             $ref: '#/components/schemas/DirectDocumentExtractField'
     DirectDocumentExtractFile:
-      description: 文件输入，可选择可下载的 HTTP(S) 地址或 Base64 内容。
+      description: 请提供可下载的 HTTP(S) 文件链接，或直接传入文件的 Base64 编码内容。两种方式只能选一种。
       oneOf:
-      - type: object
+      - title: 使用文件链接
+        type: object
         additionalProperties: false
         required: [url]
         properties:
@@ -4995,7 +4999,8 @@ components:
             format: uri
             pattern: '^https?://'
             description: 可下载的 HTTP(S) 文件地址。
-      - type: object
+      - title: 使用 Base64 内容
+        type: object
         additionalProperties: false
         required: [base64]
         properties:
@@ -5095,6 +5100,7 @@ components:
               type: object
               additionalProperties: true
     ExtractionField:
+      title: 普通字段和表格
       type: object
       additionalProperties: true
       properties:
@@ -7688,6 +7694,7 @@ components:
       - $ref: '#/components/schemas/DatePresetFormat'
       - $ref: '#/components/schemas/CustomFieldFormat'
     InvoiceTicketGroup:
+      title: 按发票和收据分组
       type: object
       properties:
         field_key:
