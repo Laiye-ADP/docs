@@ -197,6 +197,7 @@ console.log(result.data);
 仅新建时用例 `{"ai_function":1425,"app_name":"Invoice","extract_fields":[{"field_key":"no","field_name":"Number","field_type":"string"}]}`；表格 `field_type=table` 需 `sub_fields`。返回 `config_version` 不等于发布，可按需发布。
 单应用 `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement` 放顶层：省略/null 继承，false 关闭，仅本次生效。跨页增强需同时关闭 highlight/confidence。高速版即使传 `with_rec_result=true` 也不返回解析结果。
 
+海外发票及收据（1423、1424）的单应用同步抽取和异步创建任务支持顶层 `enable_field_post_processing`。`true` 开启字段后处理，`false` 关闭，省略或传 `null` 沿用应用配置，仅本次生效。
 ### 4. 人机协同
 
 高速版（`ai_function=1425`）和经典版（`1406`）自定义抽取均支持人机协同。在已发布的应用上启用规则。`model_params.disable_collaboration` 为 `0` 时按规则处理（异步默认），为 `1` 时跳过协同（同步默认）。建议使用异步抽取跟踪审核进度。
@@ -302,7 +303,7 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 ### 请求参数 P
 
 - P1: `template_key*:str`
-- P2: `app_id:str/null;file_url:str/null;file_name:str;with_rec_result:bool=false;model_params:obj/null;enable_cross_page_enhancement:bool/null;enable_highlight:bool/null;enable_field_value_translation:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;enable_multi_ticket:bool/null=true;card_type:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
+- P2: `app_id:str/null;file_url:str/null;file_name:str;with_rec_result:bool=false;model_params:obj/null;enable_cross_page_enhancement:bool/null;enable_highlight:bool/null;enable_field_value_translation:bool/null;enable_field_post_processing:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;enable_multi_ticket:bool/null=true;card_type:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
 - P3: `app_id*:str;file_url:str;file_name:str;model_params:DocumentRecognizeModelParams;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
 - P4: `file*:DirectDocumentExtractFile;fields*:[DirectDocumentExtractField]`
 - P5: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;result_mode:"url"/"base64"="url";oneOf(file_url \| file_base64)`

@@ -82,7 +82,7 @@ paths:
 
         High-speed and standard custom extraction both support human review. Synchronous requests skip review by default. Set model_params.disable_collaboration to 0 to apply the app’s enabled review rules. To track review progress, we recommend the asynchronous creation and query endpoints.
 
-        High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
+        High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. Global invoice and receipt apps also accept the top-level enable_field_post_processing switch. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
       operationId: extractDocument
       security:
       - ApiKeyAuth: []
@@ -106,7 +106,7 @@ paths:
 
         High-speed and standard custom extraction both support human review. Asynchronous requests apply the app’s enabled review rules by default. Set model_params.disable_collaboration to 1 to skip review for this request. If the response includes data.metadata.collaboration_task_id, use it to check the review task. Use data.task_id to retrieve the extraction result.
 
-        High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
+        High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. Global invoice and receipt apps also accept the top-level enable_field_post_processing switch. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
       operationId: createDocumentExtractTask
       security:
       - ApiKeyAuth: []
@@ -2162,6 +2162,12 @@ components:
                 app_id: app_abc123
                 file_base64: JVBERi0xLjQKJcfs...
                 with_rec_result: true
+            invoicePostProcessing:
+              summary: Normalize invoice fields (replace the application ID and file URL)
+              value:
+                app_id: YOUR_APP_ID
+                file_url: https://files.example.com/invoice.pdf
+                enable_field_post_processing: true
             reuseParseResult:
               summary: Reuse an async parsing result with standard custom extraction
               value:
@@ -4648,7 +4654,7 @@ components:
               default: true
               description: Only for multi-ticket-capable apps; an explicit top-level value wins.
           description: Known options apply by capability. Acceptance of extra keys does not guarantee effect; current 1425/1423/1424
-            do not use temperature/top_p/max_tokens to override their saved call configuration. The enable_highlight, enable_field_value_translation, enable_confidence, and enable_cross_page_enhancement switches must remain top-level.
+            do not use temperature/top_p/max_tokens to override their saved call configuration. The enable_highlight, enable_field_value_translation, enable_confidence, enable_field_post_processing, and enable_cross_page_enhancement switches must remain top-level.
         enable_cross_page_enhancement:
           type:
           - boolean
@@ -4666,6 +4672,11 @@ components:
           - 'null'
           description: Field-value translation; high-speed override for this request only. Omitted/null inherits the app; config
             is not saved.
+        enable_field_post_processing:
+          type:
+          - boolean
+          - 'null'
+          description: Only for invoices and receipts in Global and Southeast Asia modes. Set to true to normalize dates, amounts, quantities, and tax rates, or false to disable field post-processing for this request. Omit or pass null to use the application setting. The saved setting stays unchanged.
         enable_confidence:
           type:
           - boolean

@@ -11,6 +11,8 @@ description: 使用一个指定应用创建文档抽取异步任务。
 
 [完整参数适用范围与原生文件示例](/api-reference/adp-api/document-extraction/extract-document)
 
+抽取海外发票及收据（国际通用、东南亚）时，在创建任务的请求体顶层设置 `enable_field_post_processing`。`true` 开启字段后处理，`false` 关闭，省略或传 `null` 沿用应用配置。开关仅对本次任务生效，查询时无需再传。
+
 ## 人机协同
 
 高速版和经典版自定义抽取均支持[人机协同](/guide/collaboration)。省略 `model_params.disable_collaboration` 或传 `0` 时，按应用已启用的规则判断是否转人工。传 `1` 仅跳过本次协同。

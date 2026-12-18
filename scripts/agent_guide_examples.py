@@ -242,6 +242,8 @@ def intro(en: bool, sample: str, smoke: dict, catalog: list[dict]) -> list[str]:
         tr("单应用 `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement` 放顶层：省略/null 继承，false 关闭，仅本次生效。跨页增强需同时关闭 highlight/confidence。高速版即使传 `with_rec_result=true` 也不返回解析结果。",
            "Single-app top-level `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement`: omitted/null inherit, false disables; one call. Cross-page requires highlight/confidence=false. High-speed extraction omits parsing results even with `with_rec_result=true`."),
         "",
+        tr("海外发票及收据（1423、1424）的单应用同步抽取和异步创建任务支持顶层 `enable_field_post_processing`。`true` 开启字段后处理，`false` 关闭，省略或传 `null` 沿用应用配置，仅本次生效。",
+           "For global invoices and receipts (1423, 1424), set top-level `enable_field_post_processing` on a single-app sync request or when creating an async task. Use `true` to enable or `false` to disable field post-processing for this call only. Omit or pass `null` to inherit the app setting."),
         tr("### 4. 人机协同", "### 4. Human review"), "",
         tr("高速版（`ai_function=1425`）和经典版（`1406`）自定义抽取均支持人机协同。在已发布的应用上启用规则。`model_params.disable_collaboration` 为 `0` 时按规则处理（异步默认），为 `1` 时跳过协同（同步默认）。建议使用异步抽取跟踪审核进度。",
            "High-speed (`ai_function=1425`) and standard (`1406`) custom extraction both support human review. Enable review rules on a published app. Set `model_params.disable_collaboration` to `0` to apply the rules (async default) or `1` to skip review (sync default). Use async extraction to track progress."),

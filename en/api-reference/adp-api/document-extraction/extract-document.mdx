@@ -22,6 +22,12 @@ Replace the application ID and file URL in this example request body. Provide ju
 }
 ```
 
+## Post-process global invoice fields
+
+For global invoices and receipts in either mode, set `"enable_field_post_processing": true` at the top level of the request body to normalize dates, amounts, quantities, and tax rates. Set it to `false` to disable post-processing for this request. Omit it or pass `null` to use the application setting.
+
+This switch leaves the saved setting unchanged. Values inside `model_params` have no effect.
+
 ## Check success and read the result
 
 1. Check the HTTP status and the top-level `code` to confirm the request succeeded.

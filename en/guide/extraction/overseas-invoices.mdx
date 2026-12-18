@@ -108,5 +108,6 @@ Select a mode to see its fields.
 | Show source locations | `enable_highlight` | Keep the position of each field so reviewers can find the value in the original document. |
 | Calculate confidence scores | `enable_confidence` | Show a score for each field to help reviewers prioritize results to check. |
 | Translate field values | `enable_field_value_translation` | Translate extracted values so reviewers can check documents in other languages. |
+| Field post-processing | `enable_field_post_processing` | Normalize dates, amounts, quantities, and tax rates in both modes. For example, `1,234.50` becomes `1234.50`. |
 
 To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

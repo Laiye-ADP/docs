@@ -197,6 +197,7 @@ To extract fields defined for a single request, use [Extract document](/en/api-r
 Create only when requested: `{"ai_function":1425,"app_name":"Invoice","extract_fields":[{"field_key":"no","field_name":"Number","field_type":"string"}]}`. Tables require `field_type=table` plus `sub_fields`. A returned `config_version` is not publication; publish as needed.
 Single-app top-level `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement`: omitted/null inherit, false disables; one call. Cross-page requires highlight/confidence=false. High-speed extraction omits parsing results even with `with_rec_result=true`.
 
+For global invoices and receipts (1423, 1424), set top-level `enable_field_post_processing` on a single-app sync request or when creating an async task. Use `true` to enable or `false` to disable field post-processing for this call only. Omit or pass `null` to inherit the app setting.
 ### 4. Human review
 
 High-speed (`ai_function=1425`) and standard (`1406`) custom extraction both support human review. Enable review rules on a published app. Set `model_params.disable_collaboration` to `0` to apply the rules (async default) or `1` to skip review (sync default). Use async extraction to track progress.
@@ -302,7 +303,7 @@ Reuse the target operation's path and input profile with a preset app_id from th
 ### Request profiles
 
 - P1: `template_key*:str`
-- P2: `app_id:str/null;file_url:str/null;file_name:str;with_rec_result:bool=false;model_params:obj/null;enable_cross_page_enhancement:bool/null;enable_highlight:bool/null;enable_field_value_translation:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;enable_multi_ticket:bool/null=true;card_type:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
+- P2: `app_id:str/null;file_url:str/null;file_name:str;with_rec_result:bool=false;model_params:obj/null;enable_cross_page_enhancement:bool/null;enable_highlight:bool/null;enable_field_value_translation:bool/null;enable_field_post_processing:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;enable_multi_ticket:bool/null=true;card_type:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
 - P3: `app_id*:str;file_url:str;file_name:str;model_params:DocumentRecognizeModelParams;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
 - P4: `file*:DirectDocumentExtractFile;fields*:[DirectDocumentExtractField]`
 - P5: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;result_mode:"url"/"base64"="url";oneOf(file_url \| file_base64)`

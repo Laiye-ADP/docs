@@ -82,7 +82,7 @@ paths:
 
         高速版和经典版自定义抽取均支持人机协同。同步请求默认跳过协同。将 model_params.disable_collaboration 设为 0 时，按应用已启用的协同规则判断是否转人工。需要跟踪审核进度时，建议使用异步创建与查询接口。
 
-        高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
+        高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。海外发票及收据应用还支持顶层开关 enable_field_post_processing。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
       operationId: extractDocument
       security:
       - ApiKeyAuth: []
@@ -106,7 +106,7 @@ paths:
 
         高速版和经典版自定义抽取均支持人机协同。异步请求默认按应用已启用的协同规则处理。将 model_params.disable_collaboration 设为 1 可跳过本次协同。若返回 data.metadata.collaboration_task_id，用它查询协同任务。使用 data.task_id 查询抽取结果。
 
-        高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
+        高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。海外发票及收据应用还支持顶层开关 enable_field_post_processing。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
       operationId: createDocumentExtractTask
       security:
       - ApiKeyAuth: []
@@ -2133,6 +2133,12 @@ components:
                 app_id: app_abc123
                 file_base64: JVBERi0xLjQKJcfs...
                 with_rec_result: true
+            invoicePostProcessing:
+              summary: 海外发票字段后处理（请替换应用 ID 和文件地址）
+              value:
+                app_id: YOUR_APP_ID
+                file_url: https://files.example.com/invoice.pdf
+                enable_field_post_processing: true
             reuseParseResult:
               summary: 标准版自定义抽取复用异步解析结果
               value:
@@ -4576,7 +4582,7 @@ components:
               type: boolean
               default: true
               description: 仅支持多票的应用；显式顶层同名值优先。
-          description: 已知参数按应用能力生效。额外键被接收不代表生效；当前1425/1423/1424不会用temperature、top_p、max_tokens覆盖保存的调用配置。临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 必须放顶层。
+          description: 已知参数按应用能力生效。额外键被接收不代表生效；当前1425/1423/1424不会用temperature、top_p、max_tokens覆盖保存的调用配置。临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_field_post_processing、enable_cross_page_enhancement 必须放顶层。
         enable_cross_page_enhancement:
           type:
           - boolean
@@ -4592,6 +4598,11 @@ components:
           - boolean
           - 'null'
           description: 字段值翻译；高速版仅本次调用覆盖，省略/null沿用应用，不保存配置。
+        enable_field_post_processing:
+          type:
+          - boolean
+          - 'null'
+          description: 仅适用于海外发票及收据（国际通用、东南亚）。true 统一日期、金额、数量和税率等字段的格式，false 关闭本次字段后处理。省略或传 null 时沿用应用配置，不修改已保存的设置。
         enable_confidence:
           type:
           - boolean
