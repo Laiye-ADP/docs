@@ -90,13 +90,11 @@ Two other endpoints have their own result conventions.
 
 Choose one source per file. Use a URL that the service can download directly. Local paths and pages that require sign-in are unsuitable. For Base64 input, encode the original file bytes and preserve the extension in `file_name` where supported.
 
-Standard custom extraction can also [reuse a document parsing result](/en/api-reference/adp-api/document-extraction/overview#reuse-a-document-parsing-result) with `jobid://<parse_task_id>`.
+Standard custom extraction can also [reuse a document parsing result](/en/api-reference/adp-api/document-extraction/extract-document#reuse-a-document-parsing-result) with `jobid://<parse_task_id>`.
 
 ## Related guides
 
 - [Choose an API by task](/en/api-reference/choose-api) includes a complete example that extracts one field from a local file.
-- [API versioning and rollout windows](/en/api-reference/versioning) explains how to check versions and compatibility.
-- [Request logs and telemetry](/en/api-reference/data-and-telemetry) explains how to handle request records and diagnostic data.
 
 <Warning>
   [Get workflow application details](/en/api-reference/adp-api/workflows/get-workflow-application) and [Export workflow runs](/en/api-reference/adp-api/workflows/export-workflow-runs) are in preview and intended for integration testing.

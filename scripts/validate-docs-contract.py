@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -373,6 +374,8 @@ def check_spec(path: Path) -> dict:
 
 def nav_paths(node: object):
     if isinstance(node, dict):
+        if node.get("hidden"):
+            return
         if isinstance(node.get("root"), str):
             yield node["root"]
         for value in node.values():
@@ -403,9 +406,35 @@ def check_mcp_public_catalog(text: str, source: object = "MCP page") -> None:
         assert hidden not in text.casefold(), f"{source}: regional capability must remain in tool discovery"
 
 
+def check_page_inventory(visible: set[str]) -> None:
+    """Mintlify serves unlisted pages by URL. Keep retired pages in drafts/."""
+    ignored = set((ROOT / ".mintignore").read_text(encoding="utf-8").splitlines())
+    assert "drafts/" in ignored, "Retired pages must be excluded in .mintignore"
+    # Standalone Markdown guides are advertised in llms.txt, outside the sidebar.
+    standalone = {"api-reference/agent-guide.md", "en/api-reference/agent-guide.md"}
+    excluded = {".git", ".github", ".agents", ".claude", ".idea", "node_modules", "snippets"}
+    excluded.update(rule[:-1] for rule in ignored if rule.endswith("/") and not rule.startswith("#"))
+    unlisted = []
+    for folder, dirs, files in os.walk(ROOT):
+        base = Path(folder).relative_to(ROOT)
+        dirs[:] = [name for name in dirs if (base / name).as_posix() not in excluded]
+        for name in files:
+            if not name.endswith((".mdx", ".md")) or name in {"README.md", "LICENSE.md", "CHANGELOG.md", "CONTRIBUTING.md"}:
+                continue
+            path = base / name
+            if path.as_posix() in ignored or path.as_posix() in standalone:
+                continue
+            if name.endswith(".draft.mdx") and "*.draft.mdx" in ignored:
+                continue
+            if path.with_suffix("").as_posix() not in visible:
+                unlisted.append(path.as_posix())
+    assert not unlisted, f"Pages missing from navigation (move unpublished pages to drafts/): {sorted(unlisted)}"
+
+
 def check_pages(specs: dict[Path, dict]) -> dict:
     config = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))
     visible = set(nav_paths(config["navigation"]))
+    check_page_inventory(visible)
     for target in visible:
         if target.startswith(("https://", "http://")):
             continue
@@ -424,7 +453,7 @@ def check_pages(specs: dict[Path, dict]) -> dict:
         check_header_spelling(text, page)
         relative = page.relative_to(ROOT).as_posix()
         if relative.startswith(("cli/", "en/cli/")) or relative in {
-            "products/adp-cli.mdx", "en/products/adp-cli.mdx", "products/adp-skills.mdx", "en/products/adp-skills.mdx",
+            "products/adp-cli.mdx", "en/products/adp-cli.mdx",
             "api-reference/agent-guide.md", "en/api-reference/agent-guide.md",
         }:
             check_cli_region_setup(text, page)

@@ -13,7 +13,7 @@ description: 使用一个指定应用创建文档抽取异步任务。
 
 ## 人机协同
 
-高速版和经典版自定义抽取均支持[人机协同](/api-reference/collaboration)。省略 `model_params.disable_collaboration` 或传 `0` 时，按应用已启用的规则判断是否转人工。传 `1` 仅跳过本次协同。
+高速版和经典版自定义抽取均支持[人机协同](/guide/collaboration)。省略 `model_params.disable_collaboration` 或传 `0` 时，按应用已启用的规则判断是否转人工。传 `1` 仅跳过本次协同。
 
 若响应中包含 `data.metadata.collaboration_task_id`，使用它[查询协同任务](/api-reference/adp-api/collaboration/get-collaboration-task)。查询抽取结果仍使用 `data.task_id`。
 

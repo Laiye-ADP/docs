@@ -275,7 +275,7 @@ paths:
       description: |
         Convert a PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, OFD file, or common image into page images. XLSX input may instead return a native spreadsheet structure. Provide exactly one of `file_url` and `file_base64`.
 
-        See [File formats and processing limits](/en/api-reference/file-limits) for file size and page limits. A synchronous request may reach the service timeout at approximately 120 seconds, so production integrations should prefer the asynchronous create and query endpoints. A failure branch may return HTTP 200 with `code=success` and `data=null`. Confirm that `data` exists, then inspect `task_id`, `img_detail_list`, or the spreadsheet structure fields. Returned URLs are currently valid for approximately one hour, but this is not a stable SLA; download them promptly.
+        See [File formats and processing limits](/en/guide/file-limits) for file size and page limits. A synchronous request may reach the service timeout at approximately 120 seconds, so production integrations should prefer the asynchronous create and query endpoints. A failure branch may return HTTP 200 with `code=success` and `data=null`. Confirm that `data` exists, then inspect `task_id`, `img_detail_list`, or the spreadsheet structure fields. Returned URLs are currently valid for approximately one hour, but this is not a stable SLA; download them promptly.
       operationId: convertDocument
       security:
         - ApiKeyAuth: []
@@ -823,7 +823,7 @@ paths:
 
         In the recommended flow, use `data.application_id` from the creation response for file uploads and application runs. Alternatively, pass a fixed template `application_id` from this list directly to a synchronous or asynchronous run endpoint. ADP reuses the corresponding runnable application in the current account, or creates and publishes one before running it. You can use this alternative when `can_run=false`.
 
-        See [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates). Workflow changes are currently available only through the ADP website interface.
+        See [Integrate business workflow templates](/en/api-reference/workflows#run-a-workflow-template-directly). Workflow changes are currently available only through the ADP website interface.
       operationId: listBusinessWorkflowTemplates
       security:
         - ApiKeyAuth: []
@@ -926,7 +926,7 @@ paths:
       description: |
         Choose a [runnable workflow](/en/api-reference/adp-api/workflows/list-workflow-applications) and pass its `id` as `application_id`. For an application created from a template, use `data.application_id` from the creation response. This call waits for the workflow to finish. Read `data.output` when `data.status` is `succeeded`.
 
-        You can also pass a fixed template ID from the template list as `application_id`, even when `can_run=false`. ADP reuses a runnable application under your account or creates and publishes one before running it. Omit `release_version_id` so ADP can select the published version. See [Run a workflow template directly](/en/api-reference/adp-api/application-management/business-workflow-templates#alternative-run-a-workflow-template-directly).
+        You can also pass a fixed template ID from the template list as `application_id`, even when `can_run=false`. ADP reuses a runnable application under your account or creates and publishes one before running it. Omit `release_version_id` so ADP can select the published version. See [Run a workflow template directly](/en/api-reference/workflows#run-a-workflow-template-directly).
       operationId: runWorkflowApp
       security:
       - ApiKeyAuth: []
@@ -945,7 +945,7 @@ paths:
       description: |
         Set `application_id` to the `id` of a [runnable workflow](/en/api-reference/adp-api/workflows/list-workflow-applications) or the `data.application_id` returned when you create an application from a template. Save `data.run_id` to [query the result](/en/api-reference/adp-api/workflows/query-doc-flow-run-task). The workflow may still be running when this call succeeds.
 
-        You can also pass a fixed template ID from the template list as `application_id`, even when `can_run=false`. ADP reuses a runnable application under your account or creates and publishes one before starting the task. Omit `release_version_id` so ADP can select the published version. See [Run a workflow template directly](/en/api-reference/adp-api/application-management/business-workflow-templates#alternative-run-a-workflow-template-directly).
+        You can also pass a fixed template ID from the template list as `application_id`, even when `can_run=false`. ADP reuses a runnable application under your account or creates and publishes one before starting the task. Omit `release_version_id` so ADP can select the published version. See [Run a workflow template directly](/en/api-reference/workflows#run-a-workflow-template-directly).
       operationId: createWorkflowRunTask
       security:
       - ApiKeyAuth: []
@@ -1069,7 +1069,7 @@ paths:
 
         HTTP 200 does not guarantee business success; check code.
 
-        See [Human collaboration](/en/api-reference/collaboration) for integration steps and current limitations.
+        See [Human collaboration](/en/guide/collaboration) for integration steps and current limitations.
       operationId: createCollaborationRule
       security:
         - ApiKeyAuth: []
@@ -1117,7 +1117,7 @@ paths:
 
         HTTP 200 does not guarantee business success; check code.
 
-        See [Human collaboration](/en/api-reference/collaboration) for integration steps and current limitations.
+        See [Human collaboration](/en/guide/collaboration) for integration steps and current limitations.
       operationId: getCollaborationRule
       security:
         - ApiKeyAuth: []
@@ -1168,7 +1168,7 @@ paths:
 
         HTTP 200 does not guarantee business success; check code.
 
-        See [Human collaboration](/en/api-reference/collaboration) for integration steps and current limitations.
+        See [Human collaboration](/en/guide/collaboration) for integration steps and current limitations.
       operationId: updateCollaborationRule
       security:
         - ApiKeyAuth: []
@@ -1216,7 +1216,7 @@ paths:
 
         HTTP 200 does not guarantee business success; check code.
 
-        See [Human collaboration](/en/api-reference/collaboration) for integration steps and current limitations.
+        See [Human collaboration](/en/guide/collaboration) for integration steps and current limitations.
       operationId: deleteCollaborationRule
       security:
         - ApiKeyAuth: []
@@ -1258,7 +1258,7 @@ paths:
 
         HTTP 200 does not guarantee business success; check code.
 
-        See [Human collaboration](/en/api-reference/collaboration) for integration steps and current limitations.
+        See [Human collaboration](/en/guide/collaboration) for integration steps and current limitations.
       operationId: getCollaborationTask
       security:
         - ApiKeyAuth: []
@@ -1309,7 +1309,7 @@ paths:
 
         HTTP 200 does not guarantee business success; check code.
 
-        See [Human collaboration](/en/api-reference/collaboration) for integration steps and current limitations.
+        See [Human collaboration](/en/guide/collaboration) for integration steps and current limitations.
       operationId: updateCollaborationResult
       security:
         - ApiKeyAuth: []
@@ -1913,7 +1913,7 @@ components:
       type: apiKey
       in: header
       name: X-API-KEY
-      description: Obtain the account API Key from My API in the ADP platform for the selected region. Workflow and document-processing APIs use the same header; no separate workflow Key is required. Send X-API-KEY, not Authorization Bearer. See [Connectivity and authentication checks](/en/api-reference/troubleshooting) for authentication errors and troubleshooting.
+      description: Obtain the account API Key from My API in the ADP platform for the selected region. Workflow and document-processing APIs use the same header; no separate workflow Key is required. Send X-API-KEY, not Authorization Bearer. See [Connectivity and authentication checks](/en/api-reference/request-guide) for authentication errors and troubleshooting.
   parameters:
     TenantName:
       name: tenant_name
@@ -3667,7 +3667,7 @@ components:
         file_base64:
           type: string
           format: byte
-          description: Base64 content of the file to convert. Limits apply to the decoded bytes. See [File formats and processing limits](/en/api-reference/file-limits).
+          description: Base64 content of the file to convert. Limits apply to the decoded bytes. See [File formats and processing limits](/en/guide/file-limits).
         scale:
           type: number
           exclusiveMinimum: 0
@@ -3703,7 +3703,7 @@ components:
         file_base64:
           type: string
           format: byte
-          description: Base64 content of the file to convert. Limits apply to the decoded bytes. See [File formats and processing limits](/en/api-reference/file-limits).
+          description: Base64 content of the file to convert. Limits apply to the decoded bytes. See [File formats and processing limits](/en/guide/file-limits).
         scale:
           type: number
           exclusiveMinimum: 0
@@ -4594,7 +4594,7 @@ components:
           description: |
             Document URL. Send one file source. For legacy single-app requests with both a valid file URL and Base64, Base64 takes precedence.
 
-            On supporting deployments, standard custom extraction accepts `jobid://<parse_task_id>` to reuse a successful asynchronous parsing result. For this use, send `file_url` and omit `file_id` and `file_base64`. See [Reuse a document parsing result](/en/api-reference/adp-api/document-extraction/overview#reuse-a-document-parsing-result) for eligibility and billing.
+            On supporting deployments, standard custom extraction accepts `jobid://<parse_task_id>` to reuse a successful asynchronous parsing result. For this use, send `file_url` and omit `file_id` and `file_base64`. See [Reuse a document parsing result](/en/api-reference/adp-api/document-extraction/extract-document#reuse-a-document-parsing-result) for eligibility and billing.
           examples:
           - https://files.example.com/materials.pdf
         file_name:

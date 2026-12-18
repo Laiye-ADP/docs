@@ -3,6 +3,9 @@ name: Docs contract checks
 on:
   pull_request:
     paths:
+      - '**/*.mdx'
+      - '**/*.md'
+      - '.mintignore'
       - 'api-reference/**'
       - 'en/**'
       - 'products/**'
@@ -14,6 +17,9 @@ on:
       - '.github/workflows/docs-contract-check.yml'
   push:
     paths:
+      - '**/*.mdx'
+      - '**/*.md'
+      - '.mintignore'
       - 'api-reference/**'
       - 'en/**'
       - 'products/**'

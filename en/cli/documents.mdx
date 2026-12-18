@@ -21,7 +21,7 @@ adp extract --input-list inputs.txt --app overseas-invoice --json
 
 Use a UTF-8 `inputs.txt` with one input per line, or `--input-list -` for stdin. Paths must be readable on the machine running the CLI. Local `file:///` URLs are also accepted; Base64 input is not supported.
 
-Batch results retain each input's `index`, `input`, status, and data or error in `files[]`. Preserve successful results and handle failures separately. See [Batch processing and tasks](/en/cli/tasks) for concurrency and asynchronous execution, and [File limits](/en/api-reference/file-limits) for formats, sizes, and page limits.
+Batch results retain each input's `index`, `input`, status, and data or error in `files[]`. Preserve successful results and handle failures separately. See [Batch processing and tasks](/en/cli/tasks) for concurrency and asynchronous execution, and [File limits](/en/guide/file-limits) for formats, sizes, and page limits.
 
 ## Parsing
 
@@ -138,4 +138,4 @@ adp verify-invoice --help
 
 `consistent`, `inconsistent`, and `not_found` are determinate outcomes. Command success does not imply matching details; also inspect the original result for voided or reversed invoices. Report unverifiable, unsupported, and unknown results explicitly. Verification is synchronous only; recorded usage and the bill determine charges.
 
-See [Agent usage](/en/cli/agents) and [ADP Skills](/en/products/adp-skills) for command discovery and guide reading.
+See [Agent usage](/en/cli/agents) and [ADP Skills](https://github.com/laiye-ai/adp-cli/blob/main/SKILL.md) for command discovery and guide reading.

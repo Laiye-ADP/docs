@@ -12,7 +12,7 @@ See [File formats and processing limits](/en/guide/file-limits) for supported fo
 3. Set `inputs` according to the published workflow configuration. For example, include `inputs.query` from the sample only if the workflow defines a `query` input.
 4. After a successful request, check `data.status`. When it is `succeeded`, read `data.output`. The fields depend on the workflow configuration. To troubleshoot, save `data.run_id` and [query the run](/en/api-reference/adp-api/workflows/query-doc-flow-run-task).
 
-You can also pass a [fixed workflow template ID](/en/api-reference/adp-api/application-management/business-workflow-templates) as `application_id` and omit `release_version_id`. The service reuses a matching runnable application in the current account. If none exists, it creates and publishes one before starting the run.
+You can also pass a [fixed workflow template ID](/en/api-reference/workflows#run-a-workflow-template-directly) as `application_id` and omit `release_version_id`. The service reuses a matching runnable application in the current account. If none exists, it creates and publishes one before starting the run.
 
 ## Workflow guides
 
@@ -35,4 +35,4 @@ Create, test, and publish custom workflows in the ADP workspace before calling t
 | Stop a run | [Cancel a workflow run](/en/api-reference/adp-api/workflows/cancel-doc-flow-run-task) |
 | Download run records | [Export workflow runs](/en/api-reference/adp-api/workflows/export-workflow-runs) |
 
-See [Get an application ID](/en/guide/get-application-id) to find your ID and [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates) to create and use a template application.
+See [Get an application ID](/en/guide/get-application-id) to find your ID and [Integrate business workflow templates](/en/api-reference/workflows#run-a-workflow-template-directly) to create and use a template application.

@@ -26,10 +26,10 @@ Workflow applications combine document processing, business decisions, human rev
 4. **Run the workflow.** For a local file, [upload it](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) and save `data.download_url`. Run the workflow [synchronously](/en/api-reference/adp-api/workflows/run-doc-flow-app) or [asynchronously](/en/api-reference/adp-api/workflows/create-doc-flow-run-task). For an asynchronous run, [query the result](/en/api-reference/adp-api/workflows/query-doc-flow-run-task) using `run_id`.
 
 <Info>
-  For a template integration, first list templates, then create and publish an application, upload files, and run the application. Alternatively, pass a fixed template ID directly as `application_id`. The service reuses a matching runnable application in the current account or creates and publishes one before running it. See [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates) for examples. You can currently edit workflows only on the ADP website. Test and republish your changes before calling the run API.
+  For a template integration, first list templates, then create and publish an application, upload files, and run the application. Alternatively, pass a fixed template ID directly as `application_id`. The service reuses a matching runnable application in the current account or creates and publishes one before running it. You can currently edit workflows only on the ADP website. Test and republish your changes before calling the run API.
 </Info>
 
-Applications created from the accounts payable, expense reimbursement, and financial reporting templates share the same run endpoints. For templates and examples, see [Integrate business workflow templates](/en/api-reference/adp-api/application-management/business-workflow-templates).
+Applications created from the accounts payable, expense reimbursement, and financial reporting templates share the same run endpoints. For templates and examples, see [Integrate business workflow templates](/en/api-reference/workflows#run-a-workflow-template-directly).
 
 ## OpenAPI operations
 
@@ -53,3 +53,40 @@ All paths below are relative to `/open/agentic_engine/laiye`.
 | [Rerun a workflow](/en/api-reference/adp-api/workflows/rerun-doc-flow-run-task) | `POST /v1/app/run/{run_id}/rerun` | `rerunWorkflowRunTask` |
 | [Cancel a run](/en/api-reference/adp-api/workflows/cancel-doc-flow-run-task) | `POST /v1/app/run/{run_id}/cancel` | `cancelWorkflowRunTask` |
 | [Export workflow runs](/en/api-reference/adp-api/workflows/export-workflow-runs) | `POST /v1/app/runs/export` | `exportWorkflowRuns` |
+
+## Template catalog
+
+| Template application | Application type | `template_key` | Use case |
+| --- | --- | --- | --- |
+| Accounts payable | Workflow | `finance_payable` | Recognize payment requests, contracts, invoices, goods receipts, settlement documents, and acceptance records to review accounts payable and deliver results. |
+| Expense reimbursement | Workflow | `expense_reimbursement` | Recognize reimbursement requests, bills, travel approvals, ride-hailing itineraries, and restaurant receipts, then review them by expense type. |
+| Financial reporting | Workflow | `financial_report_extraction` | Split financial reports, extract basic information and the income statement, balance sheet, and cash flow statement, and consolidate the results. |
+
+## Run a workflow template directly
+
+You can skip the explicit creation step and pass a fixed template ID as `application_id` to the same synchronous or asynchronous run endpoint. The service reuses the current account's runnable application for that template. If none exists, it automatically creates and publishes an account application before running it. You do not need to add the application in the interface or call the creation endpoint first.
+
+| Template | `application_id` for direct execution |
+| --- | --- |
+| Accounts payable | `wftp_app_n8q4v2m7x5p1r9t6c3a0b8d2` |
+| Expense reimbursement | `wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1` |
+| Financial reporting | `wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6` |
+
+This financial reporting example includes the optional filename and MIME type. Submit it to `POST /open/agentic_engine/laiye/v1/app/run` or `POST /open/agentic_engine/laiye/v1/app/run/create/task`.
+
+```json
+{
+  "application_id": "wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6",
+  "files": [
+    {
+      "url": "https://example.com/annual-report.pdf",
+      "name": "annual-report.pdf",
+      "mime_type": "application/pdf"
+    }
+  ]
+}
+```
+
+Omit `release_version_id` in this flow so the service selects the account application's available published version. Supply `inputs` according to the selected template's actual requirements. A catalog value of `can_run=false` only means that the account does not yet have a corresponding runnable application. You can still run the template directly. The template must be available in the current environment and visible to the account. Creation or publication failures return an error.
+
+The automatically created application remains in the current account and can be reused by later calls. For asynchronous execution, query the returned `data.run_id` as usual. We recommend the explicit creation flow above when you need to save the account application ID, manage files, or adjust the application.

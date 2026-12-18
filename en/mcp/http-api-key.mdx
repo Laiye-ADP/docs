@@ -117,6 +117,6 @@ See [Hosted HTTP uploads](/en/mcp/tools#hosted-http-uploads) for the full proced
 - The hosted service cannot read a path on your computer. If the client cannot perform uploads, provide a downloadable URL or use [Node.js local access](/en/mcp/nodejs).
 - Parsing, extraction, and classification process one file per call and return synchronously by default. For calls that support background processing, set `wait=false` and pass the original `task_ref` to `get_task`. One-off extraction with `fields` is synchronous only.
 - A synchronous timeout does not confirm processing failure and does not automatically create a background task. Check the original outcome before submitting again.
-- The API Key's account permissions and region determine which applications and data are accessible. See [File limits](/en/api-reference/file-limits) and [Rate limits, concurrency, and timeouts](/en/api-reference/rate-limits).
+- The API Key's account permissions and region determine which applications and data are accessible. See [File limits](/en/guide/file-limits) and [Rate limits, concurrency, and timeouts](/en/guide/rate-limits).
 
 To authorize access through browser sign-in, use the dedicated endpoint in [Hosted HTTP: OAuth 2.0](/en/mcp/http-oauth).

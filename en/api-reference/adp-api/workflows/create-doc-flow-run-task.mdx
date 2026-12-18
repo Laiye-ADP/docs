@@ -9,6 +9,6 @@ See [File formats and processing limits](/en/guide/file-limits) for supported fo
 
 Use the same request body as for a [synchronous run](/en/api-reference/adp-api/workflows/run-doc-flow-app). Set `application_id` to the application `id` from [List runnable workflow applications](/en/api-reference/adp-api/workflows/list-workflow-applications).
 
-You can also use a [fixed workflow template ID](/en/api-reference/adp-api/application-management/business-workflow-templates) and omit `release_version_id`. If the current account has no matching runnable application, the service creates and publishes one before submitting the task.
+You can also use a [fixed workflow template ID](/en/api-reference/workflows#run-a-workflow-template-directly) and omit `release_version_id`. If the current account has no matching runnable application, the service creates and publishes one before submitting the task.
 
 After a successful submission, save `data.run_id` immediately and [query the run](/en/api-reference/adp-api/workflows/query-doc-flow-run-task) with that ID. At this point, `data.output` may be empty. Keep querying the original run while you wait. Each new submission starts a separate run.

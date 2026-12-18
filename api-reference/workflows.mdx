@@ -26,10 +26,10 @@ description: "了解 ADP 工作流应用的适用场景、创建方式和 OpenAP
 4. **运行工作流**：需要提交本地文件时，先[上传文件](/api-reference/adp-api/workflow-files/upload-doc-flow-file)并保存 `data.download_url`。选择[同步运行](/api-reference/adp-api/workflows/run-doc-flow-app)或[创建异步任务](/api-reference/adp-api/workflows/create-doc-flow-run-task)，异步运行后用 `run_id` [查询结果](/api-reference/adp-api/workflows/query-doc-flow-run-task)。
 
 <Info>
-  推荐按“查询模板 → 创建并发布工作流应用 → 上传文件并运行应用”的顺序接入。也可将模板固定 ID 作为 `application_id` 直接运行：当前账号没有对应的可运行应用时，服务会自动创建并发布后执行，已有可运行应用时复用。示例见[业务工作流模板接入](/api-reference/adp-api/application-management/business-workflow-templates)。需要修改工作流时，目前只能在 ADP 网站界面操作，测试并重新发布后再通过 OpenAPI 运行。
+  推荐按“查询模板 → 创建并发布工作流应用 → 上传文件并运行应用”的顺序接入。也可将模板固定 ID 作为 `application_id` 直接运行：当前账号没有对应的可运行应用时，服务会自动创建并发布后执行，已有可运行应用时复用。需要修改工作流时，目前只能在 ADP 网站界面操作，测试并重新发布后再通过 OpenAPI 运行。
 </Info>
 
-从财务应付、费用报销和财务报表模板创建的应用共用本分组的运行接口。具体模板和接入示例见[业务工作流模板接入](/api-reference/adp-api/application-management/business-workflow-templates)。
+从财务应付、费用报销和财务报表模板创建的应用共用本分组的运行接口。可查看[模板目录](#模板目录)和[直接运行示例](#直接运行工作流模板)。
 
 ## OpenAPI 能力
 
@@ -53,3 +53,40 @@ description: "了解 ADP 工作流应用的适用场景、创建方式和 OpenAP
 | [重新运行](/api-reference/adp-api/workflows/rerun-doc-flow-run-task) | `POST /v1/app/run/{run_id}/rerun` | `rerunDocFlowRunTask` |
 | [取消运行](/api-reference/adp-api/workflows/cancel-doc-flow-run-task) | `POST /v1/app/run/{run_id}/cancel` | `cancelDocFlowRunTask` |
 | [导出运行记录](/api-reference/adp-api/workflows/export-workflow-runs) | `POST /v1/app/runs/export` | `exportWorkflowRuns` |
+
+## 模板目录
+
+| 模板应用 | 应用类型 | `template_key` | 适用场景 |
+| --- | --- | --- | --- |
+| 财务应付 | 工作流 | `finance_payable` | 识别付款申请、合同、发票、入库、结算和验收材料，审核并交付应付业务结果。 |
+| 费用报销 | 工作流 | `expense_reimbursement` | 识别报销申请、票据、出差审批、网约车行程和餐饮小票，按费用类型审核。 |
+| 财务报表 | 工作流 | `financial_report_extraction` | 拆分财报，提取基础信息、利润表、资产负债表和现金流量表，并汇总结果。 |
+
+## 直接运行工作流模板
+
+也可以跳过显式创建步骤，将模板固定 ID 填入运行请求的 `application_id`，调用同一个同步或异步运行接口。当前账号已有该模板的可运行应用时复用；没有时，服务会自动为当前账号创建并发布一个应用，再运行它。因此，无需先在界面添加应用，也无需先调用创建接口。
+
+| 模板 | 直接运行时的 `application_id` |
+| --- | --- |
+| 财务应付 | `wftp_app_n8q4v2m7x5p1r9t6c3a0b8d2` |
+| 费用报销 | `wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1` |
+| 财务报表 | `wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6` |
+
+以下财务报表示例同时提供了可选的文件名和 MIME 类型。可将请求体提交到 `POST /open/agentic_engine/laiye/v1/app/run` 或 `POST /open/agentic_engine/laiye/v1/app/run/create/task`。
+
+```json
+{
+  "application_id": "wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6",
+  "files": [
+    {
+      "url": "https://example.com/annual-report.pdf",
+      "name": "annual-report.pdf",
+      "mime_type": "application/pdf"
+    }
+  ]
+}
+```
+
+直接运行时省略 `release_version_id`，由服务选择该账号应用的可用已发布版本；`inputs` 仍按所选模板的实际入参要求填写。`can_run=false` 仅表示当前账号尚无对应的可运行应用，不是此方式的前置限制。模板须在当前环境可用且对当前账号可见，创建或发布失败时会返回错误。
+
+自动创建的应用会保留在当前账号中，后续调用可复用。异步调用仍通过返回的 `data.run_id` 查询结果。需要保存账号应用 ID、管理材料或调整应用时，推荐使用上方的显式创建流程。

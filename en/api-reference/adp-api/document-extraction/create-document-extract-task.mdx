@@ -13,7 +13,7 @@ Submit an application ID (`app_id`) and one file source. The endpoint immediatel
 
 ## Human review
 
-High-speed and standard custom extraction both support [human review](/en/api-reference/collaboration). Omit `model_params.disable_collaboration` or set it to `0` to apply the app’s enabled review rules. Set it to `1` to skip review for this request only.
+High-speed and standard custom extraction both support [human review](/en/guide/collaboration). Omit `model_params.disable_collaboration` or set it to `0` to apply the app’s enabled review rules. Set it to `1` to skip review for this request only.
 
 If the response includes `data.metadata.collaboration_task_id`, use it to [check the review task](/en/api-reference/adp-api/collaboration/get-collaboration-task). Use `data.task_id` to retrieve the extraction result.
 

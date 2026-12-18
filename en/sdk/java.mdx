@@ -83,11 +83,11 @@ Check the task status in the response: a successful HTTP request does not mean p
 
 ## Find applications and templates
 
-Use `client.applications().listTemplates(...)` to discover extraction application templates; listing templates does not process a file. Once the required application configuration is complete and you have an available application ID, call `client.documents().extract(...)` or `client.documents().submitExtract(...)`. See [extraction application templates](/en/api-reference/adp-api/application-management/list-extraction-templates) and [application list](/en/api-reference/adp-api/application-management/list-applications).
+Use `client.applications().listTemplates(...)` to discover extraction application templates; listing templates does not process a file. Once the required application configuration is complete and you have an available application ID, call `client.documents().extract(...)` or `client.documents().submitExtract(...)`. See [application list](/en/api-reference/adp-api/application-management/list-applications).
 
 ## Human review
 
-High-speed and standard custom extraction both support [human review](/en/api-reference/collaboration). With review rules enabled, use `data.metadata.collaboration_task_id` from the asynchronous task creation response to retrieve the review task. Check the reviewer’s authorization. Submit only after a person has verified the fields and the task state is `2`. Replace the example field and value with those from the current task:
+High-speed and standard custom extraction both support [human review](/en/guide/collaboration). With review rules enabled, use `data.metadata.collaboration_task_id` from the asynchronous task creation response to retrieve the review task. Check the reviewer’s authorization. Submit only after a person has verified the fields and the task state is `2`. Replace the example field and value with those from the current task:
 
 ```java
 import java.util.List;
@@ -174,7 +174,7 @@ Except for standalone file upload, paths below are relative to `/open/agentic_do
 | `applications().update` | [`POST /app-manage/update`](/en/api-reference/adp-api/application-management/update-extraction-application) |
 | `applications().delete` | [`POST /app-manage/delete`](/en/api-reference/adp-api/application-management/delete-extraction-application) |
 | `applications().getConfig` | [`POST /app-manage/config`](/en/api-reference/adp-api/application-management/get-application-configuration) |
-| `applications().listTemplates` | [`GET /app-manage/templates`](/en/api-reference/adp-api/application-management/list-extraction-templates) |
+| `applications().listTemplates` | `GET /app-manage/templates` |
 | `applications().generateFields` | [`POST /app-manage/field-config/generate`](/en/api-reference/adp-api/application-management/generate-extraction-field-config) |
 | `applications().publishVersion` | [`POST /app-manage/version/publish`](/en/api-reference/adp-api/application-management/publish-application-version) |
 | `applications().deleteVersion` | [`POST /app-manage/version/delete`](/en/api-reference/adp-api/application-management/delete-application-configuration) |

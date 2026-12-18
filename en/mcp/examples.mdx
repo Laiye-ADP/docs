@@ -134,7 +134,7 @@ Save the returned `task_ref` and pass it unchanged to `get_task`. The ID below i
 
 When the user asks to stop, pass the same arguments to `cancel_task`. Only queued asynchronous tasks that have not yet been claimed can be cancelled. Continue querying a running or completed task. The cancellation response's top-level `status` describes the operation, while `data.status` describes the task. If cancellation is uncertain, check with `get_task`.
 
-Extraction with request-specific `fields` is synchronous only and does not support `wait: false`, task queries, or cancellation. Clients that support parallel tool calls can submit independent documents concurrently and keep each file associated with its result or `task_ref`. See [Rate limits and concurrency](/en/api-reference/rate-limits).
+Extraction with request-specific `fields` is synchronous only and does not support `wait: false`, task queries, or cancellation. Clients that support parallel tool calls can submit independent documents concurrently and keep each file associated with its result or `task_ref`. See [Rate limits and concurrency](/en/guide/rate-limits).
 
 ## Troubleshooting
 

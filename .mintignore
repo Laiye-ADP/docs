@@ -5,6 +5,16 @@
 # Draft content
 drafts/
 *.draft.mdx
+AGENTS.md
+scripts/README.md
+
+# Used by the local contract tests and agent guide generator only.
+api-reference/preset-overseas-documents.yaml
+api-reference/preset-cards.yaml
+api-reference/preset-purchase-orders.yaml
+en/api-reference/preset-overseas-documents.yaml
+en/api-reference/preset-cards.yaml
+en/api-reference/preset-purchase-orders.yaml
 
 # Local tooling, generated validation artifacts, and non-public review notes
 temp/

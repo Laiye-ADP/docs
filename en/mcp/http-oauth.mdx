@@ -100,4 +100,4 @@ See [Hosted HTTP uploads](/en/mcp/tools#hosted-http-uploads) and [Examples](/en/
 - Your client must support the required authorization, callback, and token management flow. Use [API Key access](/en/mcp/http-api-key) if it cannot complete OAuth.
 - The hosted service cannot read local paths. If the client cannot perform uploads, use a downloadable URL or [Node.js local access](/en/mcp/nodejs).
 - Document processing may consume credits. Parsing, application-based extraction, and classification return synchronously by default. Use `wait=false` for background processing, then query with the original `task_ref`. One-off extraction with `fields` is synchronous only. Check the outcome of a timed-out request before submitting again.
-- See [File limits](/en/api-reference/file-limits) and [Rate limits, concurrency, and timeouts](/en/api-reference/rate-limits).
+- See [File limits](/en/guide/file-limits) and [Rate limits, concurrency, and timeouts](/en/guide/rate-limits).

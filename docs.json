@@ -920,14 +920,6 @@
       "destination": "/guide/classification"
     },
     {
-      "source": "/api-reference/preset-overseas-invoices-fast",
-      "destination": "/api-reference/preset-overseas-documents"
-    },
-    {
-      "source": "/en/api-reference/preset-overseas-invoices-fast",
-      "destination": "/en/api-reference/preset-overseas-documents"
-    },
-    {
       "source": "/api-reference/file-limits",
       "destination": "/guide/file-limits"
     },

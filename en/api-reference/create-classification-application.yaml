@@ -74,7 +74,7 @@ components:
       description: Obtain the account API Key from My API in the ADP platform for
         the selected region. Workflow and document-processing APIs use the same header;
         no separate workflow Key is required. Send X-API-KEY, not Authorization Bearer.
-        See [Connectivity and authentication checks](/en/api-reference/troubleshooting)
+        See [Connectivity and authentication checks](/en/api-reference/request-guide)
         for authentication errors and troubleshooting.
   parameters:
     TenantName:

@@ -12,7 +12,7 @@ description: "运行已发布的工作流，等待执行完成并获取结果。
 3. 根据工作流的发布配置填写 `inputs`。例如，只有工作流定义了 `query` 输入时才需要传入示例中的 `inputs.query`。
 4. 请求成功后检查 `data.status`。当状态为 `succeeded` 时读取 `data.output`，具体字段由工作流配置决定。需要排查时保存 `data.run_id` 并[查询工作流结果](/api-reference/adp-api/workflows/query-doc-flow-run-task)。
 
-也可在 `application_id` 中传入[工作流模板固定 ID](/api-reference/adp-api/application-management/business-workflow-templates)，并省略 `release_version_id`。如果当前账号已有对应的可运行应用，系统会复用该应用，否则会先创建并发布应用，再运行。
+也可在 `application_id` 中传入[工作流模板固定 ID](/api-reference/workflows#直接运行工作流模板)，并省略 `release_version_id`。如果当前账号已有对应的可运行应用，系统会复用该应用，否则会先创建并发布应用，再运行。
 
 ## 功能与配置指南
 
@@ -35,4 +35,4 @@ description: "运行已发布的工作流，等待执行完成并获取结果。
 | 取消任务 | [取消运行](/api-reference/adp-api/workflows/cancel-doc-flow-run-task) |
 | 导出运行记录 | [导出运行记录](/api-reference/adp-api/workflows/export-workflow-runs) |
 
-获取应用 ID 见[获取应用 ID](/guide/get-application-id)；模板创建和使用流程见[业务工作流模板接入](/api-reference/adp-api/application-management/business-workflow-templates)。
+获取应用 ID 见[获取应用 ID](/guide/get-application-id)；模板创建和使用流程见[业务工作流模板接入](/api-reference/workflows#直接运行工作流模板)。

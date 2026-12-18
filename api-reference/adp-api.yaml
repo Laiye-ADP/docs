@@ -275,7 +275,7 @@ paths:
       description: |
         将 PDF、DOC/DOCX、XLS/XLSX、PPT/PPTX、OFD 或常见图片转换为页面图片；XLSX 也可能返回原生电子表格结构。file_url 与 file_base64 必须二选一。
 
-        输入大小与页数上限见[文件格式与处理限制](/api-reference/file-limits)。同步请求可能在约 120 秒达到服务超时，生产集成优先使用异步创建与查询接口。失败分支可能以 HTTP 200、code=success、data=null 返回，调用方必须确认 data 存在，并检查 task_id、img_detail_list 或电子表格结构字段。返回 URL 当前通常约 1 小时有效，应及时下载。
+        输入大小与页数上限见[文件格式与处理限制](/guide/file-limits)。同步请求可能在约 120 秒达到服务超时，生产集成优先使用异步创建与查询接口。失败分支可能以 HTTP 200、code=success、data=null 返回，调用方必须确认 data 存在，并检查 task_id、img_detail_list 或电子表格结构字段。返回 URL 当前通常约 1 小时有效，应及时下载。
       operationId: convertDocument
       security:
         - ApiKeyAuth: []
@@ -813,7 +813,7 @@ paths:
 
         推荐流程中，上传文件和运行应用使用创建接口响应中的 `data.application_id`。也可将本列表返回的模板固定 `application_id` 直接传给同步或异步运行接口：已有对应的可运行应用时复用，否则自动创建并发布应用后运行。`can_run=false` 不阻止使用此备选方式。
 
-        接入步骤见[业务工作流模板接入](/api-reference/adp-api/application-management/business-workflow-templates)。需要修改工作流时，目前只能在 ADP 网站界面操作。
+        接入步骤见[业务工作流模板接入](/api-reference/workflows#直接运行工作流模板)。需要修改工作流时，目前只能在 ADP 网站界面操作。
       operationId: listBusinessWorkflowTemplates
       security:
         - ApiKeyAuth: []
@@ -914,7 +914,7 @@ paths:
       description: |
         从[可运行的工作流列表](/api-reference/adp-api/workflows/list-workflow-applications)选择目标应用，将其 `id` 填入 `application_id`。从模板创建应用时，可直接使用创建响应中的 `data.application_id`。本接口等待工作流执行完成，`data.status` 为 `succeeded` 时可读取 `data.output`。
 
-        备选方式：`application_id` 也可传入模板列表返回的固定模板 ID。系统复用当前账号已有的对应可运行应用；没有时自动创建并发布应用，然后运行。此方式可在 `can_run=false` 时使用，请省略 `release_version_id`，由系统选择对应应用的发布版本。详见[直接运行工作流模板](/api-reference/adp-api/application-management/business-workflow-templates#备选直接运行工作流模板)。
+        备选方式：`application_id` 也可传入模板列表返回的固定模板 ID。系统复用当前账号已有的对应可运行应用；没有时自动创建并发布应用，然后运行。此方式可在 `can_run=false` 时使用，请省略 `release_version_id`，由系统选择对应应用的发布版本。详见[直接运行工作流模板](/api-reference/workflows#直接运行工作流模板)。
       operationId: runDocFlowApp
       security:
         - ApiKeyAuth: []
@@ -932,7 +932,7 @@ paths:
       description: |
         将[可运行的工作流列表](/api-reference/adp-api/workflows/list-workflow-applications)中的 `id` 或模板创建响应中的 `data.application_id` 填入 `application_id`。提交后保存 `data.run_id`，用它[查询工作流结果](/api-reference/adp-api/workflows/query-doc-flow-run-task)。创建成功时仍需等待执行完成。
 
-        备选方式：`application_id` 也可传入模板列表返回的固定模板 ID。系统复用当前账号已有的对应可运行应用；没有时自动创建并发布应用，然后创建运行任务。此方式可在 `can_run=false` 时使用，请省略 `release_version_id`，由系统选择对应应用的发布版本。详见[直接运行工作流模板](/api-reference/adp-api/application-management/business-workflow-templates#备选直接运行工作流模板)。
+        备选方式：`application_id` 也可传入模板列表返回的固定模板 ID。系统复用当前账号已有的对应可运行应用；没有时自动创建并发布应用，然后创建运行任务。此方式可在 `can_run=false` 时使用，请省略 `release_version_id`，由系统选择对应应用的发布版本。详见[直接运行工作流模板](/api-reference/workflows#直接运行工作流模板)。
       operationId: createDocFlowRunTask
       security:
         - ApiKeyAuth: []
@@ -1052,7 +1052,7 @@ paths:
 
         HTTP 200 不保证业务成功，请检查 code。
 
-        接入步骤与当前限制见[人机协同](/api-reference/collaboration)。
+        接入步骤与当前限制见[人机协同](/guide/collaboration)。
       operationId: createCollaborationRule
       security:
         - ApiKeyAuth: []
@@ -1100,7 +1100,7 @@ paths:
 
         HTTP 200 不保证业务成功，请检查 code。
 
-        接入步骤与当前限制见[人机协同](/api-reference/collaboration)。
+        接入步骤与当前限制见[人机协同](/guide/collaboration)。
       operationId: getCollaborationRule
       security:
         - ApiKeyAuth: []
@@ -1151,7 +1151,7 @@ paths:
 
         HTTP 200 不保证业务成功，请检查 code。
 
-        接入步骤与当前限制见[人机协同](/api-reference/collaboration)。
+        接入步骤与当前限制见[人机协同](/guide/collaboration)。
       operationId: updateCollaborationRule
       security:
         - ApiKeyAuth: []
@@ -1199,7 +1199,7 @@ paths:
 
         HTTP 200 不保证业务成功，请检查 code。
 
-        接入步骤与当前限制见[人机协同](/api-reference/collaboration)。
+        接入步骤与当前限制见[人机协同](/guide/collaboration)。
       operationId: deleteCollaborationRule
       security:
         - ApiKeyAuth: []
@@ -1241,7 +1241,7 @@ paths:
 
         HTTP 200 不保证业务成功，请检查 code。
 
-        接入步骤与当前限制见[人机协同](/api-reference/collaboration)。
+        接入步骤与当前限制见[人机协同](/guide/collaboration)。
       operationId: getCollaborationTask
       security:
         - ApiKeyAuth: []
@@ -1292,7 +1292,7 @@ paths:
 
         HTTP 200 不保证业务成功，请检查 code。
 
-        接入步骤与当前限制见[人机协同](/api-reference/collaboration)。
+        接入步骤与当前限制见[人机协同](/guide/collaboration)。
       operationId: updateCollaborationResult
       security:
         - ApiKeyAuth: []
@@ -3610,7 +3610,7 @@ components:
         file_base64:
           type: string
           format: byte
-          description: 待转换文件的 Base64 内容。文件大小按解码后的字节数计算，见[文件格式与处理限制](/api-reference/file-limits)。
+          description: 待转换文件的 Base64 内容。文件大小按解码后的字节数计算，见[文件格式与处理限制](/guide/file-limits)。
         scale:
           type: number
           exclusiveMinimum: 0
@@ -3646,7 +3646,7 @@ components:
         file_base64:
           type: string
           format: byte
-          description: 待转换文件的 Base64 内容。文件大小按解码后的字节数计算，见[文件格式与处理限制](/api-reference/file-limits)。
+          description: 待转换文件的 Base64 内容。文件大小按解码后的字节数计算，见[文件格式与处理限制](/guide/file-limits)。
         scale:
           type: number
           exclusiveMinimum: 0
@@ -4525,7 +4525,7 @@ components:
           description: |
             文档 URL。推荐只传一个文件来源，历史单应用接口同时传有效文件 URL 与 Base64 时优先使用 Base64。
 
-            支持此功能的服务版本可通过 `jobid://<parse_task_id>` 为标准版自定义抽取复用成功的异步解析结果。此用法只传 `file_url`，请省略 `file_id` 和 `file_base64`。适用条件和计费见[复用文档解析结果](/api-reference/adp-api/document-extraction/overview#复用文档解析结果)。
+            支持此功能的服务版本可通过 `jobid://<parse_task_id>` 为标准版自定义抽取复用成功的异步解析结果。此用法只传 `file_url`，请省略 `file_id` 和 `file_base64`。适用条件和计费见[复用文档解析结果](/api-reference/adp-api/document-extraction/extract-document#复用文档解析结果)。
           examples:
           - https://files.example.com/materials.pdf
         file_name:

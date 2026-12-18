@@ -50,14 +50,20 @@ def preset_catalog(en: bool) -> list[dict]:
                       if isinstance(value.get("value"), dict) and "app_id" in value["value"])
         result.append({"label": label, "app_id": app_id, "mode": "preset" if en else "内置"})
     market = directory / "template-market.mdx"
-    delivery_url = ("/en" if en else "") + "/guide/extraction/delivery-notes"
-    delivery_rows = re.findall(
-        rf"^\|[ \t]*(\[[^\]|\n]+\]\({delivery_url}\))[ \t]*\|"
-        r"[^|\n]*\|[^|\n]*?<code>(ootb_[\w-]+)</code>",
-        market.read_text(encoding="utf-8"), re.MULTILINE,
-    )
+    market_text = market.read_text(encoding="utf-8")
+
+    def template_rows(slug: str) -> list[tuple[str, str]]:
+        url = ("/en" if en else "") + "/guide/extraction/" + slug
+        matches = re.findall(
+            rf"^\|[ \t]*(\[[^\]|\n]+\])\({url}(?:#[^)\n]+)?\)[ \t]*\|"
+            r"[^|\n]*\|[^|\n]*?<code>(ootb_[\w-]+)</code>",
+            market_text, re.MULTILINE,
+        )
+        return [(f"{label}({url})", app_id) for label, app_id in matches]
+
+    delivery_rows = template_rows("delivery-notes")
     if len(delivery_rows) != 1:
-        raise ValueError(f"{market}: expected one linked delivery note template for {delivery_url}")
+        raise ValueError(f"{market}: expected one linked delivery note template")
     label, app_id = delivery_rows[0]
     result.append({"label": label, "app_id": app_id, "mode": "preset" if en else "内置"})
     result.append({"label": labels[2], "app_id": smoke_payload(en)["app_id"], "mode": "preset" if en else "内置"})
@@ -67,11 +73,11 @@ def preset_catalog(en: bool) -> list[dict]:
     receiving_label = "Goods receipt notes" if en else "收货单"
     result.append({"label": f"[{receiving_label}]({receiving_url})",
                    "app_id": receiving["app_id"], "mode": "preset" if en else "内置"})
-    # Read version labels/IDs from the public product table, not private config.
-    source = (directory / "preset-overseas-documents.mdx").read_text(encoding="utf-8")
-    for label, app_id in re.findall(r"^\|\s*([^|]+?)\s*\|\s*`(ootb_[^`]+)`\s*\|", source, re.MULTILINE):
-        result.append({"label": ("Overseas: " if en else "海外票据：") + label.strip(),
-                       "app_id": app_id, "mode": "preset" if en else "内置"})
+    overseas_rows = template_rows("overseas-invoices")
+    if len({app_id for _, app_id in overseas_rows}) < 2:
+        raise ValueError(f"{market}: missing overseas invoice modes")
+    for label, app_id in overseas_rows:
+        result.append({"label": label, "app_id": app_id, "mode": "preset" if en else "内置"})
     cards = specs["cards"]["components"]["schemas"]["CardAppId"]
     english_card_names = {
         "银行卡": "Bank card", "港澳通行证": "Exit-entry permit for Hong Kong and Macao",

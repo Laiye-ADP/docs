@@ -271,9 +271,9 @@ def intro(en: bool, sample: str, smoke: dict, catalog: list[dict]) -> list[str]:
            "Pending document Open error enhancement covers reviewed branches on 12 extraction/recognition/classification/routing endpoints (presets reuse extraction routes). Optional top-level `error={code,retryable:false,fix}` does not replace the outer code. FILE_SOURCE_REQUIRED: correct file input; APPLICATION_NOT_AVAILABLE: check app/account/region; TASK_NOT_AVAILABLE: verify the original task and matching query. Follow localized fix, never replay unchanged or recreate chargeable tasks. Older deployments/uncovered failures may omit error; absence is not success and non-null error stops success handling. Auth/422, conversion/workflows, unknown errors, terminal task failures and credits have no guarantee of this object. No SDK automatic retry is added."),
         tr("`operationId`不保证是官方SDK方法；生成后看实际签名，如Python常将 `createDocumentExtractTask` 转为 `create_document_extract_task`。",
            "`operationId` is not a promised official SDK method; inspect generated signatures, e.g. Python may map `createDocumentExtractTask` to `create_document_extract_task`."),
-        tr("按能力核对[文件格式与处理限制](/api-reference/file-limits)。",
+        tr("按能力核对[文件格式与处理限制](/guide/file-limits)。",
            "Check [File formats and processing limits](/en/guide/file-limits) for the capability you plan to call."),
-        tr("批量调用、退避和轮询建议见[速率、并发与超时](/api-reference/rate-limits)。",
+        tr("批量调用、退避和轮询建议见[速率、并发与超时](/guide/rate-limits)。",
            "For batch submission, backoff, and polling, see [rate limits, concurrency, and timeouts](/en/guide/rate-limits)."),
         "",
     ]

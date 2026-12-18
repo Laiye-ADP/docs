@@ -9,6 +9,6 @@ description: "提交工作流并获取运行 ID，稍后查询执行状态和结
 
 请求体与[同步运行](/api-reference/adp-api/workflows/run-doc-flow-app)相同。使用[可运行的工作流列表](/api-reference/adp-api/workflows/list-workflow-applications)返回的应用 `id` 作为 `application_id`。
 
-也可传入[工作流模板固定 ID](/api-reference/adp-api/application-management/business-workflow-templates)，并省略 `release_version_id`。若当前账号没有对应的可运行应用，系统会先创建并发布应用，再提交任务。
+也可传入[工作流模板固定 ID](/api-reference/workflows#直接运行工作流模板)，并省略 `release_version_id`。若当前账号没有对应的可运行应用，系统会先创建并发布应用，再提交任务。
 
 创建成功后立即保存 `data.run_id`，用它[查询工作流结果](/api-reference/adp-api/workflows/query-doc-flow-run-task)。此时 `data.output` 可以为空。等待期间请查询原运行，重复提交会创建新的运行。

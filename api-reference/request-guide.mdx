@@ -84,13 +84,11 @@ HTTP 422 时，读取 `detail[].loc` 确定需要修改的字段，再看同一�
 
 同一份文件只选一种来源。URL 需能从服务端下载，本机路径、只在登录后才能打开的网页链接都不能作为文件地址。使用 Base64 时编码原文件字节，建议在支持 `file_name` 的接口中保留原扩展名。
 
-标准版自定义抽取还可用 `jobid://<parse_task_id>` [复用文档解析结果](/api-reference/adp-api/document-extraction/overview#复用文档解析结果)。
+标准版自定义抽取还可用 `jobid://<parse_task_id>` [复用文档解析结果](/api-reference/adp-api/document-extraction/extract-document#复用文档解析结果)。
 
 ## 相关说明
 
 - [按任务选择 API](/api-reference/choose-api)提供从本地文件抽取一个字段的完整示例。
-- [API 版本策略与灰度窗口](/api-reference/versioning)说明如何核对版本与兼容性。
-- [调用记录与遥测](/api-reference/data-and-telemetry)说明如何处理调用记录和诊断数据。
 
 <Warning>
   [查询工作流应用详情](/api-reference/adp-api/workflows/get-workflow-application)和[导出工作流运行记录](/api-reference/adp-api/workflows/export-workflow-runs)目前处于预览阶段，适合验证接入。

@@ -65,11 +65,11 @@ print(result.get("data"))
 
 ## 查询应用与模板
 
-使用 `client.applications.templates()` 可以发现抽取应用模板；查询本身不会执行抽取。完成所需应用配置并取得可用应用 ID 后，使用 `client.documents.extract(...)` 或 `client.documents.submit_extract(...)` 处理文件。查看[抽取应用模板](/api-reference/adp-api/application-management/list-extraction-templates)及[应用列表](/api-reference/adp-api/application-management/list-applications)。
+使用 `client.applications.templates()` 可以发现抽取应用模板；查询本身不会执行抽取。完成所需应用配置并取得可用应用 ID 后，使用 `client.documents.extract(...)` 或 `client.documents.submit_extract(...)` 处理文件。查看[应用列表](/api-reference/adp-api/application-management/list-applications)。
 
 ## 人机协同
 
-高速版和经典版自定义抽取均支持[人机协同](/api-reference/collaboration)。应用启用协同规则后，从创建异步抽取任务的响应中获取 `data.metadata.collaboration_task_id`，用它查询协同任务并确认审核权限。只有业务人员完成核对且任务状态为 `2` 时才提交；以下字段和值须替换为当前任务实际内容：
+高速版和经典版自定义抽取均支持[人机协同](/guide/collaboration)。应用启用协同规则后，从创建异步抽取任务的响应中获取 `data.metadata.collaboration_task_id`，用它查询协同任务并确认审核权限。只有业务人员完成核对且任务状态为 `2` 时才提交；以下字段和值须替换为当前任务实际内容：
 
 ```python
 review_id = "YOUR_COLLABORATION_TASK_ID"
@@ -151,7 +151,7 @@ def create_viewer(client, task_access):
 | `applications.update` | [`POST /app-manage/update`](/api-reference/adp-api/application-management/update-extraction-application) |
 | `applications.delete` | [`POST /app-manage/delete`](/api-reference/adp-api/application-management/delete-extraction-application) |
 | `applications.config` | [`POST /app-manage/config`](/api-reference/adp-api/application-management/get-application-configuration) |
-| `applications.templates` | [`GET /app-manage/templates`](/api-reference/adp-api/application-management/list-extraction-templates) |
+| `applications.templates` | `GET /app-manage/templates` |
 | `applications.recommend_fields` | [`POST /app-manage/field-config/generate`](/api-reference/adp-api/application-management/generate-extraction-field-config) |
 | `applications.publish_version` | [`POST /app-manage/version/publish`](/api-reference/adp-api/application-management/publish-application-version) |
 | `applications.delete_version` | [`POST /app-manage/version/delete`](/api-reference/adp-api/application-management/delete-application-configuration) |

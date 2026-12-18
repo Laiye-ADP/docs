@@ -165,9 +165,8 @@ Public preset `app_id` values; no private inventory needed:
 | [Delivery notes](/en/guide/extraction/delivery-notes) | `ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4` | preset |
 | Document parsing | `ootb_k7m2x9p4v1n8w3q6r5t0y2b4` | preset |
 | [Goods receipt notes](/en/guide/extraction/receiving-notes) | `ootb_receiving_note` | preset |
-| Overseas: High-speed (global) | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | preset |
-| Overseas: Southeast Asia | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | preset |
-| Overseas: Standard | `ootb_a3f8h1j5k9n2p7q4w6x0y3b5c8d1` | preset |
+| [Global invoices and receipts (international)](/en/guide/extraction/overseas-invoices) | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | preset |
+| [Global invoices and receipts (Southeast Asia)](/en/guide/extraction/overseas-invoices) | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | preset |
 | Bank card | `ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8` | preset |
 | Exit-entry permit for Hong Kong and Macao | `ootb_n2m5n8p1q4r7t0v3w6x9y2z5a8b1c` | preset |
 | Organization code certificate | `ootb_k8m2n5p1q4r7t0v3w6x9y2z5a8b4` | preset |
