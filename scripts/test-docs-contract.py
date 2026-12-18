@@ -164,34 +164,43 @@ class DocsContractTests(unittest.TestCase):
                 self.assertEqual(len(copy_ids), 1)
                 entries = [entry for entry in guide.preset_catalog(en) if entry["app_id"] == copy_ids[0]]
                 self.assertEqual([entry["label"] for entry in entries], [label])
-                page = ROOT / prefix / "guide/extraction/delivery-notes.mdx"
-                example = json.loads(page.read_text(encoding="utf-8").split("```json\n", 1)[1].split("```", 1)[0])
-                self.assertEqual(example["app_id"], copy_ids[0])
+                example = {"app_id": copy_ids[0], "file_url": "https://example.com/delivery-note.pdf"}
                 main = self.specs["en" if en else "cn"]
                 for operation_id in ("extractDocument", "createDocumentExtractTask"):
                     body = contract.resolve(main, operations(main)[operation_id]["requestBody"])
                     instance_validator(main, body["content"]["application/json"]["schema"]).validate(example)
 
-    def test_delivery_note_guide_uses_shared_extraction_pages(self):
+    def test_note_guides_use_shared_extraction_pages(self):
         docs = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))
         pages = set(contract.nav_paths(docs["navigation"]))
         redirects = {rule["source"]: rule["destination"] for rule in docs["redirects"]}
-        for prefix in ("", "en/"):
+        for prefix, headings in (("", ["预定义抽取字段", "支持参数配置"]),
+                                 ("en/", ["Predefined fields", "Settings"])):
             with self.subTest(prefix=prefix):
-                guide = prefix + "guide/extraction/delivery-notes"
+                base = prefix + "api-reference/adp-api/document-extraction/"
+                sync = base + "extract-document"
+                reference = (ROOT / (sync + ".mdx")).read_text(encoding="utf-8")
+                for slug in ("delivery-notes", "receiving-notes"):
+                    guide = prefix + "guide/extraction/" + slug
+                    self.assertIn(guide, pages)
+                    text = (ROOT / (guide + ".mdx")).read_text(encoding="utf-8")
+                    self.assertEqual(re.findall(r"^#{2,6} (.+)$", text, re.MULTILINE), headings, guide)
+                    self.assertNotIn("```json", text, guide)
+                    self.assertIn(f"(/{sync})", text)
+                    self.assertIn(f"(/{guide})", reference)
+
                 old = prefix + "api-reference/preset-delivery-notes"
-                self.assertIn(guide, pages)
                 self.assertFalse(any(page.startswith(old) for page in pages))
-                self.assertEqual(redirects["/" + old], "/" + guide)
-                text = (ROOT / (guide + ".mdx")).read_text(encoding="utf-8")
+                self.assertEqual(redirects["/" + old], f"/{prefix}guide/extraction/delivery-notes")
                 for legacy, shared in (
                     ("extract-delivery-note", "extract-document"),
                     ("create-delivery-note-extract-task", "create-document-extract-task"),
                     ("query-delivery-note-extract-task", "query-document-extract-task"),
                 ):
-                    page = prefix + "api-reference/adp-api/document-extraction/" + shared
+                    page = base + shared
                     self.assertIn(page, pages)
-                    self.assertIn(f"(/{page})", text)
+                    if page != sync:
+                        self.assertIn(f"(/{page})", reference)
                     self.assertEqual(redirects[f"/{old}/{legacy}"], "/" + page)
 
     def test_classification_segmentation_switch(self):

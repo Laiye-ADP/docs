@@ -7,6 +7,7 @@ drafts/
 *.draft.mdx
 
 # Local tooling, generated validation artifacts, and non-public review notes
+AGENTS.md
 temp/
 tmp/
 output/

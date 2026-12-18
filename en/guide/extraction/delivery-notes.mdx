@@ -1,38 +1,11 @@
 ---
 title: "Delivery notes"
-description: "Extract shipment details and line items with the delivery note preset and the standard document extraction API."
+description: "Extract purchase order numbers, item codes, and quantities delivered to reconcile supplier shipments with orders."
 ---
 
-The Delivery notes template extracts shipment details and line items from supplier delivery notes. Use the results to record incoming goods, reconcile supplier statements, and check order fulfillment.
+When a supplier delivers an order in several shipments, use the delivery note template to track the quantity shipped for each item. Match the purchase order number and item code against the [goods receipt note](/en/guide/extraction/receiving-notes) to check whether the quantities shipped and received agree.
 
-Add **Delivery notes** from the template marketplace and upload your files in **My Apps**. Submit one delivery note per file. If a note spans multiple pages, ADP combines its line items into one table in their original order.
-
-## Extract delivery notes through the API
-
-Use the standard document extraction endpoints and select the delivery note application with `app_id`. The public cloud preset ID is `ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4`. If you customized an application after adding it from the [template marketplace](/en/api-reference/template-market), use the ID shown under **View API** in that application to apply your saved fields and settings.
-
-You can also [list applications](/en/api-reference/adp-api/application-management/list-applications) with `app_type=0` and `ai_function=1427` to find delivery note applications available to your account in your region. The template key `delivery-note` cannot be used as the `app_id`.
-
-Synchronous and asynchronous extraction use the same request body. Replace `file_url` with a direct download URL for your delivery note.
-
-```json
-{
-  "app_id": "ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4",
-  "file_url": "https://example.com/delivery-note.pdf"
-}
-```
-
-For Base64 input, replace `file_url` with `file_base64` and include a `file_name` with an extension, such as `delivery-note.pdf`. Also provide `file_name` if the URL does not identify the file name. See [File formats and processing limits](/en/guide/file-limits).
-
-- **Synchronous extraction** returns the result in the same request. Use [Extract a document (sync)](/en/api-reference/adp-api/document-extraction/extract-document).
-- **Asynchronous extraction** lets you submit a batch of files and collect results later. Call [Extract a document (async)](/en/api-reference/adp-api/document-extraction/create-document-extract-task) once per file, save each `data.task_id`, and pass that ID to [Get extraction results](/en/api-reference/adp-api/document-extraction/query-document-extract-task).
-
-## Read delivery details and line items
-
-When the synchronous response or task query returns `code=success` and `data.status=4`, match fields by `field_key` in `data.extraction_result`.
-
-- To get the **delivery note number**, find `delivery_note_number` and read `field_values[].field_value`. The preset returns dates in `YYYY-MM-DD` format. If you customized the date format, the application uses your saved settings.
-- To read **line items**, find `line_items` and iterate over the rows in `table_values`. In each row, use the cell's `field_key` to locate the material code (`line_items_material_code`), quantity delivered (`line_items_delivered_quantity`), and unit (`line_items_unit`). Read each cell's `field_values[].field_value`. Keep the quantity and unit from the same row together when reconciling deliveries.
+Upload one delivery note per file. If a note spans several pages, ADP combines the line items into one table in their original order.
 
 ## Predefined fields
 
@@ -58,12 +31,12 @@ When the synchronous response or task query returns `code=success` and `data.sta
 
 ## Settings
 
+By default, ADP shows source locations. Confidence scores and field value translation are turned off.
+
 | Setting | API parameter | Purpose |
 | --- | --- | --- |
 | Show source locations | `enable_highlight` | Keep the position of each field so reviewers can find the value in the original document. |
 | Calculate confidence scores | `enable_confidence` | Show a score for each field to help reviewers prioritize results to check. |
 | Translate field values | `enable_field_value_translation` | Translate extracted values so reviewers can check documents in other languages. |
-
-By default, the preset includes source locations and leaves confidence scores and field value translation off. You can save settings in the application. To override a setting for one synchronous request or asynchronous task, pass `true` or `false` at the top level of the request body. Omit the parameter or pass `null` to use the saved setting.
 
 To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

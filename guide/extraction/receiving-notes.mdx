@@ -3,103 +3,45 @@ title: "收货单"
 description: "从收货单中提取实际收货日期、收货单位和逐行实收数量，核对订单与到货差异。"
 ---
 
-收货单（Goods Receipt Note，GRN）记录收货方实际收到的货物。核对入库数量时，请读取**实收数量**。如果要查供应商送出了多少货物，请使用[送货单](/guide/extraction/delivery-notes)。
+仓库验收入库时，可用收货单模板逐项核对计划数量和实收数量。例如，供应商的[送货单](/guide/extraction/delivery-notes)上写了 10 件，仓库实际收到 8 件。入库时按实收的 8 件登记，再与供应商核对少收的 2 件。
 
-在[模板市场](/api-reference/template-market)添加**收货单**后，可在**我的应用**中上传文件或选择**查看 API**。每个文件提交一份收货单。同一份收货单有多页时，请将各页保存在同一个文件中。
-
-## 通过 API 抽取收货单
-
-收货单使用通用文档抽取接口。按账号所在区域选择服务地址，在请求头中传入 `X-API-KEY`。详见 [API 调用说明](/api-reference/request-guide)。
-
-- **直接使用公有云预置应用**：将 `app_id` 设为 `ootb_receiving_note`。`receiving-note` 是模板标识，不能用作 `app_id`。
-- **指定已有应用**：如需使用某个应用已发布的字段和设置，请按 `ai_function=1428` [查询应用列表](/api-reference/adp-api/application-management/list-applications)，将 `data.list` 中目标应用的 `id` 作为 `app_id`。仅查询系统预置应用时，再加 `app_type=0`。
-
-同步抽取和创建异步任务使用相同的请求体。请将示例中的 `file_url` 替换为服务可直接下载的文件地址。
-
-```json
-{
-  "app_id": "ootb_receiving_note",
-  "file_url": "https://files.example.com/receiving-note.pdf"
-}
-```
-
-也可以用 `file_base64` 代替 `file_url`。使用 Base64 或无法从 URL 判断文件类型时，请提供带扩展名的 `file_name`，例如 `receiving-note.pdf`。详见[文件格式与处理限制](/guide/file-limits)。
-
-- [文档抽取（同步）](/api-reference/adp-api/document-extraction/extract-document)：在本次响应中获取结果。
-- [文档抽取（异步）](/api-reference/adp-api/document-extraction/create-document-extract-task)：保存响应中的 `data.task_id`，再用它[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)。创建成功只表示已受理。
-
-## 读取收货单和明细
-
-确认 HTTP 请求成功、`code` 为 `success` 且 `data.status` 为 `4` 后，遍历 `data.extraction_result`。按 `field_key` 匹配字段，不要依赖数组下标或显示名称。
-
-- **普通字段**：例如找到 `receipt_date`，从 `field_values[].field_value` 读取实际收货日期。若 `field_values` 为空数组，表示没有可用的值，不要用单据日期代填。
-- **明细表**：找到 `received_items`，逐行遍历 `table_values`。每行是一个单元格数组，按单元格的 `field_key` 取值。计划数量是 `quantity`，实收数量是 `received_quantity`，两者都不加表名前缀。
-
-下面的响应节选中，收货方于 12 月 8 日收货，12 月 9 日开单。物料 `00048-B` 计划收货 10 件，实际收到 8 件。入库时读取同一行的 `received_quantity` 和 `unit`，即 **8 PCS**。
-
-```json
-{
-  "code": "success",
-  "data": {
-    "status": 4,
-    "extraction_result": [
-      { "field_key": "document_date", "field_values": [{ "field_value": "9 Dec 2026" }] },
-      { "field_key": "receipt_date", "field_values": [{ "field_value": "8 Dec 2026" }] },
-      {
-        "field_key": "received_items",
-        "table_values": [
-          [
-            { "field_key": "material_code", "field_values": [{ "field_value": "00048-B" }] },
-            { "field_key": "quantity", "field_values": [{ "field_value": "10" }] },
-            { "field_key": "received_quantity", "field_values": [{ "field_value": "8" }] },
-            { "field_key": "unit", "field_values": [{ "field_value": "PCS" }] }
-          ]
-        ]
-      }
-    ]
-  }
-}
-```
+每个文件上传一份收货单。同一份收货单有多页时，请将所有页面保存在同一个文件中。
 
 ## 预定义抽取字段
 
-默认共 **19 个字段**：9 个普通字段和 10 个明细列。`received_items` 是明细表容器，不单独计数。字段值以字符串返回。请保留编号的前导零，日期按原文读取，不要假定为固定格式。
+单据日期指开单日期，实际收货日期指仓库签收或验收货物的日期。明细中只有一列数量（Qty）时，系统将其识别为实收数量。
 
-### 普通字段
+| 字段名称 | 字段标识 | 字段类型 | 适用范围 |
+| --- | --- | --- | --- |
+| 收货单号 | `document_number` | 文本 | 收货单 |
+| 单据日期 | `document_date` | 文本 | 收货单 |
+| 实际收货日期 | `receipt_date` | 文本 | 收货单 |
+| 采购订单号 | `purchase_order_number` | 文本 | 收货单 |
+| 关联发票 | `invoice_number` | 文本 | 收货单 |
+| 供应商名称 | `supplier_name` | 文本 | 收货单 |
+| 发货方名称 | `shipper_name` | 文本 | 收货单 |
+| 收货单位名称 | `receiver_company_name` | 文本 | 收货单 |
+| 货品金额合计 | `total_amount` | 文本 | 收货单 |
+| 收货明细表格 | `received_items` | 表格名称 | 收货单 |
+| ↳ 行号 | `line_number` | 表头字段 | 收货单 |
+| ↳ 物料编码 | `material_code` | 表头字段 | 收货单 |
+| ↳ 物料描述 | `description` | 表头字段 | 收货单 |
+| ↳ 规格型号 | `specification` | 表头字段 | 收货单 |
+| ↳ 计划数量 | `quantity` | 表头字段 | 收货单 |
+| ↳ 实收数量 | `received_quantity` | 表头字段 | 收货单 |
+| ↳ 计量单位 | `unit` | 表头字段 | 收货单 |
+| ↳ 重量 | `weight` | 表头字段 | 收货单 |
+| ↳ 单价 | `unit_price` | 表头字段 | 收货单 |
+| ↳ 行金额 | `line_amount` | 表头字段 | 收货单 |
 
-| 字段名称 | 字段标识 | 含义 |
+## 支持参数配置
+
+默认开启“显示来源位置”，关闭“置信度计算”和“字段值翻译”。
+
+| 中文名称 | 参数名 | 用途 |
 | --- | --- | --- |
-| 收货单号 | `document_number` | 本次收货或入库单据的编号 |
-| 单据日期 | `document_date` | 本单的开具或处理日期 |
-| 实际收货日期 | `receipt_date` | 收货方实际接收、签收或验收的日期 |
-| 采购订单号 | `purchase_order_number` | 本单关联的采购订单编号 |
-| 关联发票 | `invoice_number` | 本单注明的发票编号 |
-| 供应商名称 | `supplier_name` | 提供货物的供应商 |
-| 发货方名称 | `shipper_name` | 单据明确列出的发货、送货或承运单位，不默认等同于供应商 |
-| 收货单位名称 | `receiver_company_name` | 实际接收货物的组织 |
-| 货品金额合计 | `total_amount` | 单据列出的货品总金额，可含币种 |
+| 显示来源位置 | `enable_highlight` | 保留字段在原文中的位置，方便人工核对和追溯。 |
+| 置信度计算 | `enable_confidence` | 显示系统对字段结果的把握程度，帮助确定人工复核重点。 |
+| 字段值翻译 | `enable_field_value_translation` | 翻译抽取出的内容，方便跨语言阅读和核对。 |
 
-### 收货明细（`received_items`）
-
-| 字段名称 | 单元格标识 | 含义 |
-| --- | --- | --- |
-| 行号 | `line_number` | 单据上的明细序号 |
-| 物料编码 | `material_code` | 产品编号、货号或 SKU |
-| 物料描述 | `description` | 品名和描述 |
-| 规格型号 | `specification` | 单独标明的规格或型号 |
-| 计划数量 | `quantity` | 订单数量或预计应收数量 |
-| 实收数量 | `received_quantity` | 本行实际收到的数量。全表只有一列未区分计划和实收的 `Qty` 时，按实收读取 |
-| 计量单位 | `unit` | 本行数量对应的单位 |
-| 重量 | `weight` | 本行重量及重量单位 |
-| 单价 | `unit_price` | 本行货品单价 |
-| 行金额 | `line_amount` | 本行货品金额 |
-
-## 调整抽取设置
-
-| 参数 | 预置默认值 | 用途 |
-| --- | --- | --- |
-| `enable_highlight` | `true` | 显示来源位置。定位成功时，可从字段值的 `references[]` 读取 `page_no` 和 `points` |
-| `enable_confidence` | `false` | 开启后可用 `field_confidence` 辅助复核。关闭时不要将默认值当作评分 |
-| `enable_field_value_translation` | `false` | 有译文时从 `field_value_translation` 读取，原值仍保留在 `field_value` |
-
-在同步抽取或创建异步任务的请求体顶层传入 `true` 或 `false`，只影响本次调用。省略参数或传 `null` 时沿用应用设置。关闭来源位置后，仍可读取字段值，无需检查坐标是否存在。
+如需将抽取功能接入企业系统，可将[文档抽取接口说明](/api-reference/adp-api/document-extraction/extract-document)交给开发人员。使用前可查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。
