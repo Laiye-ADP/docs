@@ -11,6 +11,8 @@ Use the `task_id` returned by [asynchronous extraction](/en/api-reference/adp-ap
 
 The numeric `status` values are `0` (unknown), `1` (ready), `2` (running), `4` (succeeded), `5` (failed), and `6` (cancelled or rejected). For multiple global invoices or receipts, `tickets` and `extraction_result` grouped by type can both describe the same results. Record each invoice only once.
 
+For purchase orders, cards, and certificates, read `data.extraction_result` when `data.status` is `4`. In each field or table cell, `field_values` contains the original `field_value` and, when available, `field_value_translation`. If the translation is missing or empty, display the original.
+
 The `data` object follows `DocumentExtractData`. Parsed content, extraction results, and classification summaries can coexist. Use the endpoint that created the task to select the result model, even when some fields are empty. Query tasks from other APIs at their own endpoints. See [Result models by endpoint](/en/api-reference/request-guide#choose-the-result-model-by-endpoint).
 
 On supported versions, a successful result (`data.status=4`) can include the optional top-level fields `recorded_credits` and `usage`. Usage may include the number of pages in scope, total recorded credits, or a breakdown. When both `usage.credits_consumed` and `recorded_credits` are present, their values match. The final charge may differ. See [Document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).

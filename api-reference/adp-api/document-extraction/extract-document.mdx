@@ -22,6 +22,28 @@ description: 使用一个指定应用同步抽取文档字段。
 }
 ```
 
+## 字段值翻译
+
+抽取采购订单或卡证时，在请求体顶层设置 `enable_field_value_translation`。传 `true` 开启翻译，传 `false` 关闭翻译，仅对本次请求生效。省略或传 `null` 时沿用应用配置。
+
+当 `data.status` 为 `4` 时，在 `data.extraction_result` 中按 `field_key` 找到目标字段。`field_values` 的每一项用 `field_value` 保留原文，用 `field_value_translation` 返回译文。译文缺失或为空时，建议展示原文。
+
+以下是身份证住址的响应节选。
+
+```json
+{
+  "field_key": "address",
+  "field_values": [
+    {
+      "field_value": "18 Maple Street, Lakeview, USA",
+      "field_value_translation": "美国湖景市枫树街18号"
+    }
+  ]
+}
+```
+
+读取采购订单的商品描述时，先找到 `line_items` 表格，再从 `table_values` 的每一行中找到 `field_key` 为 `line_items_description` 的单元格，从该单元格的 `field_values` 读取原文和译文。
+
 ## 海外发票字段后处理
 
 抽取海外发票及收据（国际通用、东南亚）时，在请求体顶层设置 `"enable_field_post_processing": true`，可统一日期、金额、数量和税率等字段的格式。设为 `false` 可仅对本次请求关闭后处理。省略或传 `null` 时沿用应用配置。

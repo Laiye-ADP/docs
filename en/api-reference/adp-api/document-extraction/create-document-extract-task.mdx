@@ -11,6 +11,8 @@ Submit an application ID (`app_id`) and one file source. The endpoint immediatel
 
 [Supported parameters and native file examples](/en/api-reference/adp-api/document-extraction/extract-document)
 
+For purchase orders, cards, and certificates, set `enable_field_value_translation` at the top level of the task creation request. Use `true` to enable translation or `false` to disable it for this task only. Omit it or pass `null` to use the saved application setting. Query the result with the task ID alone.
+
 For global invoices and receipts in either mode, set `enable_field_post_processing` at the top level when creating the task. Use `true` to enable field post-processing or `false` to disable it. Omit it or pass `null` to use the application setting. The override applies only to this task. You can query the result with the task ID alone.
 
 ## Human review

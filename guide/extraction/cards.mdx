@@ -240,4 +240,14 @@ description: "自动识别常见卡证类别，提取对应的身份、账户、
 
 </div>
 
-如需将抽取功能接入企业系统，可将[文档抽取接口说明](/api-reference/adp-api/document-extraction/extract-document)交给开发人员。使用前可查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。
+## 支持参数配置
+
+| 中文名称 | 参数名 | 用途 |
+| --- | --- | --- |
+| 字段值翻译 | `enable_field_value_translation` | 翻译身份证住址等文本，保留原文供核对。 |
+
+可在 ADP 工作台设置默认开关。调用[同步抽取](/api-reference/adp-api/document-extraction/extract-document)或[创建异步抽取任务](/api-reference/adp-api/document-extraction/create-document-extract-task)时，在请求体顶层传入 `enable_field_value_translation`。`true` 开启翻译，`false` 关闭翻译，仅对本次请求生效。省略或传 `null` 时沿用应用配置。
+
+接口在 `field_value` 中保留原文，在 `field_value_translation` 中返回译文。例如，身份证住址 `18 Maple Street, Lakeview, USA` 可同时返回中文译文“美国湖景市枫树街18号”。
+
+接入前请查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。

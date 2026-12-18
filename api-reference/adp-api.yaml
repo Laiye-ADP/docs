@@ -82,7 +82,7 @@ paths:
 
         高速版和经典版自定义抽取均支持人机协同。同步请求默认跳过协同。将 model_params.disable_collaboration 设为 0 时，按应用已启用的协同规则判断是否转人工。需要跟踪审核进度时，建议使用异步创建与查询接口。
 
-        高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。海外发票及收据应用还支持顶层开关 enable_field_post_processing。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
+        高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。采购订单和卡证应用也支持顶层开关 enable_field_value_translation。海外发票及收据应用支持顶层开关 enable_field_post_processing。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
       operationId: extractDocument
       security:
       - ApiKeyAuth: []
@@ -106,7 +106,7 @@ paths:
 
         高速版和经典版自定义抽取均支持人机协同。异步请求默认按应用已启用的协同规则处理。将 model_params.disable_collaboration 设为 1 可跳过本次协同。若返回 data.metadata.collaboration_task_id，用它查询协同任务。使用 data.task_id 查询抽取结果。
 
-        高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。海外发票及收据应用还支持顶层开关 enable_field_post_processing。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
+        高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。采购订单和卡证应用也支持顶层开关 enable_field_value_translation。海外发票及收据应用支持顶层开关 enable_field_post_processing。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
       operationId: createDocumentExtractTask
       security:
       - ApiKeyAuth: []
@@ -2133,6 +2133,18 @@ components:
                 app_id: app_abc123
                 file_base64: JVBERi0xLjQKJcfs...
                 with_rec_result: true
+            purchaseOrderTranslation:
+              summary: 采购订单字段值翻译（请替换应用 ID 和文件地址）
+              value:
+                app_id: YOUR_APP_ID
+                file_url: https://files.example.com/purchase-order.pdf
+                enable_field_value_translation: true
+            cardTranslation:
+              summary: 身份证字段值翻译（请替换应用 ID 和文件地址）
+              value:
+                app_id: YOUR_APP_ID
+                file_url: https://files.example.com/id-card.png
+                enable_field_value_translation: true
             invoicePostProcessing:
               summary: 海外发票字段后处理（请替换应用 ID 和文件地址）
               value:
@@ -4597,7 +4609,7 @@ components:
           type:
           - boolean
           - 'null'
-          description: 字段值翻译；高速版仅本次调用覆盖，省略/null沿用应用，不保存配置。
+          description: 字段值翻译，适用于高速版自定义抽取、采购订单和卡证等支持翻译的应用。在请求体顶层传 true 开启或传 false 关闭，仅本次生效。省略或传 null 时沿用应用配置。
         enable_field_post_processing:
           type:
           - boolean
@@ -5129,7 +5141,7 @@ components:
                 description: 1425/1423/1424返回字符串，缺失值为空字符串。
               field_value_translation:
                 type: string
-                description: 译文，不覆盖field_value。
+                description: 字段译文。原文保留在 field_value 中。译文缺失或为空时，建议展示原文。
               field_confidence:
                 type: number
                 minimum: 0

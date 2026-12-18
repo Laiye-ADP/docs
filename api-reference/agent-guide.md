@@ -197,6 +197,8 @@ console.log(result.data);
 仅新建时用例 `{"ai_function":1425,"app_name":"Invoice","extract_fields":[{"field_key":"no","field_name":"Number","field_type":"string"}]}`；表格 `field_type=table` 需 `sub_fields`。返回 `config_version` 不等于发布，可按需发布。
 单应用 `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement` 放顶层：省略/null 继承，false 关闭，仅本次生效。跨页增强需同时关闭 highlight/confidence。高速版即使传 `with_rec_result=true` 也不返回解析结果。
 
+采购订单和卡证的同步抽取或异步任务创建请求支持顶层 `enable_field_value_translation`。传 `true` 开启翻译。字段和表格单元格的 `field_values` 保留原文 `field_value`，译文见 `field_value_translation`。译文缺失或为空时使用原文。
+
 海外发票及收据（1423、1424）的单应用同步抽取和异步创建任务支持顶层 `enable_field_post_processing`。`true` 开启字段后处理，`false` 关闭，省略或传 `null` 沿用应用配置，仅本次生效。
 ### 4. 人机协同
 

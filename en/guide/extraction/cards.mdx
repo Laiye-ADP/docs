@@ -240,4 +240,14 @@ Select a document type to see its fields. Type part of its name to filter the li
 
 </div>
 
-To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).
+## Settings
+
+| Setting | Parameter | Purpose |
+| --- | --- | --- |
+| Translate field values | `enable_field_value_translation` | Translate text such as an address on an ID card while keeping the original value. |
+
+Set the default in the ADP workspace. For [synchronous extraction](/en/api-reference/adp-api/document-extraction/extract-document) or when [creating an asynchronous task](/en/api-reference/adp-api/document-extraction/create-document-extract-task), set `enable_field_value_translation` at the top level of the request body. Use `true` to enable translation or `false` to disable it for this request only. Omit the parameter or pass `null` to use the saved setting.
+
+The response keeps the original in `field_value` and returns the translation in `field_value_translation`. For example, the address `18 Maple Street, Lakeview, USA` can appear alongside its Chinese translation, `美国湖景市枫树街18号`.
+
+Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

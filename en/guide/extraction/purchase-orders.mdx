@@ -9,30 +9,32 @@ ADP reads purchase orders from different suppliers and regions, even when layout
 
 | Field | Field key | Type | Applies to |
 | --- | --- | --- | --- |
-| Purchase order number | `PO Number` | Text | Purchase orders |
-| Order date | `Order Date` | Text | Purchase orders |
-| Seller name | `Seller Name` | Text | Purchase orders |
-| Buyer or customer name | `Buyer Name` | Text | Purchase orders |
-| Buyer or customer address | `Buyer Address` | Text | Purchase orders |
-| Delivery address | `Delivery Address` | Text | Purchase orders |
-| Recipient name | `Receiver Name` | Text | Purchase orders |
-| Currency | `Currency` | Text | Purchase orders |
-| Total amount | `Total Amount` | Text | Purchase orders |
-| Line items | `Line Items` | Table | Purchase orders |
-| ↳ Material code | `Material Code` | Table column | Purchase orders |
-| ↳ Tax rate | `Tax Rate` | Table column | Purchase orders |
-| ↳ Description | `Description` | Table column | Purchase orders |
-| ↳ Quantity | `Quantity` | Table column | Purchase orders |
-| ↳ Unit price including tax | `Unit Price (Inc. Tax)` | Table column | Purchase orders |
-| Total amount including tax | `Total Amount (Inc. Tax)` | Text | Purchase orders |
-| Delivery date | `Delivery Date` | Text | Purchase orders |
+| Purchase order number | `po_number` | Text | Purchase orders |
+| Order date | `order_date` | Text | Purchase orders |
+| Seller name | `seller_name` | Text | Purchase orders |
+| Buyer or customer name | `buyer_name` | Text | Purchase orders |
+| Buyer or customer address | `buyer_address` | Text | Purchase orders |
+| Delivery address | `delivery_address` | Text | Purchase orders |
+| Recipient name | `receiver_name` | Text | Purchase orders |
+| Currency | `currency` | Text | Purchase orders |
+| Total amount | `total_amount` | Text | Purchase orders |
+| Line items | `line_items` | Table | Purchase orders |
+| ↳ Material code | `line_items_material_code` | Table column | Purchase orders |
+| ↳ Tax rate | `line_items_tax_rate` | Table column | Purchase orders |
+| ↳ Description | `line_items_description` | Table column | Purchase orders |
+| ↳ Quantity | `line_items_quantity` | Table column | Purchase orders |
+| ↳ Unit price including tax | `line_items_unit_price_inc_tax` | Table column | Purchase orders |
+| ↳ Total amount including tax | `line_items_total_amount_inc_tax` | Table column | Purchase orders |
+| ↳ Delivery date | `line_items_delivery_date` | Table column | Purchase orders |
 
 ## Settings
 
 | Setting | Parameter | Purpose |
 | --- | --- | --- |
-| Translate field values | `enable_field_value_translation` | Translate extracted values so reviewers can check documents in other languages. |
+| Translate field values | `enable_field_value_translation` | Translate buyer and seller names, addresses, and item descriptions while keeping the original values. |
 
-For purchase orders, you can currently enable translation only in the ADP workspace.
+Set the default in the ADP workspace. For [synchronous extraction](/en/api-reference/adp-api/document-extraction/extract-document) or when [creating an asynchronous task](/en/api-reference/adp-api/document-extraction/create-document-extract-task), set `enable_field_value_translation` at the top level of the request body. Use `true` to enable translation or `false` to disable it for this request only. Omit the parameter or pass `null` to use the saved setting.
 
-To integrate extraction into a business system, share the [document extraction API reference](/en/api-reference/adp-api/document-extraction/extract-document) with your developers. Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).
+The response keeps the original in `field_value` and returns the translation in `field_value_translation`. For example, the description `Adjustable office chair` can appear alongside its Chinese translation, `可调节办公椅`.
+
+Before making a request, review [authentication](/en/guide/authentication) and [file formats and processing limits](/en/guide/file-limits).

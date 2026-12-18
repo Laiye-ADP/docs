@@ -82,7 +82,7 @@ paths:
 
         High-speed and standard custom extraction both support human review. Synchronous requests skip review by default. Set model_params.disable_collaboration to 0 to apply the app’s enabled review rules. To track review progress, we recommend the asynchronous creation and query endpoints.
 
-        High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. Global invoice and receipt apps also accept the top-level enable_field_post_processing switch. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
+        High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. For purchase orders, cards, and certificates, use the top-level enable_field_value_translation switch. Global invoice and receipt apps support top-level enable_field_post_processing. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
       operationId: extractDocument
       security:
       - ApiKeyAuth: []
@@ -106,7 +106,7 @@ paths:
 
         High-speed and standard custom extraction both support human review. Asynchronous requests apply the app’s enabled review rules by default. Set model_params.disable_collaboration to 1 to skip review for this request. If the response includes data.metadata.collaboration_task_id, use it to check the review task. Use data.task_id to retrieve the extraction result.
 
-        High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. Global invoice and receipt apps also accept the top-level enable_field_post_processing switch. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
+        High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. For purchase orders, cards, and certificates, use the top-level enable_field_value_translation switch. Global invoice and receipt apps support top-level enable_field_post_processing. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
       operationId: createDocumentExtractTask
       security:
       - ApiKeyAuth: []
@@ -2162,6 +2162,18 @@ components:
                 app_id: app_abc123
                 file_base64: JVBERi0xLjQKJcfs...
                 with_rec_result: true
+            purchaseOrderTranslation:
+              summary: Translate purchase order fields (replace the app ID and file URL)
+              value:
+                app_id: YOUR_APP_ID
+                file_url: https://files.example.com/purchase-order.pdf
+                enable_field_value_translation: true
+            cardTranslation:
+              summary: Translate ID card fields (replace the app ID and file URL)
+              value:
+                app_id: YOUR_APP_ID
+                file_url: https://files.example.com/id-card.png
+                enable_field_value_translation: true
             invoicePostProcessing:
               summary: Normalize invoice fields (replace the application ID and file URL)
               value:
@@ -4670,8 +4682,7 @@ components:
           type:
           - boolean
           - 'null'
-          description: Field-value translation; high-speed override for this request only. Omitted/null inherits the app; config
-            is not saved.
+          description: Translate field values for supported applications, including high-speed custom extraction, purchase orders, cards, and certificates. Set this top-level parameter to true or false for this request only. Omit it or pass null to use the saved application setting.
         enable_field_post_processing:
           type:
           - boolean
@@ -5223,7 +5234,7 @@ components:
                 description: 1425/1423/1424 return string values, including an empty string when missing.
               field_value_translation:
                 type: string
-                description: Translation separate from field_value.
+                description: Translated text. The original stays in field_value. Use the original if the translation is missing or empty.
               field_confidence:
                 type: number
                 minimum: 0

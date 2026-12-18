@@ -9,30 +9,32 @@ description: "识别采购订单要素和商品明细，为采购录入、对账
 
 | 字段名称 | 字段标识 | 字段类型 | 适用范围 |
 | --- | --- | --- | --- |
-| 订单编号 | `PO Number` | 文本 | 采购订单 |
-| 订单日期 | `Order Date` | 文本 | 采购订单 |
-| 卖方名称 | `Seller Name` | 文本 | 采购订单 |
-| 买方/客户名称 | `Buyer Name` | 文本 | 采购订单 |
-| 买方/客户地址 | `Buyer Address` | 文本 | 采购订单 |
-| 客户收货地址 | `Delivery Address` | 文本 | 采购订单 |
-| 收货方名称 | `Receiver Name` | 文本 | 采购订单 |
-| 币种 | `Currency` | 文本 | 采购订单 |
-| 总金额 | `Total Amount` | 文本 | 采购订单 |
-| 商品明细表格 | `Line Items` | 表格名称 | 采购订单 |
-| ↳ 物料代码 | `Material Code` | 表头字段 | 采购订单 |
-| ↳ 税率 | `Tax Rate` | 表头字段 | 采购订单 |
-| ↳ 描述 | `Description` | 表头字段 | 采购订单 |
-| ↳ 数量 | `Quantity` | 表头字段 | 采购订单 |
-| ↳ 单价（含税） | `Unit Price (Inc. Tax)` | 表头字段 | 采购订单 |
-| 总金额（含税） | `Total Amount (Inc. Tax)` | 文本 | 采购订单 |
-| 交货日期 | `Delivery Date` | 文本 | 采购订单 |
+| 订单编号 | `po_number` | 文本 | 采购订单 |
+| 订单日期 | `order_date` | 文本 | 采购订单 |
+| 卖方名称 | `seller_name` | 文本 | 采购订单 |
+| 买方/客户名称 | `buyer_name` | 文本 | 采购订单 |
+| 买方/客户地址 | `buyer_address` | 文本 | 采购订单 |
+| 客户收货地址 | `delivery_address` | 文本 | 采购订单 |
+| 收货方名称 | `receiver_name` | 文本 | 采购订单 |
+| 币种 | `currency` | 文本 | 采购订单 |
+| 总金额 | `total_amount` | 文本 | 采购订单 |
+| 商品明细表格 | `line_items` | 表格名称 | 采购订单 |
+| ↳ 物料代码 | `line_items_material_code` | 表头字段 | 采购订单 |
+| ↳ 税率 | `line_items_tax_rate` | 表头字段 | 采购订单 |
+| ↳ 描述 | `line_items_description` | 表头字段 | 采购订单 |
+| ↳ 数量 | `line_items_quantity` | 表头字段 | 采购订单 |
+| ↳ 单价（含税） | `line_items_unit_price_inc_tax` | 表头字段 | 采购订单 |
+| ↳ 总金额（含税） | `line_items_total_amount_inc_tax` | 表头字段 | 采购订单 |
+| ↳ 交货日期 | `line_items_delivery_date` | 表头字段 | 采购订单 |
 
 ## 支持参数配置
 
 | 中文名称 | 参数名 | 用途 |
 | --- | --- | --- |
-| 字段值翻译 | `enable_field_value_translation` | 翻译抽取出的内容，方便跨语言阅读和核对。 |
+| 字段值翻译 | `enable_field_value_translation` | 翻译买卖双方名称、地址和商品描述等内容，保留原文供核对。 |
 
-采购订单的字段值翻译目前仅可在 ADP 工作台开启。
+可在 ADP 工作台设置默认开关。调用[同步抽取](/api-reference/adp-api/document-extraction/extract-document)或[创建异步抽取任务](/api-reference/adp-api/document-extraction/create-document-extract-task)时，在请求体顶层传入 `enable_field_value_translation`。`true` 开启翻译，`false` 关闭翻译，仅对本次请求生效。省略或传 `null` 时沿用应用配置。
 
-如需将抽取功能接入企业系统，可将[文档抽取接口说明](/api-reference/adp-api/document-extraction/extract-document)交给开发人员。使用前可查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。
+接口在 `field_value` 中保留原文，在 `field_value_translation` 中返回译文。例如，商品描述 `Adjustable office chair` 可同时返回中文译文“可调节办公椅”。
+
+接入前请查看[鉴权说明](/guide/authentication)与[文件格式与处理限制](/guide/file-limits)。

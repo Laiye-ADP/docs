@@ -197,6 +197,8 @@ To extract fields defined for a single request, use [Extract document](/en/api-r
 Create only when requested: `{"ai_function":1425,"app_name":"Invoice","extract_fields":[{"field_key":"no","field_name":"Number","field_type":"string"}]}`. Tables require `field_type=table` plus `sub_fields`. A returned `config_version` is not publication; publish as needed.
 Single-app top-level `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement`: omitted/null inherit, false disables; one call. Cross-page requires highlight/confidence=false. High-speed extraction omits parsing results even with `with_rec_result=true`.
 
+For purchase orders, cards, and certificates, set top-level `enable_field_value_translation` to `true` in a sync request or when creating an async task. In each field or table cell, read `field_value_translation` in `field_values`. Use the original `field_value` if the translation is missing or empty.
+
 For global invoices and receipts (1423, 1424), set top-level `enable_field_post_processing` on a single-app sync request or when creating an async task. Use `true` to enable or `false` to disable field post-processing for this call only. Omit or pass `null` to inherit the app setting.
 ### 4. Human review
 

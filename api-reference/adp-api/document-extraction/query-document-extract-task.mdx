@@ -11,6 +11,8 @@ description: 查询单应用文档抽取异步任务的状态与结果。
 
 任务 status 为 0/1/2/4/5/6，分别为未知/就绪/运行中/成功/失败/取消或拒绝。海外发票多票返回可能同时包含 tickets 和按类型分组的 extraction_result；它们表示同批结果，不要重复入账。
 
+采购订单和卡证抽取成功后（`data.status=4`），从 `data.extraction_result` 读取结果。普通字段和表格单元格的 `field_values` 中，`field_value` 保留原文，`field_value_translation` 返回译文。译文缺失或为空时，建议展示原文。
+
 `data` 使用 `DocumentExtractData`，可同时包含解析内容、抽取结果和分类摘要，不是五类能力的互斥联合。不要根据空字段切换模型，也不要用本接口查询其他能力创建的任务；[结果模型对应关系](/api-reference/request-guide#按调用接口选择结果类型)以调用来源为准。
 
 支持这些字段的服务版本可在成功结果（`data.status=4`）中返回顶层可选字段 `recorded_credits` 和 `usage`。用量可包含处理范围页数、已记录积分合计或分项。`usage.credits_consumed` 与 `recorded_credits` 同时返回时，两者一致，都不是最终扣费。详见[文档处理用量与已记录积分](/api-reference/adp-api/account/get-user-payment)。
