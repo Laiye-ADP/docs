@@ -1,5 +1,9 @@
 # Repository agent instructions
 
+## ADP 文档更新
+
+新增功能、模板或接口，以及修改已有功能文档时，使用 [adp-docs-update](.agents/skills/adp-docs-update/SKILL.md)。新模板在「指南 → 功能全览」介绍，复用已有接口。只有新增接口才新增 API 接口页，已有接口的参数或响应变化更新原页。
+
 ## 公开文档禁忌：禁止暴露底层实现
 
 - 面向用户的公开内容（包括中英文文档、OpenAPI 描述与示例、界面文案、更新日志）不得暴露第三方 OCR/模型供应商、底层引擎、内部模型代号、SDK、基础设施组件或内部处理链路名称。
