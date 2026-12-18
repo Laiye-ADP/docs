@@ -74,9 +74,9 @@
                       "guide/extraction/overseas-invoices",
                       "guide/extraction/domestic-bills",
                       "guide/extraction/cards",
-                      "guide/extraction/receiving-notes",
                       "guide/extraction/purchase-orders",
                       "guide/extraction/delivery-notes",
+                      "guide/extraction/receiving-notes",
                       "guide/extraction/custom-applications"
                     ]
                   },
@@ -477,9 +477,9 @@
                       "en/guide/extraction/overseas-invoices",
                       "en/guide/extraction/domestic-bills",
                       "en/guide/extraction/cards",
-                      "en/guide/extraction/receiving-notes",
                       "en/guide/extraction/purchase-orders",
                       "en/guide/extraction/delivery-notes",
+                      "en/guide/extraction/receiving-notes",
                       "en/guide/extraction/custom-applications"
                     ]
                   },
