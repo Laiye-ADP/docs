@@ -48,6 +48,6 @@ This table covers the platform as a whole. Check that your app accepts the forma
 **Additional limits**
 
 - Domestic bills in OFD format can contain up to 20 pages.
-- ADP uses the first 20 pages at most to generate fields from a sample. Each card or certificate extraction request processes up to 5 pages.
+- ADP reads up to the first 20 pages for extraction field generation. For classification settings, it reads all pages of files with up to 20 pages and samples 20 evenly spaced pages from longer files. Each card or certificate extraction request processes up to 5 pages.
 - When processed by worksheet, an XLSX file can contain up to 30 visible worksheets, each with up to 1,000 rows and 500 columns.
 - A Markdown file counts as one page.

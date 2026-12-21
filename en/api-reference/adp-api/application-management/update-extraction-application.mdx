@@ -15,3 +15,5 @@ To change only the name or description, send `app_id` and the fields to change. 
 | Splitting a page into regions | Where supported, set `enable_page_segmentation` to `true` or `false`. Omitting it keeps the current setting. To [change only this option](/en/guide/classification#split-multiple-documents-on-one-page), omit `classify_types`. A change creates a new version. |
 
 Use `data.config_version` to [check the updated app configuration](/en/api-reference/adp-api/application-management/get-application-configuration). If you have already published a version, [publish the new configuration](/en/api-reference/adp-api/application-management/publish-application-version) to use it for subsequent runs.
+
+When editing classification settings, `config_version` selects the reference for omitted settings. The default is the latest saved version. For example, with `v3` as the latest version, submit a complete category list with `config_version` set to `v1` to save `v4` and inherit the page splitting option from `v1`. Metadata-only edits ignore this reference.

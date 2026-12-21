@@ -10,3 +10,5 @@ Set `ai_function` to `1426` and define 1–10 categories in `classify_types`. Gi
 Use the playground example to distinguish purchase contracts from invoices. Save the returned `data.app_id` as the `app_id` for [synchronous classification](/en/api-reference/adp-api/document-classification/classify-document) or [asynchronous submission](/en/api-reference/adp-api/document-classification/create-classification-task). Also record the initial `data.config_version`.
 
 By default, the app classifies whole pages. To identify multiple invoices on one page, set `enable_page_segmentation` to `true`. See [in-page splitting settings](/en/guide/classification#split-multiple-documents-on-one-page) and [classification results](/en/guide/classification#read-page-numbers-and-regions).
+
+[Generate categories from a sample](/en/api-reference/adp-api/application-management/generate-classification-field-config), review them and submit `data.classify_types` as `classify_types`.

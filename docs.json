@@ -264,6 +264,7 @@
                     "expanded": false,
                     "pages": [
                       "api-reference/adp-api/application-management/generate-extraction-field-config",
+                      "api-reference/adp-api/application-management/generate-classification-field-config",
                       "api-reference/adp-api/application-management/publish-application-version",
                       "api-reference/adp-api/application-management/delete-application-configuration"
                     ]
@@ -667,6 +668,7 @@
                     "expanded": false,
                     "pages": [
                       "en/api-reference/adp-api/application-management/generate-extraction-field-config",
+                      "en/api-reference/adp-api/application-management/generate-classification-field-config",
                       "en/api-reference/adp-api/application-management/publish-application-version",
                       "en/api-reference/adp-api/application-management/delete-application-configuration"
                     ]

@@ -194,6 +194,36 @@ class DocsContractTests(unittest.TestCase):
                     self.assertIn(f"(/{page})", text)
                     self.assertEqual(redirects[f"/{old}/{legacy}"], "/" + page)
 
+    def test_generated_categories_can_be_created_and_updated(self):
+        docs = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                schemas = spec["components"]["schemas"]
+                op = operations(spec)["generateClassificationFieldConfig"]
+                self.assertEqual(op["security"], [{"ApiKeyAuth": []}])
+                request = instance_validator(spec, schemas["ClassifyConfigGenerateRequest"])
+                url = {"file_url": "https://files.example.com/invoice.pdf"}
+                encoded = {"file_base64": "YWJj"}
+                request.validate(url)
+                request.validate({**encoded, "prompt": "x" * 3000})
+                for invalid in ({}, {**url, **encoded}, {**encoded, "prompt": "x" * 3001},
+                                {"prompt": "invoice"}, {**url, "app_id": "a"}):
+                    self.assertFalse(request.is_valid(invalid))
+                sample = spec["components"]["responses"]["ClassifyConfigGenerateResponse"]
+                result = sample["content"]["application/json"]["example"]
+                instance_validator(spec, schemas["ClassifyConfigGenerateResponse"]).validate(result)
+                data = result["data"]
+                instance_validator(spec, schemas["ClassificationAppCreateRequest"]).validate(
+                    {"ai_function": 1426, "app_name": "Example", **data})
+                update = instance_validator(spec, schemas["ClassificationAppUpdateRequest"])
+                update.validate({"app_id": "a", "config_version": "v1", **data})
+                self.assertFalse(update.is_valid({"app_id": "a", "config_version": "v1"}))
+                pages = list(contract.nav_paths(docs["navigation"]))
+                prefix = "en/" if language == "en" else ""
+                base = prefix + "api-reference/adp-api/application-management/"
+                self.assertEqual(pages[pages.index(base + "generate-extraction-field-config") + 1],
+                                 base + "generate-classification-field-config")
+
     def test_classification_segmentation_switch(self):
         flag = "enable_page_segmentation"
         for language, spec in self.specs.items():
@@ -572,7 +602,7 @@ class DocsContractTests(unittest.TestCase):
     def test_authentication_guard_controls(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
-                self.assertEqual(contract.check_api_key_auth(spec), 53)
+                self.assertEqual(contract.check_api_key_auth(spec), 54)
             for name, mutate in (
                 ("noncanonical_header", lambda candidate:
                  candidate["components"]["securitySchemes"]["ApiKeyAuth"].__setitem__("name", "X-API-Key")),
@@ -592,7 +622,7 @@ class DocsContractTests(unittest.TestCase):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
                 self.assertEqual(contract.check_tenant_parameters(spec), {
-                    "parameterized_tenant_operations": 41, "literal_tenant_operations": 12,
+                    "parameterized_tenant_operations": 42, "literal_tenant_operations": 12,
                 })
             for field, value in (("default", "laiye"), ("const", "laiye"), ("minLength", 0)):
                 with self.subTest(language=language, mutation=field):

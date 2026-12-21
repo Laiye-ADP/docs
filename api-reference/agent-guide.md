@@ -253,51 +253,52 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 |listExtractionApps|GET D/app-list|—;q:app_name:str;ai_function:int;app_type:0/1;with_extra:0/1=1;sort[]:[str];offset:int=0;limit:int=20;owner_only:bool=false;published_only:bool=false;with_output_schema:bool=false;active_template_only:bool=false|E+S20|应用管理|
 |deleteExtractionAppVersion|POST D/app-manage/version/delete|P15|E+S17|应用管理|
 |generateExtractionFieldConfig|POST D/app-manage/field-config/generate|P16|E+S21|应用管理|
-|getUserPayment|GET D/user/payment|—|bare+S22|账户|
-|listBusinessWorkflowTemplates|GET W/v1/app/templates|—;q:search:str;offset:int=0;size:int=20|E+S23|应用管理|
-|listWorkflowApplications|GET W/v1/app/applications|—;q:search:str;offset:int=0;size:int=20|E+S24|工作流|
-|getWorkflowApplication|GET W/v1/app/applications/{application_id}|—|E+S25|工作流|
-|runDocFlowApp|POST W/v1/app/run|P17|E+S26|工作流|
-|createDocFlowRunTask|POST W/v1/app/run/create/task|P17|E+S26|工作流|
-|queryDocFlowRunTask|GET W/v1/app/run/query/task/{run_id}|—|E+S26+usage?|工作流|
-|rerunDocFlowRunTask|POST W/v1/app/run/{run_id}/rerun|—|E+S26|工作流|
-|cancelDocFlowRunTask|POST W/v1/app/run/{run_id}/cancel|P18|E+S26|工作流|
-|exportWorkflowRuns|POST W/v1/app/runs/export|P19|E+S27|工作流|
-|uploadDocFlowFile|POST W/files/upload|P20|E+S28|工作流文件|
-|getDocFlowFile|GET W/files/{file_id}|—|E+S29|工作流文件|
-|createCollaborationRule|POST D/collaboration/rules/create|P21|E+S13|人机协同|
-|getCollaborationRule|GET D/collaboration/rules/{app_id}|—|E+S30|人机协同|
-|updateCollaborationRule|POST D/collaboration/rules/update|P21|E+S13|人机协同|
+|generateClassificationFieldConfig|POST D/app-manage/classify-config/generate|P17|E+S22|应用管理|
+|getUserPayment|GET D/user/payment|—|bare+S23|账户|
+|listBusinessWorkflowTemplates|GET W/v1/app/templates|—;q:search:str;offset:int=0;size:int=20|E+S24|应用管理|
+|listWorkflowApplications|GET W/v1/app/applications|—;q:search:str;offset:int=0;size:int=20|E+S25|工作流|
+|getWorkflowApplication|GET W/v1/app/applications/{application_id}|—|E+S26|工作流|
+|runDocFlowApp|POST W/v1/app/run|P18|E+S27|工作流|
+|createDocFlowRunTask|POST W/v1/app/run/create/task|P18|E+S27|工作流|
+|queryDocFlowRunTask|GET W/v1/app/run/query/task/{run_id}|—|E+S27+usage?|工作流|
+|rerunDocFlowRunTask|POST W/v1/app/run/{run_id}/rerun|—|E+S27|工作流|
+|cancelDocFlowRunTask|POST W/v1/app/run/{run_id}/cancel|P19|E+S27|工作流|
+|exportWorkflowRuns|POST W/v1/app/runs/export|P20|E+S28|工作流|
+|uploadDocFlowFile|POST W/files/upload|P21|E+S29|工作流文件|
+|getDocFlowFile|GET W/files/{file_id}|—|E+S30|工作流文件|
+|createCollaborationRule|POST D/collaboration/rules/create|P22|E+S13|人机协同|
+|getCollaborationRule|GET D/collaboration/rules/{app_id}|—|E+S31|人机协同|
+|updateCollaborationRule|POST D/collaboration/rules/update|P22|E+S13|人机协同|
 |deleteCollaborationRule|POST D/collaboration/rules/delete|P12|E+S13|人机协同|
-|getCollaborationTask|GET D/collaboration/task/{task_id}|—|E+S31|人机协同|
-|updateCollaborationResult|POST D/collaboration/result/update|P22|E+S32|人机协同|
-|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S33|文档抽取|
-|createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P23|E+S33|文档抽取|
-|extractRoutedDocument|POST D/app/doc/extract/routed|P23|E+S33|文档抽取|
-|queryClassificationTask|GET D/app/doc/classify/query/task/{task_id}|—|E+S34|文档抽取|
+|getCollaborationTask|GET D/collaboration/task/{task_id}|—|E+S32|人机协同|
+|updateCollaborationResult|POST D/collaboration/result/update|P23|E+S33|人机协同|
+|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S34|文档抽取|
+|createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P24|E+S34|文档抽取|
+|extractRoutedDocument|POST D/app/doc/extract/routed|P24|E+S34|文档抽取|
+|queryClassificationTask|GET D/app/doc/classify/query/task/{task_id}|—|E+S35|文档抽取|
 |cancelDocumentClassifyTask|POST D/app/doc/classify/cancel/task/{task_id}|—|E+S4|文档抽取|
-|createClassificationTask|POST D/app/doc/classify/create/task|P24|E+S34|文档抽取|
-|classifyDocument|POST D/app/doc/classify|P24|E+S34|文档抽取|
-|publishApplicationVersion|POST D/app-manage/version/publish|P25|E+S35|应用管理|
+|createClassificationTask|POST D/app/doc/classify/create/task|P25|E+S35|文档抽取|
+|classifyDocument|POST D/app/doc/classify|P25|E+S35|文档抽取|
+|publishApplicationVersion|POST D/app-manage/version/publish|P26|E+S36|应用管理|
 
 ### 内置操作变体
 
 复用目标操作路径与输入 P，app_id 选择上方内置目录，不查私有应用列表；响应 shape 仍按内置契约区分。
 |operationId|Preset|Target / distinct endpoint|HTTP200|
 |---|---|---|---|
-|extractDomesticBill|domestic|extractDocument;P26|E+S36+usage?|
-|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P26|E+S37|
-|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S36+recorded_credits?+usage?|
-|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P27|E+S38|
-|extractCardDocument|cards|extractDocument;P28|E+S39+usage?|
-|createCardDocumentExtractTask|cards|createDocumentExtractTask;P28|E+S37|
-|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S39+recorded_credits?+usage?|
-|extractPurchaseOrder|orders|extractDocument;P29|E+S39+usage?|
-|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P29|E+S37|
-|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S39+recorded_credits?+usage?|
-|extractOverseasDocuments|overseas|extractDocument;P30|E+S40+usage?|
-|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P31|E+S37|
-|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S40+recorded_credits?+usage?|
+|extractDomesticBill|domestic|extractDocument;P27|E+S37+usage?|
+|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P27|E+S38|
+|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S37+recorded_credits?+usage?|
+|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P28|E+S39|
+|extractCardDocument|cards|extractDocument;P29|E+S40+usage?|
+|createCardDocumentExtractTask|cards|createDocumentExtractTask;P29|E+S38|
+|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S40+recorded_credits?+usage?|
+|extractPurchaseOrder|orders|extractDocument;P30|E+S40+usage?|
+|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P30|E+S38|
+|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S40+recorded_credits?+usage?|
+|extractOverseasDocuments|overseas|extractDocument;P31|E+S41+usage?|
+|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P32|E+S38|
+|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S41+recorded_credits?+usage?|
 
 ### 请求参数 P
 
@@ -317,21 +318,22 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 - P14: `app_id*:str;config_version:str`
 - P15: `app_id*:str;config_version*:str`
 - P16: `file_base64:str;file_url:str;prompt:str`
-- P17: `application_id*:str;release_version_id:str;session_id:str;files:[DocFlowInputFile];inputs:obj`
-- P18: `reason:str`
-- P19: `application_id*:str;run_ids:[str]/null;node_ids:[str]/null;format:"excel"/"word"/"markdown"/"html"/"json"="excel";report_mode:"merged"/"per_run"/"task_data"/"task_package"="merged";include_failed_runs:bool=false;primary_key_variable:str/null;max_text_length:int/null=10000;locale:"zh-CN"/"en-US"/null;node_types:[str]/null;variable_filters:obj/null`
-- P20: `multipart:chunk*:binary;application_id:str;sharing_scope:"user"/"application"="application"`
-- P21: `app_id*:str;rule_name*:str;rule_status:bool=true;rule*:[CollaborationRuleItem];rule_logic:1/2=1`
-- P22: `file_task_id*:str;collaboration_result*:[CollaborationResultField]`
-- P23: `app_ids*:[str];file_url:str/null=null;file_base64:str/null=null;file_name:str/null=null;model_params:RoutedExtractionModelParams`
-- P24: `app_id*:str;file_url:str/null=null;file_base64:str/null=null;file_name:str="";enable_page_segmentation:bool;model_params:ClassificationModelParams`
-- P25: `app_id*:str;config_version:str/null=null`
-- P26: `file_url:str;file_name:str;app_id*:str;enable_invoice_verify:bool;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P27: `fpNumber*:str;fpDate*:str;fpAmount:str;type_key:branch-selector;fpCode:str;fpNoTaxAmount:str;fpCRC:str;oneOf(fpAmount+fpDate+fpNumber \| type_key="vat_special_invoice"/type_key="vat_electronic_special_invoice"/type_key="motor_vehicle_sale_invoice":fpCode+fpDate+fpNoTaxAmount+fpNumber \| type_key="vat_common_invoice"/type_key="vat_electronic_invoice"/type_key="vat_roll_invoice":fpCRC+fpCode+fpDate+fpNumber \| type_key="vat_electronic_special_invoice_new"/type_key="vat_electronic_invoice_new"/type_key="electronic_air_transport"/type_key="electronic_train_ticket":fpAmount+fpDate+fpNumber \| type_key="used_car_purchase_invoice":fpAmount+fpCode+fpDate+fpNumber)`
-- P28: `file_url:str;file_name:str;app_id*:CardAppId;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P29: `file_url:str;file_name:str;app_id*:str;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P30: `app_id*:str;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(file_url \| file_base64)`
-- P31: `app_id:str/null;app_key:str/null;app_secret:str/null;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
+- P17: `file_url:str;file_base64:str;prompt:str;oneOf(file_url \| file_base64)`
+- P18: `application_id*:str;release_version_id:str;session_id:str;files:[DocFlowInputFile];inputs:obj`
+- P19: `reason:str`
+- P20: `application_id*:str;run_ids:[str]/null;node_ids:[str]/null;format:"excel"/"word"/"markdown"/"html"/"json"="excel";report_mode:"merged"/"per_run"/"task_data"/"task_package"="merged";include_failed_runs:bool=false;primary_key_variable:str/null;max_text_length:int/null=10000;locale:"zh-CN"/"en-US"/null;node_types:[str]/null;variable_filters:obj/null`
+- P21: `multipart:chunk*:binary;application_id:str;sharing_scope:"user"/"application"="application"`
+- P22: `app_id*:str;rule_name*:str;rule_status:bool=true;rule*:[CollaborationRuleItem];rule_logic:1/2=1`
+- P23: `file_task_id*:str;collaboration_result*:[CollaborationResultField]`
+- P24: `app_ids*:[str];file_url:str/null=null;file_base64:str/null=null;file_name:str/null=null;model_params:RoutedExtractionModelParams`
+- P25: `app_id*:str;file_url:str/null=null;file_base64:str/null=null;file_name:str="";enable_page_segmentation:bool;model_params:ClassificationModelParams`
+- P26: `app_id*:str;config_version:str/null=null`
+- P27: `file_url:str;file_name:str;app_id*:str;enable_invoice_verify:bool;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P28: `fpNumber*:str;fpDate*:str;fpAmount:str;type_key:branch-selector;fpCode:str;fpNoTaxAmount:str;fpCRC:str;oneOf(fpAmount+fpDate+fpNumber \| type_key="vat_special_invoice"/type_key="vat_electronic_special_invoice"/type_key="motor_vehicle_sale_invoice":fpCode+fpDate+fpNoTaxAmount+fpNumber \| type_key="vat_common_invoice"/type_key="vat_electronic_invoice"/type_key="vat_roll_invoice":fpCRC+fpCode+fpDate+fpNumber \| type_key="vat_electronic_special_invoice_new"/type_key="vat_electronic_invoice_new"/type_key="electronic_air_transport"/type_key="electronic_train_ticket":fpAmount+fpDate+fpNumber \| type_key="used_car_purchase_invoice":fpAmount+fpCode+fpDate+fpNumber)`
+- P29: `file_url:str;file_name:str;app_id*:CardAppId;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P30: `file_url:str;file_name:str;app_id*:str;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P31: `app_id*:str;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(file_url \| file_base64)`
+- P32: `app_id:str/null;app_key:str/null;app_secret:str/null;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
 
 ### 必要嵌套参数
 
@@ -393,24 +395,25 @@ WebhookEventType：doc_parse_completed/doc_extract_completed/collaboration_start
   "S19":{"app_id":"id1","app_name":"X","config_version":"v1","extract_fields":[],"enable_long_doc":true,"description":"X","app_code":"X"},
   "S20":{"range":{"offset":0,"size":0,"total":1},"list":[{"id":"id1","ai_function":1425,"app_name":"X","description":"X","app_code":"X"}]},
   "S21":{"extract_fields":[]},
-  "S22":{"user_id":"id1","payment_type":"paid","concurrency":0,"total_credits":0,"used_credits":0,"expired_credits":0,"remaining_credits":0},
-  "S23":{"range":{"offset":0,"size":1,"total":1},"list":[{"template_key":"X","name":"X","description":"X","template_version":"X","application_id":"id1","is_added":true,"can_run":true}]},
-  "S24":{"range":{"offset":0,"size":1,"total":1},"list":[{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]}]},
-  "S25":{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]},
-  "S26":{"run_id":"id1","status":"succeeded","output":{},"error":""},
-  "S27":{"file_id":"id1","download_url":"https://example.com/r","filename":"X","file_size":0,"format":"excel","report_mode":"merged"},
-  "S28":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","download_url":"https://example.com/r"},
-  "S29":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","status":"X"},
-  "S30":{"rule_name":"X","app_id":"id1","rule_status":true,"rule":[{"rule_dimension":"X","rule_setting":"X"}],"rule_logic":0},
-  "S31":{"id":"id1","task_number":"X","app_id":"id1","app_name":"X","message":"","task_state":2,"extraction_result":[],"collaboration_result":[],"output_result":[]},
-  "S32":{"file_status":0},
-  "S33":{"response_type":"routed_extract","task_id":"id1","status":"success","extraction_result":[{"app_id":"id1","app_name":"X","app_code":"X","config_version":"v1","object_values":[{"doc_type":"X","pages":[1],"status":"success","extraction_result":[]}]}],"unclassified_pages":[1]},
-  "S34":{"response_type":"classify","task_id":"id1","status":"success","app_id":"id1","config_version":"v1","segments":[{"category_key":"invoice_no","category_name":"X","pages":[1]}],"unclassified_pages":[1],"message":""},
-  "S35":{"app_id":"id1","config_version":"v1","published":true},
-  "S36":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
-  "S37":{"response_type":"extract","task_id":"id1","metadata":{}},
-  "S38":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
-  "S39":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
-  "S40":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
+  "S22":{"classify_types":[]},
+  "S23":{"user_id":"id1","payment_type":"paid","concurrency":0,"total_credits":0,"used_credits":0,"expired_credits":0,"remaining_credits":0},
+  "S24":{"range":{"offset":0,"size":1,"total":1},"list":[{"template_key":"X","name":"X","description":"X","template_version":"X","application_id":"id1","is_added":true,"can_run":true}]},
+  "S25":{"range":{"offset":0,"size":1,"total":1},"list":[{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]}]},
+  "S26":{"id":"id1","name":"X","description":"X","status":"X","tags":["X"]},
+  "S27":{"run_id":"id1","status":"succeeded","output":{},"error":""},
+  "S28":{"file_id":"id1","download_url":"https://example.com/r","filename":"X","file_size":0,"format":"excel","report_mode":"merged"},
+  "S29":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","download_url":"https://example.com/r"},
+  "S30":{"id":"id1","file_name":"X","file_size":0,"content_type":"X","status":"X"},
+  "S31":{"rule_name":"X","app_id":"id1","rule_status":true,"rule":[{"rule_dimension":"X","rule_setting":"X"}],"rule_logic":0},
+  "S32":{"id":"id1","task_number":"X","app_id":"id1","app_name":"X","message":"","task_state":2,"extraction_result":[],"collaboration_result":[],"output_result":[]},
+  "S33":{"file_status":0},
+  "S34":{"response_type":"routed_extract","task_id":"id1","status":"success","extraction_result":[{"app_id":"id1","app_name":"X","app_code":"X","config_version":"v1","object_values":[{"doc_type":"X","pages":[1],"status":"success","extraction_result":[]}]}],"unclassified_pages":[1]},
+  "S35":{"response_type":"classify","task_id":"id1","status":"success","app_id":"id1","config_version":"v1","segments":[{"category_key":"invoice_no","category_name":"X","pages":[1]}],"unclassified_pages":[1],"message":""},
+  "S36":{"app_id":"id1","config_version":"v1","published":true},
+  "S37":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
+  "S38":{"response_type":"extract","task_id":"id1","metadata":{}},
+  "S39":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
+  "S40":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
+  "S41":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
 }
 ```
