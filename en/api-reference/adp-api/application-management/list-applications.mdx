@@ -1,53 +1,45 @@
 ---
 title: "List applications"
 sidebarTitle: "List applications"
-openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-list"
-description: "List applications you can access and filter by capability, creator, and published configuration."
+openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-catalog"
+description: "Find extraction, parsing, classification, and workflow applications by type, source, and name."
 ---
 
-Choose an application from `data.list` and pass its `id` as `app_id` in your extraction, parsing, or classification request. To run a workflow, [list runnable workflow applications](/en/api-reference/adp-api/workflows/list-workflow-applications) to avoid selecting a draft.
+Set `source=custom` to search **My Apps** or `source=preset` to list built-in applications. The default, `source=all`, lists presets first, followed by custom applications. Use `app_name` to search by name.
 
-Use the `ai_function` dropdown to filter by capability. For example, `1425` selects high-speed custom extraction, `1426` selects standalone classification, `1427` selects delivery notes, and `1428` selects goods receipt notes. Omitting this parameter lists all accessible applications except standalone classification applications. Account and deployment permissions apply to every filter.
+| Applications to find | Query parameter |
+| --- | --- |
+| All types you can access | Omit `engine_type`. Passing `all` returns HTTP 422. |
+| Extraction, parsing, and classification | `engine_type=document` |
+| Extraction | `engine_type=extract` |
+| Parsing | `engine_type=parse` |
+| Classification | `engine_type=classify` |
+| Workflows | `engine_type=workflow` |
 
-<Warning>
-  The list can include credentials. When debugging, log only the `id`, `app_name`, and `ai_function` you need. Avoid saving or sharing the full response.
-</Warning>
+## Find document applications
 
-| Parameter | Default | Behavior |
-| --- | --- | --- |
-| `owner_only` | false | Include only applications created by the current user. |
-| `published_only` | false | Include only applications with a published extraction configuration. Omit this filter for standalone classification. |
-| `with_output_schema` | false | Include the latest published extraction version ID and output field schema. |
-| `active_template_only` | false | Include only preset applications linked to active system templates that also meet the other filters. |
-| `offset` | 0 | Start at this nonnegative offset. Offsets above 1000 are allowed. |
-| `limit` | 20 | Return 1–1000 entries per page. |
+This example finds the purchase order preset. Use the service URL for the region of your [API key](/en/products/adp-api).
 
-`published_version_id` identifies a publication record. It differs from a version name such as `v1`. The `output_schema` object contains business field IDs, types, and display names. It excludes extraction prompts and may be null if the version or fields are missing. The schema describes the fields inside the result, excluding wrappers such as `field_values`. Formatted strings do not automatically convert to JSON numbers.
-
-```json
-{
-  "published_version_id": "b2140f5fc6434e428caf35df0abf7862",
-  "output_schema": {
-    "type": "object",
-    "properties": {
-      "contract_no": {
-        "type": "string"
-      },
-      "contract_amount": {
-        "type": "number"
-      },
-      "purchase_items": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "item_name": {
-              "type": "string"
-            }
-          }
-        }
-      }
-    }
-  }
-}
+```bash
+curl 'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-catalog?source=preset&document_type=purchase-order' \
+  --header "X-API-KEY: $ADP_API_KEY"
 ```
+
+When `code` is `success`, check the name and source of each entry in `data.list`. Pass the selected entry's `app_id` to the extraction, parsing, or classification endpoint. To inspect extraction fields, add `with_output_schema=true` and read the entry's `output_schema`.
+
+The `document_type` filter limits results to extraction apps. Omit `engine_type` or set it to `extract` or `document` when using this filter. If `code` differs from `success`, check the filter combination and see [Common errors](/en/api-reference/error-codes).
+
+## Find workflows
+
+```bash
+curl 'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-catalog?engine_type=workflow&source=custom' \
+  --header "X-API-KEY: $ADP_API_KEY"
+```
+
+The catalog lists workflows you can access and may include drafts. To upload files or run a workflow, [list runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) and use the published workflow's `data.list[].id` as `application_id`.
+
+## Pagination and filters
+
+The default page size is 20. For the next page, increase `offset` by `data.range.size`. Stop when the new offset reaches or exceeds `data.range.total`.
+
+To filter by capability code, creator, or published configuration, use [List applications by capability](/en/api-reference/adp-api/application-management/list-applications-by-capability) (`/app-list`). That endpoint returns the application ID in `id`.

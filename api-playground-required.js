@@ -249,7 +249,7 @@
   }
 
   function updateAppListCapabilityFilter() {
-    if (!window.location.pathname.endsWith('/list-applications')) {
+    if (!window.location.pathname.endsWith('/list-applications-by-capability')) {
       return;
     }
     const input = document.querySelector('[data-testid="api-playground-modal"] [data-testid="api-input-ai_function"] input[type="number"]');

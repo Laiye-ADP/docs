@@ -11,7 +11,7 @@ Add **Delivery notes** from the template marketplace and upload your files in **
 
 Use the standard document extraction endpoints and select the delivery note application with `app_id`. The public cloud preset ID is `ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4`. If you customized an application after adding it from the [template marketplace](/en/api-reference/template-market), use the ID shown under **View API** in that application to apply your saved fields and settings.
 
-You can also [list applications](/en/api-reference/adp-api/application-management/list-applications) with `app_type=0` and `ai_function=1427` to find delivery note applications available to your account in your region. The template key `delivery-note` cannot be used as the `app_id`.
+You can also [list applications](/en/api-reference/adp-api/application-management/list-applications) with `source=preset` and `document_type=delivery-note` to find delivery note applications available to your account in your region. The template key `delivery-note` cannot be used as the `app_id`.
 
 Synchronous and asynchronous extraction use the same request body. Replace `file_url` with a direct download URL for your delivery note.
 

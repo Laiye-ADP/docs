@@ -17,12 +17,12 @@ icon: "app-window"
 
 ## 方式一：通过接口查询
 
-根据下一步要调用的接口选择列表。两个列表都从 `data.list` 中找到目标应用，再读取该条目的 `id`。
+文档应用从应用列表中读取 `data.list[].app_id`。要运行工作流，从可运行的工作流应用列表中读取 `data.list[].id`。
 
 | 要做什么 | 去哪里找 | 运行时填写 |
 | --- | --- | --- |
-| 文档抽取、解析 | [获取应用列表](/api-reference/adp-api/application-management/list-applications)，可按名称和能力筛选 | `app_id` |
-| 独立分类 | [获取应用列表](/api-reference/adp-api/application-management/list-applications)，指定 `ai_function=1426` | `app_id` |
+| 文档抽取、解析 | [获取应用列表](/api-reference/adp-api/application-management/list-applications)，指定 `engine_type=extract` 或 `engine_type=parse` | `app_id` |
+| 独立分类 | [获取应用列表](/api-reference/adp-api/application-management/list-applications)，指定 `engine_type=classify` | `app_id` |
 | 运行已发布的工作流 | [查询可运行的工作流应用](/api-reference/adp-api/workflows/list-workflow-applications)，选择 `status=published` 的应用 | `application_id` |
 
 通用应用列表可能包含工作流草稿。若找不到可运行的工作流，请确认当前 API Key 能访问目标应用，且工作流已在工作台发布。通过[工作流模板创建应用](/api-reference/adp-api/application-management/create-workflow-application-from-template)时，可直接使用响应中的 `data.application_id` 上传文件并运行工作流。

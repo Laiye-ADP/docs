@@ -283,25 +283,26 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`; W=`/open/agentic_engine/laiye`
 |createClassificationTask|POST D/app/doc/classify/create/task|P24|E+S35|Document extraction|
 |classifyDocument|POST D/app/doc/classify|P24|E+S35|Document extraction|
 |publishApplicationVersion|POST D/app-manage/version/publish|P25|E+S36|Application management|
+|listAppCatalog|GET D/app-catalog|—;q:engine_type:"extract"/"parse"/"classify"/"workflow"/"document";source:"all"/"preset"/"custom"="all";app_name:str;document_type:str;with_output_schema:bool=false;offset:int=0;limit:int=20|E+S37|Application management|
 
 ### Preset variants
 
 Reuse the target operation's path and input profile with a preset app_id from the catalog above; no private app inventory is needed. Shapes remain preset-specific.
 |operationId|Preset|Target / distinct endpoint|HTTP200|
 |---|---|---|---|
-|extractDomesticBill|domestic|extractDocument;P26|E+S37+usage?|
-|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P26|E+S38|
-|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S37+recorded_credits?+usage?|
-|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P27|E+S39|
-|extractCardDocument|cards|extractDocument;P28|E+S40+usage?|
-|createCardDocumentExtractTask|cards|createDocumentExtractTask;P28|E+S38|
-|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S40+recorded_credits?+usage?|
-|extractPurchaseOrder|orders|extractDocument;P29|E+S40+usage?|
-|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P29|E+S38|
-|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S40+recorded_credits?+usage?|
-|extractOverseasDocuments|overseas|extractDocument;P30|E+S41+usage?|
-|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P31|E+S38|
-|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S41+recorded_credits?+usage?|
+|extractDomesticBill|domestic|extractDocument;P26|E+S38+usage?|
+|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P26|E+S39|
+|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S38+recorded_credits?+usage?|
+|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P27|E+S40|
+|extractCardDocument|cards|extractDocument;P28|E+S41+usage?|
+|createCardDocumentExtractTask|cards|createDocumentExtractTask;P28|E+S39|
+|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S41+recorded_credits?+usage?|
+|extractPurchaseOrder|orders|extractDocument;P29|E+S41+usage?|
+|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P29|E+S39|
+|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S41+recorded_credits?+usage?|
+|extractOverseasDocuments|overseas|extractDocument;P30|E+S42+usage?|
+|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P31|E+S39|
+|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S42+recorded_credits?+usage?|
 
 ### Request profiles
 
@@ -412,10 +413,11 @@ Shared item shapes: doc_recognize_result → Page; ordinary extraction_result/ou
   "S34":{"response_type":"routed_extract","task_id":"id1","status":"success","extraction_result":[{"app_id":"id1","app_name":"X","app_code":"X","config_version":"v1","object_values":[{"doc_type":"X","pages":[1],"status":"success","extraction_result":[]}]}],"unclassified_pages":[1]},
   "S35":{"response_type":"classify","task_id":"id1","status":"success","app_id":"id1","config_version":"v1","segments":[{"category_key":"invoice_no","category_name":"X","pages":[1]}],"unclassified_pages":[1],"message":""},
   "S36":{"app_id":"id1","config_version":"v1","published":true},
-  "S37":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
-  "S38":{"response_type":"extract","task_id":"id1","metadata":{}},
-  "S39":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
-  "S40":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
-  "S41":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
+  "S37":{"range":{"offset":0,"size":20,"total":1},"list":[{"app_id":"ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5","app_name":"Purchase Order","source":"preset","engine_type":"extract","ai_function":1409,"template_key":"purchase-order","description":"Intelligently extract fields from multilingual purchase orders"}]},
+  "S38":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
+  "S39":{"response_type":"extract","task_id":"id1","metadata":{}},
+  "S40":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
+  "S41":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
+  "S42":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
 }
 ```

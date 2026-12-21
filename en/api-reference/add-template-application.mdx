@@ -31,7 +31,7 @@ Pass the selected `template_key` in the request body. This example uses the acco
 
 ## Run the application
 
-**Extraction.** Find the new application in [List applications](/en/api-reference/adp-api/application-management/list-applications) and pass its `id` as `app_id` to [Extract a document](/en/api-reference/adp-api/document-extraction/extract-document).
+**Extraction.** Find the new application in [List applications](/en/api-reference/adp-api/application-management/list-applications) with `source=custom` and pass its `app_id` to [Extract a document](/en/api-reference/adp-api/document-extraction/extract-document).
 
 **Workflow.** The endpoint creates and publishes an application for the account that owns the API key. If that account already has a runnable application for this template, the endpoint reuses it. Repeating the request will not create another runnable copy for the same template.
 

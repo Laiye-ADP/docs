@@ -1978,6 +1978,83 @@ paths:
               app_id: 8f4b2c506df811f1a3d90242ac120002
               config_version: v1
       description: 传入 app_id 和 config_version 发布指定版本，例如 v2。重复发布当前版本仍返回 published=true。省略版本时，抽取应用发布最新未发布版本，若没有可发布的版本则返回错误。支持独立分类发布的环境会为 1426 应用发布最新保存的版本。
+  /open/agentic_doc_processor/{tenant_name}/v1/app-catalog:
+    get:
+      tags: [应用管理]
+      summary: 获取应用列表
+      description: 查询当前账号可见的预置应用和自定义应用。工作流结果可能包含草稿，运行前请查询可运行的工作流应用。
+      operationId: listAppCatalog
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: engine_type
+          in: query
+          description: 省略时查询全部类型。extract 为抽取，parse 为解析，classify 为分类，workflow 为工作流。document 合并查询抽取、解析和分类。
+          schema:
+            type: string
+            enum: [extract, parse, classify, workflow, document]
+        - name: source
+          in: query
+          description: all 包含全部来源，先列预置应用（preset），再列自定义应用（custom）。工作流模板不属于预置应用。
+          schema:
+            type: string
+            enum: [all, preset, custom]
+            default: all
+        - name: app_name
+          in: query
+          description: 按应用名称进行部分匹配。预置应用也可按模板标识查询。
+          schema:
+            type: string
+        - name: document_type
+          in: query
+          description: 按单据类型筛选抽取应用，例如 purchase-order。可匹配模板标识、模板名称、国内通用多票据的票种或自定义应用名称。仅可省略 engine_type 或将其设为 extract、document，结果均限于抽取应用。
+          schema:
+            type: string
+        - name: with_output_schema
+          in: query
+          description: 是否返回输出字段结构。预置应用使用预定义字段，自定义应用使用最新已发布的抽取配置。无可用结构时为 null。
+          schema:
+            type: boolean
+            default: false
+        - name: offset
+          in: query
+          description: 跳过的匹配条数，从 0 开始。
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: limit
+          in: query
+          description: 每页最多返回的条数。
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 1000
+      responses:
+        '200':
+          description: code 为 success 时读取 data.list。示例为 source=preset 且 document_type=purchase-order 的查询结果。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppCatalogResponse'
+              example:
+                code: success
+                message: ''
+                data:
+                  range: {offset: 0, size: 20, total: 1}
+                  list:
+                    - app_id: ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5
+                      app_name: 采购订单
+                      source: preset
+                      engine_type: extract
+                      ai_function: 1409
+                      template_key: purchase-order
+                      description: 多语种采购订单智能提取字段
+        '422':
+          $ref: '#/components/responses/ListValidationError'
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -6017,6 +6094,53 @@ components:
           - $ref: '#/components/schemas/AppTemplate'
           - type: object
             required: [output_schema]
+    AppCatalogResponse:
+      allOf:
+        - $ref: '#/components/schemas/SimpleResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              required: [range, list]
+              properties:
+                range:
+                  $ref: '#/components/schemas/PaginationRange'
+                  description: offset 是当前偏移量，size 是请求的每页条数，total 是匹配的应用总数。
+                list:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/AppCatalogItem'
+    AppCatalogItem:
+      type: object
+      required: [app_id, app_name, source, engine_type, ai_function]
+      properties:
+        app_id:
+          type: string
+          description: 应用 ID。调用抽取、解析或分类接口时传入 app_id。
+        app_name:
+          type: string
+          description: 应用名称。
+        source:
+          type: string
+          enum: [preset, custom]
+          description: 应用来源，preset 为预置应用，custom 为自定义应用。
+        engine_type:
+          type: string
+          enum: [extract, parse, classify, workflow]
+          description: 具体应用类型。document 仅用于筛选。
+        ai_function:
+          type: integer
+          description: 应用的能力编号。
+        template_key:
+          type: [string, 'null']
+          description: 预置应用对应的模板标识。
+        description:
+          type: [string, 'null']
+          description: 预置应用的说明。
+        output_schema:
+          type: [object, 'null']
+          additionalProperties: true
+          description: 设置 with_output_schema=true 时返回的输出字段结构。无可用结构时为 null。
     AppListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'

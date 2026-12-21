@@ -41,7 +41,7 @@
 - [查询模板列表](https://adp-doc.laiye.com/api-reference/template-market.md): 查询可用模板，将适合的模板添加为自己的应用。
 - [查询模板详情](https://adp-doc.laiye.com/api-reference/template-detail.md): 按模板标识查看单个模板。抽取模板默认返回全部预定义字段和明细列。
 - [将模板添加到我的应用](https://adp-doc.laiye.com/api-reference/add-template-application.md): 使用模板标识将抽取模板或工作流模板添加到当前账号。
-- [获取应用列表](https://adp-doc.laiye.com/api-reference/adp-api/application-management/list-applications.md): 查询当前账号权限范围内的应用，按能力、创建人和已发布配置筛选。
+- [获取应用列表](https://adp-doc.laiye.com/api-reference/adp-api/application-management/list-applications.md): 按类型、来源和名称查找当前账号可见的抽取、解析、分类和工作流应用。
 - [常见错误](https://adp-doc.laiye.com/api-reference/error-codes.md): 按 HTTP、业务码与任务状态分层处理错误，查找修复方法与安全重试边界。
 - [按任务选择 API](https://adp-doc.laiye.com/api-reference/choose-api.md): 从一份文件开始，选择抽取、解析、分类或工作流接口，判断需要哪个应用 ID，以及怎样确认结果。
 - [文件上传](https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/upload-doc-flow-file.md): 上传本地文件并保存下载地址，供工作流或其他支持文件 URL 的接口使用。
@@ -79,6 +79,7 @@
 - [AI 生成抽取字段配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/generate-extraction-field-config.md): 从一个样例文件生成高速自定义抽取字段配置。
 - [发布应用配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/publish-application-version.md): 指定抽取或独立分类应用运行时优先使用的配置版本。
 - [删除抽取配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-application-configuration.md)
+- [按能力查询应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/list-applications-by-capability.md): 查询当前账号权限范围内的应用，按能力、创建人和已发布配置筛选。
 - [查询应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/get-application-configuration.md): 按应用 ID 和可选版本号读取抽取字段或分类类别。
 - [修改应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/update-extraction-application.md): 修改抽取或独立分类应用的基础信息与配置。
 - [删除应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-extraction-application.md)
@@ -145,7 +146,7 @@
 - [List templates](https://adp-doc.laiye.com/en/api-reference/template-market.md): Find available templates and add a template to your applications.
 - [Get template details](https://adp-doc.laiye.com/en/api-reference/template-detail.md): Look up one template by key. Extraction templates include all predefined fields and table columns by default.
 - [Add a template to My Applications](https://adp-doc.laiye.com/en/api-reference/add-template-application.md): Add an extraction or workflow template to your account.
-- [List applications](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/list-applications.md): List applications you can access and filter by capability, creator, and published configuration.
+- [List applications](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/list-applications.md): Find extraction, parsing, classification, and workflow applications by type, source, and name.
 - [Common errors](https://adp-doc.laiye.com/en/api-reference/error-codes.md): Handle HTTP errors, business codes, and task states separately, with fixes and safe retry boundaries.
 - [Choose an API by task](https://adp-doc.laiye.com/en/api-reference/choose-api.md): Start with a file, select the right API for extraction, parsing, classification, or workflows, and learn which ID to send and how to verify the result.
 - [Upload a file](https://adp-doc.laiye.com/en/api-reference/adp-api/workflow-files/upload-doc-flow-file.md): Upload a local file and save its download URL for a workflow or another API that accepts a file URL.
@@ -183,6 +184,7 @@
 - [Generate extraction field configuration from a sample file](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/generate-extraction-field-config.md): Generate a field configuration for high-speed custom extraction from a single sample file.
 - [Publish a configuration version](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/publish-application-version.md): Choose the configuration that extraction or standalone classification uses for future runs.
 - [Delete an extraction configuration version](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-application-configuration.md)
+- [List applications by capability](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/list-applications-by-capability.md): List applications you can access and filter by capability, creator, and published configuration.
 - [Get application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/get-application-configuration.md): Retrieve extraction fields or classification categories for an application ID and optional version.
 - [Update application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/update-extraction-application.md): Edit the name, description, or configuration of an extraction or standalone classification application.
 - [Delete an application](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-extraction-application.md)

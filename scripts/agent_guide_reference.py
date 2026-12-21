@@ -360,7 +360,11 @@ def compact_reference(en: bool, specs: dict) -> list[str]:
                 # Share the success envelope once, keeping bare account objects
                 # visibly distinct instead of pretending every API returns data.
                 wrapped = isinstance(sample, dict) and "code" in sample and "data" in sample
-                core = _response_projection(sample.get("data") if wrapped else sample)
+                if operation["operationId"] == "listAppCatalog":
+                    # Keep the catalog's type, source, and capability together as in the public example.
+                    core = response["content"]["application/json"]["example"]["data"]
+                else:
+                    core = _response_projection(sample.get("data") if wrapped else sample)
                 encoded = _json(core)
                 shape_key = (wrapped, encoded)
                 if shape_key not in shapes:

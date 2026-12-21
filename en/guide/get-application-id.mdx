@@ -15,12 +15,12 @@ An application ID tells ADP which app to run. If you want to use a preset direct
 
 ## Look up the ID through the API
 
-Choose the list that matches the operation you want to run. In either response, find the app in `data.list` and copy its `id`.
+For document applications, copy `data.list[].app_id` from the catalog. For published workflows, copy `data.list[].id` from the runnable workflow list.
 
 | Task | Where to look | Request field |
 | --- | --- | --- |
-| Extract or parse a document | [List applications](/en/api-reference/adp-api/application-management/list-applications) and filter by name or capability. | `app_id` |
-| Classify a document independently | [List applications](/en/api-reference/adp-api/application-management/list-applications) with `ai_function=1426`. | `app_id` |
+| Extract or parse a document | [List applications](/en/api-reference/adp-api/application-management/list-applications) with `engine_type=extract` or `engine_type=parse`. | `app_id` |
+| Classify a document independently | [List applications](/en/api-reference/adp-api/application-management/list-applications) with `engine_type=classify`. | `app_id` |
 | Run a published workflow | [List runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) and select an app with `status=published`. | `application_id` |
 
 The general application list can include workflow drafts. If your workflow is missing from the runnable list, check that your API key has access and that you published the workflow in the workspace. When you [create an app from a workflow template](/en/api-reference/adp-api/application-management/create-workflow-application-from-template), use `data.application_id` from the response to upload files and run the workflow.

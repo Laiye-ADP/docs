@@ -11,7 +11,7 @@ description: "使用送货单预置应用抽取交付信息和货品明细，通
 
 送货单使用通用文档抽取接口。公有云可直接将 `app_id` 设为 `ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4`。如果已从[模板市场](/api-reference/template-market)添加应用并调整过字段或设置，请在该应用中选择**查看 API**，复制自己的应用 ID。
 
-也可以[查询应用列表](/api-reference/adp-api/application-management/list-applications)，用 `app_type=0` 和 `ai_function=1427` 筛选当前账号在所属区域可用的送货单应用。`delivery-note` 是模板标识，不能用作 `app_id`。
+也可以[查询应用列表](/api-reference/adp-api/application-management/list-applications)，用 `source=preset` 和 `document_type=delivery-note` 筛选当前账号在所属区域可用的送货单应用。`delivery-note` 是模板标识，不能用作 `app_id`。
 
 同步和异步抽取使用相同的请求体。将示例中的 `file_url` 替换为可直接下载的送货单地址。
 

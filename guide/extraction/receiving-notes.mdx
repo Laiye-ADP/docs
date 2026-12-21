@@ -12,7 +12,7 @@ description: "从收货单中提取实际收货日期、收货单位和逐行实
 收货单使用通用文档抽取接口。按账号所在区域选择服务地址，在请求头中传入 `X-API-KEY`。详见 [API 调用说明](/api-reference/request-guide)。
 
 - **直接使用公有云预置应用**：将 `app_id` 设为 `ootb_receiving_note`。`receiving-note` 是模板标识，不能用作 `app_id`。
-- **指定已有应用**：如需使用某个应用已发布的字段和设置，请按 `ai_function=1428` [查询应用列表](/api-reference/adp-api/application-management/list-applications)，将 `data.list` 中目标应用的 `id` 作为 `app_id`。仅查询系统预置应用时，再加 `app_type=0`。
+- **指定已有应用**：如需使用某个应用已发布的字段和设置，请按 `document_type=receiving-note` [查询应用列表](/api-reference/adp-api/application-management/list-applications)，读取 `data.list` 中目标应用的 `app_id`。仅查询系统预置应用时，再加 `source=preset`。
 
 同步抽取和创建异步任务使用相同的请求体。请将示例中的 `file_url` 替换为服务可直接下载的文件地址。
 

@@ -1995,6 +1995,83 @@ paths:
               app_id: 8f4b2c506df811f1a3d90242ac120002
               config_version: v1
       description: Pass app_id and config_version to publish a specific version such as v2. Publishing the current version again returns published=true. If you omit the version, an extraction application publishes the latest unpublished version or returns an error if none exists. Where standalone classification publishing is available, a 1426 application publishes its latest saved version.
+  /open/agentic_doc_processor/{tenant_name}/v1/app-catalog:
+    get:
+      tags: [Application management]
+      summary: List applications by type and source
+      description: List preset and custom applications you can access. Results can include draft workflows. Check the runnable workflow list before running a workflow.
+      operationId: listAppCatalog
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: engine_type
+          in: query
+          description: Omit to list all types. Use extract, parse, classify, or workflow for a single type. Use document to include extraction, parsing, and classification together.
+          schema:
+            type: string
+            enum: [extract, parse, classify, workflow, document]
+        - name: source
+          in: query
+          description: Use preset for built-in applications or custom for user-created applications. The default lists presets first, then custom applications. Workflow templates are excluded.
+          schema:
+            type: string
+            enum: [all, preset, custom]
+            default: all
+        - name: app_name
+          in: query
+          description: Match part of an application name. For presets, you can also search by template key.
+          schema:
+            type: string
+        - name: document_type
+          in: query
+          description: Filter extraction apps by template key, template name, a supported Chinese bill type, or custom app name. For example, use purchase-order. Omit engine_type or set it to extract or document. Only extraction apps are returned.
+          schema:
+            type: string
+        - name: with_output_schema
+          in: query
+          description: Include the predefined output fields for presets or the latest published extraction fields for custom apps. The schema is null when unavailable.
+          schema:
+            type: boolean
+            default: false
+        - name: offset
+          in: query
+          description: Number of matching entries to skip, starting at 0.
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: limit
+          in: query
+          description: Maximum number of entries per page.
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 1000
+      responses:
+        '200':
+          description: Read data.list when code is success. This example uses source=preset and document_type=purchase-order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppCatalogResponse'
+              example:
+                code: success
+                message: ''
+                data:
+                  range: {offset: 0, size: 20, total: 1}
+                  list:
+                    - app_id: ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5
+                      app_name: Purchase Order
+                      source: preset
+                      engine_type: extract
+                      ai_function: 1409
+                      template_key: purchase-order
+                      description: Intelligently extract fields from multilingual purchase orders
+        '422':
+          $ref: '#/components/responses/ListValidationError'
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -6125,6 +6202,53 @@ components:
           - $ref: '#/components/schemas/AppTemplate'
           - type: object
             required: [output_schema]
+    AppCatalogResponse:
+      allOf:
+        - $ref: '#/components/schemas/SimpleResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              required: [range, list]
+              properties:
+                range:
+                  $ref: '#/components/schemas/PaginationRange'
+                  description: The offset is the number skipped, size is the requested page size, and total is the number of matching apps.
+                list:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/AppCatalogItem'
+    AppCatalogItem:
+      type: object
+      required: [app_id, app_name, source, engine_type, ai_function]
+      properties:
+        app_id:
+          type: string
+          description: Application ID to pass as app_id for extraction, parsing, or classification.
+        app_name:
+          type: string
+          description: Application name.
+        source:
+          type: string
+          enum: [preset, custom]
+          description: The origin of the app, either preset or custom.
+        engine_type:
+          type: string
+          enum: [extract, parse, classify, workflow]
+          description: The individual application type. The value document is only a filter.
+        ai_function:
+          type: integer
+          description: Capability code for the application.
+        template_key:
+          type: [string, 'null']
+          description: Template key for a preset application.
+        description:
+          type: [string, 'null']
+          description: Description of the preset application.
+        output_schema:
+          type: [object, 'null']
+          additionalProperties: true
+          description: Output field schema included when with_output_schema=true. Null when unavailable.
     AppListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'

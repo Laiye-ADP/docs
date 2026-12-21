@@ -149,6 +149,43 @@ class DocsContractTests(unittest.TestCase):
                                    ("en", "en/api-reference/adp-api.yaml"))
         }
 
+    def test_application_catalog_filters_and_list_pages(self):
+        base = "/open/agentic_doc_processor/{tenant_name}/v1/"
+        for lang, spec in self.specs.items():
+            with self.subTest(lang=lang):
+                prefix = "en/" if lang == "en" else ""
+                for page, route in (("list-applications", "app-catalog"),
+                                    ("list-applications-by-capability", "app-list")):
+                    path = ROOT / prefix / "api-reference/adp-api/application-management" / (page + ".mdx")
+                    metadata = yaml.safe_load(path.read_text(encoding="utf-8").split("---", 2)[1])
+                    self.assertEqual(metadata["openapi"], f"/{prefix}api-reference/adp-api.yaml GET {base}{route}")
+                    self.assertIn("get", spec["paths"][base + route])
+
+                op = spec["paths"][base + "app-catalog"]["get"]
+                query = {p["name"]: p["schema"] for p in op["parameters"] if p.get("in") == "query"}
+                self.assertEqual(set(query), {"engine_type", "source", "app_name", "document_type",
+                                              "with_output_schema", "offset", "limit"})
+                self.assertEqual(set(query["engine_type"]["enum"]),
+                                 {"extract", "parse", "classify", "workflow", "document"})
+                self.assertNotIn("default", query["engine_type"])
+                self.assertEqual(set(query["source"]["enum"]), {"all", "preset", "custom"})
+                self.assertEqual(query["source"]["default"], "all")
+                self.assertEqual(query["limit"]["maximum"], 1000)
+
+                media = op["responses"]["200"]["content"]["application/json"]
+                validator = instance_validator(spec, media["schema"])
+                result = deepcopy(media["example"])
+                validator.validate(result)
+                workflow = {"app_id": "test-app", "app_name": "Approval", "source": "custom",
+                            "engine_type": "workflow", "ai_function": 1501}
+                result["data"]["list"] = [workflow]
+                validator.validate(result)
+                workflow["engine_type"] = "document"
+                self.assertFalse(validator.is_valid(result))
+                workflow["engine_type"] = "workflow"
+                workflow["id"] = workflow.pop("app_id")
+                self.assertFalse(validator.is_valid(result))
+
     def test_template_detail_includes_predefined_fields_without_query_flags(self):
         path = "/open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates/{template_key}"
         for lang, spec in self.specs.items():
@@ -594,7 +631,7 @@ class DocsContractTests(unittest.TestCase):
     def test_authentication_guard_controls(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
-                self.assertEqual(contract.check_api_key_auth(spec), 54)
+                self.assertEqual(contract.check_api_key_auth(spec), 55)
             for name, mutate in (
                 ("noncanonical_header", lambda candidate:
                  candidate["components"]["securitySchemes"]["ApiKeyAuth"].__setitem__("name", "X-API-Key")),
@@ -614,7 +651,7 @@ class DocsContractTests(unittest.TestCase):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
                 self.assertEqual(contract.check_tenant_parameters(spec), {
-                    "parameterized_tenant_operations": 42, "literal_tenant_operations": 12,
+                    "parameterized_tenant_operations": 43, "literal_tenant_operations": 12,
                 })
             for field, value in (("default", "laiye"), ("const", "laiye"), ("minLength", 0)):
                 with self.subTest(language=language, mutation=field):

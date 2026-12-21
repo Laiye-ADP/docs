@@ -57,7 +57,7 @@ GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templat
 
 ## 直接使用预置模板
 
-查询可直接使用的预置应用时，在[查询应用列表](/api-reference/adp-api/application-management/list-applications)中设置 `active_template_only=true`，保留 `with_extra` 默认值。模板查询返回的 `template_key` 用于创建应用，不能替代运行时的应用 ID。
+查询可直接使用的预置应用时，在[查询应用列表](/api-reference/adp-api/application-management/list-applications)中设置 `source=preset`。模板查询返回的 `template_key` 用于创建应用，不能替代运行时的应用 ID。
 
 
 如果预置字段已满足需求，可以直接使用下列应用 ID。点击 ID 旁的复制图标即可复制完整内容。可用应用以所在区域和账号权限下的查询结果为准。

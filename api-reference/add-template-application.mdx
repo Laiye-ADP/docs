@@ -31,7 +31,7 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/app
 
 ## 运行应用
 
-**抽取应用**：通过[获取应用列表](/api-reference/adp-api/application-management/list-applications)找到添加的应用，将其 `id` 作为 `app_id` 传给[文档抽取](/api-reference/adp-api/document-extraction/extract-document)。
+**抽取应用**：通过[获取应用列表](/api-reference/adp-api/application-management/list-applications)按 `source=custom` 找到添加的应用，将其 `app_id` 传给[文档抽取](/api-reference/adp-api/document-extraction/extract-document)。
 
 **工作流应用**：接口为当前 API Key 所属账号创建并发布应用。如果账号已有该模板的可运行应用，会复用已有应用；重复调用不会为同一模板再创建一个可运行副本。
 

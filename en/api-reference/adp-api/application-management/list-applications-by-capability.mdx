@@ -1,0 +1,55 @@
+---
+title: "List applications by capability"
+sidebarTitle: "List applications by capability"
+openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-list"
+description: "List applications you can access and filter by capability, creator, and published configuration."
+---
+
+To filter by type or source, use [List applications](/en/api-reference/adp-api/application-management/list-applications).
+
+Choose an application from `data.list` and pass its `id` as `app_id` in your extraction, parsing, or classification request. To run a workflow, [list runnable workflow applications](/en/api-reference/adp-api/workflows/list-workflow-applications) to avoid selecting a draft.
+
+Use the `ai_function` dropdown to filter by capability. For example, `1425` selects high-speed custom extraction, `1426` selects standalone classification, `1427` selects delivery notes, and `1428` selects goods receipt notes. Omitting this parameter lists all accessible applications except standalone classification applications. Account and deployment permissions apply to every filter.
+
+<Warning>
+  The list can include credentials. When debugging, log only the `id`, `app_name`, and `ai_function` you need. Avoid saving or sharing the full response.
+</Warning>
+
+| Parameter | Default | Behavior |
+| --- | --- | --- |
+| `owner_only` | false | Include only applications created by the current user. |
+| `published_only` | false | Include only applications with a published extraction configuration. Omit this filter for standalone classification. |
+| `with_output_schema` | false | Include the latest published extraction version ID and output field schema. |
+| `active_template_only` | false | Include only preset applications linked to active system templates that also meet the other filters. |
+| `offset` | 0 | Start at this nonnegative offset. Offsets above 1000 are allowed. |
+| `limit` | 20 | Return 1–1000 entries per page. |
+
+`published_version_id` identifies a publication record. It differs from a version name such as `v1`. The `output_schema` object contains business field IDs, types, and display names. It excludes extraction prompts and may be null if the version or fields are missing. The schema describes the fields inside the result, excluding wrappers such as `field_values`. Formatted strings do not automatically convert to JSON numbers.
+
+```json
+{
+  "published_version_id": "b2140f5fc6434e428caf35df0abf7862",
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "contract_no": {
+        "type": "string"
+      },
+      "contract_amount": {
+        "type": "number"
+      },
+      "purchase_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "item_name": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
