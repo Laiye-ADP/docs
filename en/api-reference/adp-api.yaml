@@ -617,7 +617,7 @@ paths:
       tags:
       - Application management
       summary: Update application
-      description: To rename an application or change its description, send app_id and the values to change. For Standard (1406), include parse_mode when changing extraction fields. For High-speed (1425), changing fields or options creates a version. Omitted options keep their values from the reference version. For standalone classification (1426), send the complete category list when updating classify_types. The returned config_version identifies the saved version. After publishing, check the version in the run result.
+      description: The app_id determines the application type. For template-based extraction, update field lists and result options or use reset_fields to restore the template defaults. Include parse_mode with standard custom extraction fields. High-speed custom extraction supports option-only changes. For classification, send the full list when replacing categories.
       operationId: updateExtractionApp
       security:
       - ApiKeyAuth: []
@@ -635,7 +635,7 @@ paths:
       tags:
       - Application management
       summary: Get application configuration
-      description: Use app_id to retrieve the configuration of a Standard, High-speed, overseas invoice, or standalone classification application. If you omit config_version, the API returns the latest saved version. It may differ from the published version in use.
+      description: Use app_id to retrieve custom extraction, template-based extraction, or standalone classification settings. Omitting config_version returns the latest saved configuration, which may differ from the published version in use.
       operationId: getExtractionAppConfig
       security:
       - ApiKeyAuth: []
@@ -2631,7 +2631,6 @@ components:
               summary: Replace classification categories
               value:
                 app_id: c59abf0e24d84789930a41e4de6e1c7b
-                ai_function: 1426
                 classify_types:
                 - category_key: contract
                   type_name: Purchase Contract
@@ -2642,8 +2641,25 @@ components:
               summary: Enable in-page splitting where supported
               value:
                 app_id: c59abf0e24d84789930a41e4de6e1c7b
-                ai_function: 1426
                 enable_page_segmentation: true
+            presetTranslation:
+              summary: Enable field value translation only
+              value:
+                app_id: example_purchase_order
+                enable_field_value_translation: true
+            resetPresetFields:
+              summary: Restore purchase order defaults and clear custom fields
+              value:
+                app_id: example_purchase_order
+                reset_fields: true
+            presetInvoice:
+              summary: Set predefined fields and result options for invoices
+              value:
+                app_id: example_invoice
+                document_type: invoice
+                enabled_field_keys: [country_code, invoice_number, invoice_date]
+                enable_field_post_processing: true
+                enable_multi_ticket: false
     AppConfigQueryRequest:
       required: true
       content:
@@ -5786,13 +5802,120 @@ components:
       - $ref: '#/components/schemas/HighSpeedExtractionAppUpdateRequest'
       - $ref: '#/components/schemas/StandardExtractionAppUpdateRequest'
       - $ref: '#/components/schemas/ClassificationAppUpdateRequest'
-      description: Behavior follows the app identified by app_id. Explicitly send ai_function=1426 for classification apps.
+      - $ref: '#/components/schemas/PresetAppUpdateRequest'
+      description: Choose the form matching the app_id. Send only the changes.
+    PresetAppUpdateRequest:
+      title: Update template-based extraction
+      type: object
+      additionalProperties: false
+      required: [app_id]
+      minProperties: 2
+      dependentSchemas:
+        document_type: {minProperties: 3}
+        reset_fields:
+          if:
+            properties:
+              reset_fields: {const: true}
+          then:
+            not:
+              anyOf:
+                - required: [enabled_field_keys]
+                - required: [custom_fields]
+                - required: [custom_table_fields]
+      description: Edit an app added from a template. Each supplied list replaces that list. Use reset_fields to restore the default fields. Omitted result options keep their values.
+      properties:
+        app_id:
+          x-default: ''
+          type: string
+          minLength: 1
+          description: Use the actual ID from My Apps. Template keys and preset aliases starting with ootb_ are invalid.
+        document_type:
+          type: string
+          enum: [invoice, receipt]
+          description: Only for global invoices and receipts. Select invoice (default) or receipt when changing predefined fields or resetting fields. Result options apply to the entire app.
+        reset_fields:
+          type: boolean
+          description: Set to true to restore all fields from the current template and clear custom fields and tables for the selected document type. Omit enabled_field_keys, custom_fields, and custom_table_fields when resetting. Set to false or omit to skip the reset.
+        enabled_field_keys:
+          type: array
+          uniqueItems: true
+          items: {type: string}
+          description: All predefined keys to keep enabled, including tables and their columns. Omit to keep the current selection. An empty list disables all predefined fields.
+        custom_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresetCustomField'
+          description: The complete list of custom scalar fields. An empty list clears it.
+        custom_table_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresetTableField'
+          description: The complete list of custom tables and columns. Include at least one column per table. An empty list clears custom tables.
+        enable_field_value_translation:
+          type: boolean
+          description: Translate field values for global invoices and receipts, purchase orders, cards and certificates, delivery notes, and goods receipt notes.
+        enable_highlight:
+          type: boolean
+          description: Locate source text for global invoices and receipts (international and Southeast Asia), delivery notes, and goods receipt notes.
+        enable_confidence:
+          type: boolean
+          description: Include field confidence scores. Available for the same applications as enable_highlight.
+        enable_field_post_processing:
+          type: boolean
+          description: Post-process fields. Available only for global invoices and receipts (international and Southeast Asia).
+        enable_multi_ticket:
+          type: boolean
+          description: Process multiple invoices or receipts across pages. Available only for global invoices and receipts (international and Southeast Asia).
+    PresetCustomField:
+      type: object
+      additionalProperties: false
+      required: [field_key, field_name]
+      properties:
+        field_key:
+          type: string
+          pattern: '^[A-Za-z][A-Za-z0-9_]{0,63}$'
+          description: Unique field key starting with a letter. Use letters, digits, and underscores.
+        field_name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        field_type:
+          type: string
+          enum: [string, number, date]
+          default: string
+        field_description:
+          type: string
+          maxLength: 1500
+    PresetTableField:
+      type: object
+      additionalProperties: false
+      required: [field_key, field_name, field_type]
+      properties:
+        field_key:
+          type: string
+          pattern: '^[A-Za-z][A-Za-z0-9_]{0,63}$'
+          description: Unique field key starting with a letter. Use letters, digits, and underscores.
+        field_name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        field_type:
+          type: string
+          enum: [table, string, number, date]
+        field_parent_id:
+          type: string
+          maxLength: 64
+          description: Omit for tables. For each column, specify the field_key of its table.
+        field_description:
+          type: string
+          maxLength: 1500
     StandardExtractionAppUpdateRequest:
       type: object
       additionalProperties: false
       title: Update standard custom extraction application
       properties:
         app_id:
+          x-default: ''
           type: string
           description: Application ID.
         app_name:
@@ -5843,27 +5966,21 @@ components:
           description: Classic creation defaults to enabled; legacy 0/1 input remains accepted. High-speed apps use booleans.
         remove_header_footer:
           type: boolean
-          default: false
           description: Whether to remove recognized headers, footers, and page numbers from parsing results. Disabled by default. Effective only in standard, agentic, and agentic_v2 modes; other modes do not remove them. High-speed applications do not support this parameter.
         enable_pdf_parse:
           type: boolean
-          default: false
           description: Whether to enable PDF Text First. When enabled, ADP first tries to extract text and tables directly from each PDF page. If a page has no usable text, ADP parses the entire page in the selected mode.
         pdf_pic_second_parsing:
           type: boolean
-          default: false
           description: Retained for compatibility with older requests. In newer versions, this setting no longer controls image parsing independently. We recommend omitting it.
         enable_stamp_recognition:
           type: boolean
-          default: false
           description: Whether to enable stamp recognition. The service attempts to recognize stamp information in the document. Stamp recognition capability must be enabled.
         enable_field_value_translation:
           type: boolean
-          default: false
           description: Whether to enable extracted value translation. Disabled by default.
         enable_long_doc:
           type: boolean
-          default: false
           description: Whether to enable long document support. Standard custom extraction applications support this parameter. High-speed custom extraction applications do not support setting this parameter.
         long_doc_config:
           type: array
@@ -5894,6 +6011,7 @@ components:
       title: Update high-speed extraction application
       properties:
         app_id:
+          x-default: ''
           type: string
           description: High-speed custom extraction application ID.
         app_name:
@@ -5904,7 +6022,6 @@ components:
         config_version:
           type: string
           description: Reference version for field/switch changes; latest saved version if omitted. Ignored for metadata-only updates.
-          default: ''
         app_label:
           type: array
           maxItems: 5
@@ -5942,7 +6059,6 @@ components:
           type:
           - boolean
           - 'null'
-          default: null
           description: Field-value translation; off on create. On update, omitted/null inherits the reference version; false disables.
         description:
           type:
@@ -5960,13 +6076,11 @@ components:
           type:
           - boolean
           - 'null'
-          default: null
           description: Source locations; off on create. On update, omitted/null inherits the reference version; false disables.
         enable_confidence:
           type:
           - boolean
           - 'null'
-          default: null
           description: Field confidence evaluation; off on create. On update, omitted/null inherits the reference version; false disables.
       required:
       - app_id
@@ -5996,7 +6110,11 @@ components:
       properties:
         app_id:
           type: string
-          description: Application ID. To query a high-speed custom extraction application configuration, pass the app_id of the high-speed application.
+          description: Use the application ID from My applications.
+        document_type:
+          type: string
+          enum: [invoice, receipt]
+          description: Only for global invoices and receipts. Use invoice (default) or receipt.
         config_version:
           type: string
           description: Configuration version. Optional. Defaults to the latest version.
@@ -6102,8 +6220,7 @@ components:
           type:
           - string
           - 'null'
-          description: 'Always returned: latest saved version for metadata changes, new version for fields/switches, null without
-            config. Not the published version; updating does not publish.'
+          description: Custom extraction and classification changes return the new version. Template-based changes keep the current version. Metadata changes return the latest saved version, or null when none exists. Updates do not publish a version.
         description:
           type:
           - string
@@ -6378,11 +6495,32 @@ components:
         config_version:
           type: string
           description: Configuration version returned by this query.
+        document_type:
+          type: [string, 'null']
+          description: The selected invoice or receipt field set.
+        enabled_field_keys:
+          type: array
+          items: {type: string}
+          description: Enabled predefined field keys for a template-based app.
+        custom_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresetCustomField'
+        custom_table_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresetTableField'
+        enable_field_post_processing:
+          type: [boolean, 'null']
+          description: Saved field post-processing setting for global invoices and receipts.
+        enable_multi_ticket:
+          type: [boolean, 'null']
+          description: Saved multi-page, multi-invoice setting for global invoices and receipts.
         extract_fields:
           type: array
           items:
             $ref: '#/components/schemas/ExtractionFieldConfigResponse'
-          description: 1425 top-level scalars and tables; columns are nested in table sub_fields, without duplicates.
+          description: High-speed and template-based applications return active fields and tables. Each table lists its columns in sub_fields.
         parse_mode:
           type:
           - string
@@ -7915,16 +8053,11 @@ components:
       title: Update standalone classification application
       properties:
         app_id:
+          x-default: ''
           description: ID of the standalone classification application to update.
           minLength: 1
           title: App Id
           type: string
-        ai_function:
-          description: Application type. Always 1426 for standalone classification.
-          const: 1426
-          default: 1426
-          title: Ai Function
-          type: integer
         app_name:
           description: Application name. Omit to retain the current name; when supplied, the trimmed value must contain 1 to 50 characters.
           maxLength: 50
@@ -7950,9 +8083,6 @@ components:
       required:
       - app_id
       minProperties: 2
-      dependentSchemas:
-        ai_function:
-          minProperties: 3
       type: object
     ClassificationAppCreateRequest:
       additionalProperties: false

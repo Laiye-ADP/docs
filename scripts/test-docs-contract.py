@@ -149,6 +149,49 @@ class DocsContractTests(unittest.TestCase):
                                    ("en", "en/api-reference/adp-api.yaml"))
         }
 
+    def test_application_updates_use_app_id_for_all_four_forms(self):
+        for lang, spec in self.specs.items():
+            with self.subTest(lang=lang):
+                components = spec["components"]
+                schemas = components["schemas"]
+                media = components["requestBodies"]["ExtractionAppUpdateRequest"]["content"]["application/json"]
+                branches = contract.resolve(spec, media["schema"])["anyOf"]
+                self.assertEqual(len(branches), 4)
+                for branch in branches:
+                    form = contract.resolve(spec, branch)
+                    self.assertIn("app_id", form["required"])
+                    self.assertNotIn("ai_function", form["properties"])
+                    # The playground needs a blank initial ID to retain the selected request tab.
+                    self.assertEqual(form["properties"]["app_id"]["x-default"], "")
+                self.assertIn("ai_function", schemas["ClassificationAppCreateRequest"]["properties"])
+                validator = instance_validator(spec, media["schema"])
+                for example in media["examples"].values():
+                    self.assertNotIn("ai_function", example["value"])
+                    validator.validate(example["value"])
+                validator.validate({"app_id": "test", "enable_page_segmentation": False})
+                folder = ROOT / ("en" if lang == "en" else "") / "api-reference/adp-api/application-management"
+                page = (folder / "update-extraction-application.mdx").read_text(encoding="utf-8")
+                for snippet in re.findall(r"```json\n(.*?)\n```", page, re.S):
+                    body = json.loads(snippet)
+                    self.assertNotIn("ai_function", body)
+                    validator.validate(body)
+                preset = schemas["PresetAppUpdateRequest"]
+                fields = set(preset["properties"]) - {"app_id", "reset_fields"}
+                self.assertTrue(fields <= set(schemas["AppConfigData"]["properties"]))
+                self.assertNotIn("reset_fields", schemas["AppConfigData"]["properties"])
+                validate_preset = instance_validator(spec, preset)
+                reset = {"app_id": "test", "reset_fields": True}
+                validate_preset.validate(reset)
+                validate_preset.validate({**reset, "document_type": "receipt", "enable_highlight": False})
+                for key in ("enabled_field_keys", "custom_fields", "custom_table_fields"):
+                    self.assertFalse(validator.is_valid({**reset, key: []}))
+                    validate_preset.validate({**reset, "reset_fields": False, key: []})
+                for value in ("true", 1, None):
+                    self.assertFalse(validator.is_valid({**reset, "reset_fields": value}))
+                validate_preset.validate({"app_id": "test", "custom_fields": [], "enable_multi_ticket": False})
+                for invalid in ({"document_type": "receipt"}, {"custom_fields": None}, {"enable_multi_ticket": 1}):
+                    self.assertFalse(validate_preset.is_valid({"app_id": "test", **invalid}))
+
     def test_application_catalog_filters_and_list_pages(self):
         base = "/open/agentic_doc_processor/{tenant_name}/v1/"
         for lang, spec in self.specs.items():

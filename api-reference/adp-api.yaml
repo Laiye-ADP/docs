@@ -617,7 +617,7 @@ paths:
       tags:
       - 应用管理
       summary: 修改应用
-      description: 只改应用名称或说明时，传 app_id 和要修改的值即可。修改经典版（1406）抽取字段时还需传 parse_mode。修改高速版（1425）字段或开关时会生成新版本，未传的开关沿用参考版本。独立分类（1426）传 classify_types 时请提供完整类别列表。返回的 config_version 表示保存的版本，发布后请核对运行结果中的版本。
+      description: 根据 app_id 识别应用类型。开箱即用抽取应用可修改字段列表和结果增强开关，或用 reset_fields 恢复模板默认字段。经典版自定义抽取修改字段时须同时传 parse_mode。高速版自定义抽取可单独修改开关。独立分类应用按完整列表更新类别。
       operationId: updateExtractionApp
       security:
       - ApiKeyAuth: []
@@ -634,7 +634,7 @@ paths:
     post:
       tags: [应用管理]
       summary: 查询应用配置
-      description: 传入应用的 app_id，查询经典版、高速版、海外发票或独立分类应用的配置。省略 config_version 时返回最新保存的版本，可能与当前运行使用的已发布版本不同。
+      description: 按 app_id 查询自定义抽取、开箱即用抽取或独立分类应用配置。省略 config_version 返回最新保存的配置，可能与运行时的已发布版本不同。
       operationId: getExtractionAppConfig
       security:
         - ApiKeyAuth: []
@@ -2602,7 +2602,6 @@ components:
               summary: 更新分类类别
               value:
                 app_id: c59abf0e24d84789930a41e4de6e1c7b
-                ai_function: 1426
                 classify_types:
                 - category_key: contract
                   type_name: 采购合同
@@ -2613,8 +2612,25 @@ components:
               summary: 开启同页多份文档拆分（需服务支持）
               value:
                 app_id: c59abf0e24d84789930a41e4de6e1c7b
-                ai_function: 1426
                 enable_page_segmentation: true
+            presetTranslation:
+              summary: 只开启字段值翻译
+              value:
+                app_id: example_purchase_order
+                enable_field_value_translation: true
+            resetPresetFields:
+              summary: 恢复采购订单的默认字段并清空自定义字段
+              value:
+                app_id: example_purchase_order
+                reset_fields: true
+            presetInvoice:
+              summary: 为海外发票设置预定义字段和增强开关
+              value:
+                app_id: example_invoice
+                document_type: invoice
+                enabled_field_keys: [country_code, invoice_number, invoice_date]
+                enable_field_post_processing: true
+                enable_multi_ticket: false
     AppConfigQueryRequest:
       required: true
       content:
@@ -5682,13 +5698,120 @@ components:
       - $ref: '#/components/schemas/HighSpeedExtractionAppUpdateRequest'
       - $ref: '#/components/schemas/StandardExtractionAppUpdateRequest'
       - $ref: '#/components/schemas/ClassificationAppUpdateRequest'
-      description: 行为取决于app_id对应的类型。分类应用建议显式传ai_function=1426。
+      - $ref: '#/components/schemas/PresetAppUpdateRequest'
+      description: 按 app_id 对应的应用类型填写。仅提交需要修改的参数。
+    PresetAppUpdateRequest:
+      title: 修改开箱即用抽取应用
+      type: object
+      additionalProperties: false
+      required: [app_id]
+      minProperties: 2
+      dependentSchemas:
+        document_type: {minProperties: 3}
+        reset_fields:
+          if:
+            properties:
+              reset_fields: {const: true}
+          then:
+            not:
+              anyOf:
+                - required: [enabled_field_keys]
+                - required: [custom_fields]
+                - required: [custom_table_fields]
+      description: 修改从模板添加的应用。传入列表时整体替换该列表。可以通过 reset_fields 恢复默认字段。未传的开关保留原值。
+      properties:
+        app_id:
+          x-default: ''
+          type: string
+          minLength: 1
+          description: 我的应用中的实际应用 ID。不可使用模板标识或 ootb_ 开头的预置应用别名。
+        document_type:
+          type: string
+          enum: [invoice, receipt]
+          description: 仅海外发票和收据可传。修改预定义字段或重置字段时，invoice（默认）表示发票，receipt 表示收据。增强开关作用于整个应用。
+        reset_fields:
+          type: boolean
+          description: 传 true 恢复当前模板的全部默认字段，清空所选单据类型的自定义字段和表格。不能同时传入 enabled_field_keys、custom_fields 或 custom_table_fields。传 false 或省略时不重置。
+        enabled_field_keys:
+          type: array
+          uniqueItems: true
+          items: {type: string}
+          description: 要保留的全部预定义字段标识，包括表格及其列。省略保留，空数组全部停用。
+        custom_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresetCustomField'
+          description: 自定义普通字段完整列表。空数组清空这一列表。
+        custom_table_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresetTableField'
+          description: 自定义表格和列的完整列表。每张表至少一列，空数组清空自定义表格。
+        enable_field_value_translation:
+          type: boolean
+          description: 字段值翻译。海外发票与收据、采购订单、卡证、送货单和收货单均支持。
+        enable_highlight:
+          type: boolean
+          description: 原文定位。支持海外发票与收据（国际通用、东南亚）、送货单和收货单。
+        enable_confidence:
+          type: boolean
+          description: 字段置信度。适用范围与原文定位相同。
+        enable_field_post_processing:
+          type: boolean
+          description: 字段后处理。仅海外发票与收据（国际通用、东南亚）支持。
+        enable_multi_ticket:
+          type: boolean
+          description: 多页多票。仅海外发票与收据（国际通用、东南亚）支持。
+    PresetCustomField:
+      type: object
+      additionalProperties: false
+      required: [field_key, field_name]
+      properties:
+        field_key:
+          type: string
+          pattern: '^[A-Za-z][A-Za-z0-9_]{0,63}$'
+          description: 唯一字段标识，字母开头，可包含字母、数字和下划线。
+        field_name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        field_type:
+          type: string
+          enum: [string, number, date]
+          default: string
+        field_description:
+          type: string
+          maxLength: 1500
+    PresetTableField:
+      type: object
+      additionalProperties: false
+      required: [field_key, field_name, field_type]
+      properties:
+        field_key:
+          type: string
+          pattern: '^[A-Za-z][A-Za-z0-9_]{0,63}$'
+          description: 唯一字段标识，字母开头，可包含字母、数字和下划线。
+        field_name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        field_type:
+          type: string
+          enum: [table, string, number, date]
+        field_parent_id:
+          type: string
+          maxLength: 64
+          description: 表格本身省略。列必须填写所属表格的 field_key。
+        field_description:
+          type: string
+          maxLength: 1500
     StandardExtractionAppUpdateRequest:
       type: object
       additionalProperties: false
       title: 修改标准版自定义抽取应用
       properties:
         app_id:
+          x-default: ''
           type: string
           description: 应用 ID。
         app_name:
@@ -5746,27 +5869,21 @@ components:
           description: 经典版创建默认开启；兼容旧0/1入参。高速版使用布尔值。
         remove_header_footer:
           type: boolean
-          default: false
           description: 是否去除解析结果中识别出的页眉、页脚和页码。默认关闭，仅 standard、agentic、agentic_v2 模式生效；其他模式不执行去除。高速版不支持设置该参数。
         enable_pdf_parse:
           type: boolean
-          default: false
           description: 是否开启 PDF 文本优先。开启后优先直接提取 PDF 中的文字和表格。无法提取有效文字的页面按所选模式整页解析。
         pdf_pic_second_parsing:
           type: boolean
-          default: false
           description: 为兼容旧请求保留。新版服务不再按此值单独控制图片解析，建议省略。
         enable_stamp_recognition:
           type: boolean
-          default: false
           description: 是否开启印章识别。开启后会尝试识别文档中的印章信息，需要印章识别能力授权。
         enable_field_value_translation:
           type: boolean
-          default: false
           description: 是否开启抽取结果翻译，默认关闭。
         enable_long_doc:
           type: boolean
-          default: false
           description: 是否开启长文档支持。标准版自定义抽取应用支持该参数；高速版自定义抽取应用不支持该参数的设置。
         long_doc_config:
           type: array
@@ -5796,6 +5913,7 @@ components:
       title: 修改高速版抽取应用
       properties:
         app_id:
+          x-default: ''
           type: string
           description: 高速版自定义抽取应用 ID。
         app_name:
@@ -5806,7 +5924,6 @@ components:
         config_version:
           type: string
           description: 字段或开关更新的参考版本；省略取最新保存版本。仅修改基础信息时忽略。
-          default: ''
         app_label:
           type: array
           maxItems: 5
@@ -5837,7 +5954,6 @@ components:
           type:
           - boolean
           - 'null'
-          default: null
           description: 字段值翻译；创建默认关闭，修改时省略/null继承参考版本；false关闭。
         description:
           type:
@@ -5855,13 +5971,11 @@ components:
           type:
           - boolean
           - 'null'
-          default: null
           description: 原文定位；创建默认关闭，修改时省略/null继承参考版本；false关闭。
         enable_confidence:
           type:
           - boolean
           - 'null'
-          default: null
           description: 字段置信度评估；创建默认关闭，修改时省略/null继承参考版本；false关闭。
       required:
       - app_id
@@ -5891,7 +6005,11 @@ components:
       properties:
         app_id:
           type: string
-          description: 应用 ID。查询高速版自定义抽取应用配置时，传入高速版应用的 app_id。
+          description: 使用「我的应用」中的实际应用 ID。
+        document_type:
+          type: string
+          enum: [invoice, receipt]
+          description: 仅海外发票与收据应用可传。查询发票用 invoice（默认），查询收据用 receipt。
         config_version:
           type: string
           description: 配置版本。可选，默认返回最新版本。
@@ -5996,7 +6114,7 @@ components:
           type:
           - string
           - 'null'
-          description: 始终返回：基础信息更新返回最新保存版本；字段/开关修改返回本次新版本；无配置为null。不是已发布版本，更新不会发布。
+          description: 自定义抽取和独立分类修改配置时返回新版本。开箱即用应用返回当前版本。仅改基础信息返回最新保存版本，无配置时为 null。更新不会自动发布。
         description:
           type:
           - string
@@ -6268,11 +6386,32 @@ components:
         config_version:
           type: string
           description: 当前查询返回的配置版本。
+        document_type:
+          type: [string, 'null']
+          description: 当前查询的海外发票或收据字段范围。
+        enabled_field_keys:
+          type: array
+          items: {type: string}
+          description: 开箱即用应用当前启用的预定义字段标识。
+        custom_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresetCustomField'
+        custom_table_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresetTableField'
+        enable_field_post_processing:
+          type: [boolean, 'null']
+          description: 海外发票与收据应用的字段后处理开关。
+        enable_multi_ticket:
+          type: [boolean, 'null']
+          description: 海外发票与收据应用的多页多票开关。
         extract_fields:
           type: array
           items:
             $ref: '#/components/schemas/ExtractionFieldConfigResponse'
-          description: 1425顶层仅普通字段和表格；列放在所属表格sub_fields，不重复返回。
+          description: 高速版和开箱即用应用返回生效的普通字段和表格。表格列包含在所属表格的 sub_fields 中。
         parse_mode:
           type:
           - string
@@ -7759,16 +7898,11 @@ components:
       title: 修改独立分类应用
       properties:
         app_id:
+          x-default: ''
           description: 要修改的独立分类应用 ID。
           minLength: 1
           title: App Id
           type: string
-        ai_function:
-          description: 应用类型，独立分类应用固定为 1426。
-          const: 1426
-          default: 1426
-          title: Ai Function
-          type: integer
         app_name:
           description: 应用名称；不传则保留，传入时须为去除首尾空白后的1～50字符
           maxLength: 50
@@ -7794,8 +7928,6 @@ components:
       required:
       - app_id
       minProperties: 2
-      dependentSchemas:
-        ai_function: {minProperties: 3}
       type: object
     ClassificationAppCreateRequest:
       additionalProperties: false

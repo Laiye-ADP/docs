@@ -5,8 +5,9 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 description: 按应用 ID 和可选版本号读取抽取字段或分类类别。
 ---
 
-可查询经典版、高速版、海外发票与独立分类应用。传入实际的 `app_id`。省略 `config_version` 时返回最新保存的版本。要核对某次运行的配置，请指定该次使用的版本号，例如 `v1`。
+传入应用的实际 `app_id`。省略 `config_version` 返回最新保存的配置。也可以指定已保存的版本号，例如 `v1`。
 
+- **开箱即用抽取应用**读取 `data.enabled_field_keys`、`data.custom_fields` 和 `data.custom_table_fields`，以及该应用支持的增强开关。查询海外发票与收据时，`document_type` 默认是 `invoice`，查询收据时传 `receipt`。修改时只提交要替换的列表和要更改的开关。
 - **抽取应用**读取 `data.extract_fields`。高速版更新时请保留原有的 `field_key` 和表格下的 `sub_fields`。
 - **独立分类应用**读取 `data.classify_types`。`data.enable_page_segmentation` 表示该版本保存的[页内拆分设置](/guide/classification#同一页有多份材料时)。[单次请求的覆盖值](/guide/classification#仅为本次分类设置页内拆分)不会写入此配置。
 

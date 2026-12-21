@@ -2,16 +2,100 @@
 title: "修改应用配置"
 sidebarTitle: "修改应用配置"
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/update
-description: 修改抽取或独立分类应用的基础信息与配置。
+description: 按应用 ID 修改自定义抽取、开箱即用抽取或独立分类应用的配置。
 ---
 
-只改名称或说明时，传入 `app_id` 和要修改的字段即可，应用不会因此生成新配置版本。
+接口根据 `app_id` 自动识别应用类型。使用[我的应用](/api-reference/adp-api/application-management/list-applications)中的实际应用 ID。只改名称或说明时，提交 `app_id` 和 `app_name` 或 `description` 即可，配置版本保持不变。
+
+## 自定义抽取和独立分类
 
 | 修改内容 | 如何提交 |
 | --- | --- |
-| 经典版抽取字段 | 同时传入 `extract_fields` 和 `parse_mode`。仅发送 `parse_mode` 无法修改解析方式。 |
+| 经典版抽取字段 | 同时传入 `extract_fields` 和 `parse_mode`。 |
 | 高速版抽取字段或开关 | 更新字段时保留完整的字段列表，最多 100 个普通字段和 10 张表，每张表最多 30 列。可以只更新开关，未传的开关沿用参考版本。 |
-| 独立分类类别 | 建议显式传 `ai_function: 1426`。`classify_types` 会整体替换已有类别，请保留所有仍要使用的类别。 |
+| 独立分类类别 | `classify_types` 会整体替换已有类别，请保留所有仍要使用的类别。 |
 | 独立分类页内拆分 | 支持该功能的环境中，`enable_page_segmentation` 传 `true` 开启，传 `false` 关闭，省略则保留原值。[只改开关](/guide/classification#同一页有多份材料时)时省略 `classify_types`。开关变更会生成新版本。 |
 
-修改后可用 `data.config_version` [查询应用配置](/api-reference/adp-api/application-management/get-application-configuration)。如果应用已发布过版本，要让后续调用使用新配置，请[发布对应版本](/api-reference/adp-api/application-management/publish-application-version)。
+例如，只开启独立分类应用的页内拆分。
+
+```json
+{
+  "app_id": "YOUR_CLASSIFICATION_APP_ID",
+  "enable_page_segmentation": true
+}
+```
+
+这两类应用生成新版本后，可用 `data.config_version` [查询配置](/api-reference/adp-api/application-management/get-application-configuration)。如果已有发布版本，请[发布新版本](/api-reference/adp-api/application-management/publish-application-version)后再运行。
+
+## 开箱即用抽取应用
+
+使用从模板添加到「我的应用」后得到的 `app_id`。可单独修改字段、单独修改开关或同时修改两者。修改直接保存到当前配置，无需另行发布。改名称和说明时请单独提交。
+
+| 应用 | 支持的结果增强 |
+| --- | --- |
+| 海外发票与收据（国际通用、东南亚） | 字段值翻译、原文定位、字段置信度、字段后处理、多页多票 |
+| 送货单、收货单 | 字段值翻译、原文定位、字段置信度 |
+| 采购订单、卡证 | 字段值翻译 |
+
+### 只修改结果增强
+
+例如，开启采购订单应用的字段值翻译。传 `false` 关闭，省略的开关保留原值。传入不支持的开关会报错。
+
+```json
+{
+  "app_id": "YOUR_PURCHASE_ORDER_APP_ID",
+  "enable_field_value_translation": true
+}
+```
+
+### 恢复模板默认字段
+
+传入 `app_id` 和 `reset_fields: true`，即可恢复当前模板的全部预定义字段及其默认配置。**重置会清空自定义普通字段、自定义表格及其列。** 如需保留，请先[查询应用配置](/api-reference/adp-api/application-management/get-application-configuration)并保存字段列表。
+
+```json
+{
+  "app_id": "YOUR_PURCHASE_ORDER_APP_ID",
+  "reset_fields": true
+}
+```
+
+- 海外发票和收据分别重置。省略 `document_type` 只重置发票，传 `"receipt"` 只重置收据。
+- 重置时请省略 `enabled_field_keys`、`custom_fields` 和 `custom_table_fields`，即使传空数组也会报错。
+- 重置沿用当前版本，保留未指定的增强开关。可以同时传入支持的开关来修改它们。
+- 省略 `reset_fields` 或传 `false` 时不重置。可再次查询应用配置，核对 `extract_fields` 和自定义字段列表。
+
+### 修改字段配置
+
+先[查询应用配置](/api-reference/adp-api/application-management/get-application-configuration)，从返回的 `data` 中复制要调整的列表。**每个传入的列表会整体替换，省略则保留，空数组会清空该列表。**
+
+- `enabled_field_keys` 指定要启用的全部预定义字段。保留表格时同时列出表格和所需列的标识。
+- `custom_fields` 指定自定义普通字段。
+- `custom_table_fields` 同时列出表格和列。每列的 `field_parent_id` 填所属表格的 `field_key`。
+
+海外发票和收据用 `document_type` 选择预定义字段，默认 `invoice`，收据传 `receipt`。自定义字段的同步规则与工作台一致，增强开关对整个应用生效。其他应用省略 `document_type`。
+
+以下示例仅保留三个预定义发票字段，同时开启字段后处理。已有自定义字段保持不变。
+
+```json
+{
+  "app_id": "YOUR_INVOICE_APP_ID",
+  "document_type": "invoice",
+  "enabled_field_keys": ["country_code", "invoice_number", "invoice_date"],
+  "enable_field_post_processing": true
+}
+```
+
+以下示例为采购订单设置一个自定义普通字段和一张自定义表格。它会替换原来的自定义字段和表格，保留预定义字段和增强开关。
+
+```json
+{
+  "app_id": "YOUR_PURCHASE_ORDER_APP_ID",
+  "custom_fields": [
+    { "field_key": "project_ref", "field_name": "项目编号" }
+  ],
+  "custom_table_fields": [
+    { "field_key": "batches", "field_name": "交付批次", "field_type": "table" },
+    { "field_key": "batch_qty", "field_name": "批次数量", "field_type": "number", "field_parent_id": "batches" }
+  ]
+}
+```

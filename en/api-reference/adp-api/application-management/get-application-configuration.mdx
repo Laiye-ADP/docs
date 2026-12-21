@@ -5,8 +5,9 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Retrieve extraction fields or classification categories for an application ID and optional version."
 ---
 
-Use the actual `app_id` of a standard extraction, high-speed extraction, global invoice and receipt, or standalone classification application. Omit `config_version` to retrieve the latest saved version. To inspect the configuration used in a particular run, specify that version, such as `v1`.
+Pass the actual `app_id`. Omit `config_version` to retrieve the latest saved configuration or specify a saved version such as `v1`.
 
+- For **template-based extraction**, read `data.enabled_field_keys`, `data.custom_fields`, `data.custom_table_fields`, and the supported result options. For global invoices and receipts, `document_type` defaults to `invoice`. Specify `receipt` to inspect receipt fields. Submit only the lists and options you want to change.
 - For **extraction**, read `data.extract_fields`. When updating high-speed extraction, preserve each existing `field_key` and the `sub_fields` of each table.
 - For **standalone classification**, read `data.classify_types`. The [in-page splitting setting](/en/guide/classification#split-multiple-documents-on-one-page) in `data.enable_page_segmentation` belongs to this saved version. [Per-request overrides](/en/guide/classification#override-in-page-splitting-for-one-request) leave it unchanged.
 

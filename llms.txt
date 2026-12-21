@@ -81,7 +81,7 @@
 - [删除抽取配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-application-configuration.md)
 - [按能力查询应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/list-applications-by-capability.md): 查询当前账号权限范围内的应用，按能力、创建人和已发布配置筛选。
 - [查询应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/get-application-configuration.md): 按应用 ID 和可选版本号读取抽取字段或分类类别。
-- [修改应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/update-extraction-application.md): 修改抽取或独立分类应用的基础信息与配置。
+- [修改应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/update-extraction-application.md): 按应用 ID 修改自定义抽取、开箱即用抽取或独立分类应用的配置。
 - [删除应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-extraction-application.md)
 - [创建协同规则](https://adp-doc.laiye.com/api-reference/adp-api/collaboration/create-collaboration-rule.md): 为抽取应用创建转人工审核的触发规则。
 - [查询协同规则](https://adp-doc.laiye.com/api-reference/adp-api/collaboration/get-collaboration-rule.md): 根据应用 ID 查询人机协同规则。
@@ -186,7 +186,7 @@
 - [Delete an extraction configuration version](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-application-configuration.md)
 - [List applications by capability](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/list-applications-by-capability.md): List applications you can access and filter by capability, creator, and published configuration.
 - [Get application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/get-application-configuration.md): Retrieve extraction fields or classification categories for an application ID and optional version.
-- [Update application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/update-extraction-application.md): Edit the name, description, or configuration of an extraction or standalone classification application.
+- [Update application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/update-extraction-application.md): Update custom extraction, template-based extraction, or standalone classification settings by application ID.
 - [Delete an application](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-extraction-application.md)
 - [Create collaboration rule](https://adp-doc.laiye.com/en/api-reference/adp-api/collaboration/create-collaboration-rule.md): Create conditions that route extraction results to human review.
 - [Get collaboration rule](https://adp-doc.laiye.com/en/api-reference/adp-api/collaboration/get-collaboration-rule.md): Retrieve human review rules by application ID.

@@ -2,16 +2,100 @@
 title: "Update application configuration"
 sidebarTitle: "Update application configuration"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/update"
-description: "Edit the name, description, or configuration of an extraction or standalone classification application."
+description: "Update custom extraction, template-based extraction, or standalone classification settings by application ID."
 ---
 
-To change only the name or description, send `app_id` and the fields to change. This does not create a configuration version.
+The API identifies the application type from `app_id`. Use the actual ID from [My Apps](/en/api-reference/adp-api/application-management/list-applications). To rename the app or edit its description, send `app_id` with `app_name` or `description`. This keeps the current version.
+
+## Custom extraction and standalone classification
 
 | Change | What to send |
 | --- | --- |
-| Standard extraction fields | Provide both `extract_fields` and `parse_mode`. Sending `parse_mode` alone leaves the parsing mode unchanged. |
+| Standard extraction fields | Provide both `extract_fields` and `parse_mode`. |
 | High-speed extraction fields or options | Send the full field list when changing fields. The limits are 100 individual fields and 10 tables, with up to 30 columns per table. To change only options, send those options. Omitted options retain their values from the reference version. |
-| Standalone classification categories | Specify `ai_function: 1426`. A new `classify_types` list replaces the entire previous list. Include every category you want to keep. |
+| Standalone classification categories | A new `classify_types` list replaces the entire previous list. Include every category you want to keep. |
 | Splitting a page into regions | Where supported, set `enable_page_segmentation` to `true` or `false`. Omitting it keeps the current setting. To [change only this option](/en/guide/classification#split-multiple-documents-on-one-page), omit `classify_types`. A change creates a new version. |
 
-Use `data.config_version` to [check the updated app configuration](/en/api-reference/adp-api/application-management/get-application-configuration). If you have already published a version, [publish the new configuration](/en/api-reference/adp-api/application-management/publish-application-version) to use it for subsequent runs.
+For example, enable in-page splitting without replacing the classification categories.
+
+```json
+{
+  "app_id": "YOUR_CLASSIFICATION_APP_ID",
+  "enable_page_segmentation": true
+}
+```
+
+When either application type creates a version, use `data.config_version` to [check the saved configuration](/en/api-reference/adp-api/application-management/get-application-configuration). If a version is already published, [publish the new version](/en/api-reference/adp-api/application-management/publish-application-version) before running it.
+
+## Template-based extraction
+
+Use the `app_id` returned when you add a template to **My Apps**. Update field lists, result options, or both in one request. Changes apply to the current configuration without a separate publish step. Send name or description changes separately.
+
+| Application | Supported result options |
+| --- | --- |
+| Global invoices and receipts (international and Southeast Asia) | Field value translation, source locations, confidence scores, field post-processing, and multi-page processing of multiple invoices or receipts |
+| Delivery notes and goods receipt notes | Field value translation, source locations, and confidence scores |
+| Purchase orders, cards, and certificates | Field value translation |
+
+### Change only result options
+
+This example turns on field value translation for purchase orders. Send `false` to turn an option off. Omitted options retain their values. Unsupported options return an error.
+
+```json
+{
+  "app_id": "YOUR_PURCHASE_ORDER_APP_ID",
+  "enable_field_value_translation": true
+}
+```
+
+### Restore default template fields
+
+Send `app_id` and `reset_fields: true` to restore all predefined fields and their default settings from the current template. **This clears custom fields, tables, and their columns.** To keep a copy, [get the application configuration](/en/api-reference/adp-api/application-management/get-application-configuration) and save the field lists first.
+
+```json
+{
+  "app_id": "YOUR_PURCHASE_ORDER_APP_ID",
+  "reset_fields": true
+}
+```
+
+- Reset invoices and receipts separately. Omit `document_type` to reset only invoices or set it to `"receipt"` to reset only receipts.
+- Omit `enabled_field_keys`, `custom_fields`, and `custom_table_fields` when resetting. Even an empty array causes an error.
+- The reset keeps the current version and all unspecified result options. You can change supported options in the same request.
+- Omit `reset_fields` or set it to `false` to skip the reset. Query the configuration again to check `extract_fields` and the custom field lists.
+
+### Change field settings
+
+[Get the application configuration](/en/api-reference/adp-api/application-management/get-application-configuration) first and copy the lists you want to edit from `data`. **Each supplied list replaces that entire list. Omit a list to keep it or send an empty array to clear it.**
+
+- `enabled_field_keys` contains all predefined keys to enable. To keep a table, include its key and the keys of the columns to keep.
+- `custom_fields` contains the custom scalar fields.
+- `custom_table_fields` contains both tables and columns. Set each column's `field_parent_id` to the table's `field_key`.
+
+For global invoices and receipts, select the predefined fields with `document_type`. The default is `invoice`. Use `receipt` for receipts. Custom fields follow the workspace's synchronization rules. Result options apply across the application. Omit `document_type` for other applications.
+
+The following example keeps only three predefined invoice fields and enables field post-processing. Existing custom fields stay unchanged.
+
+```json
+{
+  "app_id": "YOUR_INVOICE_APP_ID",
+  "document_type": "invoice",
+  "enabled_field_keys": ["country_code", "invoice_number", "invoice_date"],
+  "enable_field_post_processing": true
+}
+```
+
+This purchase order example replaces the existing custom fields and tables with a project reference and a delivery schedule. It keeps the predefined fields and result options unchanged.
+
+```json
+{
+  "app_id": "YOUR_PURCHASE_ORDER_APP_ID",
+  "custom_fields": [
+    { "field_key": "project_ref", "field_name": "Project reference" }
+  ],
+  "custom_table_fields": [
+    { "field_key": "batches", "field_name": "Delivery schedule", "field_type": "table" },
+    { "field_key": "batch_qty", "field_name": "Batch quantity", "field_type": "number", "field_parent_id": "batches" }
+  ]
+}
+```
