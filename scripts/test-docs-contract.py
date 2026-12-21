@@ -149,6 +149,28 @@ class DocsContractTests(unittest.TestCase):
                                    ("en", "en/api-reference/adp-api.yaml"))
         }
 
+    def test_template_detail_includes_predefined_fields_without_query_flags(self):
+        path = "/open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates/{template_key}"
+        for lang, spec in self.specs.items():
+            with self.subTest(lang=lang):
+                op = spec["paths"][path]["get"]
+                params = [contract.resolve(spec, p) for p in op["parameters"]]
+                key = next(p for p in params if p["name"] == "template_key")
+                self.assertTrue(key["required"])
+                self.assertEqual(key["in"], "path")
+                self.assertFalse(any(p["in"] == "query" for p in params))
+                media = op["responses"]["200"]["content"]["application/json"]
+                validator = instance_validator(spec, media["schema"])
+                validator.validate(media["example"])
+                item = media["example"]["data"]
+                self.assertEqual(item["template_key"], "purchase-order")
+                columns = item["output_schema"]["properties"]["line_items"]["items"]["properties"]
+                self.assertIn("line_items_delivery_date", columns)
+                missing = deepcopy(media["example"])
+                del missing["data"]["output_schema"]
+                self.assertFalse(validator.is_valid(missing))
+                self.assertIn("404", op["responses"])
+
     def test_delivery_note_catalog_matches_template_market(self):
         spec = importlib.util.spec_from_file_location("agent_guide", ROOT / "scripts/generate-agent-guide.py")
         guide = importlib.util.module_from_spec(spec)
@@ -572,7 +594,7 @@ class DocsContractTests(unittest.TestCase):
     def test_authentication_guard_controls(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
-                self.assertEqual(contract.check_api_key_auth(spec), 53)
+                self.assertEqual(contract.check_api_key_auth(spec), 54)
             for name, mutate in (
                 ("noncanonical_header", lambda candidate:
                  candidate["components"]["securitySchemes"]["ApiKeyAuth"].__setitem__("name", "X-API-Key")),
@@ -592,7 +614,7 @@ class DocsContractTests(unittest.TestCase):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
                 self.assertEqual(contract.check_tenant_parameters(spec), {
-                    "parameterized_tenant_operations": 41, "literal_tenant_operations": 12,
+                    "parameterized_tenant_operations": 42, "literal_tenant_operations": 12,
                 })
             for field, value in (("default", "laiye"), ("const", "laiye"), ("minLength", 0)):
                 with self.subTest(language=language, mutation=field):

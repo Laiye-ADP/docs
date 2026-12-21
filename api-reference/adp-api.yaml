@@ -503,6 +503,80 @@ paths:
                     output_schema: null
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates/{template_key}:
+    get:
+      tags: [app-manage]
+      summary: 查询模板详情
+      description: 通过模板标识查询当前账号可用的一个模板。抽取模板默认包含全部预定义字段和明细列。工作流模板的 output_schema 为 null。
+      operationId: getAppTemplate
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - name: template_key
+        in: path
+        required: true
+        description: 查询模板列表返回的模板标识，区分大小写。
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+        example: purchase-order
+      responses:
+        '200':
+          description: 单个模板的公开信息和预定义字段。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppTemplateDetailResponse'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  template_key: purchase-order
+                  template_type: extract
+                  title: 采购订单
+                  description: 多语种采购订单智能提取字段
+                  ai_function: 1409
+                  output_schema:
+                    type: object
+                    properties:
+                      po_number: {type: "string", description: "订单编号"}
+                      order_date: {type: "string", format: "date", description: "订单日期"}
+                      seller_name: {type: "string", description: "卖方名称"}
+                      buyer_name: {type: "string", description: "买方/客户名称"}
+                      buyer_address: {type: "string", description: "买方/客户地址"}
+                      receiver_name: {type: "string", description: "收货方名称"}
+                      delivery_address: {type: "string", description: "客户收货地址"}
+                      currency: {type: "string", description: "币种"}
+                      total_amount: {type: "string", description: "总金额"}
+                      line_items:
+                        type: "array"
+                        description: "商品明细"
+                        items:
+                          type: object
+                          properties:
+                            line_items_material_code: {type: "string", description: "物料代码"}
+                            line_items_description: {type: "string", description: "描述"}
+                            line_items_quantity: {type: "string", description: "数量"}
+                            line_items_tax_rate: {type: "string", description: "税率"}
+                            line_items_unit_price_inc_tax: {type: "string", description: "单价（含税）"}
+                            line_items_total_amount_inc_tax: {type: "string", description: "总金额（含税）"}
+                            line_items_delivery_date: {type: "string", format: "date", description: "交货日期"}
+        '404':
+          description: 模板不存在或当前账号不可用。请重新查询模板列表。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimpleResponse'
+              example:
+                code: unknown_app_template_key
+                message: 未知的应用模板 unknown-template
+                tips: null
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create:
     post:
       tags:
@@ -5904,28 +5978,45 @@ components:
             list:
               type: array
               items:
-                type: object
-                required: [template_key, template_type, title, description, ai_function]
-                properties:
-                  template_key:
-                    type: string
-                    description: 模板标识。
-                  template_type:
-                    type: string
-                    enum: [extract, workflow]
-                    description: 当前模板的类型，extract 为文档抽取，workflow 为业务工作流。
-                  title:
-                    type: string
-                    description: 模板名称。
-                  description:
-                    type: string
-                    description: 模板说明。
-                  ai_function:
-                    type: integer
-                    description: 应用功能编号。业务工作流为 1501。
-                  output_schema:
-                    type: [object, 'null']
-                    description: 请求输出字段且抽取模板提供时返回 JSON Schema，其他情况为 null。
+                $ref: '#/components/schemas/AppTemplate'
+    AppTemplate:
+      type: object
+      required: [template_key, template_type, title, description, ai_function]
+      properties:
+        template_key:
+          type: string
+          description: 模板标识。
+        template_type:
+          type: string
+          enum: [extract, workflow]
+          description: 当前模板的类型，extract 为文档抽取，workflow 为业务工作流。
+        title:
+          type: string
+          description: 模板名称。
+        description:
+          type: string
+          description: 模板说明。
+        ai_function:
+          type: integer
+          description: 应用功能编号。业务工作流为 1501。
+        output_schema:
+          type: [object, 'null']
+          description: 抽取模板的预定义字段 JSON Schema。详情默认返回，列表需传 with_output_schema=true。海外发票和收据使用 anyOf，国内通用多票据按票种分组。工作流模板为 null。
+    AppTemplateDetailResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        tips:
+          type: [string, 'null']
+        data:
+          allOf:
+          - $ref: '#/components/schemas/AppTemplate'
+          - type: object
+            required: [output_schema]
     AppListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'

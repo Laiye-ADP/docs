@@ -31,6 +31,18 @@ GET https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/
 
 Each item includes `template_key`, `title`, `description`, `ai_function`, and `template_type`. Use the item's `template_type` (`extract` or `workflow`) to distinguish the two types. Workflow items have `ai_function=1501` and `output_schema=null`, even when you request output fields.
 
+### Read extraction fields
+
+To inspect a single template, pass its `template_key` to [Get template details](/en/api-reference/template-detail). The detail endpoint includes all predefined extraction fields by default.
+
+`with_output_schema` defaults to `false`. Set it to `true` to get the template's predefined fields in `output_schema`. This excludes custom fields in individual applications and sample values in the template market preview. Match fields by `field_key` and use `description` as the display name.
+
+- Each key in `properties` is a `field_key`. For a table, read its columns from `items.properties`.
+- Overseas invoices and receipts have separate entries in `anyOf`. Look for `properties.invoice_number` or `properties.receipt_number` to identify each document type.
+- [Domestic multi-bill templates](/en/guide/extraction/domestic-bills) group fields by bill type. For example, read the fields of a standard electronic invoice from `properties.vat_electronic_invoice_new.items.properties`, then read the line item columns from `goods.items.properties`. Applicable bill types also include passenger transport details (`transport_details`) and freight details (`cargo_details`).
+
+### Choose how to call the template
+
 A `template_key` identifies a template. Running an application requires its application ID.
 
 For example, to add the [goods receipt note template](/en/guide/extraction/receiving-notes), use `receiving-note` as the `template_key`. To run the public cloud preset directly, set `app_id` to <span className="app-id-value"><code>ootb_receiving_note</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_receiving_note" aria-label="Copy application ID for Goods receipt notes" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span>.

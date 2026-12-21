@@ -135,6 +135,7 @@
                     "expanded": false,
                     "pages": [
                       "api-reference/template-market",
+                      "api-reference/template-detail",
                       "api-reference/add-template-application"
                     ]
                   },
@@ -538,6 +539,7 @@
                     "expanded": false,
                     "pages": [
                       "en/api-reference/template-market",
+                      "en/api-reference/template-detail",
                       "en/api-reference/add-template-application"
                     ]
                   },

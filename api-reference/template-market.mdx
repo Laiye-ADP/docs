@@ -31,6 +31,18 @@ GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templat
 
 每项包含模板标识 `template_key`、名称 `title`、说明 `description`、功能编号 `ai_function` 和类型 `template_type`。用每项的 `template_type` 区分 `extract` 和 `workflow`。工作流模板的 `ai_function` 为 `1501`，即使请求输出字段，`output_schema` 也为 `null`。
 
+### 读取抽取字段
+
+只需查看一个模板时，用列表返回的 `template_key` [查询模板详情](/api-reference/template-detail)。详情接口默认返回该抽取模板的全部预定义字段。
+
+`with_output_schema` 默认为 `false`。传入 `true` 后，`output_schema` 描述模板的预定义字段，不包含某个应用的自定义字段或模板市场的模拟抽取值。请用 `field_key` 匹配字段，用 `description` 显示名称。
+
+- 普通字段位于 `properties`，属性名就是 `field_key`。表格的列位于该表格的 `items.properties`。
+- 海外发票和收据分别在 `anyOf` 中提供字段定义。可通过 `properties.invoice_number` 或 `properties.receipt_number` 区分两种单据。
+- [国内通用多票据](/guide/extraction/domestic-bills)按票种分组。例如，在 `properties.vat_electronic_invoice_new.items.properties` 中读取电子发票普通发票的字段，再从 `goods.items.properties` 读取项目明细列。支持运输服务的票种还提供旅客运输明细 `transport_details` 和货物运输明细 `cargo_details`。
+
+### 选择调用方式
+
 `template_key` 是模板标识，不是运行应用时使用的应用 ID。
 
 例如，添加[收货单](/guide/extraction/receiving-notes)模板时，`template_key` 为 `receiving-note`。直接调用公有云预置应用时，`app_id` 为 <span className="app-id-value"><code>ootb_receiving_note</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_receiving_note" aria-label="复制收货单应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span>。

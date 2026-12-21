@@ -1,0 +1,33 @@
+---
+title: "Get template details"
+sidebarTitle: "Get template details"
+openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates/{template_key}"
+description: "Look up one template by key. Extraction templates include all predefined fields and table columns by default."
+---
+
+Call [List templates](/en/api-reference/template-market) and use the exact `template_key` from the response in the path. This request does not create an application. You can omit both `template_type` and `with_output_schema`.
+
+## Get the purchase order template
+
+```bash
+curl 'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates/purchase-order' \
+  --header "X-API-KEY: $ADP_API_KEY" \
+  --header 'Accept-Language: en-US'
+```
+
+On success, `data` contains a single template. Match fields by `field_key` and read the display name from `description`. The template includes predefined fields only. Changes in individual applications and sample values are excluded.
+
+## Read the fields
+
+Start at `data.output_schema`. Each property name identifies a field.
+
+| What to look up | Where to find it |
+| --- | --- |
+| Purchase order number | `properties.po_number` gives the field type and display name |
+| Purchase order line items | `properties.line_items.items.properties` lists every column, including the material code and delivery date |
+| Overseas invoices and receipts | Iterate over `anyOf`. Identify each document type by `properties.invoice_number` or `properties.receipt_number` |
+| Domestic bills | Iterate over the bill types in `properties` and read each type's fields from `items.properties`. Available tables vary by bill type and include `goods`, `transport_details`, and `cargo_details` |
+
+When `data.template_type` is `workflow`, the response contains the workflow template's basic information and `output_schema` is `null`.
+
+If you receive HTTP 404 with `unknown_app_template_key`, check the case of the key and confirm that the template appears in your account's template list.

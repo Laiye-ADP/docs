@@ -1,0 +1,33 @@
+---
+title: "查询模板详情"
+sidebarTitle: "查询模板详情"
+openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates/{template_key}"
+description: "按模板标识查看单个模板。抽取模板默认返回全部预定义字段和明细列。"
+---
+
+先[查询模板列表](/api-reference/template-market)，将返回的 `template_key` 原样填入路径。查询详情不会创建应用，也无需传入 `template_type` 或 `with_output_schema`。
+
+## 查询采购订单模板
+
+```bash
+curl 'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates/purchase-order' \
+  --header "X-API-KEY: $ADP_API_KEY" \
+  --header 'Accept-Language: zh-CN'
+```
+
+成功时，`data` 直接包含一个模板。对接时请使用字段标识 `field_key`，显示名称可从 `description` 读取。模板详情只包含预定义字段，不包含用户在应用中增删的字段或示例值。
+
+## 读取字段
+
+从 `data.output_schema` 开始读取。普通字段的属性名就是字段标识。
+
+| 要查看的内容 | 读取方式 |
+| --- | --- |
+| 采购订单编号 | `properties.po_number` 给出字段类型和显示名称 |
+| 采购订单明细 | `properties.line_items.items.properties` 列出所有明细列，包括物料代码和交货日期 |
+| 海外发票和收据 | 遍历 `anyOf`，根据 `properties.invoice_number` 和 `properties.receipt_number` 区分单据类型 |
+| 国内通用多票据 | 遍历 `properties` 下的票种，从每个票种的 `items.properties` 读取字段。明细表按票种提供 `goods`、`transport_details` 和 `cargo_details` |
+
+如果 `data.template_type` 为 `workflow`，接口返回工作流模板的基本信息，`output_schema` 为 `null`。
+
+如果返回 HTTP 404 和 `unknown_app_template_key`，请核对标识的大小写，并确认当前账号能在模板列表中看到该模板。

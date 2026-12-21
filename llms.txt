@@ -39,6 +39,7 @@
 - [API 认证](https://adp-doc.laiye.com/products/adp-api.md): 获取账号 API Key，用于调用 ADP 接口。
 - [API 调用说明](https://adp-doc.laiye.com/api-reference/request-guide.md): 配置请求头、服务地址和租户，理解状态与结果。
 - [查询模板列表](https://adp-doc.laiye.com/api-reference/template-market.md): 查询可用模板，将适合的模板添加为自己的应用。
+- [查询模板详情](https://adp-doc.laiye.com/api-reference/template-detail.md): 按模板标识查看单个模板。抽取模板默认返回全部预定义字段和明细列。
 - [将模板添加到我的应用](https://adp-doc.laiye.com/api-reference/add-template-application.md): 使用模板标识将抽取模板或工作流模板添加到当前账号。
 - [获取应用列表](https://adp-doc.laiye.com/api-reference/adp-api/application-management/list-applications.md): 查询当前账号权限范围内的应用，按能力、创建人和已发布配置筛选。
 - [常见错误](https://adp-doc.laiye.com/api-reference/error-codes.md): 按 HTTP、业务码与任务状态分层处理错误，查找修复方法与安全重试边界。
@@ -142,6 +143,7 @@
 - [API authentication](https://adp-doc.laiye.com/en/products/adp-api.md): Get the API key for your account to call ADP APIs.
 - [API request guide](https://adp-doc.laiye.com/en/api-reference/request-guide.md): Configure request headers, the base URL, and the tenant, then check the status and read the result.
 - [List templates](https://adp-doc.laiye.com/en/api-reference/template-market.md): Find available templates and add a template to your applications.
+- [Get template details](https://adp-doc.laiye.com/en/api-reference/template-detail.md): Look up one template by key. Extraction templates include all predefined fields and table columns by default.
 - [Add a template to My Applications](https://adp-doc.laiye.com/en/api-reference/add-template-application.md): Add an extraction or workflow template to your account.
 - [List applications](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/list-applications.md): List applications you can access and filter by capability, creator, and published configuration.
 - [Common errors](https://adp-doc.laiye.com/en/api-reference/error-codes.md): Handle HTTP errors, business codes, and task states separately, with fixes and safe retry boundaries.

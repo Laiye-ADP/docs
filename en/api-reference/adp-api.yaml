@@ -503,6 +503,80 @@ paths:
                     output_schema: null
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/templates/{template_key}:
+    get:
+      tags: [app-manage]
+      summary: Get template details
+      description: Get one template available to your account by key. Extraction templates include all predefined fields and table columns. Workflow templates return null for output_schema.
+      operationId: getAppTemplate
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - $ref: '#/components/parameters/AcceptLanguage'
+      - name: template_key
+        in: path
+        required: true
+        description: Case-sensitive template key returned by List templates.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+        example: purchase-order
+      responses:
+        '200':
+          description: Public details and predefined fields of a single template.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppTemplateDetailResponse'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  template_key: purchase-order
+                  template_type: extract
+                  title: Purchase Order
+                  description: Intelligently extract fields from multilingual purchase orders
+                  ai_function: 1409
+                  output_schema:
+                    type: object
+                    properties:
+                      po_number: {type: "string", description: "PO Number"}
+                      order_date: {type: "string", format: "date", description: "Order Date"}
+                      seller_name: {type: "string", description: "Seller Name"}
+                      buyer_name: {type: "string", description: "Buyer Name"}
+                      buyer_address: {type: "string", description: "Buyer Address"}
+                      receiver_name: {type: "string", description: "Receiver Name"}
+                      delivery_address: {type: "string", description: "Delivery Address"}
+                      currency: {type: "string", description: "Currency"}
+                      total_amount: {type: "string", description: "Total Amount"}
+                      line_items:
+                        type: "array"
+                        description: "Line Items"
+                        items:
+                          type: object
+                          properties:
+                            line_items_material_code: {type: "string", description: "Material Code"}
+                            line_items_description: {type: "string", description: "Description"}
+                            line_items_quantity: {type: "string", description: "Quantity"}
+                            line_items_tax_rate: {type: "string", description: "Tax Rate"}
+                            line_items_unit_price_inc_tax: {type: "string", description: "Unit Price (Inc. Tax)"}
+                            line_items_total_amount_inc_tax: {type: "string", description: "Total Amount (Inc. Tax)"}
+                            line_items_delivery_date: {type: "string", format: "date", description: "Delivery Date"}
+        '404':
+          description: The template does not exist or is unavailable to your account. Check the template list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimpleResponse'
+              example:
+                code: unknown_app_template_key
+                message: Unknown template key unknown-template
+                tips: null
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/create:
     post:
       tags:
@@ -6012,28 +6086,45 @@ components:
             list:
               type: array
               items:
-                type: object
-                required: [template_key, template_type, title, description, ai_function]
-                properties:
-                  template_key:
-                    type: string
-                    description: Template key.
-                  template_type:
-                    type: string
-                    enum: [extract, workflow]
-                    description: The type of this template. Each item is either extract or workflow.
-                  title:
-                    type: string
-                    description: Template name.
-                  description:
-                    type: string
-                    description: Template description.
-                  ai_function:
-                    type: integer
-                    description: Application function code. Business workflows use 1501.
-                  output_schema:
-                    type: [object, 'null']
-                    description: Output field JSON Schema for extraction templates when requested and available. Otherwise null.
+                $ref: '#/components/schemas/AppTemplate'
+    AppTemplate:
+      type: object
+      required: [template_key, template_type, title, description, ai_function]
+      properties:
+        template_key:
+          type: string
+          description: Template key.
+        template_type:
+          type: string
+          enum: [extract, workflow]
+          description: The type of this template. Each item is either extract or workflow.
+        title:
+          type: string
+          description: Template name.
+        description:
+          type: string
+          description: Template description.
+        ai_function:
+          type: integer
+          description: Application function code. Business workflows use 1501.
+        output_schema:
+          type: [object, 'null']
+          description: JSON Schema of predefined extraction fields. Details include it by default. For lists, set with_output_schema=true. Overseas invoices and receipts use anyOf. Domestic bills group fields by bill type. Workflow templates return null.
+    AppTemplateDetailResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        tips:
+          type: [string, 'null']
+        data:
+          allOf:
+          - $ref: '#/components/schemas/AppTemplate'
+          - type: object
+            required: [output_schema]
     AppListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
