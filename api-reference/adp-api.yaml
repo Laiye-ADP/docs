@@ -455,16 +455,23 @@ paths:
     get:
       tags: [app-manage]
       summary: 查询模板列表
-      description: 查询当前账号可用的抽取模板和工作流模板。需要查看可用输出字段时，传入 with_output_schema。
+      description: 按类型查询当前账号可用的模板。默认一次返回全部文档抽取和业务工作流模板，不分页。
       operationId: listExtractionTemplates
       security:
       - ApiKeyAuth: []
       parameters:
       - $ref: '#/components/parameters/TenantName'
       - $ref: '#/components/parameters/AcceptLanguage'
+      - name: template_type
+        in: query
+        description: all 返回全部，extract 仅返回文档抽取模板，workflow 仅返回业务工作流模板。
+        schema:
+          type: string
+          enum: [all, extract, workflow]
+          default: all
       - name: with_output_schema
         in: query
-        description: 返回可用的输出字段 JSON Schema。
+        description: 是否返回抽取模板可用的输出字段 JSON Schema。工作流模板的 output_schema 始终为 null。
         schema:
           type: boolean
           default: false
@@ -483,9 +490,16 @@ paths:
                   range: null
                   list:
                   - template_key: invoice-fast
+                    template_type: extract
                     title: 海外发票/收据
                     description: 抽取海外发票和收据中的字段。
                     ai_function: 1423
+                    output_schema: null
+                  - template_key: finance_payable
+                    template_type: workflow
+                    title: 财务应付
+                    description: 审核付款申请和相关凭证。
+                    ai_function: 1501
                     output_schema: null
         '422':
           $ref: '#/components/responses/ValidationError'
@@ -5891,23 +5905,27 @@ components:
               type: array
               items:
                 type: object
-                required: [template_key, title, description, ai_function]
+                required: [template_key, template_type, title, description, ai_function]
                 properties:
                   template_key:
                     type: string
                     description: 模板标识。
+                  template_type:
+                    type: string
+                    enum: [extract, workflow]
+                    description: 当前模板的类型，extract 为文档抽取，workflow 为业务工作流。
                   title:
                     type: string
-                    description: 本地化模板名称。
+                    description: 模板名称。
                   description:
                     type: string
-                    description: 本地化模板说明。
+                    description: 模板说明。
                   ai_function:
                     type: integer
-                    description: 应用功能编号。
+                    description: 应用功能编号。业务工作流为 1501。
                   output_schema:
                     type: [object, 'null']
-                    description: 请求查询且模板提供时返回的输出字段 JSON Schema。
+                    description: 请求输出字段且抽取模板提供时返回 JSON Schema，其他情况为 null。
     AppListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'

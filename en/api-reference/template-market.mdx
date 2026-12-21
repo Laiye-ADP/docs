@@ -15,7 +15,21 @@ List extraction and workflow templates available to your account. The following 
 GET https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates
 ```
 
-Each entry includes the template name, description, and `template_key`. Set `with_output_schema=true` to include available output fields. See the endpoint reference on this page for parameters and response details.
+Use `template_type` to select the templates to return. The API returns all matching templates in `data.list` without pagination. `data.range` is `null`.
+
+| `template_type` | Results |
+| --- | --- |
+| `all` (default) | Available document extraction templates followed by business workflow templates |
+| `extract` | Document extraction templates only |
+| `workflow` | Business workflow templates only |
+
+If your integration expects only extraction templates, pass `template_type=extract` explicitly. To include available output fields, add `with_output_schema=true`.
+
+```http
+GET https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates?template_type=extract&with_output_schema=true
+```
+
+Each item includes `template_key`, `title`, `description`, `ai_function`, and `template_type`. Use the item's `template_type` (`extract` or `workflow`) to distinguish the two types. Workflow items have `ai_function=1501` and `output_schema=null`, even when you request output fields.
 
 A `template_key` identifies a template. Running an application requires its application ID.
 
@@ -26,7 +40,8 @@ To check whether a workflow is ready to run, see [List business workflow templat
 Choose how to use your template.
 
 - **Run the preset configuration directly.** Call the corresponding API with a preset application ID from the table below.
-- **Add a template to your account.** Pass its `template_key` to [Add a template to My Applications](/en/api-reference/add-template-application).
+- **Add a document extraction application.** Pass the `template_key` of an `extract` item to `POST /open/agentic_doc_processor/laiye/v1/app-manage/create-from-template`.
+- **Add a workflow application.** Pass the `template_key` of a `workflow` item to [Create an application from a workflow template](/en/api-reference/adp-api/application-management/create-workflow-application-from-template).
 
 ## Use preset templates directly
 

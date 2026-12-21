@@ -455,16 +455,23 @@ paths:
     get:
       tags: [app-manage]
       summary: List templates
-      description: List extraction and workflow templates available to your account. Use with_output_schema to inspect available output fields.
+      description: Filter the available templates by type. By default, one response includes all document extraction and business workflow templates.
       operationId: listExtractionTemplates
       security:
       - ApiKeyAuth: []
       parameters:
       - $ref: '#/components/parameters/TenantName'
       - $ref: '#/components/parameters/AcceptLanguage'
+      - name: template_type
+        in: query
+        description: Use all for both types, extract for document extraction only, or workflow for business workflows only.
+        schema:
+          type: string
+          enum: [all, extract, workflow]
+          default: all
       - name: with_output_schema
         in: query
-        description: Include the output JSON Schema when available.
+        description: Include available output fields for extraction templates. Workflow templates always return null for output_schema.
         schema:
           type: boolean
           default: false
@@ -483,9 +490,16 @@ paths:
                   range: null
                   list:
                   - template_key: invoice-fast
+                    template_type: extract
                     title: Invoice/Receipt
                     description: Extract fields from global invoices and receipts.
                     ai_function: 1423
+                    output_schema: null
+                  - template_key: finance_payable
+                    template_type: workflow
+                    title: Accounts payable
+                    description: Review payment requests and supporting documents.
+                    ai_function: 1501
                     output_schema: null
         '422':
           $ref: '#/components/responses/ValidationError'
@@ -5999,23 +6013,27 @@ components:
               type: array
               items:
                 type: object
-                required: [template_key, title, description, ai_function]
+                required: [template_key, template_type, title, description, ai_function]
                 properties:
                   template_key:
                     type: string
                     description: Template key.
+                  template_type:
+                    type: string
+                    enum: [extract, workflow]
+                    description: The type of this template. Each item is either extract or workflow.
                   title:
                     type: string
-                    description: Localized template name.
+                    description: Template name.
                   description:
                     type: string
-                    description: Localized template description.
+                    description: Template description.
                   ai_function:
                     type: integer
-                    description: Application function code.
+                    description: Application function code. Business workflows use 1501.
                   output_schema:
                     type: [object, 'null']
-                    description: Output field JSON Schema when requested and available.
+                    description: Output field JSON Schema for extraction templates when requested and available. Otherwise null.
     AppListResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'

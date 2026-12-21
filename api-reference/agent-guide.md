@@ -248,7 +248,7 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 |updateWebhook|POST D/webhook/update|P8|E+S11|Webhook|
 |deleteWebhook|POST D/webhook/delete|P9|E+S13|Webhook|
 |queryWebhookLogs|POST D/webhook/logs|P10|E+S14|Webhook|
-|listExtractionTemplates|GET D/app-manage/templates|—;q:with_output_schema:bool=false|E+S15|app-manage|
+|listExtractionTemplates|GET D/app-manage/templates|—;q:template_type:"all"/"extract"/"workflow"="all";with_output_schema:bool=false|E+S15|app-manage|
 |createExtractionApp|POST D/app-manage/create|P11|E+S16|应用管理|
 |deleteExtractionApp|POST D/app-manage/delete|P12|E+S17|应用管理|
 |updateExtractionApp|POST D/app-manage/update|P13|E+S18|应用管理|
@@ -389,7 +389,7 @@ WebhookEventType：doc_parse_completed/doc_extract_completed/collaboration_start
   "S12":{"webhook_list":[{"webhook_id":"id1","webhook_url":"https://example.com/r","event_types":["doc_parse_completed"],"app_id":["id1"],"is_active":0}]},
   "S13":{},
   "S14":{"logs":[{"id":"id1","webhook_id":"id1","webhook_url":"https://example.com/r","event_type":"doc_parse_completed","app_id":"id1","app_name":"X","status":"success","retry_count":0}],"total":1,"page":1,"page_size":1},
-  "S15":{"range":null,"list":[{"template_key":"X","title":"X","description":"X","ai_function":1425}]},
+  "S15":{"range":null,"list":[{"template_key":"X","template_type":"extract","title":"X","description":"X","ai_function":1425}]},
   "S16":{"app_id":"id1","app_name":"X","config_version":"v1","description":"X","app_code":"X"},
   "S17":{"success":true,"message":""},
   "S18":{"config_version":"v1","description":"X","app_code":"X","app_id":"id1","app_name":"X"},

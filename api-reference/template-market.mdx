@@ -15,7 +15,21 @@ ADP 模板市场提供海外发票与收据、国内通用票据、采购订单�
 GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates
 ```
 
-响应包含模板名称、说明、模板标识 `template_key` 等信息。需要查看可用的输出字段时，传入 `with_output_schema=true`。参数与响应结构见本页接口说明。
+用查询参数 `template_type` 选择模板类型。接口不分页，`data.list` 一次返回所有匹配项，`data.range` 为 `null`。
+
+| `template_type` | 返回范围 |
+| --- | --- |
+| `all`（默认） | 先返回可用的文档抽取模板，再返回可用的业务工作流模板 |
+| `extract` | 仅文档抽取模板 |
+| `workflow` | 仅业务工作流模板 |
+
+如果原有程序只处理抽取模板，请显式传 `template_type=extract`。需要同时查看抽取模板的输出字段时，可加上 `with_output_schema=true`。
+
+```http
+GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates?template_type=extract&with_output_schema=true
+```
+
+每项包含模板标识 `template_key`、名称 `title`、说明 `description`、功能编号 `ai_function` 和类型 `template_type`。用每项的 `template_type` 区分 `extract` 和 `workflow`。工作流模板的 `ai_function` 为 `1501`，即使请求输出字段，`output_schema` 也为 `null`。
 
 `template_key` 是模板标识，不是运行应用时使用的应用 ID。
 
@@ -23,10 +37,11 @@ GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templat
 
 如需查看工作流模板是否已添加、能否直接运行，可另行[查询业务工作流模板](/api-reference/adp-api/workflows/list-business-workflow-templates)。
 
-查询后可按需要选择：
+查询后，可按模板类型选择调用方式。
 
-- **直接运行预置配置：** 使用下方表格中的预置应用 ID 调用对应能力。
-- **保存为自己的应用：** 将所选抽取模板或工作流模板的 `template_key` 传给[将模板添加到我的应用](/api-reference/add-template-application)。
+- **直接运行预置配置**。使用下方表格中的预置应用 ID 调用对应能力。
+- **添加文档抽取应用**。将 `extract` 项的 `template_key` 传给 `POST /open/agentic_doc_processor/laiye/v1/app-manage/create-from-template`。
+- **添加工作流应用**。将 `workflow` 项的 `template_key` 传给[从工作流模板创建应用](/api-reference/adp-api/application-management/create-workflow-application-from-template)。
 
 ## 直接使用预置模板
 
