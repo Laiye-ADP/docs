@@ -11,6 +11,7 @@ import re
 import runpy
 import shutil
 from tempfile import TemporaryDirectory
+from urllib.parse import parse_qs
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import yaml
@@ -22,7 +23,27 @@ ROOT = Path(__file__).resolve().parents[1]
 # Use the same allowlist and redirects as the website export, without invoking mint.
 SOURCE = runpy.run_path(str(ROOT / "scripts/export-offline.py"))
 LINK = re.compile(r"(?<=\]\()/([^)\s#]+)")
+QUERY_LINK = re.compile(r"(?<=\]\()/(?!/)([^)\s?#]+)\?([^)\s#]*)(#[^)\s]*)?(?=\))")
 FENCE = re.compile(r"(^[ \t]*\x60{3,}[^\n]*\n.*?^[ \t]*\x60{3,}[ \t]*$)", re.M | re.S)
+
+
+def offline_links(body, headings):
+    """Resolve website selectors before rendering any of the three static formats."""
+    if "?" not in body:
+        return body
+
+    def resolve(match):
+        path, query, fragment = match.groups()
+        selected = parse_qs(query).get("type", [None])[0]
+        # convert_body expands the document picker into level-three headings.
+        if (path, selected) in headings:
+            slug = re.sub(r"[^\w -]", "", selected.lower()).replace(" ", "-")
+            return f"/{path}#{slug}"
+        return f"/{path}{fragment or ''}"
+
+    parts = FENCE.split(body)
+    parts[::2] = [QUERY_LINK.sub(resolve, block) for block in parts[::2]]
+    return "".join(parts)
 
 
 def read_pages(site, language, redirects):
@@ -49,7 +70,9 @@ def read_pages(site, language, redirects):
                                               "#run-a-workflow-template-directly)")
                 body += "\n\n" + reference
             pages.append((path, tab["tab"], meta["title"], body.strip()))
-    return pages
+    headings = {(path, title) for path, _, _, body in pages
+                for title in re.findall(r"^### (.+)$", body, re.M)}
+    return [(path, group, title, offline_links(body, headings)) for path, group, title, body in pages]
 
 
 def prepare_markdown(site, pages, en, updated):
