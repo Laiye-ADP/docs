@@ -211,7 +211,7 @@ console.log(result.data);
 
 分类创建 `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`。`/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`；读 `segments[].category_key/category_name/pages`、`unclassified_pages`。在支持页内拆分的环境中，创建或更新应用时可在顶层设置 `enable_page_segmentation`。默认关闭，更新时省略则保留原值。同步分类和异步提交可在顶层传布尔值 `enable_page_segmentation` 仅覆盖本次请求，省略时沿用应用配置。若 `granularity=mixed`，逐项读取 `segments[].page_regions` 的 `page` 和 `bbox_2d`，无区域的按整页处理。同页同类的不同实例分别保留。支持分类版本发布的环境中，优先运行已发布版，核对 `data.config_version`。
 智能匹配抽取 `/app/doc/extract/routed` 或 `/app/doc/extract/routed/create/task` 接受 1～10 个 1425/1423/1424 应用 ID（`app_ids`）。名称去除首尾空格后忽略大小写判重，按名称和描述匹配。异步查询 `/app/doc/extract/routed/query/task/{task_id}`。同页多份材料可传 `model_params.enable_page_segmentation=true`。按应用遍历 `extraction_result[].object_values[]`，`granularity=mixed` 时逐项检查 `page_regions`，保留页码相同的不同实例。`partial_success` 时逐份检查 `status`。
-两者仅 PDF/PNG/JPEG，≤200 MB/260原页；文件来源严格二选一，页码从1起。分类状态pending/running/success/failed/cancelled；路由状态pending/running/success/partial_success/failed。分类同步task_id不能异步查询。
+两者仅支持 PDF、PNG、JPEG，原文件不超过 100 MiB、260 页。文件来源严格二选一，页码从 1 起。分类状态pending/running/success/failed/cancelled；路由状态pending/running/success/partial_success/failed。分类同步task_id不能异步查询。
 
 ## 通用结果、重试与 SDK 规则
 
@@ -220,7 +220,7 @@ console.log(result.data);
 支持版本的应用抽取（含预制）和文档解析，在普通同步 POST 或对应异步 GET 的成功结果中可返回顶层 `usage`。`usage.num_pages` 是可靠的处理范围页数，不是计费数量；`usage.credits_consumed` 是已记录积分合计，与可用的 `usage.billing_breakdown` 分项之和一致。合计可能不完整，也可不带分项，不是预估或最终扣费。支持此行为的同步抽取限时等待本次直接关联的积分记录保存，不等待最终扣费确认；超时或保存失败仍可成功但缺积分合计和分项。同步解析不额外等待记录。顶层 `recorded_credits` 仅用于异步 GET，与嵌套合计同时返回时两者一致。缺失不等于0，不重提或加轮询。
 待上线的文档Open错误增强仅覆盖抽取/解析/分类/路由12条端点中的已审核分支（预制抽取复用原端点），可选顶层 `error={code,retryable:false,fix}`，不替换原业务code。细码FILE_SOURCE_REQUIRED修正文件来源、APPLICATION_NOT_AVAILABLE核对应用/账号/区域、TASK_NOT_AVAILABLE核对原任务/对应查询；按本地化fix处理，不原样重试或重建收费任务。旧部署/其他失败可缺error，缺失不证明成功；非空error停止成功路径。鉴权/422、转换/工作流、未知异常、任务终态及积分不足不保证返回该对象；无新增SDK自动重试。
 `operationId`不保证是官方SDK方法；生成后看实际签名，如Python常将 `createDocumentExtractTask` 转为 `create_document_extract_task`。
-按能力核对[文件格式与处理限制](/guide/file-limits)。
+每份上传文件最大 200 MiB，部分旧版服务可能限制为 64 MiB。上传前按目标能力核对[文件格式与处理限制](/guide/file-limits)。
 批量调用、退避和轮询建议见[速率、并发与超时](/guide/rate-limits)。
 
 ## 核心接口速查

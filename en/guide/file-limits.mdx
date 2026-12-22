@@ -6,17 +6,23 @@ description: "Check how to submit a file, which extensions ADP accepts, and the 
 
 ## Ways to submit files
 
-| Integration | Supported methods |
+| Integration | How to submit a file |
 | --- | --- |
-| API | ✅ File URL, ✅ Base64 |
-| SDK | ✅ File URL, ✅ Base64, ✅ Local file |
-| MCP (STDIO) | ✅ File URL |
-| MCP (HTTP) | ✅ File URL |
-| CLI | ✅ File URL, ✅ Local file |
+| API | Supply a URL or Base64 as supported by the endpoint. You can also upload a local file first and use the returned URL. |
+| SDK | Supply a URL or Base64, or call the upload method to get a URL for a local file. |
+| [MCP (STDIO)](/en/mcp/tools) | Supply a URL or upload a local file first with `upload_file`. |
+| [MCP (hosted HTTP)](/en/mcp/tools) | Supply a URL or request a grant with `prepare_file_upload`. The client reads and uploads the local file using that grant. |
+| [CLI](/en/cli/documents) | Supply a URL or a local path. The CLI uploads local files automatically. |
+
+### How large a file can I upload?
+
+[Upload a file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) accepts one file per request, up to **200 MiB** (209,715,200 bytes). In a batch, the limit applies to each file separately. Older deployments may enforce a **64 MiB** limit. If an upload exceeds the limit, compress or split the file to fit the reported limit before retrying.
+
+Check the **file processing limits** below before uploading. For example, a 150 MiB PDF fits the 200 MiB upload limit but exceeds the 100 MiB classification limit. Split it into smaller files before classification.
 
 ### Get a file URL
 
-If you already have a public, direct download URL, submit it as is. For a local file, call [Upload a file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) first, then pass the returned URL to the processing task.
+If you already have a public, direct HTTP(S) download URL, submit it as is. After uploading a local file, use `data.download_url` from the successful response.
 
 ### Read files from cloud storage
 
@@ -40,10 +46,15 @@ This table covers the platform as a whole. Check that your app accepts the forma
 
 ## File processing limits
 
-| Limit | Maximum per file |
-| --- | --- |
-| File size | 200 MB |
-| Page count | 260 pages |
+The limits below apply to the original file, whether you upload it first, supply a direct URL, or send Base64. One MiB is 1,048,576 bytes. If your deployment or app sets a lower limit for document parsing, follow the limit shown by the service.
+
+| Operation | Maximum file size | Maximum original pages |
+| --- | --- | --- |
+| [Document parsing](/en/api-reference/adp-api/document-parsing/recognize-document) and [direct extraction](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast) | 200 MiB | 260 |
+| [Classification](/en/api-reference/adp-api/document-classification/classify-document) and [routed extraction](/en/api-reference/adp-api/routed-extraction/extract-routed-document), sync or async | 100 MiB | 260 |
+| [Generate classification field configuration](/en/api-reference/adp-api/application-management/generate-classification-field-config) | 100 MiB | 260 |
+
+Classification and routed extraction accept only PDF, PNG, and JPEG files. Selecting a page range still requires the entire original file to meet both limits. For extraction with an existing app or a workflow run, also check the app's file requirements.
 
 **Additional limits**
 

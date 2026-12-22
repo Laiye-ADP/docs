@@ -5,9 +5,9 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/files/uplo
 description: "上传本地文件并保存下载地址，供工作流或其他支持文件 URL 的接口使用。"
 ---
 
-文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
+每次上传一个完整文件，最大 **200 MiB**（209,715,200 字节）。使用 `multipart/form-data` 提交，将原文件放入 `chunk` 字段。部分旧版服务可能限制为 64 MiB，遇到超限提示时请先压缩或拆分文件。
 
-使用 `multipart/form-data` 提交，文件字段名为 `chunk`。每次上传一个文件。
+上传前请查看[文件格式与处理限制](/guide/file-limits)。例如，文档分类和智能匹配抽取要求原文件不超过 100 MiB、260 页。
 
 ## 选择共享范围
 

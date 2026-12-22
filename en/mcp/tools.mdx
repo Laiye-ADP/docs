@@ -65,7 +65,9 @@ Example arguments for a batch:
 
 The host may upload concurrently and must report each outcome to the Agent. Preserve successful URLs, handle failed files individually, and check uncertain uploads before retrying. Connecting MCP does not give the client upload capabilities. The hosted service cannot read paths on the user's computer.
 
-Neither upload method consumes document parsing or extraction processing slots. See [File formats and processing limits](/en/guide/file-limits) and [Rate limits, concurrency, and timeouts](/en/guide/rate-limits).
+Both upload methods accept up to **200 MiB** per file. Older deployments may enforce a 64 MiB limit. For `classify_document`, keep each file within 100 MiB and 260 pages. If a file in a batch is too large, compress or split it and retry only the failed items.
+
+Uploads do not consume document parsing or extraction processing slots. See [File formats and processing limits](/en/guide/file-limits) and [Rate limits, concurrency, and timeouts](/en/guide/rate-limits).
 
 ## Choose extraction inputs
 

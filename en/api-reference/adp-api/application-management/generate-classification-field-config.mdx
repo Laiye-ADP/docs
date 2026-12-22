@@ -7,7 +7,7 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 
 Submit one sample using either `file_url` or `file_base64`. Optionally use `prompt` to describe categories or distinguishing features, for example “Distinguish purchase contracts from invoices and explain how to identify each.” Without a prompt, ADP infers the categories from the sample.
 
-Use a PDF, PNG or JPEG up to 100 MB and 260 pages. ADP reads all pages through 20 pages and samples 20 evenly spaced pages from longer files. If a rare category appears on only a few pages, include those pages in a short sample.
+Use a PDF, PNG or JPEG up to 100 MiB and 260 pages. ADP reads all pages through 20 pages and samples 20 evenly spaced pages from longer files. If a rare category appears on only a few pages, include those pages in a short sample.
 
 ## Use the generated categories
 

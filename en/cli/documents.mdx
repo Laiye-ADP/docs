@@ -12,6 +12,8 @@ After [installation and account setup](/en/cli/setup), choose a command by the r
 
 All three document commands accept multiple local files, directories, or downloadable HTTP(S) URLs. The CLI uploads local files, recursively expands supported files in directories, and deduplicates repeated paths and URLs.
 
+Local uploads support up to **200 MiB** per file. Older deployments may enforce a 64 MiB limit. For `adp classify`, the original file must fit within 100 MiB and 260 pages, even when you select fewer pages with `--pages`.
+
 ```bash
 adp parse ./report.pdf --json
 adp parse ./documents/ --json

@@ -4,7 +4,7 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Classify document pages synchronously with a standalone classification application."
 ---
 
-See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
+Submit one PDF, PNG, or JPEG up to 100 MiB and 260 pages. These [limits](/en/guide/file-limits) apply to the original file, even when you select only some pages.
 
 Submit the `app_id` of a [standalone classification app](/en/api-reference/adp-api/application-management/create-classification-application) and one file source. The response lists the pages in each category and any unclassified pages. Use this endpoint when you need the result in the same request.
 

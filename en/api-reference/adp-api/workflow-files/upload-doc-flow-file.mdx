@@ -5,9 +5,9 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/files/u
 description: "Upload a local file and save its download URL for a workflow or another API that accepts a file URL."
 ---
 
-See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
+Upload one complete file per request, up to **200 MiB** (209,715,200 bytes). Use `multipart/form-data` and put the file in the `chunk` field. Older deployments may enforce a 64 MiB limit. If you exceed the limit, compress or split the file before retrying.
 
-Upload one file per request using `multipart/form-data`. The file field must be named `chunk`.
+Check the [file formats and processing limits](/en/guide/file-limits) before uploading. For example, classification and routed extraction each accept up to 100 MiB and 260 pages per original file.
 
 ## Choose a sharing scope
 

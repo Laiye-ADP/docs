@@ -813,7 +813,7 @@ paths:
     post:
       tags: [应用管理]
       summary: AI 生成分类字段配置
-      description: 提供一个 PDF、PNG 或 JPEG 样例。file_url 与 file_base64 二选一，可用 prompt 补充分类要求。返回的 classify_types 可用于创建或修改独立分类应用。无需 app_id，不创建应用、不保存或发布版本、不扣分类积分。请同时检查 HTTP 状态和业务 code。
+      description: 提供一个 PDF、PNG 或 JPEG 样例，最大 100 MiB，原文件最多 260 页。file_url 与 file_base64 二选一，可用 prompt 补充分类要求。返回的 classify_types 可用于创建或修改独立分类应用。无需 app_id，不创建应用、不保存或发布版本、不扣分类积分。请同时检查 HTTP 状态和业务 code。
       operationId: generateClassificationFieldConfig
       security:
         - ApiKeyAuth: []
@@ -1067,7 +1067,7 @@ paths:
     post:
       tags: [工作流文件]
       summary: 文件上传
-      description: 上传单个文件。请保存响应中的 `data.download_url`，后续可填入工作流的 `files[].url` 或文档处理接口的 `file_url`。按文件 ID 查询只能获取文件信息。
+      description: 每次上传一个文件，最大 200 MiB。上传前请核对目标应用或接口的处理限制。保存响应中的 `data.download_url`，后续可填入工作流的 `files[].url` 或文档处理接口的 `file_url`。按文件 ID 查询只能获取文件信息。
       operationId: uploadDocFlowFile
       security:
         - ApiKeyAuth: []
@@ -1574,7 +1574,7 @@ paths:
                     enable_confidence: true
               mixed:
                 $ref: '#/components/examples/RoutedRegionRequest'
-      description: 选择 1～10 个高速版自定义抽取或海外发票及收据应用（国际通用或东南亚模式）。应用名去除首尾空格后须唯一，忽略大小写。每次提交一个 PDF、PNG 或 JPEG 文件，最大 200 MB、最多 260 页。按应用名称和描述匹配。将 model_params.enable_page_segmentation 设为 true 可分别抽取同页的多份材料，默认关闭。原文定位、字段翻译和置信度开关省略或传 null 时各自沿用应用配置。 保存 task_id，任务完成后查询分组结果。
+      description: 选择 1～10 个高速版自定义抽取或海外发票及收据应用（国际通用或东南亚模式）。应用名去除首尾空格后须唯一，忽略大小写。每次提交一个 PDF、PNG 或 JPEG 文件，最大 100 MiB，原文件最多 260 页。按应用名称和描述匹配。将 model_params.enable_page_segmentation 设为 true 可分别抽取同页的多份材料，默认关闭。原文定位、字段翻译和置信度开关省略或传 null 时各自沿用应用配置。 保存 task_id，任务完成后查询分组结果。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed:
     post:
       tags:
@@ -1710,7 +1710,7 @@ paths:
                     enable_confidence: true
               mixed:
                 $ref: '#/components/examples/RoutedRegionRequest'
-      description: 选择 1～10 个高速版自定义抽取或海外发票及收据应用（国际通用或东南亚模式）。应用名去除首尾空格后须唯一，忽略大小写。每次提交一个 PDF、PNG 或 JPEG 文件，最大 200 MB、最多 260 页。按应用名称和描述匹配。将 model_params.enable_page_segmentation 设为 true 可分别抽取同页的多份材料，默认关闭。原文定位、字段翻译和置信度开关省略或传 null 时各自沿用应用配置。 按应用遍历 extraction_result 中的 object_values。若 granularity 为 mixed，逐份读取 page_regions。同页多份材料保留相同页码。全部页面未匹配时状态仍为 success，请检查 unclassified_pages。
+      description: 选择 1～10 个高速版自定义抽取或海外发票及收据应用（国际通用或东南亚模式）。应用名去除首尾空格后须唯一，忽略大小写。每次提交一个 PDF、PNG 或 JPEG 文件，最大 100 MiB，原文件最多 260 页。按应用名称和描述匹配。将 model_params.enable_page_segmentation 设为 true 可分别抽取同页的多份材料，默认关闭。原文定位、字段翻译和置信度开关省略或传 null 时各自沿用应用配置。 按应用遍历 extraction_result 中的 object_values。若 granularity 为 mixed，逐份读取 page_regions。同页多份材料保留相同页码。全部页面未匹配时状态仍为 success，请检查 unclassified_pages。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}:
     get:
       tags:
@@ -1838,7 +1838,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 提交独立分类应用（1426）的 app_id 及一个 PDF、PNG 或 JPEG 文件，最大 200 MB，原文件最多 260 页。保存 data.task_id 用于查询结果。
+      description: 提交独立分类应用（1426）的 app_id 及一个 PDF、PNG 或 JPEG 文件，最大 100 MiB，原文件最多 260 页。保存 data.task_id 用于查询结果。
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify:
     post:
       tags:
@@ -1909,7 +1909,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: 使用独立分类应用（1426）处理一个 PDF、PNG 或 JPEG 文件，最大 200 MB，原文件最多 260 页。返回每份文档的类别、原始页码及可用的页内区域，不生成拆分文件。同步调用的 task_id 不用于异步查询。
+      description: 使用独立分类应用（1426）处理一个 PDF、PNG 或 JPEG 文件，最大 100 MiB，原文件最多 260 页。返回每份文档的类别、原始页码及可用的页内区域，不生成拆分文件。同步调用的 task_id 不用于异步查询。
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
@@ -6860,7 +6860,7 @@ components:
         chunk:
           type: string
           format: binary
-          description: 要上传的单个原文件。
+          description: 一份完整的原文件，最大 200 MiB（209,715,200 字节）。部分旧版服务可能限制为 64 MiB。
         application_id:
           type: string
           description: 指定工作流时，请传入可运行的工作流应用 ID。若使用模板，请先创建应用并传入返回的 `data.application_id`。

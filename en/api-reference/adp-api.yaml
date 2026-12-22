@@ -817,7 +817,7 @@ paths:
     post:
       tags: [Application management]
       summary: Generate classification field configuration
-      description: Supply one PDF, PNG or JPEG using either file_url or file_base64. Optionally describe your requirements in prompt. Use the returned classify_types to create or update a standalone classification application. No app_id is required. Generation does not create an app, save or publish a version, or consume classification credits. Check both the HTTP status and the business code.
+      description: Supply one PDF, PNG or JPEG up to 100 MiB and 260 original pages using either file_url or file_base64. Optionally describe your requirements in prompt. Use the returned classify_types to create or update a standalone classification application. No app_id is required. Generation does not create an app, save or publish a version, or consume classification credits. Check both the HTTP status and the business code.
       operationId: generateClassificationFieldConfig
       security:
         - ApiKeyAuth: []
@@ -1077,7 +1077,7 @@ paths:
       tags:
       - Workflow files
       summary: Upload file
-      description: Upload one file. Save `data.download_url` for use as `files[].url` in a workflow or `file_url` in a document request. Looking up the file ID returns metadata only.
+      description: Upload one file up to 200 MiB. Check the processing limits of the target app or endpoint first. Save `data.download_url` for use as `files[].url` in a workflow or `file_url` in a document request. Looking up the file ID returns metadata only.
       operationId: uploadWorkflowFile
       security:
       - ApiKeyAuth: []
@@ -1585,7 +1585,7 @@ paths:
                     enable_confidence: true
               mixed:
                 $ref: '#/components/examples/RoutedRegionRequest'
-      description: Choose 1–10 high-speed custom extraction or global invoice and receipt apps (international or Southeast Asia mode). Names must be unique after trimming spaces and ignoring case. Submit one PDF, PNG or JPEG up to 200 MB and 260 pages. Matching uses app names and descriptions. Set model_params.enable_page_segmentation to true to extract multiple documents on one page separately. It defaults to false. Source locations, translation and confidence inherit app settings when omitted or null. Save task_id to retrieve grouped results when the task finishes.
+      description: Choose 1–10 high-speed custom extraction or global invoice and receipt apps (international or Southeast Asia mode). Names must be unique after trimming spaces and ignoring case. Submit one PDF, PNG or JPEG up to 100 MiB and 260 original pages. Matching uses app names and descriptions. Set model_params.enable_page_segmentation to true to extract multiple documents on one page separately. It defaults to false. Source locations, translation and confidence inherit app settings when omitted or null. Save task_id to retrieve grouped results when the task finishes.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed:
     post:
       tags:
@@ -1721,7 +1721,7 @@ paths:
                     enable_confidence: true
               mixed:
                 $ref: '#/components/examples/RoutedRegionRequest'
-      description: Choose 1–10 high-speed custom extraction or global invoice and receipt apps (international or Southeast Asia mode). Names must be unique after trimming spaces and ignoring case. Submit one PDF, PNG or JPEG up to 200 MB and 260 pages. Matching uses app names and descriptions. Set model_params.enable_page_segmentation to true to extract multiple documents on one page separately. It defaults to false. Source locations, translation and confidence inherit app settings when omitted or null. Read object_values for each application in extraction_result. When granularity is mixed, check each document for page_regions. Multiple documents can share a page number. Check unclassified_pages even on success because all pages may be unmatched.
+      description: Choose 1–10 high-speed custom extraction or global invoice and receipt apps (international or Southeast Asia mode). Names must be unique after trimming spaces and ignoring case. Submit one PDF, PNG or JPEG up to 100 MiB and 260 original pages. Matching uses app names and descriptions. Set model_params.enable_page_segmentation to true to extract multiple documents on one page separately. It defaults to false. Source locations, translation and confidence inherit app settings when omitted or null. Read object_values for each application in extraction_result. When granularity is mixed, check each document for page_regions. Multiple documents can share a page number. Check unclassified_pages even on success because all pages may be unmatched.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}:
     get:
       tags:
@@ -1849,7 +1849,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: Submit the app_id of a standalone classification application (1426) and one PDF, PNG, or JPEG file up to 200 MB and 260 original pages. Save data.task_id to query the result.
+      description: Submit the app_id of a standalone classification application (1426) and one PDF, PNG, or JPEG file up to 100 MiB and 260 original pages. Save data.task_id to query the result.
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify:
     post:
       tags:
@@ -1920,7 +1920,7 @@ paths:
                 - 3
                 - 4
                 - 5
-      description: Use a standalone classification application (1426) to process one PDF, PNG, or JPEG file up to 200 MB and 260 original pages. The response gives each document's category, original page numbers, and regions where available. The API creates no separate files. The synchronous task_id cannot be used for asynchronous queries.
+      description: Use a standalone classification application (1426) to process one PDF, PNG, or JPEG file up to 100 MiB and 260 original pages. The response gives each document's category, original page numbers, and regions where available. The API creates no separate files. The synchronous task_id cannot be used for asynchronous queries.
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
@@ -6981,7 +6981,7 @@ components:
         chunk:
           type: string
           format: binary
-          description: The original file to upload. Submit one file per request.
+          description: One complete file up to 200 MiB (209,715,200 bytes). Older deployments may enforce a 64 MiB limit.
         application_id:
           type: string
           description: For a workflow, use the ID of a runnable workflow application. If you have a template, create the application first and use the returned `data.application_id`.

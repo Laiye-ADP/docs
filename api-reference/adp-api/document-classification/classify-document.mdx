@@ -4,7 +4,7 @@ description: 使用独立分类应用同步识别文档各页所属类别。
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify
 ---
 
-文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
+每次提交一份 PDF、PNG 或 JPEG 文件，最大 100 MiB、最多 260 页。即使只选择部分页面，也按[原文件大小和页数](/guide/file-limits)检查。
 
 提交[独立分类应用](/api-reference/adp-api/application-management/create-classification-application)的 `app_id` 和一个文件来源，接口会在当前请求中完成分类，返回各类别对应的页码及未分类页，适合需要立即获取结果的场景。
 

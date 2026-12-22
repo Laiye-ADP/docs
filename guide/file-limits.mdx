@@ -6,17 +6,23 @@ description: "了解 ADP 统一的文件上传方式、支持后缀与处理限�
 
 ## 文件上传方式
 
-| 端口 | 支持方式 |
+| 接入方式 | 如何提交文件 |
 | --- | --- |
-| API | ✅ 文件 URL、✅ Base64 |
-| SDK | ✅ 文件 URL、✅ Base64、✅ 本地文件 |
-| MCP（STDIO） | ✅ 文件 URL |
-| MCP（HTTP） | ✅ 文件 URL |
-| CLI | ✅ 文件 URL、✅ 本地文件 |
+| API | 按接口要求提供文件 URL 或 Base64。本地文件也可以先上传，再使用返回的 URL。 |
+| SDK | 提供文件 URL 或 Base64，或调用上传方法获取本地文件的 URL。 |
+| [MCP（STDIO）](/mcp/tools) | 提供文件 URL，或先用 `upload_file` 上传本地文件。 |
+| [MCP（托管 HTTP）](/mcp/tools) | 提供文件 URL，或用 `prepare_file_upload` 获取授权，再由客户端读取并上传本地文件。 |
+| [CLI](/cli/documents) | 提供文件 URL 或本地路径。CLI 自动上传本地文件。 |
+
+### 本地文件能上传多大？
+
+[文件上传接口](/api-reference/adp-api/workflow-files/upload-doc-flow-file)每次上传一份文件，单文件上限为 **200 MiB**（209,715,200 字节）。批量上传时按每份文件分别计算。部分旧版服务可能限制为 **64 MiB**。如果收到超限提示，请按提示的上限压缩或拆分文件后重试。
+
+上传前还要核对下方的**文件处理限制**。例如，150 MiB 的 PDF 在 200 MiB 的上传限额内，但超过了文档分类的 100 MiB 上限。请先拆分再分类。
 
 ### 如何获取文件 URL？
 
-如果文件已有公开可访问、可直接下载的 HTTP(S) 地址，可直接使用该地址提交处理。如果只有本地文件，可先调用[文件上传接口](/api-reference/adp-api/workflow-files/upload-doc-flow-file)，获取上传后返回的文件 URL，再提交文档处理任务。
+已有公开可访问、可直接下载的 HTTP(S) 地址时，直接使用该地址提交处理。上传本地文件后，使用成功响应中的 `data.download_url`。
 
 ### 如何获取云文档文件？
 
@@ -40,10 +46,15 @@ ADP 支持通过插件中心连接云文档服务，目前已支持飞书云文�
 
 ## 文件处理限制
 
-| 限制项 | 单个文件上限 |
-| --- | --- |
-| 文件大小 | ≤200 MB |
-| 文件页数 | ≤260 页 |
+下表按原文件大小和页数计算，适用于上传后取得的文件 URL、直接下载地址和 Base64 输入。1 MiB 为 1,048,576 字节。文档解析的实际限额可能因服务环境或应用配置而更低，请以当前服务提示为准。
+
+| 处理方式 | 单文件大小上限 | 原文件页数上限 |
+| --- | --- | --- |
+| [文档解析](/api-reference/adp-api/document-parsing/recognize-document)、[直接抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast) | 200 MiB | 260 页 |
+| [文档分类](/api-reference/adp-api/document-classification/classify-document)、[智能匹配抽取](/api-reference/adp-api/routed-extraction/extract-routed-document)（同步和异步） | 100 MiB | 260 页 |
+| [生成分类字段配置](/api-reference/adp-api/application-management/generate-classification-field-config) | 100 MiB | 260 页 |
+
+文档分类和智能匹配抽取仅支持 PDF、PNG、JPEG。指定部分页码时，仍检查整份原文件。使用指定应用抽取或运行工作流时，请同时核对相应应用的文件要求。
 
 **特殊情况**
 

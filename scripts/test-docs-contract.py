@@ -450,6 +450,23 @@ class DocsContractTests(unittest.TestCase):
                         validator.validate({**app, "files": [{**file, key: details[key]}]})
                         self.assertFalse(validator.is_valid({**app, "files": [{**file, key: None}]}))
 
+    def test_upload_and_classification_file_limits(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                upload = spec["paths"]["/open/agentic_engine/laiye/files/upload"]["post"]
+                self.assertIn("200 MiB", upload["description"])
+                chunk = spec["components"]["schemas"]["FileUploadRequest"]["properties"]["chunk"]
+                self.assertIn("209,715,200", chunk["description"])
+                ops = operations(spec)
+                for name in (
+                    "classifyDocument", "createClassificationTask",
+                    "extractRoutedDocument", "createRoutedExtractionTask",
+                    "generateClassificationFieldConfig",
+                ):
+                    with self.subTest(operation=name):
+                        self.assertIn("100 MiB", ops[name]["description"])
+                        self.assertIn("260", ops[name]["description"])
+
     def test_classification_and_routing_require_one_file(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language):

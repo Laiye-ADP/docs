@@ -12,7 +12,7 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 
 1. 准备 1～10 个候选抽取应用，明确各应用的名称、描述及抽取字段。支持高速版自定义抽取、海外发票（国际通用模式）和海外发票（东南亚模式）；候选应用 ID 不可重复，应用名称去除首尾空格后也不可重复（不区分大小写）。
 2. 通过[获取应用 ID](/guide/get-application-id)查找候选应用，将 ID 填入 `app_ids`。
-3. 提供 `file_url` 或 `file_base64`，两者必须且只能填写一个。本接口支持 PDF、PNG、JPEG，单文件最大 200 MB、最多 260 页。
+3. 提供 `file_url` 或 `file_base64`，两者必须且只能填写一个。本接口支持 PDF、PNG、JPEG，单文件最大 100 MiB，原文件最多 260 页。
 
 接口根据候选应用的名称与描述进行匹配，无需另建分类应用，也无需再次调用单应用抽取接口。若已确定要使用哪个应用，可直接调用[文档抽取（同步）](/api-reference/adp-api/document-extraction/extract-document)。
 
