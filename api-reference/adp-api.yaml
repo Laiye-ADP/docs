@@ -718,116 +718,6 @@ paths:
                       enable_page_segmentation: true
         '422':
           $ref: '#/components/responses/AppIdValidationError'
-  /open/agentic_doc_processor/{tenant_name}/v1/app-list:
-    get:
-      tags:
-      - 应用管理
-      summary: 查询应用列表
-      description: 查询当前账号权限范围内的应用。选择「独立分类」可查询分类应用。公有站点通常按当前用户限定，私有部署还受数据权限策略影响；owner_only=true 进一步限定创建人。
-      operationId: listExtractionApps
-      security:
-      - ApiKeyAuth: []
-      parameters:
-      - $ref: '#/components/parameters/TenantName'
-      - name: app_name
-        in: query
-        required: false
-        description: 按应用名称过滤，支持模糊匹配。
-        schema:
-          type: string
-      - name: ai_function
-        in: query
-        required: false
-        description: 按能力编号筛选。1425 表示高速版自定义抽取，1426 表示独立分类，1427 表示送货单，1428 表示收货单。省略时返回权限范围内的非独立分类应用。
-        schema:
-          type: integer
-          examples:
-          - 1406
-          - 1423
-          - 1424
-          - 1425
-          - 1426
-          - 1427
-          - 1428
-      - name: app_type
-        in: query
-        required: false
-        description: 应用类型。1=自定义应用，0=开箱即用。
-        schema:
-          type: integer
-          enum:
-          - 0
-          - 1
-      - name: with_extra
-        in: query
-        required: false
-        description: 是否查询扩展信息。
-        schema:
-          type: integer
-          enum:
-          - 0
-          - 1
-          default: 1
-      - name: sort[]
-        in: query
-        required: false
-        description: 排序字段列表。字段名前加 - 表示降序，不加表示升序；默认按 updated_at 降序。
-        style: form
-        explode: true
-        schema:
-          type: array
-          items:
-            type: string
-      - name: offset
-        in: query
-        required: false
-        description: 分页偏移量。
-        schema:
-          type: integer
-          default: 0
-          minimum: 0
-      - name: limit
-        in: query
-        required: false
-        description: 每页数量。
-        schema:
-          type: integer
-          default: 20
-          minimum: 1
-          maximum: 1000
-      - name: owner_only
-        in: query
-        required: false
-        schema:
-          type: boolean
-          default: false
-        description: 仅当前认证用户创建的应用；false不代表可查看所有租户应用。
-      - name: published_only
-        in: query
-        required: false
-        schema:
-          type: boolean
-          default: false
-        description: 仅返回存在已发布抽取配置的应用；并非应用是否可调用的总开关。分类应用不使用抽取发布版本。
-      - name: with_output_schema
-        in: query
-        required: false
-        schema:
-          type: boolean
-          default: false
-        description: 返回最新已发布抽取版本的published_version_id和output_schema；不包含提示词，没有相应发布版本时为null。
-      - name: active_template_only
-        in: query
-        required: false
-        schema:
-          type: boolean
-          default: false
-        description: 仅返回关联当前有效系统模板的预置应用，与其他条件共同筛选。
-      responses:
-        '200':
-          $ref: '#/components/responses/AppListResponse'
-        '422':
-          $ref: '#/components/responses/ListValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/delete:
     post:
       tags: [应用管理]
@@ -3321,30 +3211,6 @@ components:
                       field_type: number
                       field_prompt: 提取每一行的金额。
                       format: null
-    AppListResponse:
-      description: 应用列表。
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/AppListResponse'
-          example:
-            code: success
-            message: ''
-            tips: null
-            data:
-              range:
-                offset: 0
-                size: 20
-                total: 1
-              list:
-                - id: app_1425
-                  app_name: 高速版发票抽取应用
-                  ai_function: 1425
-                  app_label: [invoice, high-speed]
-                  app_type: 1
-                  created_at: '2026-04-30T10:00:00Z'
-                  updated_at: '2026-04-30T10:10:00Z'
-                  engine_type: extract
     UserPaymentResponse:
       description: 账号级积分汇总，不是单次调用费用明细。
       content:
@@ -6321,27 +6187,6 @@ components:
           type: [object, 'null']
           additionalProperties: true
           description: 设置 with_output_schema=true 时返回的输出字段结构。无可用结构时为 null。
-    AppListResponse:
-      allOf:
-        - $ref: '#/components/schemas/SimpleResponse'
-        - type: object
-          properties:
-            data:
-              anyOf:
-                - $ref: '#/components/schemas/AppListData'
-                - enum: [null]
-    AppListData:
-      type: object
-      properties:
-        range:
-          anyOf:
-            - $ref: '#/components/schemas/PaginationRange'
-            - enum: [null]
-        list:
-          type: array
-          items:
-            $ref: '#/components/schemas/AppListItem'
-      required: [range, list]
     PaginationRange:
       type: object
       properties:
@@ -6357,66 +6202,6 @@ components:
               minimum: 0
             - enum: [null]
       required: [offset, size, total]
-    AppListItem:
-      type: object
-      description: 应用列表中的非敏感公开字段。凭证及内部配置字段不会在公共 schema 中声明。
-      properties:
-        id:
-          type: string
-          description: 应用 ID。
-        app_type:
-          type: integer
-          description: 应用类型。1 表示自定义应用，0 表示开箱即用。
-        ai_function:
-          type: integer
-          description: AI 能力类型。
-        app_name:
-          type: string
-          description: 应用名称。
-        app_label:
-          type:
-          - array
-          - 'null'
-          description: 应用标签列表。
-          items:
-            type: string
-        created_at:
-          type: string
-          format: date-time
-          description: 创建时间。
-        updated_at:
-          type: string
-          format: date-time
-          description: 更新时间。
-        engine_type:
-          type: string
-          description: 应用引擎类型。
-        description:
-          type: string
-        app_code:
-          type:
-          - string
-          - 'null'
-        published_version_id:
-          type:
-          - string
-          - 'null'
-          description: 最新已发布抽取配置的内部版本ID，不是v1/v2名称；未获得发布元数据时为null。
-        output_schema:
-          type:
-          - object
-          - 'null'
-          additionalProperties: true
-          description: 按已发布字段定义生成的业务结构，仅含字段key、类型和展示名，不包含提示词；不是field_values等API返回外壳，也不决定format后的字符串类型。
-      required:
-      - id
-      - app_type
-      - ai_function
-      - app_name
-      - app_label
-      - created_at
-      - updated_at
-      - engine_type
     AppConfigResponse:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'

@@ -79,7 +79,6 @@
 - [AI 生成抽取字段配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/generate-extraction-field-config.md): 从一个样例文件生成高速自定义抽取字段配置。
 - [发布应用配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/publish-application-version.md): 指定抽取或独立分类应用运行时优先使用的配置版本。
 - [删除抽取配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-application-configuration.md)
-- [按能力查询应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/list-applications-by-capability.md): 查询当前账号权限范围内的应用，按能力、创建人和已发布配置筛选。
 - [查询应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/get-application-configuration.md): 按应用 ID 和可选版本号读取抽取字段或分类类别。
 - [修改应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/update-extraction-application.md): 按应用 ID 修改自定义抽取、开箱即用抽取或独立分类应用的配置。
 - [删除应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-extraction-application.md)
@@ -184,7 +183,6 @@
 - [Generate extraction field configuration from a sample file](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/generate-extraction-field-config.md): Generate a field configuration for high-speed custom extraction from a single sample file.
 - [Publish a configuration version](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/publish-application-version.md): Choose the configuration that extraction or standalone classification uses for future runs.
 - [Delete an extraction configuration version](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-application-configuration.md)
-- [List applications by capability](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/list-applications-by-capability.md): List applications you can access and filter by capability, creator, and published configuration.
 - [Get application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/get-application-configuration.md): Retrieve extraction fields or classification categories for an application ID and optional version.
 - [Update application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/update-extraction-application.md): Update custom extraction, template-based extraction, or standalone classification settings by application ID.
 - [Delete an application](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-extraction-application.md)

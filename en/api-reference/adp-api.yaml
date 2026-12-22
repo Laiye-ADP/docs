@@ -722,122 +722,6 @@ paths:
                       enable_page_segmentation: true
         '422':
           $ref: '#/components/responses/AppIdValidationError'
-  /open/agentic_doc_processor/{tenant_name}/v1/app-list:
-    get:
-      tags:
-      - Application management
-      summary: List applications
-      description: List apps within the authenticated account access scope. Select standalone classification to list classification
-        applications. Public sites generally scope by current user; private deployments additionally follow
-        data-permission policy. owner_only=true explicitly restricts the creator.
-      operationId: listExtractionApps
-      security:
-      - ApiKeyAuth: []
-      parameters:
-      - $ref: '#/components/parameters/TenantName'
-      - name: app_name
-        in: query
-        required: false
-        description: Filter by application name. Fuzzy matching is supported.
-        schema:
-          type: string
-      - name: ai_function
-        in: query
-        required: false
-        description: Filter by capability code. 1425 selects high-speed custom extraction, 1426 selects standalone classification, 1427 selects delivery note extraction, and 1428 selects goods receipt note extraction.
-          Omit the filter to list accessible applications other than standalone classification applications.
-        schema:
-          type: integer
-          examples:
-          - 1406
-          - 1423
-          - 1424
-          - 1425
-          - 1426
-          - 1427
-          - 1428
-      - name: app_type
-        in: query
-        required: false
-        description: Application type. 1 means a custom application. 0 means an out-of-the-box application.
-        schema:
-          type: integer
-          enum:
-          - 0
-          - 1
-      - name: with_extra
-        in: query
-        required: false
-        description: Whether to query extra information.
-        schema:
-          type: integer
-          enum:
-          - 0
-          - 1
-          default: 1
-      - name: sort[]
-        in: query
-        required: false
-        description: Sort fields. Prefix a field with - for descending order; omit the prefix for ascending order. The default
-          is updated_at in descending order.
-        style: form
-        explode: true
-        schema:
-          type: array
-          items:
-            type: string
-      - name: offset
-        in: query
-        required: false
-        description: Pagination offset.
-        schema:
-          type: integer
-          default: 0
-          minimum: 0
-      - name: limit
-        in: query
-        required: false
-        description: Page size.
-        schema:
-          type: integer
-          default: 20
-          minimum: 1
-          maximum: 1000
-      - name: owner_only
-        in: query
-        required: false
-        schema:
-          type: boolean
-          default: false
-        description: Only apps created by the authenticated user; false does not bypass normal access controls.
-      - name: published_only
-        in: query
-        required: false
-        schema:
-          type: boolean
-          default: false
-        description: Only apps with a published extraction config. This is not a general callable-state filter; classification
-          apps do not use extraction publication.
-      - name: with_output_schema
-        in: query
-        required: false
-        schema:
-          type: boolean
-          default: false
-        description: Return published_version_id/output_schema for the latest published extraction version, without prompts;
-          null when unavailable.
-      - name: active_template_only
-        in: query
-        required: false
-        schema:
-          type: boolean
-          default: false
-        description: Only preset apps associated with currently active system templates; intersects other filters.
-      responses:
-        '200':
-          $ref: '#/components/responses/AppListResponse'
-        '422':
-          $ref: '#/components/responses/ListValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/delete:
     post:
       tags: [Application management]
@@ -3204,30 +3088,6 @@ components:
                       field_type: number
                       field_prompt: Extract the amount from each row.
                       format: null
-    AppListResponse:
-      description: Application list.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/AppListResponse'
-          example:
-            code: success
-            message: ''
-            tips: null
-            data:
-              range:
-                offset: 0
-                size: 20
-                total: 1
-              list:
-                - id: app_1425
-                  app_name: High-speed invoice extraction app
-                  ai_function: 1425
-                  app_label: [invoice, high-speed]
-                  app_type: 1
-                  created_at: '2026-04-30T10:00:00Z'
-                  updated_at: '2026-04-30T10:10:00Z'
-                  engine_type: extract
     UserPaymentResponse:
       description: Account-level credit totals, not a per-call charge breakdown.
       content:
@@ -6428,27 +6288,6 @@ components:
           type: [object, 'null']
           additionalProperties: true
           description: Output field schema included when with_output_schema=true. Null when unavailable.
-    AppListResponse:
-      allOf:
-        - $ref: '#/components/schemas/SimpleResponse'
-        - type: object
-          properties:
-            data:
-              anyOf:
-                - $ref: '#/components/schemas/AppListData'
-                - enum: [null]
-    AppListData:
-      type: object
-      properties:
-        range:
-          anyOf:
-            - $ref: '#/components/schemas/PaginationRange'
-            - enum: [null]
-        list:
-          type: array
-          items:
-            $ref: '#/components/schemas/AppListItem'
-      required: [range, list]
     PaginationRange:
       type: object
       properties:
@@ -6464,68 +6303,6 @@ components:
               minimum: 0
             - enum: [null]
       required: [offset, size, total]
-    AppListItem:
-      type: object
-      description: Non-sensitive public fields returned for an application. Credentials and internal configuration fields are
-        intentionally omitted from this public schema.
-      properties:
-        id:
-          type: string
-          description: Application ID.
-        app_type:
-          type: integer
-          description: Application type. 1 means a custom application and 0 means an out-of-the-box application.
-        ai_function:
-          type: integer
-          description: AI capability type.
-        app_name:
-          type: string
-          description: Application name.
-        app_label:
-          type:
-          - array
-          - 'null'
-          description: Application labels.
-          items:
-            type: string
-        created_at:
-          type: string
-          format: date-time
-          description: Creation time.
-        updated_at:
-          type: string
-          format: date-time
-          description: Last update time.
-        engine_type:
-          type: string
-          description: Application engine type.
-        description:
-          type: string
-        app_code:
-          type:
-          - string
-          - 'null'
-        published_version_id:
-          type:
-          - string
-          - 'null'
-          description: Internal ID of the latest published extraction version, not its v1/v2 name; null when metadata is unavailable.
-        output_schema:
-          type:
-          - object
-          - 'null'
-          additionalProperties: true
-          description: 'Business field structure from the published definition: keys, types and labels, without prompts. It is
-            not the field_values API envelope and does not determine formatted string types.'
-      required:
-      - id
-      - app_type
-      - ai_function
-      - app_name
-      - app_label
-      - created_at
-      - updated_at
-      - engine_type
     AppConfigResponse:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'

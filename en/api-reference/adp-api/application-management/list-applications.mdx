@@ -38,8 +38,6 @@ curl 'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-catal
 
 The catalog lists workflows you can access and may include drafts. To upload files or run a workflow, [list runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) and use the published workflow's `data.list[].id` as `application_id`.
 
-## Pagination and filters
+## Pagination
 
 The default page size is 20. For the next page, increase `offset` by `data.range.size`. Stop when the new offset reaches or exceeds `data.range.total`.
-
-To filter by capability code, creator, or published configuration, use [List applications by capability](/en/api-reference/adp-api/application-management/list-applications-by-capability) (`/app-list`). That endpoint returns the application ID in `id`.

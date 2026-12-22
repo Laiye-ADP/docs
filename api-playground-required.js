@@ -7,15 +7,6 @@
   const SHOW_CHILD_ATTRIBUTES_PATTERN = /^(Show child attributes|显示子属性)$/i;
   const REQUEST_SCHEMA_PARAM = 'request-schema';
   const REQUEST_SCHEMA_MAX_RETRIES = 80;
-  const APP_LIST_CAPABILITIES = [
-    ['1425', '高速版自定义抽取', 'High-speed custom extraction'],
-    ['1426', '独立分类', 'Standalone classification'],
-    ['1406', '标准版自定义抽取', 'Standard custom extraction'],
-    ['1423', '海外发票和收据（高速版，国际通用）', 'Overseas invoices and receipts (high-speed, global)'],
-    ['1424', '海外发票和收据（东南亚版）', 'Overseas invoices and receipts (Southeast Asia)'],
-    ['1427', '送货单', 'Delivery notes'],
-    ['1428', '收货单', 'Goods receipt notes'],
-  ];
   const REQUEST_SCHEMA_TABS = {
     classification: [
       'tab-创建独立分类应用',
@@ -242,57 +233,7 @@
     }
 
     scheduled = true;
-    window.requestAnimationFrame(() => {
-      updateAppListCapabilityFilter();
-      updateSendButtons();
-    });
-  }
-
-  function updateAppListCapabilityFilter() {
-    if (!window.location.pathname.endsWith('/list-applications-by-capability')) {
-      return;
-    }
-    const input = document.querySelector('[data-testid="api-playground-modal"] [data-testid="api-input-ai_function"] input[type="number"]');
-    if (!input) {
-      return;
-    }
-
-    let select = input.previousElementSibling;
-    if (!select?.classList.contains('app-list-capability')) {
-      const english = window.location.pathname.startsWith('/en/');
-      select = document.createElement('select');
-      select.className = 'app-list-capability';
-      select.setAttribute('aria-label', english ? 'Filter by capability' : '按能力筛选');
-      select.add(new Option(english ? 'No capability filter' : '不指定能力', ''));
-      for (const [code, zh, en] of APP_LIST_CAPABILITIES) {
-        select.add(new Option(`${code} · ${english ? en : zh}`, code));
-      }
-      select.add(new Option(english ? 'Other capability code…' : '其他能力编号…', 'other'));
-      input.before(select);
-
-      select.addEventListener('change', () => {
-        if (select.value === 'other') {
-          input.hidden = false;
-          input.focus();
-          return;
-        }
-        // Update Mintlify's controlled input so both the request and its preview change.
-        const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-        setValue.call(input, select.value);
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.hidden = true;
-      });
-    }
-
-    if (select.value !== 'other') {
-      select.value = Array.from(select.options).some((option) => option.value === input.value)
-        ? input.value
-        : 'other';
-    }
-    const hideInput = select.value !== 'other';
-    if (input.hidden !== hideInput) {
-      input.hidden = hideInput;
-    }
+    window.requestAnimationFrame(updateSendButtons);
   }
 
   function isShowChildAttributesButton(element) {

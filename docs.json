@@ -274,7 +274,6 @@
                     "icon": "settings-2",
                     "expanded": false,
                     "pages": [
-                      "api-reference/adp-api/application-management/list-applications-by-capability",
                       "api-reference/adp-api/application-management/get-application-configuration",
                       "api-reference/adp-api/application-management/update-extraction-application",
                       "api-reference/adp-api/application-management/delete-extraction-application"
@@ -679,7 +678,6 @@
                     "icon": "settings-2",
                     "expanded": false,
                     "pages": [
-                      "en/api-reference/adp-api/application-management/list-applications-by-capability",
                       "en/api-reference/adp-api/application-management/get-application-configuration",
                       "en/api-reference/adp-api/application-management/update-extraction-application",
                       "en/api-reference/adp-api/application-management/delete-extraction-application"

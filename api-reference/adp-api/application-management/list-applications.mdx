@@ -38,8 +38,6 @@ curl 'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-catalog?engi
 
 这里列出当前账号可见的工作流应用，可能包含草稿。要上传文件或运行工作流，请[查询可运行的工作流应用](/api-reference/adp-api/workflows/list-workflow-applications)，将已发布应用的 `data.list[].id` 作为 `application_id`。
 
-## 翻页与筛选
+## 翻页
 
 默认每页 20 条。查看下一页时，将 `offset` 增加 `data.range.size`。当新偏移量达到或超过 `data.range.total` 时，已查完所有匹配项。
-
-如需按能力编号、创建人或已发布配置筛选，请使用[按能力查询应用](/api-reference/adp-api/application-management/list-applications-by-capability)（`/app-list`）。该接口返回的应用 ID 字段为 `id`。
