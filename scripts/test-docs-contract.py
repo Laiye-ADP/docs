@@ -671,6 +671,35 @@ class DocsContractTests(unittest.TestCase):
                 self.assertTrue(instance_validator(spec, {"anyOf": branches}).is_valid({}))
                 self.assertFalse(instance_validator(spec, {"oneOf": branches}).is_valid({}))
 
+    def test_domestic_invoice_verification_is_opt_in_for_both_extraction_modes(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                api = operations(spec)
+                for name in ("extractDocument", "createDocumentExtractTask"):
+                    body = contract.resolve(spec, api[name]["requestBody"])
+                    media = body["content"]["application/json"]
+                    schema = contract.resolve(spec, media["schema"])
+                    option = schema["properties"]["enable_invoice_verify"]
+                    self.assertIs(option["default"], False)
+                    self.assertNotIn("enable_invoice_verify", schema.get("required", []))
+                    example = media["examples"]["domesticInvoiceVerification"]["value"]
+                    self.assertIs(example["enable_invoice_verify"], True)
+                    validator = instance_validator(spec, schema)
+                    for value in (True, False, None):
+                        validator.validate({**example, "enable_invoice_verify": value})
+                    validator.validate({k: v for k, v in example.items() if k != "enable_invoice_verify"})
+                for name in ("extractDocument", "queryDocumentExtractTask"):
+                    response = contract.resolve(spec, api[name]["responses"]["200"])
+                    media = response["content"]["application/json"]
+                    example = media["examples"]["domesticInvoiceVerification"]["value"]
+                    instance_validator(spec, media["schema"]).validate(example)
+                    invoice = example["data"]["extraction_result"][0]["object_values"][0]
+                    fields = {f["field_key"]: f["field_values"][0]["field_value"]
+                              for f in invoice["extraction_result"]}
+                    self.assertTrue(fields["fpVerification"])
+                    self.assertIn("fpVerificationMsg", fields)
+                    self.assertIn("fpIsVoided", fields)
+
     def test_authentication_guard_controls(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):

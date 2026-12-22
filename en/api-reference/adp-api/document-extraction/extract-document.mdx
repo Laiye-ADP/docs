@@ -50,6 +50,28 @@ For global invoices and receipts in either mode, set `"enable_field_post_process
 
 This switch leaves the saved setting unchanged. Values inside `model_params` have no effect.
 
+## Verify domestic invoices
+
+For domestic general bills, set `enable_invoice_verify` to `true` at the top level of the request body to verify [eligible invoices](/en/guide/extraction/domestic-bills#invoice-types-eligible-for-verification) during extraction. Omitting the field or sending `false` or `null` skips verification even if the application enables it. A value inside `model_params` has no effect.
+
+```json
+{
+  "app_id": "YOUR_DOMESTIC_BILL_APP_ID",
+  "file_url": "https://files.example.com/invoice-cn.pdf",
+  "enable_invoice_verify": true
+}
+```
+
+When `data.status=4`, extraction has finished. Iterate over bill types in `data.extraction_result[]`, then read `object_values[].extraction_result[]` for each invoice. Match the following `field_key` values and read `field_values[].field_value` for each one.
+
+| Field key | Meaning |
+| --- | --- |
+| `fpVerification` | Verification result, such as `查验成功发票一致` (match), `查验成功发票不一致` (mismatch) or `未能查验` (unable to verify) |
+| `fpVerificationMsg` | Verification error details, such as a missing invoice field |
+| `fpIsVoided` | Voided flag. An empty value means the status is unknown. |
+
+Check `fpVerification` for each invoice. A missing or empty result or a successful extraction alone cannot confirm a match.
+
 ## Check success and read the result
 
 1. Check the HTTP status and the top-level `code` to confirm the request succeeded.

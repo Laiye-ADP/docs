@@ -15,6 +15,20 @@ For purchase orders, cards, and certificates, set `enable_field_value_translatio
 
 For global invoices and receipts in either mode, set `enable_field_post_processing` at the top level when creating the task. Use `true` to enable field post-processing or `false` to disable it. Omit it or pass `null` to use the application setting. The override applies only to this task. You can query the result with the task ID alone.
 
+## Enable domestic invoice verification
+
+For domestic general bills, set `enable_invoice_verify` to `true` at the top level of the request body to verify [eligible invoices](/en/guide/extraction/domestic-bills#invoice-types-eligible-for-verification) during extraction. Omitting the field or sending `false` or `null` skips verification even if the application enables it. A value inside `model_params` has no effect.
+
+```json
+{
+  "app_id": "YOUR_DOMESTIC_BILL_APP_ID",
+  "file_url": "https://files.example.com/invoice-cn.pdf",
+  "enable_invoice_verify": true
+}
+```
+
+Use the returned `data.task_id` to [query the extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task#read-domestic-invoice-verification-results). Verification results appear with the fields of each invoice. Omit the switch when querying.
+
 ## Human review
 
 High-speed and standard custom extraction both support [human review](/en/guide/collaboration). Omit `model_params.disable_collaboration` or set it to `0` to apply the app’s enabled review rules. Set it to `1` to skip review for this request only.

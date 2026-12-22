@@ -17,6 +17,20 @@ The `data` object follows `DocumentExtractData`. Parsed content, extraction resu
 
 On supported versions, a successful result (`data.status=4`) can include the optional top-level fields `recorded_credits` and `usage`. Usage may include the number of pages in scope, total recorded credits, or a breakdown. When both `usage.credits_consumed` and `recorded_credits` are present, their values match. The final charge may differ. See [Document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).
 
+## Read domestic invoice verification results
+
+If you set `enable_invoice_verify` to `true` at the top level when [creating the task](/en/api-reference/adp-api/document-extraction/create-document-extract-task#enable-domestic-invoice-verification), the task result includes verification details. You cannot enable verification at query time.
+
+When `data.status=4`, extraction has finished. Iterate over bill types in `data.extraction_result[]`, then read `object_values[].extraction_result[]` for each invoice. Match the following `field_key` values and read `field_values[].field_value` for each one.
+
+| Field key | Meaning |
+| --- | --- |
+| `fpVerification` | Verification result, such as `查验成功发票一致` (match), `查验成功发票不一致` (mismatch) or `未能查验` (unable to verify) |
+| `fpVerificationMsg` | Verification error details, such as a missing invoice field |
+| `fpIsVoided` | Voided flag. An empty value means the status is unknown. |
+
+Check `fpVerification` for each invoice. A missing or empty result or a successful extraction alone cannot confirm a match.
+
 ## Cancel a queued task
 
 To cancel an asynchronous task before processing picks it up, send `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}` with the same `X-API-KEY` and no request body.

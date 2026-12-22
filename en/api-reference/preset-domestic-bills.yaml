@@ -21,7 +21,7 @@ paths:
     post:
       tags: [Domestic bill extraction]
       summary: Extract domestic general bill (sync)
-      description: Extract fields from domestic general bills. Pass enable_invoice_verify=true to enable invoice verification for this extraction; omit it to use the saved application setting. Verifiable invoices can include the verification result, verification error message, and voided flag in their extracted fields.
+      description: For domestic general bills, set enable_invoice_verify=true at the top level to verify invoices. Omission, false and null all skip verification. For each invoice, look up fpVerification (result), fpVerificationMsg (error message) and fpIsVoided (voided flag) by field_key in object_values[].extraction_result. Read each value from field_values[].field_value.
       operationId: extractDomesticBill
       security:
         - ApiKeyAuth: []
@@ -38,7 +38,7 @@ paths:
     post:
       tags: [Domestic bill extraction]
       summary: Create domestic bill extraction task
-      description: Create an asynchronous domestic bill extraction task and immediately receive its task_id. Use this endpoint for large files or longer-running tasks.
+      description: For domestic general bills, set enable_invoice_verify=true at the top level to verify invoices. Omission, false and null all skip verification. The response contains a task_id.
       operationId: createDomesticBillExtractTask
       security:
         - ApiKeyAuth: []
@@ -55,7 +55,7 @@ paths:
     get:
       tags: [Domestic bill extraction]
       summary: Query domestic bill extraction task
-      description: Query the status and result of a domestic bill extraction task by task_id.
+      description: If you enabled invoice verification when creating the task, read the verification fields for each invoice after extraction succeeds. For each invoice, look up fpVerification (result), fpVerificationMsg (error message) and fpIsVoided (voided flag) by field_key in object_values[].extraction_result. Read each value from field_values[].field_value.
       operationId: queryDomesticBillExtractTask
       security:
         - ApiKeyAuth: []
@@ -392,18 +392,18 @@ components:
                             - field_key: fpVerification
                               field_name: Verification result
                               field_values:
-                                - field_value: ''
-                                  confidence: 0.0
+                                - field_value: 查验成功发票一致
+                                  confidence: 1.0
                             - field_key: fpVerificationMsg
                               field_name: Verification error message
                               field_values:
                                 - field_value: ''
-                                  confidence: 0.0
+                                  confidence: 1.0
                             - field_key: fpIsVoided
                               field_name: Voided flag
                               field_values:
-                                - field_value: ''
-                                  confidence: 0.0
+                                - field_value: 'N'
+                                  confidence: 1.0
     InvoiceVerifyResponse:
       description: |-
         The request result. `code=success` means processing completed; use `data.result.fpVerification` for the invoice verification conclusion.
@@ -584,8 +584,9 @@ components:
               type: string
               description: Unique identifier of the domestic general bills preset application.
             enable_invoice_verify:
-              type: boolean
-              description: Whether to enable invoice verification for this extraction. true enables it and false disables it; omit the field to use the saved application setting.
+              type: [boolean, 'null']
+              default: false
+              description: For domestic general bills only. Set this top-level field to true to verify invoices. Omit it or send false or null to skip verification, even when enabled in the application.
           required: [app_id, file_url]
         - title: Use file Base64
           type: object
@@ -603,8 +604,9 @@ components:
               type: string
               description: Unique identifier of the domestic general bills preset application.
             enable_invoice_verify:
-              type: boolean
-              description: Whether to enable invoice verification for this extraction. true enables it and false disables it; omit the field to use the saved application setting.
+              type: [boolean, 'null']
+              default: false
+              description: For domestic general bills only. Set this top-level field to true to verify invoices. Omit it or send false or null to skip verification, even when enabled in the application.
           required: [app_id, file_base64]
     SimpleResponse:
       type: object

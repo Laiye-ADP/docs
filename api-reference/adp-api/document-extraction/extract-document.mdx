@@ -50,6 +50,28 @@ description: 使用一个指定应用同步抽取文档字段。
 
 该开关不会修改应用配置。放在 `model_params` 中不生效。
 
+## 国内发票验真
+
+使用国内通用票据应用时，在请求体顶层传 `enable_invoice_verify: true`，可在抽取时一并查验[支持的发票类型](/guide/extraction/domestic-bills#支持验真的发票类型)。省略、传 `false` 或 `null` 均不验真，即使应用配置已开启验真。放在 `model_params` 内不会生效。
+
+```json
+{
+  "app_id": "YOUR_DOMESTIC_BILL_APP_ID",
+  "file_url": "https://files.example.com/invoice-cn.pdf",
+  "enable_invoice_verify": true
+}
+```
+
+当 `data.status=4` 时，抽取已完成。按票种遍历 `data.extraction_result[]`，再逐张读取 `object_values[].extraction_result[]`。按 `field_key` 查找以下字段，取各自的 `field_values[].field_value`。
+
+| 字段标识 | 含义 |
+| --- | --- |
+| `fpVerification` | 查验结果，例如 `查验成功发票一致`、`查验成功发票不一致` 或 `未能查验` |
+| `fpVerificationMsg` | 查验报错信息，例如缺少查验所需的票面字段 |
+| `fpIsVoided` | 作废标志。无返回值时，作废状态未知 |
+
+请逐张核对 `fpVerification`。字段缺失、值为空或仅有抽取成功状态时，均不能判定验真通过。
+
 ## 判断成功与读取结果
 
 1. 检查 HTTP 状态及响应顶层 `code`，确认请求成功。

@@ -83,6 +83,8 @@ paths:
         高速版和经典版自定义抽取均支持人机协同。同步请求默认跳过协同。将 model_params.disable_collaboration 设为 0 时，按应用已启用的协同规则判断是否转人工。需要跟踪审核进度时，建议使用异步创建与查询接口。
 
         高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。采购订单和卡证应用也支持顶层开关 enable_field_value_translation。海外发票及收据应用支持顶层开关 enable_field_post_processing。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
+
+        国内通用票据仅在请求体顶层传 enable_invoice_verify=true 时验真。省略、false 或 null 均不触发验真。
       operationId: extractDocument
       security:
       - ApiKeyAuth: []
@@ -107,6 +109,8 @@ paths:
         高速版和经典版自定义抽取均支持人机协同。异步请求默认按应用已启用的协同规则处理。将 model_params.disable_collaboration 设为 1 可跳过本次协同。若返回 data.metadata.collaboration_task_id，用它查询协同任务。使用 data.task_id 查询抽取结果。
 
         高速版的临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_cross_page_enhancement 均位于顶层。采购订单和卡证应用也支持顶层开关 enable_field_value_translation。海外发票及收据应用支持顶层开关 enable_field_post_processing。省略或传 null 时沿用应用配置，不生成版本。文件与历史应用凭证的兼容规则见调用说明。
+
+        国内通用票据仅在请求体顶层传 enable_invoice_verify=true 时验真。省略、false 或 null 均不触发验真。
       operationId: createDocumentExtractTask
       security:
       - ApiKeyAuth: []
@@ -124,7 +128,7 @@ paths:
     get:
       tags: [文档抽取]
       summary: 查询文档抽取任务结果
-      description: 根据创建任务接口返回的 task_id 查询文档抽取状态和结果。 人机协同完成后，extraction_result 保留原始抽取值，output_result 返回最终修正值；协同状态请使用协同任务查询接口确认。
+      description: 根据创建任务接口返回的 task_id 查询文档抽取状态和结果。 人机协同完成后，extraction_result 保留原始抽取值，output_result 返回最终修正值；协同状态请使用协同任务查询接口确认。 若创建任务时开启了国内发票验真，任务成功后可在每张发票的抽取字段中读取查验结果。
       operationId: queryDocumentExtractTask
       security:
         - ApiKeyAuth: []
@@ -2298,6 +2302,12 @@ components:
                 app_id: app_abc123
                 file_base64: JVBERi0xLjQKJcfs...
                 with_rec_result: true
+            domesticInvoiceVerification:
+              summary: 国内通用票据抽取并验真（请替换应用 ID 和文件地址）
+              value:
+                app_id: YOUR_DOMESTIC_BILL_APP_ID
+                file_url: https://files.example.com/invoice-cn.pdf
+                enable_invoice_verify: true
             purchaseOrderTranslation:
               summary: 采购订单字段值翻译（请替换应用 ID 和文件地址）
               value:
@@ -3055,7 +3065,34 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractSyncResponse'
-          example: *documentExtractResponseExample
+          examples: &extractExamplesWithVerification
+            extraction:
+              summary: 文档抽取
+              value: *documentExtractResponseExample
+            domesticInvoiceVerification:
+              summary: 国内发票抽取及验真结果
+              value:
+                code: success
+                message: ''
+                data:
+                  response_type: extract
+                  status: 4
+                  extraction_result:
+                    - field_key: vat_electronic_special_invoice_new
+                      object_values:
+                        - extraction_result:
+                            - field_key: invoice_number
+                              field_values:
+                                - field_value: '00000000000000000001'
+                            - field_key: fpVerification
+                              field_values:
+                                - field_value: 查验成功发票一致
+                            - field_key: fpVerificationMsg
+                              field_values:
+                                - field_value: ''
+                            - field_key: fpIsVoided
+                              field_values:
+                                - field_value: 'N'
     DocumentRecognizeSyncResponse:
       description: 文档解析同步结果。
       content:
@@ -3069,7 +3106,7 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractTaskQueryResponse'
-          example: *documentExtractResponseExample
+          examples: *extractExamplesWithVerification
     DocumentRecognizeTaskQueryResponse:
       description: 文档解析异步任务查询结果。
       content:
@@ -4791,6 +4828,10 @@ components:
           - boolean
           - 'null'
           description: 字段值翻译，适用于高速版自定义抽取、采购订单和卡证等支持翻译的应用。在请求体顶层传 true 开启或传 false 关闭，仅本次生效。省略或传 null 时沿用应用配置。
+        enable_invoice_verify:
+          type: [boolean, 'null']
+          default: false
+          description: 仅国内通用票据支持。请求体顶层传 true 时验真。省略、传 false 或 null 时均不验真，即使应用已开启验真。
         enable_field_post_processing:
           type:
           - boolean
@@ -4949,11 +4990,13 @@ components:
             $ref: '#/components/schemas/RecognizePage'
         extraction_result:
           description: 高速版自定义抽取（1425）、送货单（1427）和收货单（1428）返回普通字段和表格。收货单明细表的 field_key 为 received_items，逐行读取 table_values 中的实收数量 received_quantity 和单位 unit。海外高速多票时按 invoice/receipt 分组。旧 tickets 与分组结果是同批数据的兼容投影，消费其中一份即可。
+            在每张发票的 object_values[].extraction_result 中按 field_key 查找 fpVerification（查验结果）、fpVerificationMsg（查验报错信息）和 fpIsVoided（作废标志），读取各自的 field_values[].field_value。
           type: array
           items:
             anyOf:
             - $ref: '#/components/schemas/ExtractionField'
             - $ref: '#/components/schemas/InvoiceTicketGroup'
+            - $ref: '#/components/schemas/DomesticBillGroup'
         extract_config_version:
           type: string
           description: 本次抽取使用的配置版本。
@@ -5303,6 +5346,25 @@ components:
             items:
               type: object
               additionalProperties: true
+    DomesticBillGroup:
+      title: 国内通用票据
+      type: object
+      required: [field_key, object_values]
+      properties:
+        field_key:
+          type: string
+          description: 票种标识。
+        object_values:
+          type: array
+          description: 同一票种下的票据，每个元素对应一张票。
+          items:
+            type: object
+            properties:
+              extraction_result:
+                type: array
+                description: 在每张发票的 object_values[].extraction_result 中按 field_key 查找 fpVerification（查验结果）、fpVerificationMsg（查验报错信息）和 fpIsVoided（作废标志），读取各自的 field_values[].field_value。
+                items:
+                  $ref: '#/components/schemas/ExtractionField'
     ExtractionField:
       title: 普通字段和表格
       type: object

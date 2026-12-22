@@ -21,7 +21,7 @@ paths:
     post:
       tags: [国内通用票据抽取]
       summary: 国内通用票据抽取（同步）
-      description: 针对国内通用票据文件进行字段抽取。传入 enable_invoice_verify=true 可为本次抽取开启发票验真；不传时使用应用已保存的配置。可验真的发票会在抽取字段中返回验真结果、验真报错信息和作废标志。
+      description: 国内通用票据仅在请求体顶层传 enable_invoice_verify=true 时验真。省略、false 或 null 均不触发验真。在每张发票的 object_values[].extraction_result 中按 field_key 查找 fpVerification（查验结果）、fpVerificationMsg（查验报错信息）和 fpIsVoided（作废标志），读取各自的 field_values[].field_value。
       operationId: extractDomesticBill
       security:
         - ApiKeyAuth: []
@@ -38,7 +38,7 @@ paths:
     post:
       tags: [国内通用票据抽取]
       summary: 创建国内通用票据抽取异步任务
-      description: 创建国内通用票据抽取任务，并立即返回 task_id。适用于大文件或处理时间较长的任务。
+      description: 国内通用票据仅在请求体顶层传 enable_invoice_verify=true 时验真。省略、false 或 null 均不触发验真。创建成功后返回 task_id。
       operationId: createDomesticBillExtractTask
       security:
         - ApiKeyAuth: []
@@ -55,7 +55,7 @@ paths:
     get:
       tags: [国内通用票据抽取]
       summary: 查询国内通用票据抽取任务结果
-      description: 根据 task_id 查询国内通用票据抽取任务状态和结果。
+      description: 若创建任务时开启了国内发票验真，任务成功后可在每张发票的抽取字段中读取查验结果。在每张发票的 object_values[].extraction_result 中按 field_key 查找 fpVerification（查验结果）、fpVerificationMsg（查验报错信息）和 fpIsVoided（作废标志），读取各自的 field_values[].field_value。
       operationId: queryDomesticBillExtractTask
       security:
         - ApiKeyAuth: []
@@ -396,18 +396,18 @@ components:
                             - field_key: fpVerification
                               field_name: 查验结果
                               field_values:
-                                - field_value: ''
-                                  confidence: 0.0
+                                - field_value: 查验成功发票一致
+                                  confidence: 1.0
                             - field_key: fpVerificationMsg
                               field_name: 查验报错信息
                               field_values:
                                 - field_value: ''
-                                  confidence: 0.0
+                                  confidence: 1.0
                             - field_key: fpIsVoided
                               field_name: 作废标志
                               field_values:
-                                - field_value: ''
-                                  confidence: 0.0
+                                - field_value: 'N'
+                                  confidence: 1.0
     InvoiceVerifyResponse:
       description: |
         请求处理结果。`code=success` 仅表示接口处理完成；发票验真结论以
@@ -589,8 +589,9 @@ components:
               type: string
               description: 国内通用票据预置应用的唯一标识。
             enable_invoice_verify:
-              type: boolean
-              description: 是否为本次国内通用票据抽取开启发票验真。true 开启，false 关闭；不传则使用应用已保存配置。
+              type: [boolean, 'null']
+              default: false
+              description: 仅国内通用票据支持。请求体顶层传 true 时验真。省略、传 false 或 null 时均不验真，即使应用已开启验真。
           required: [app_id, file_url]
         - title: 使用文件 Base64
           type: object
@@ -608,8 +609,9 @@ components:
               type: string
               description: 国内通用票据预置应用的唯一标识。
             enable_invoice_verify:
-              type: boolean
-              description: 是否为本次国内通用票据抽取开启发票验真。true 开启，false 关闭；不传则使用应用已保存配置。
+              type: [boolean, 'null']
+              default: false
+              description: 仅国内通用票据支持。请求体顶层传 true 时验真。省略、传 false 或 null 时均不验真，即使应用已开启验真。
           required: [app_id, file_base64]
     SimpleResponse:
       type: object

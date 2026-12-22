@@ -83,6 +83,8 @@ paths:
         High-speed and standard custom extraction both support human review. Synchronous requests skip review by default. Set model_params.disable_collaboration to 0 to apply the app’s enabled review rules. To track review progress, we recommend the asynchronous creation and query endpoints.
 
         High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. For purchase orders, cards, and certificates, use the top-level enable_field_value_translation switch. Global invoice and receipt apps support top-level enable_field_post_processing. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
+
+        For domestic general bills, set enable_invoice_verify=true at the top level to verify invoices. Omission, false and null all skip verification.
       operationId: extractDocument
       security:
       - ApiKeyAuth: []
@@ -107,6 +109,8 @@ paths:
         High-speed and standard custom extraction both support human review. Asynchronous requests apply the app’s enabled review rules by default. Set model_params.disable_collaboration to 1 to skip review for this request. If the response includes data.metadata.collaboration_task_id, use it to check the review task. Use data.task_id to retrieve the extraction result.
 
         High-speed apps accept top-level enable_highlight, enable_field_value_translation, enable_confidence and enable_cross_page_enhancement for this call only. For purchase orders, cards, and certificates, use the top-level enable_field_value_translation switch. Global invoice and receipt apps support top-level enable_field_post_processing. Omitted or null values inherit app settings without creating a version. See the guide for legacy file-source and app-credential compatibility.
+
+        For domestic general bills, set enable_invoice_verify=true at the top level to verify invoices. Omission, false and null all skip verification.
       operationId: createDocumentExtractTask
       security:
       - ApiKeyAuth: []
@@ -124,7 +128,7 @@ paths:
     get:
       tags: [Document extraction]
       summary: Query document extraction result
-      description: Query document extraction status and results by the task_id returned by the task creation endpoint. After human review, extraction_result retains the original extraction and output_result contains the corrected final values. Query the collaboration task separately to confirm its review state.
+      description: Query document extraction status and results by the task_id returned by the task creation endpoint. After human review, extraction_result retains the original extraction and output_result contains the corrected final values. Query the collaboration task separately to confirm its review state. If you enabled invoice verification when creating the task, read the verification fields for each invoice after extraction succeeds.
       operationId: queryDocumentExtractTask
       security:
         - ApiKeyAuth: []
@@ -2327,6 +2331,12 @@ components:
                 app_id: app_abc123
                 file_base64: JVBERi0xLjQKJcfs...
                 with_rec_result: true
+            domesticInvoiceVerification:
+              summary: Extract and verify domestic invoices (replace the app ID and file URL)
+              value:
+                app_id: YOUR_DOMESTIC_BILL_APP_ID
+                file_url: https://files.example.com/invoice-cn.pdf
+                enable_invoice_verify: true
             purchaseOrderTranslation:
               summary: Translate purchase order fields (replace the app ID and file URL)
               value:
@@ -2938,7 +2948,34 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractSyncResponse'
-          example: *documentExtractResponseExample
+          examples: &extractExamplesWithVerification
+            extraction:
+              summary: Document extraction
+              value: *documentExtractResponseExample
+            domesticInvoiceVerification:
+              summary: Domestic invoice fields and verification result
+              value:
+                code: success
+                message: ''
+                data:
+                  response_type: extract
+                  status: 4
+                  extraction_result:
+                    - field_key: vat_electronic_special_invoice_new
+                      object_values:
+                        - extraction_result:
+                            - field_key: invoice_number
+                              field_values:
+                                - field_value: '00000000000000000001'
+                            - field_key: fpVerification
+                              field_values:
+                                - field_value: 查验成功发票一致
+                            - field_key: fpVerificationMsg
+                              field_values:
+                                - field_value: ''
+                            - field_key: fpIsVoided
+                              field_values:
+                                - field_value: 'N'
     DocumentRecognizeSyncResponse:
       description: Synchronous document recognition result.
       content:
@@ -2952,7 +2989,7 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/DocumentExtractTaskQueryResponse'
-          example: *documentExtractResponseExample
+          examples: *extractExamplesWithVerification
     DocumentRecognizeTaskQueryResponse:
       description: Document recognition task query result.
       content:
@@ -4864,6 +4901,10 @@ components:
           - boolean
           - 'null'
           description: Translate field values for supported applications, including high-speed custom extraction, purchase orders, cards, and certificates. Set this top-level parameter to true or false for this request only. Omit it or pass null to use the saved application setting.
+        enable_invoice_verify:
+          type: [boolean, 'null']
+          default: false
+          description: For domestic general bills only. Set this top-level field to true to verify invoices. Omit it or send false or null to skip verification, even when enabled in the application.
         enable_field_post_processing:
           type:
           - boolean
@@ -5041,11 +5082,13 @@ components:
           description: High-speed custom extraction (1425), delivery notes (1427), and goods receipt notes (1428) return fields and tables.
             For goods receipt notes, find the table with field_key received_items and read received_quantity and unit from each row of table_values.
             Legacy high-speed multi-ticket calls group results by invoice/receipt. The tickets array and grouped results represent the same data; consume one.
+            For each invoice, look up fpVerification (result), fpVerificationMsg (error message) and fpIsVoided (voided flag) by field_key in object_values[].extraction_result. Read each value from field_values[].field_value.
           type: array
           items:
             anyOf:
             - $ref: '#/components/schemas/ExtractionField'
             - $ref: '#/components/schemas/InvoiceTicketGroup'
+            - $ref: '#/components/schemas/DomesticBillGroup'
         extract_config_version:
           type: string
           description: Configuration version used for this extraction.
@@ -5396,6 +5439,25 @@ components:
             items:
               type: object
               additionalProperties: true
+    DomesticBillGroup:
+      title: Domestic general bills
+      type: object
+      required: [field_key, object_values]
+      properties:
+        field_key:
+          type: string
+          description: Bill type key.
+        object_values:
+          type: array
+          description: Each item represents one bill of this type.
+          items:
+            type: object
+            properties:
+              extraction_result:
+                type: array
+                description: For each invoice, look up fpVerification (result), fpVerificationMsg (error message) and fpIsVoided (voided flag) by field_key in object_values[].extraction_result. Read each value from field_values[].field_value.
+                items:
+                  $ref: '#/components/schemas/ExtractionField'
     ExtractionField:
       title: Fields and tables
       type: object

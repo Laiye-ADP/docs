@@ -1349,7 +1349,7 @@ Select a bill type to see its fields. Search by name or type ID.
 
 | Setting | API parameter | Purpose |
 | --- | --- | --- |
-| Verify invoices during extraction | `enable_invoice_verify` | Check the authenticity of eligible invoices as part of this extraction request. |
+| Verify invoices during extraction | `enable_invoice_verify` | For synchronous extraction or asynchronous task creation, set the top-level field to `true` to verify invoices. Omission, `false` and `null` skip verification. |
 
 ### Invoice types eligible for verification
 

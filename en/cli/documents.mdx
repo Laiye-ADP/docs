@@ -74,7 +74,7 @@ adp extract ./contracts/ --app APP_ID --json
 | `--with-recognition-result` | Include per-page parsing with classic custom apps, purchase orders, or standard overseas invoices; off by default |
 | `--verify-invoice` | Verify supported invoices during domestic general bills extraction in China |
 
-Omitted translation, field location, confidence, and verification switches inherit app settings. Use `=false` to disable them for this request. Options vary by app; even an explicit disabling option must be supported by the selected app.
+Omitted translation, field location and confidence switches inherit app settings. Use `=false` to disable them for this request. Domestic general bills require an explicit `--verify-invoice` to enable verification. Use options supported by the selected app.
 
 An existing standard custom extraction app can reuse a successful, readable asynchronous parse from the same account, region, and tenant through `--parse-task-id ID`. Supply its 32-digit hexadecimal ID without file inputs. Any page selection must exactly match the original parse. High-speed custom apps, native Markdown, and Excel cannot use this path.
 
