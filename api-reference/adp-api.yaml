@@ -140,6 +140,44 @@ paths:
           $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app-extract-datas/reset_expect:
+    post:
+      tags: [文档抽取]
+      summary: 重置抽取期望值
+      description: 取消指定字段或整张表格的校对标记，保留已保存的期望值，并将该版本的文档标为未校对。 仅当 code 为 success 且 data.success 为 true 时，操作才成功。
+      operationId: resetExpectedValue
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetExpectedValueRequest'
+            example:
+              app_id: app_123
+              data_id: data_456
+              version_id: version_789
+              field_key: invoice_number
+      responses:
+        '200':
+          description: 仅当 code 为 success 且 data.success 为 true 时，操作才成功。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpectedValueResponse'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  success: true
+                  message: 已取消该字段和文档的校对标记。
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}:
     post:
       tags: [文档抽取]
@@ -4461,6 +4499,55 @@ components:
           type: boolean
           description: 本次请求之前任务已经取消时为 true。
       required: [task_id, status, cancelled, already_cancelled]
+    ResetExpectedValueRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - app_id
+      - data_id
+      - version_id
+      - field_key
+      properties:
+        app_id:
+          type: string
+          pattern: \S
+          description: 应用实例 ID。
+        data_id:
+          type: string
+          pattern: \S
+          description: 应用内抽取文档的 ID，取文档记录的 id。
+        version_id:
+          type: string
+          pattern: \S
+          description: 该抽取结果的 extract_config_version_id。
+        field_key:
+          type: string
+          pattern: \S
+          description: 要取消校对的字段标识。表格使用整张表的 field_key。
+    ExpectedValueResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: 仅当 code 为 success 且 data.success 为 true 时，操作才成功。
+        message:
+          type: string
+        tips:
+          type:
+          - string
+          - 'null'
+        data:
+          anyOf:
+          - type: object
+            required:
+            - success
+            properties:
+              success:
+                type: boolean
+                description: 本次重置是否成功。
+              message:
+                type: string
+          - type: 'null'
     SimpleResponse:
       type: object
       properties:

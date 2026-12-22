@@ -669,6 +669,23 @@ class DocsContractTests(unittest.TestCase):
                 self.assertTrue(instance_validator(spec, {"anyOf": branches}).is_valid({}))
                 self.assertFalse(instance_validator(spec, {"oneOf": branches}).is_valid({}))
 
+    def test_reset_expected_value_request_and_result(self):
+        name = "resetExpectedValue"
+        path = "/open/agentic_doc_processor/{tenant_name}/v1/app-extract-datas/reset_expect"
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                operation = spec["paths"][path]["post"]
+                self.assertEqual(operation["operationId"], name)
+                media = operation["requestBody"]["content"]["application/json"]
+                validate = instance_validator(spec, media["schema"])
+                sample = media["example"]
+                validate.validate(sample)
+                for key in ("app_id", "data_id", "version_id", "field_key"):
+                    self.assertFalse(validate.is_valid({**sample, key: " "}))
+                result = instance_validator(spec, response_schema(spec, name))
+                result.validate({"code": "success", "data": {"success": False}})
+                self.assertFalse(result.is_valid({"code": "success", "data": {"success": "false"}}))
+
     def test_domestic_invoice_verification_is_opt_in_for_both_extraction_modes(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language):
@@ -701,7 +718,7 @@ class DocsContractTests(unittest.TestCase):
     def test_authentication_guard_controls(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
-                self.assertEqual(contract.check_api_key_auth(spec), 54)
+                self.assertEqual(contract.check_api_key_auth(spec), 55)
             for name, mutate in (
                 ("noncanonical_header", lambda candidate:
                  candidate["components"]["securitySchemes"]["ApiKeyAuth"].__setitem__("name", "X-API-Key")),
@@ -721,7 +738,7 @@ class DocsContractTests(unittest.TestCase):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
                 self.assertEqual(contract.check_tenant_parameters(spec), {
-                    "parameterized_tenant_operations": 42, "literal_tenant_operations": 12,
+                    "parameterized_tenant_operations": 43, "literal_tenant_operations": 12,
                 })
             for field, value in (("default", "laiye"), ("const", "laiye"), ("minLength", 0)):
                 with self.subTest(language=language, mutation=field):

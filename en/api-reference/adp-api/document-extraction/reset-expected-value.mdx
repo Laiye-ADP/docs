@@ -1,0 +1,22 @@
+---
+title: "Reset an expected value"
+sidebarTitle: "Reset an expected value"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-extract-datas/reset_expect"
+description: "Clear verification for one field or table and mark this document version as unverified. Saved values are retained."
+---
+
+Use an API key with permission to edit the application. All three IDs must identify the same extraction result.
+
+| Parameter | Value |
+| --- | --- |
+| `app_id` | Application instance ID |
+| `data_id` | The document record's `id` in the web application |
+| `version_id` | The result's `extract_config_version_id` in the web application |
+
+An extraction `task_id` and a version name such as `v1` cannot replace the document ID and version ID.
+
+## What gets reset
+
+Supply one `field_key` with a saved expected value. For a table, use the table key. The operation clears verification for that field and the document version. It preserves other fields’ verification marks, the saved values and the original extraction.
+
+Check both `code` and `data.success`. If the field has no saved value, the response may be HTTP 200 with `code=success` and `data.success=false`. In that case the reset failed.

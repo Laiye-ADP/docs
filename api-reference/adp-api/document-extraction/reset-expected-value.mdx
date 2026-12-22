@@ -1,0 +1,22 @@
+---
+title: "重置抽取期望值"
+sidebarTitle: "重置期望值"
+openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-extract-datas/reset_expect"
+description: "取消指定字段或整张表格的校对标记，保留已保存的期望值，并将该版本的文档标为未校对。"
+---
+
+使用有权修改该应用的 API Key。传入同一份抽取结果对应的三个 ID。
+
+| 参数 | 取值 |
+| --- | --- |
+| `app_id` | 应用实例 ID |
+| `data_id` | Web 端应用内文档记录的 `id` |
+| `version_id` | Web 端抽取结果的 `extract_config_version_id` |
+
+普通抽取任务返回的 `task_id` 和版本名（如 `v1`）不能代替文档 ID 和版本 ID。
+
+## 重置范围
+
+每次传一个已保存期望值的 `field_key`。重置表格请传表格标识。操作会取消该字段和该版本文档的校对标记，保留其他字段的标记、已有期望值及原始抽取值。
+
+检查 `code` 和 `data.success`。如果字段没有已保存的期望值，可能返回 HTTP 200 和 `code=success`，此时 `data.success=false` 表示重置失败。

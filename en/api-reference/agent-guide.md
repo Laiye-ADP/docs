@@ -233,55 +233,56 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`; W=`/open/agentic_engine/laiye`
 |extractDocument|POST D/app/doc/extract|P2|E+S2+usage?|Document extraction|
 |createDocumentExtractTask|POST D/app/doc/extract/create/task|P2|E+S3|Document extraction|
 |queryDocumentExtractTask|GET D/app/doc/extract/query/task/{task_id}|—|E+S2+recorded_credits?+usage?|Document extraction|
-|cancelDocumentExtractTask|POST D/app/doc/extract/cancel/task/{task_id}|—|E+S4|Document Extraction|
-|recognizeDocument|POST D/app/doc/recognize|P3|E+S5+usage?|Document recognition|
-|createDocumentRecognizeTask|POST D/app/doc/recognize/create/task|P3|E+S6|Document recognition|
-|queryDocumentRecognizeTask|GET D/app/doc/recognize/query/task/{task_id}|—|E+S5+recorded_credits?+usage?|Document recognition|
-|cancelDocumentRecognizeTask|POST D/app/doc/recognize/cancel/task/{task_id}|—|E+S4|Document Parsing|
-|extractDocumentDirectFast|POST D/app/doc/extract/direct-fast|P4|E+S7|Document extraction|
-|convertDocument|POST D/doc/convert|P5|E+S8|Document conversion|
-|createDocumentConvertTask|POST D/doc/convert/create/task|P6|E+S9|Document conversion|
-|queryDocumentConvertTask|GET D/doc/convert/query/task/{task_id}|—|E+S8|Document conversion|
-|listWebhookEvents|GET D/webhook/events|—|E+S10|Webhook|
-|createWebhook|POST D/webhook/create|P7|E+S11|Webhook|
-|listWebhooks|GET D/webhook/list|—;q:app_id:str|E+S12|Webhook|
-|updateWebhook|POST D/webhook/update|P8|E+S11|Webhook|
-|deleteWebhook|POST D/webhook/delete|P9|E+S13|Webhook|
-|queryWebhookLogs|POST D/webhook/logs|P10|E+S14|Webhook|
-|listExtractionTemplates|GET D/app-manage/templates|—;q:template_type:"all"/"extract"/"workflow"="all";with_output_schema:bool=false|E+S15|app-manage|
-|getAppTemplate|GET D/app-manage/templates/{template_key}|—|E+S16|app-manage|
-|createExtractionApp|POST D/app-manage/create|P11|E+S17|Application management|
-|deleteExtractionApp|POST D/app-manage/delete|P12|E+S18|Application management|
-|updateExtractionApp|POST D/app-manage/update|P13|E+S19|Application management|
-|getExtractionAppConfig|POST D/app-manage/config|P14|E+S20|Application management|
-|deleteExtractionAppVersion|POST D/app-manage/version/delete|P15|E+S18|Application management|
-|generateExtractionFieldConfig|POST D/app-manage/field-config/generate|P16|E+S21|Application management|
+|resetExpectedValue|POST D/app-extract-datas/reset_expect|P3|E+S4|Document extraction|
+|cancelDocumentExtractTask|POST D/app/doc/extract/cancel/task/{task_id}|—|E+S5|Document Extraction|
+|recognizeDocument|POST D/app/doc/recognize|P4|E+S6+usage?|Document recognition|
+|createDocumentRecognizeTask|POST D/app/doc/recognize/create/task|P4|E+S7|Document recognition|
+|queryDocumentRecognizeTask|GET D/app/doc/recognize/query/task/{task_id}|—|E+S6+recorded_credits?+usage?|Document recognition|
+|cancelDocumentRecognizeTask|POST D/app/doc/recognize/cancel/task/{task_id}|—|E+S5|Document Parsing|
+|extractDocumentDirectFast|POST D/app/doc/extract/direct-fast|P5|E+S8|Document extraction|
+|convertDocument|POST D/doc/convert|P6|E+S9|Document conversion|
+|createDocumentConvertTask|POST D/doc/convert/create/task|P7|E+S10|Document conversion|
+|queryDocumentConvertTask|GET D/doc/convert/query/task/{task_id}|—|E+S9|Document conversion|
+|listWebhookEvents|GET D/webhook/events|—|E+S11|Webhook|
+|createWebhook|POST D/webhook/create|P8|E+S12|Webhook|
+|listWebhooks|GET D/webhook/list|—;q:app_id:str|E+S13|Webhook|
+|updateWebhook|POST D/webhook/update|P9|E+S12|Webhook|
+|deleteWebhook|POST D/webhook/delete|P10|E+S14|Webhook|
+|queryWebhookLogs|POST D/webhook/logs|P11|E+S15|Webhook|
+|listExtractionTemplates|GET D/app-manage/templates|—;q:template_type:"all"/"extract"/"workflow"="all";with_output_schema:bool=false|E+S16|app-manage|
+|getAppTemplate|GET D/app-manage/templates/{template_key}|—|E+S17|app-manage|
+|createExtractionApp|POST D/app-manage/create|P12|E+S18|Application management|
+|deleteExtractionApp|POST D/app-manage/delete|P13|E+S4|Application management|
+|updateExtractionApp|POST D/app-manage/update|P14|E+S19|Application management|
+|getExtractionAppConfig|POST D/app-manage/config|P15|E+S20|Application management|
+|deleteExtractionAppVersion|POST D/app-manage/version/delete|P16|E+S4|Application management|
+|generateExtractionFieldConfig|POST D/app-manage/field-config/generate|P17|E+S21|Application management|
 |getUserPayment|GET D/user/payment|—|bare+S22|Account|
 |listBusinessWorkflowTemplates|GET W/v1/app/templates|—;q:search:str;offset:int=0;size:int=20|E+S23|Application management|
 |listWorkflowApplications|GET W/v1/app/applications|—;q:search:str;offset:int=0;size:int=20|E+S24|Workflow|
 |getWorkflowApplication|GET W/v1/app/applications/{application_id}|—|E+S25|Workflow|
-|runWorkflowApp|POST W/v1/app/run|P17|E+S26|Workflow|
-|createWorkflowRunTask|POST W/v1/app/run/create/task|P17|E+S26|Workflow|
+|runWorkflowApp|POST W/v1/app/run|P18|E+S26|Workflow|
+|createWorkflowRunTask|POST W/v1/app/run/create/task|P18|E+S26|Workflow|
 |queryWorkflowRunTask|GET W/v1/app/run/query/task/{run_id}|—|E+S26+usage?|Workflow|
 |rerunWorkflowRunTask|POST W/v1/app/run/{run_id}/rerun|—|E+S26|Workflow|
-|cancelWorkflowRunTask|POST W/v1/app/run/{run_id}/cancel|P18|E+S26|Workflow|
-|exportWorkflowRuns|POST W/v1/app/runs/export|P19|E+S27|Workflow|
-|uploadWorkflowFile|POST W/files/upload|P20|E+S28|Workflow files|
+|cancelWorkflowRunTask|POST W/v1/app/run/{run_id}/cancel|P19|E+S26|Workflow|
+|exportWorkflowRuns|POST W/v1/app/runs/export|P20|E+S27|Workflow|
+|uploadWorkflowFile|POST W/files/upload|P21|E+S28|Workflow files|
 |getWorkflowFile|GET W/files/{file_id}|—|E+S29|Workflow files|
-|createCollaborationRule|POST D/collaboration/rules/create|P21|E+S13|Human collaboration|
+|createCollaborationRule|POST D/collaboration/rules/create|P22|E+S14|Human collaboration|
 |getCollaborationRule|GET D/collaboration/rules/{app_id}|—|E+S30|Human collaboration|
-|updateCollaborationRule|POST D/collaboration/rules/update|P21|E+S13|Human collaboration|
-|deleteCollaborationRule|POST D/collaboration/rules/delete|P12|E+S13|Human collaboration|
+|updateCollaborationRule|POST D/collaboration/rules/update|P22|E+S14|Human collaboration|
+|deleteCollaborationRule|POST D/collaboration/rules/delete|P13|E+S14|Human collaboration|
 |getCollaborationTask|GET D/collaboration/task/{task_id}|—|E+S31|Human collaboration|
-|updateCollaborationResult|POST D/collaboration/result/update|P22|E+S32|Human collaboration|
+|updateCollaborationResult|POST D/collaboration/result/update|P23|E+S32|Human collaboration|
 |queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S33|Document extraction|
-|createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P23|E+S33|Document extraction|
-|extractRoutedDocument|POST D/app/doc/extract/routed|P23|E+S33|Document extraction|
+|createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P24|E+S33|Document extraction|
+|extractRoutedDocument|POST D/app/doc/extract/routed|P24|E+S33|Document extraction|
 |queryClassificationTask|GET D/app/doc/classify/query/task/{task_id}|—|E+S34|Document extraction|
-|cancelDocumentClassifyTask|POST D/app/doc/classify/cancel/task/{task_id}|—|E+S4|Document Extraction|
-|createClassificationTask|POST D/app/doc/classify/create/task|P24|E+S34|Document extraction|
-|classifyDocument|POST D/app/doc/classify|P24|E+S34|Document extraction|
-|publishApplicationVersion|POST D/app-manage/version/publish|P25|E+S35|Application management|
+|cancelDocumentClassifyTask|POST D/app/doc/classify/cancel/task/{task_id}|—|E+S5|Document Extraction|
+|createClassificationTask|POST D/app/doc/classify/create/task|P25|E+S34|Document extraction|
+|classifyDocument|POST D/app/doc/classify|P25|E+S34|Document extraction|
+|publishApplicationVersion|POST D/app-manage/version/publish|P26|E+S35|Application management|
 |listAppCatalog|GET D/app-catalog|—;q:engine_type:"extract"/"parse"/"classify"/"workflow"/"document";source:"all"/"preset"/"custom"="all";app_name:str;document_type:str;with_output_schema:bool=false;offset:int=0;limit:int=20|E+S36|Application management|
 
 ### Preset variants
@@ -289,53 +290,54 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`; W=`/open/agentic_engine/laiye`
 Reuse the target operation's path and input profile with a preset app_id from the catalog above; no private app inventory is needed. Shapes remain preset-specific.
 |operationId|Preset|Target / distinct endpoint|HTTP200|
 |---|---|---|---|
-|extractDomesticBill|domestic|extractDocument;P26|E+S37+usage?|
-|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P26|E+S38|
+|extractDomesticBill|domestic|extractDocument;P27|E+S37+usage?|
+|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P27|E+S38|
 |queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S37+recorded_credits?+usage?|
-|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P27|E+S39|
-|extractCardDocument|cards|extractDocument;P28|E+S40+usage?|
-|createCardDocumentExtractTask|cards|createDocumentExtractTask;P28|E+S38|
+|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P28|E+S39|
+|extractCardDocument|cards|extractDocument;P29|E+S40+usage?|
+|createCardDocumentExtractTask|cards|createDocumentExtractTask;P29|E+S38|
 |queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S40+recorded_credits?+usage?|
-|extractPurchaseOrder|orders|extractDocument;P29|E+S40+usage?|
-|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P29|E+S38|
+|extractPurchaseOrder|orders|extractDocument;P30|E+S40+usage?|
+|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P30|E+S38|
 |queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S40+recorded_credits?+usage?|
-|extractOverseasDocuments|overseas|extractDocument;P30|E+S41+usage?|
-|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P31|E+S38|
+|extractOverseasDocuments|overseas|extractDocument;P31|E+S41+usage?|
+|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P32|E+S38|
 |queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S41+recorded_credits?+usage?|
 
 ### Request profiles
 
 - P1: `template_key*:str`
 - P2: `app_id:str/null;file_url:str/null;file_name:str;with_rec_result:bool=false;model_params:obj/null;enable_cross_page_enhancement:bool/null;enable_highlight:bool/null;enable_field_value_translation:bool/null;enable_invoice_verify:bool/null=false;enable_field_post_processing:bool/null;enable_confidence:bool/null;file_base64:str/null;app_key:str/null;app_secret:str/null;enable_multi_ticket:bool/null=true;card_type:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
-- P3: `app_id*:str;file_url:str;file_name:str;model_params:DocumentRecognizeModelParams;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P4: `file*:DirectDocumentExtractFile;fields*:[DirectDocumentExtractField]`
-- P5: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;result_mode:"url"/"base64"="url";oneOf(file_url \| file_base64)`
-- P6: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;oneOf(file_url \| file_base64)`
-- P7: `webhook_url*:str;event_types*:[WebhookEventType];app_id:[str]/null`
-- P8: `webhook_id*:str;webhook_url:str;event_types:[WebhookEventType];app_id:[str]/null;anyOf(webhook_url \| event_types \| app_id)`
-- P9: `webhook_id*:str`
-- P10: `webhook_id:str/null;start_time:str/null;end_time:str/null;page:int=1;page_size:int=20`
-- P11: `ai_function:1425(default=1425)/1406(default=1406)/1426(default=1426);app_name*:str;app_label:[str];extract_fields:[HighSpeedExtractionFieldConfig]/[ExtractionFieldConfig];enable_field_value_translation:bool=false;description:str/null="";app_code:str/null;enable_highlight:bool/0/1=false;enable_confidence:bool=false;parse_mode:enum(6);remove_header_footer:bool=false;enable_pdf_parse:bool=false;pdf_pic_second_parsing:bool=false;enable_stamp_recognition:bool=false;enable_long_doc:bool=false;enable_page_segmentation:bool=false;classify_types:[ClassificationCategory];oneOf(ai_function+app_name+extract_fields \| app_name+extract_fields+parse_mode \| ai_function=1426:app_name+classify_types)`
-- P12: `app_id*:str`
-- P13: `app_id*:str;app_name:str;config_version:str;app_label:[str];extract_fields:[HighSpeedExtractionFieldConfig]/[ExtractionFieldConfig];enable_field_value_translation:bool/null;description:str/null;app_code:str/null;enable_highlight:bool/null/0/1;enable_confidence:bool/null;parse_mode:enum(6);remove_header_footer:bool;enable_pdf_parse:bool;pdf_pic_second_parsing:bool;enable_stamp_recognition:bool;enable_long_doc:bool;enable_page_segmentation:bool;classify_types:[ClassificationCategory];document_type:"invoice"/"receipt";reset_fields:bool;enabled_field_keys:[str];custom_fields:[PresetCustomField];custom_table_fields:[PresetTableField];enable_field_post_processing:bool;enable_multi_ticket:bool;anyOf(app_id \| app_id \| app_id \| app_id)`
-- P14: `app_id*:str;document_type:"invoice"/"receipt";config_version:str`
-- P15: `app_id*:str;config_version*:str`
-- P16: `file_base64:str;file_url:str;prompt:str`
-- P17: `application_id*:str;release_version_id:str;session_id:str;files:[WorkflowInputFile];inputs:obj`
-- P18: `reason:str`
-- P19: `application_id*:str;run_ids:[str]/null;node_ids:[str]/null;format:"excel"/"word"/"markdown"/"html"/"json"="excel";report_mode:"merged"/"per_run"/"task_data"/"task_package"="merged";include_failed_runs:bool=false;primary_key_variable:str/null;max_text_length:int/null=10000;locale:"zh-CN"/"en-US"/null;node_types:[str]/null;variable_filters:obj/null`
-- P20: `multipart:chunk*:binary;application_id:str;sharing_scope:"user"/"application"="application"`
-- P21: `app_id*:str;rule_name*:str;rule_status:bool=true;rule*:[CollaborationRuleItem];rule_logic:1/2=1`
-- P22: `file_task_id*:str;collaboration_result*:[CollaborationResultField]`
-- P23: `app_ids*:[str];file_url:str/null=null;file_base64:str/null=null;file_name:str/null=null;model_params:RoutedExtractionModelParams`
-- P24: `app_id*:str;file_url:str/null=null;file_base64:str/null=null;file_name:str="";enable_page_segmentation:bool;model_params:ClassificationModelParams`
-- P25: `app_id*:str;config_version:str/null=null`
-- P26: `file_url:str;file_name:str;app_id*:str;enable_invoice_verify:bool/null=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P27: `fpNumber*:str;fpDate*:str;fpAmount:str;type_key:branch-selector;fpCode:str;fpNoTaxAmount:str;fpCRC:str;oneOf(fpAmount+fpDate+fpNumber \| type_key="vat_special_invoice"/type_key="vat_electronic_special_invoice"/type_key="motor_vehicle_sale_invoice":fpCode+fpDate+fpNoTaxAmount+fpNumber \| type_key="vat_common_invoice"/type_key="vat_electronic_invoice"/type_key="vat_roll_invoice":fpCRC+fpCode+fpDate+fpNumber \| type_key="vat_electronic_special_invoice_new"/type_key="vat_electronic_invoice_new"/type_key="electronic_air_transport"/type_key="electronic_train_ticket":fpAmount+fpDate+fpNumber \| type_key="used_car_purchase_invoice":fpAmount+fpCode+fpDate+fpNumber)`
-- P28: `file_url:str;file_name:str;app_id*:CardAppId;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P29: `file_url:str;file_name:str;app_id*:str;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P30: `app_id*:str;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(file_url \| file_base64)`
-- P31: `app_id:str/null;app_key:str/null;app_secret:str/null;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
+- P3: `app_id*:str;data_id*:str;version_id*:str;field_key*:str`
+- P4: `app_id*:str;file_url:str;file_name:str;model_params:DocumentRecognizeModelParams;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P5: `file*:DirectDocumentExtractFile;fields*:[DirectDocumentExtractField]`
+- P6: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;result_mode:"url"/"base64"="url";oneOf(file_url \| file_base64)`
+- P7: `file_url:str;file_base64:str;scale:number=1;first_convert_page:int;last_convert_page:int;oneOf(file_url \| file_base64)`
+- P8: `webhook_url*:str;event_types*:[WebhookEventType];app_id:[str]/null`
+- P9: `webhook_id*:str;webhook_url:str;event_types:[WebhookEventType];app_id:[str]/null;anyOf(webhook_url \| event_types \| app_id)`
+- P10: `webhook_id*:str`
+- P11: `webhook_id:str/null;start_time:str/null;end_time:str/null;page:int=1;page_size:int=20`
+- P12: `ai_function:1425(default=1425)/1406(default=1406)/1426(default=1426);app_name*:str;app_label:[str];extract_fields:[HighSpeedExtractionFieldConfig]/[ExtractionFieldConfig];enable_field_value_translation:bool=false;description:str/null="";app_code:str/null;enable_highlight:bool/0/1=false;enable_confidence:bool=false;parse_mode:enum(6);remove_header_footer:bool=false;enable_pdf_parse:bool=false;pdf_pic_second_parsing:bool=false;enable_stamp_recognition:bool=false;enable_long_doc:bool=false;enable_page_segmentation:bool=false;classify_types:[ClassificationCategory];oneOf(ai_function+app_name+extract_fields \| app_name+extract_fields+parse_mode \| ai_function=1426:app_name+classify_types)`
+- P13: `app_id*:str`
+- P14: `app_id*:str;app_name:str;config_version:str;app_label:[str];extract_fields:[HighSpeedExtractionFieldConfig]/[ExtractionFieldConfig];enable_field_value_translation:bool/null;description:str/null;app_code:str/null;enable_highlight:bool/null/0/1;enable_confidence:bool/null;parse_mode:enum(6);remove_header_footer:bool;enable_pdf_parse:bool;pdf_pic_second_parsing:bool;enable_stamp_recognition:bool;enable_long_doc:bool;enable_page_segmentation:bool;classify_types:[ClassificationCategory];document_type:"invoice"/"receipt";reset_fields:bool;enabled_field_keys:[str];custom_fields:[PresetCustomField];custom_table_fields:[PresetTableField];enable_field_post_processing:bool;enable_multi_ticket:bool;anyOf(app_id \| app_id \| app_id \| app_id)`
+- P15: `app_id*:str;document_type:"invoice"/"receipt";config_version:str`
+- P16: `app_id*:str;config_version*:str`
+- P17: `file_base64:str;file_url:str;prompt:str`
+- P18: `application_id*:str;release_version_id:str;session_id:str;files:[WorkflowInputFile];inputs:obj`
+- P19: `reason:str`
+- P20: `application_id*:str;run_ids:[str]/null;node_ids:[str]/null;format:"excel"/"word"/"markdown"/"html"/"json"="excel";report_mode:"merged"/"per_run"/"task_data"/"task_package"="merged";include_failed_runs:bool=false;primary_key_variable:str/null;max_text_length:int/null=10000;locale:"zh-CN"/"en-US"/null;node_types:[str]/null;variable_filters:obj/null`
+- P21: `multipart:chunk*:binary;application_id:str;sharing_scope:"user"/"application"="application"`
+- P22: `app_id*:str;rule_name*:str;rule_status:bool=true;rule*:[CollaborationRuleItem];rule_logic:1/2=1`
+- P23: `file_task_id*:str;collaboration_result*:[CollaborationResultField]`
+- P24: `app_ids*:[str];file_url:str/null=null;file_base64:str/null=null;file_name:str/null=null;model_params:RoutedExtractionModelParams`
+- P25: `app_id*:str;file_url:str/null=null;file_base64:str/null=null;file_name:str="";enable_page_segmentation:bool;model_params:ClassificationModelParams`
+- P26: `app_id*:str;config_version:str/null=null`
+- P27: `file_url:str;file_name:str;app_id*:str;enable_invoice_verify:bool/null=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P28: `fpNumber*:str;fpDate*:str;fpAmount:str;type_key:branch-selector;fpCode:str;fpNoTaxAmount:str;fpCRC:str;oneOf(fpAmount+fpDate+fpNumber \| type_key="vat_special_invoice"/type_key="vat_electronic_special_invoice"/type_key="motor_vehicle_sale_invoice":fpCode+fpDate+fpNoTaxAmount+fpNumber \| type_key="vat_common_invoice"/type_key="vat_electronic_invoice"/type_key="vat_roll_invoice":fpCRC+fpCode+fpDate+fpNumber \| type_key="vat_electronic_special_invoice_new"/type_key="vat_electronic_invoice_new"/type_key="electronic_air_transport"/type_key="electronic_train_ticket":fpAmount+fpDate+fpNumber \| type_key="used_car_purchase_invoice":fpAmount+fpCode+fpDate+fpNumber)`
+- P29: `file_url:str;file_name:str;app_id*:CardAppId;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P30: `file_url:str;file_name:str;app_id*:str;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P31: `app_id*:str;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(file_url \| file_base64)`
+- P32: `app_id:str/null;app_key:str/null;app_secret:str/null;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
 
 ### Nested inputs
 
@@ -379,21 +381,21 @@ Shared item shapes: doc_recognize_result → Page; ordinary extraction_result/ou
   "S1":{"template_key":"X","template_version":"X","application_id":"id1","application_name":"X","release_version_id":"id1","application_status":"published","can_run":true},
   "S2":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[],"collaboration_result":[],"output_result":[],"metadata":{"collaboration_task_id":"review-id"},"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{"page":1,"ticket_index":1}]},
   "S3":{"task_id":"id1","response_type":"extract","metadata":{"collaboration_task_id":"review-id"}},
-  "S4":{"task_id":"b2140f5fc6434e428caf35df0abf7862","status":"cancelled","cancelled":true,"already_cancelled":false},
-  "S5":{"response_type":"recognize","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"metadata":{}},
-  "S6":{"task_id":"id1","response_type":"recognize","metadata":{}},
-  "S7":{"extraction_result":[]},
-  "S8":{"task_id":"id1","img_detail_list":[{"page_num":1,"img_base64":"X","img_url":"https://example.com/r"}],"total_num":1,"metadata":{},"document_details":[]},
-  "S9":{"task_id":"id1"},
-  "S10":{"events":[{"event_type":"doc_parse_completed","name":"X","description":"X"}]},
-  "S11":{"webhook_id":"id1"},
-  "S12":{"webhook_list":[{"webhook_id":"id1","webhook_url":"https://example.com/r","event_types":["doc_parse_completed"],"app_id":["id1"],"is_active":0}]},
-  "S13":{},
-  "S14":{"logs":[{"id":"id1","webhook_id":"id1","webhook_url":"https://example.com/r","event_type":"doc_parse_completed","app_id":"id1","app_name":"X","status":"success","retry_count":0}],"total":1,"page":1,"page_size":1},
-  "S15":{"range":null,"list":[{"template_key":"X","template_type":"extract","title":"X","description":"X","ai_function":1425}]},
-  "S16":{"template_key":"X","description":"X","ai_function":1425},
-  "S17":{"app_id":"id1","app_name":"X","config_version":"v1","description":"X","app_code":"X"},
-  "S18":{"success":true,"message":""},
+  "S4":{"success":true,"message":""},
+  "S5":{"task_id":"b2140f5fc6434e428caf35df0abf7862","status":"cancelled","cancelled":true,"already_cancelled":false},
+  "S6":{"response_type":"recognize","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"metadata":{}},
+  "S7":{"task_id":"id1","response_type":"recognize","metadata":{}},
+  "S8":{"extraction_result":[]},
+  "S9":{"task_id":"id1","img_detail_list":[{"page_num":1,"img_base64":"X","img_url":"https://example.com/r"}],"total_num":1,"metadata":{},"document_details":[]},
+  "S10":{"task_id":"id1"},
+  "S11":{"events":[{"event_type":"doc_parse_completed","name":"X","description":"X"}]},
+  "S12":{"webhook_id":"id1"},
+  "S13":{"webhook_list":[{"webhook_id":"id1","webhook_url":"https://example.com/r","event_types":["doc_parse_completed"],"app_id":["id1"],"is_active":0}]},
+  "S14":{},
+  "S15":{"logs":[{"id":"id1","webhook_id":"id1","webhook_url":"https://example.com/r","event_type":"doc_parse_completed","app_id":"id1","app_name":"X","status":"success","retry_count":0}],"total":1,"page":1,"page_size":1},
+  "S16":{"range":null,"list":[{"template_key":"X","template_type":"extract","title":"X","description":"X","ai_function":1425}]},
+  "S17":{"template_key":"X","description":"X","ai_function":1425},
+  "S18":{"app_id":"id1","app_name":"X","config_version":"v1","description":"X","app_code":"X"},
   "S19":{"config_version":"v1","description":"X","app_code":"X","app_id":"id1","app_name":"X"},
   "S20":{"app_id":"id1","app_name":"X","config_version":"v1","extract_fields":[],"enable_long_doc":true,"description":"X","app_code":"X"},
   "S21":{"extract_fields":[]},

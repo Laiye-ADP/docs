@@ -186,7 +186,8 @@
                       "api-reference/adp-api/document-extraction/extract-document-direct-fast",
                       "api-reference/adp-api/document-extraction/extract-document",
                       "api-reference/adp-api/document-extraction/create-document-extract-task",
-                      "api-reference/adp-api/document-extraction/query-document-extract-task"
+                      "api-reference/adp-api/document-extraction/query-document-extract-task",
+                      "api-reference/adp-api/document-extraction/reset-expected-value"
                     ]
                   },
                   {
@@ -590,7 +591,8 @@
                       "en/api-reference/adp-api/document-extraction/extract-document-direct-fast",
                       "en/api-reference/adp-api/document-extraction/extract-document",
                       "en/api-reference/adp-api/document-extraction/create-document-extract-task",
-                      "en/api-reference/adp-api/document-extraction/query-document-extract-task"
+                      "en/api-reference/adp-api/document-extraction/query-document-extract-task",
+                      "en/api-reference/adp-api/document-extraction/reset-expected-value"
                     ]
                   },
                   {

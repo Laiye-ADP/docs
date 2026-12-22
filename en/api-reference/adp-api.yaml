@@ -140,6 +140,44 @@ paths:
           $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app-extract-datas/reset_expect:
+    post:
+      tags: [Document extraction]
+      summary: Reset an expected value
+      description: Clear verification for one field or table and mark this document version as unverified. Saved values are retained. The operation succeeds only when code is success and data.success is true.
+      operationId: resetExpectedValue
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetExpectedValueRequest'
+            example:
+              app_id: app_123
+              data_id: data_456
+              version_id: version_789
+              field_key: invoice_number
+      responses:
+        '200':
+          description: The operation succeeds only when code is success and data.success is true.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpectedValueResponse'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  success: true
+                  message: Cleared the verification marks for the field and document.
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}:
     post:
       tags: [Document Extraction]
@@ -4517,6 +4555,55 @@ components:
           type: boolean
           description: True when the task was already cancelled before this request.
       required: [task_id, status, cancelled, already_cancelled]
+    ResetExpectedValueRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - app_id
+      - data_id
+      - version_id
+      - field_key
+      properties:
+        app_id:
+          type: string
+          pattern: \S
+          description: Application instance ID.
+        data_id:
+          type: string
+          pattern: \S
+          description: ID of the document record in the application.
+        version_id:
+          type: string
+          pattern: \S
+          description: The extract_config_version_id of the extraction result.
+        field_key:
+          type: string
+          pattern: \S
+          description: Field key to reset. For a table, supply the table key.
+    ExpectedValueResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: The operation succeeds only when code is success and data.success is true.
+        message:
+          type: string
+        tips:
+          type:
+          - string
+          - 'null'
+        data:
+          anyOf:
+          - type: object
+            required:
+            - success
+            properties:
+              success:
+                type: boolean
+                description: Whether the reset succeeded.
+              message:
+                type: string
+          - type: 'null'
     SimpleResponse:
       type: object
       properties:
