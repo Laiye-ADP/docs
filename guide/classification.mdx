@@ -19,6 +19,8 @@ description: "按页拆分混合文件、识别独立文件的类别、区分同
 
 ### 1. 创建并配置用于拆分的分类应用
 
+可先根据样例文件[生成分类字段配置](/api-reference/adp-api/application-management/generate-classification-field-config)，检查并编辑后将 `data.classify_types` 作为 `classify_types` 提交。
+
 [创建分类应用](/api-reference/adp-api/application-management/create-classification-application)时，将 `ai_function` 设为 `1426`，在 `classify_types` 中定义 1～10 个类别。这份 PDF 需要“发票”和“采购合同”两个类别。
 
 为每个类别填写唯一的类别名称（`type_name`）和类别标识（`category_key`）。可选的类别描述（`description`）可以帮助区分相似材料。

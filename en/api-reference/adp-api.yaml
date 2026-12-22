@@ -763,8 +763,8 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/delete:
     post:
       tags: [Application management]
-      summary: Delete extraction application configuration
-      description: Delete a field configuration version under an application. To delete the configuration of a high-speed custom extraction application, reuse this endpoint and pass the high-speed application app_id and the config_version to delete.
+      summary: Delete an application configuration version
+      description: Applies to extraction and standalone classification apps. Published versions are protected. Classification also protects the last remaining version and the only draft newer than the published version.
       operationId: deleteExtractionAppVersion
       security:
         - ApiKeyAuth: []
@@ -813,6 +813,43 @@ paths:
             result = response.json()
             if result.get("code") not in ("success", 200, "200"):
                 raise RuntimeError(result.get("message") or result.get("code"))
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/classify-config/generate:
+    post:
+      tags: [Application management]
+      summary: Generate classification field configuration
+      description: Supply one PDF, PNG or JPEG using either file_url or file_base64. Optionally describe your requirements in prompt. Use the returned classify_types to create or update a standalone classification application. No app_id is required. Generation does not create an app, save or publish a version, or consume classification credits. Check both the HTTP status and the business code.
+      operationId: generateClassificationFieldConfig
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+      requestBody:
+        $ref: '#/components/requestBodies/ClassifyConfigGenerateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/ClassifyConfigGenerateResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+      x-codeSamples:
+        - lang: python
+          label: Python (check HTTP status and business code)
+          source: |
+            import requests
+
+            response = requests.post(
+                "https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/classify-config/generate",
+                headers={"X-API-KEY": "YOUR_API_KEY"},
+                json={
+                    "file_url": "https://files.example.com/contract-and-invoice.pdf",
+                    "prompt": "Distinguish purchase contracts from invoices and explain how to identify each.",
+                },
+                timeout=120,
+            )
+            response.raise_for_status()
+            result = response.json()
+            if result.get("code") not in ("success", 200, "200"):
+                raise RuntimeError(result.get("message") or result.get("code"))
+            categories = result["data"]["classify_types"]
   /open/agentic_doc_processor/{tenant_name}/v1/user/payment:
     get:
       tags: [Account]
@@ -2322,6 +2359,11 @@ components:
               value:
                 app_id: app_1425
                 config_version: v2
+            classificationVersion:
+              summary: Delete a previous classification version
+              value:
+                app_id: app_1426
+                config_version: v1
     ExtractionAppCreateRequest:
       required: true
       content:
@@ -2563,6 +2605,7 @@ components:
               summary: Replace classification categories
               value:
                 app_id: c59abf0e24d84789930a41e4de6e1c7b
+                config_version: v1
                 classify_types:
                 - category_key: contract
                   type_name: Purchase Contract
@@ -2617,6 +2660,18 @@ components:
               value:
                 app_id: app_1425
                 config_version: v1
+    ClassifyConfigGenerateRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ClassifyConfigGenerateRequest'
+          examples:
+            sampleFileUrl:
+              summary: Generate categories with a sample file and a prompt
+              value:
+                file_url: https://files.example.com/contract-and-invoice.pdf
+                prompt: Distinguish purchase contracts from invoices and explain how to identify each.
     FieldConfigGenerateRequest:
       required: true
       content:
@@ -2983,7 +3038,7 @@ components:
                   app_code: purchase_contract
                   config_version: v2
     ExtractionAppVersionDeleteResponse:
-      description: Extraction application configuration version deletion result.
+      description: Configuration version deletion result.
       content:
         application/json:
           schema:
@@ -3087,6 +3142,24 @@ components:
                   enable_field_value_translation: false
                   enable_confidence: true
                   enable_long_doc: false
+    ClassifyConfigGenerateResponse:
+      description: Generate document categories and classification criteria from a sample file.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ClassifyConfigGenerateResponse'
+          example:
+            code: success
+            message: ''
+            tips: null
+            data:
+              classify_types:
+                - category_key: purchase_contract
+                  type_name: Purchase contract
+                  description: An agreement between a buyer and a supplier with a contract number, payment terms and signatures.
+                - category_key: invoice
+                  type_name: Invoice
+                  description: A billing document listing goods or services, an invoice number, tax and the amount due.
     FieldConfigGenerateResponse:
       description: Normalized field configuration generated from a sample file. The endpoint does not create an application or save a configuration version.
       content:
@@ -6108,9 +6181,10 @@ components:
       properties:
         app_id:
           type: string
-          description: Application ID. To delete a high-speed custom extraction application configuration, pass the app_id of the high-speed application.
+          description: Extraction or standalone classification application ID.
         config_version:
           type: string
+          minLength: 1
           description: Configuration version to delete.
       required: [app_id, config_version]
     AppConfigQueryRequest:
@@ -6128,6 +6202,29 @@ components:
           type: string
           description: Configuration version. Optional. Defaults to the latest version.
       required: [app_id]
+    ClassifyConfigGenerateRequest:
+      type: object
+      title: Generate classification field configuration
+      additionalProperties: false
+      description: Provide exactly one non-empty file_url or file_base64.
+      oneOf:
+        - required: [file_url]
+        - required: [file_base64]
+      properties:
+        file_url:
+          type: string
+          format: uri
+          minLength: 1
+          description: Downloadable sample file URL. Omit file_base64 when using this field.
+        file_base64:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: Base64-encoded sample file. Omit file_url when using this field.
+        prompt:
+          type: string
+          maxLength: 3000
+          description: Optional instructions. If omitted, the sample determines the categories and criteria.
     FieldConfigGenerateRequest:
       type: object
       additionalProperties: false
@@ -6593,6 +6690,30 @@ components:
             - 'null'
           description: Document type description.
       required: [doc_type]
+    ClassifyConfigGenerateResponse:
+      title: Generated classification settings
+      allOf:
+        - $ref: '#/components/schemas/SimpleResponse'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              anyOf:
+                - $ref: '#/components/schemas/ClassifyConfigGenerateData'
+                - enum: [null]
+    ClassifyConfigGenerateData:
+      type: object
+      title: Generated categories
+      additionalProperties: false
+      required: [classify_types]
+      properties:
+        classify_types:
+          type: array
+          description: Review this list before using it to create or update a classification application.
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/ClassificationCategory'
     FieldConfigGenerateResponse:
       title: Field configuration generation response
       allOf:
@@ -7995,6 +8116,9 @@ components:
           maxLength: 1500
           type: string
           title: Description
+        config_version:
+          type: string
+          description: Reference version such as v1. Omitted settings inherit from this version or the latest saved version by default. Ignored for metadata-only edits.
         enable_page_segmentation:
           type: boolean
           description: Requires support for in-page splitting. Set true to enable, false to disable, or omit to keep the current setting. Changing this option creates a version.
@@ -8008,7 +8132,11 @@ components:
           title: Classify Types
       required:
       - app_id
-      minProperties: 2
+      anyOf:
+        - required: [app_name]
+        - required: [description]
+        - required: [classify_types]
+        - required: [enable_page_segmentation]
       type: object
     ClassificationAppCreateRequest:
       additionalProperties: false

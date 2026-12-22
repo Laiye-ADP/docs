@@ -759,8 +759,8 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/delete:
     post:
       tags: [应用管理]
-      summary: 删除抽取应用的配置
-      description: 删除应用下某一个版本的字段配置信息。删除高速版自定义抽取应用的配置时，复用该接口并传入高速版应用的 app_id 和要删除的 config_version。
+      summary: 删除应用配置版本
+      description: 支持抽取和独立分类应用。不能删除已发布版本。独立分类应用还会保留最后一个版本，以及已发布版本之后唯一的草稿。
       operationId: deleteExtractionAppVersion
       security:
         - ApiKeyAuth: []
@@ -809,6 +809,43 @@ paths:
             result = response.json()
             if result.get("code") not in ("success", 200, "200"):
                 raise RuntimeError(result.get("message") or result.get("code"))
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/classify-config/generate:
+    post:
+      tags: [应用管理]
+      summary: AI 生成分类字段配置
+      description: 提供一个 PDF、PNG 或 JPEG 样例。file_url 与 file_base64 二选一，可用 prompt 补充分类要求。返回的 classify_types 可用于创建或修改独立分类应用。无需 app_id，不创建应用、不保存或发布版本、不扣分类积分。请同时检查 HTTP 状态和业务 code。
+      operationId: generateClassificationFieldConfig
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TenantName'
+      requestBody:
+        $ref: '#/components/requestBodies/ClassifyConfigGenerateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/ClassifyConfigGenerateResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+      x-codeSamples:
+        - lang: python
+          label: Python（同时检查 HTTP 状态和业务码）
+          source: |
+            import requests
+
+            response = requests.post(
+                "https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/classify-config/generate",
+                headers={"X-API-KEY": "YOUR_API_KEY"},
+                json={
+                    "file_url": "https://files.example.com/contract-and-invoice.pdf",
+                    "prompt": "区分采购合同和发票，说明各自的识别依据。",
+                },
+                timeout=120,
+            )
+            response.raise_for_status()
+            result = response.json()
+            if result.get("code") not in ("success", 200, "200"):
+                raise RuntimeError(result.get("message") or result.get("code"))
+            categories = result["data"]["classify_types"]
   /open/agentic_doc_processor/{tenant_name}/v1/user/payment:
     get:
       tags: [账户]
@@ -2299,6 +2336,11 @@ components:
               value:
                 app_id: app_1425
                 config_version: v2
+            classificationVersion:
+              summary: 删除分类应用中不再使用的旧版本
+              value:
+                app_id: app_1426
+                config_version: v1
     ExtractionAppCreateRequest:
       required: true
       content:
@@ -2540,6 +2582,7 @@ components:
               summary: 更新分类类别
               value:
                 app_id: c59abf0e24d84789930a41e4de6e1c7b
+                config_version: v1
                 classify_types:
                 - category_key: contract
                   type_name: 采购合同
@@ -2594,6 +2637,18 @@ components:
               value:
                 app_id: app_1425
                 config_version: v1
+    ClassifyConfigGenerateRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ClassifyConfigGenerateRequest'
+          examples:
+            sampleFileUrl:
+              summary: 使用样例文件和提示词生成类别
+              value:
+                file_url: https://files.example.com/contract-and-invoice.pdf
+                prompt: 区分采购合同和发票，说明各自的识别依据。
     FieldConfigGenerateRequest:
       required: true
       content:
@@ -3106,7 +3161,7 @@ components:
                   app_code: purchase_contract
                   config_version: v2
     ExtractionAppVersionDeleteResponse:
-      description: 抽取应用配置版本删除结果。
+      description: 配置版本删除结果。
       content:
         application/json:
           schema:
@@ -3210,6 +3265,24 @@ components:
                   enable_field_value_translation: false
                   enable_confidence: true
                   enable_long_doc: false
+    ClassifyConfigGenerateResponse:
+      description: 根据一份样例文件生成文档类别和分类判定标准。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ClassifyConfigGenerateResponse'
+          example:
+            code: success
+            message: ''
+            tips: null
+            data:
+              classify_types:
+                - category_key: purchase_contract
+                  type_name: 采购合同
+                  description: 约定采购双方的权利和义务，通常包含合同编号、付款条款及签署页。
+                - category_key: invoice
+                  type_name: 发票
+                  description: 列明已开票的商品或服务，通常包含发票号码、税额和价税合计。
     FieldConfigGenerateResponse:
       description: 根据样例文件生成的规范化字段配置，不创建应用或保存配置版本。
       content:
@@ -6009,9 +6082,10 @@ components:
       properties:
         app_id:
           type: string
-          description: 应用 ID。删除高速版自定义抽取应用配置时，传入高速版应用的 app_id。
+          description: 抽取或独立分类应用 ID。
         config_version:
           type: string
+          minLength: 1
           description: 要删除的配置版本。
       required: [app_id, config_version]
     AppConfigQueryRequest:
@@ -6029,6 +6103,29 @@ components:
           type: string
           description: 配置版本。可选，默认返回最新版本。
       required: [app_id]
+    ClassifyConfigGenerateRequest:
+      type: object
+      title: AI 生成分类字段配置
+      additionalProperties: false
+      description: 必须且只能提供一个非空的 file_url 或 file_base64。
+      oneOf:
+        - required: [file_url]
+        - required: [file_base64]
+      properties:
+        file_url:
+          type: string
+          format: uri
+          minLength: 1
+          description: 可下载的样例文件地址。与 file_base64 二选一。
+        file_base64:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: 样例文件的 Base64 编码。与 file_url 二选一。
+        prompt:
+          type: string
+          maxLength: 3000
+          description: 可选的分类要求。省略时根据样例内容推断类别和判定标准。
     FieldConfigGenerateRequest:
       type: object
       additionalProperties: false
@@ -6491,6 +6588,30 @@ components:
             - 'null'
           description: 文档类型描述。
       required: [doc_type]
+    ClassifyConfigGenerateResponse:
+      title: 分类配置生成响应
+      allOf:
+        - $ref: '#/components/schemas/SimpleResponse'
+        - type: object
+          required: [data]
+          properties:
+            data:
+              anyOf:
+                - $ref: '#/components/schemas/ClassifyConfigGenerateData'
+                - enum: [null]
+    ClassifyConfigGenerateData:
+      type: object
+      title: 生成的分类配置
+      additionalProperties: false
+      required: [classify_types]
+      properties:
+        classify_types:
+          type: array
+          description: 检查后可用于创建或修改分类应用的完整类别列表。
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/ClassificationCategory'
     FieldConfigGenerateResponse:
       title: 字段配置生成响应
       allOf:
@@ -7848,6 +7969,9 @@ components:
           maxLength: 1500
           type: string
           title: Description
+        config_version:
+          type: string
+          description: 参考版本，例如 v1。未传的分类配置从该版本继承，默认继承最新保存版本。仅修改名称或说明时忽略。
         enable_page_segmentation:
           type: boolean
           description: 需所在环境支持页内拆分。传 true 开启，传 false 关闭，省略保留原设置。改变此设置会生成新版本。
@@ -7861,7 +7985,11 @@ components:
           title: Classify Types
       required:
       - app_id
-      minProperties: 2
+      anyOf:
+        - required: [app_name]
+        - required: [description]
+        - required: [classify_types]
+        - required: [enable_page_segmentation]
       type: object
     ClassificationAppCreateRequest:
       additionalProperties: false

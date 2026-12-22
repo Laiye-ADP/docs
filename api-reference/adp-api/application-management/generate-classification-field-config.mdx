@@ -1,0 +1,18 @@
+---
+title: "AI 生成分类字段配置"
+sidebarTitle: "AI 生成分类字段配置"
+description: "根据一份样例文件生成文档类别和分类判定标准。"
+openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/classify-config/generate"
+---
+
+提供一份包含目标类别的样例文件。在 `file_url` 和 `file_base64` 中选择一种方式。可以用 `prompt` 指定需要区分的类别和容易混淆的特征，例如「区分采购合同和发票，说明各自的识别依据」。省略提示词时，系统根据样例内容推断类别。
+
+支持 PDF、PNG 和 JPEG，最大 100 MB、260 页。20 页以内读取全部页面，超过 20 页均匀抽取 20 页。若少见类别只出现在个别页面，建议把代表性页面整理到同一份短样例中。
+
+## 使用生成结果
+
+生成操作无需 `app_id`，不创建应用、不保存或发布版本，也不扣除分类积分。请同时检查 HTTP 状态和业务 `code`。成功后，`data.classify_types` 包含 1～10 个类别，每项包括唯一标识 `category_key`、名称 `type_name` 和判定标准 `description`。
+
+1. 检查各类别是否容易区分，按需编辑名称和判定标准。更新已有类别时，保留下游系统依赖的 `category_key`。
+2. [创建分类应用](/api-reference/adp-api/application-management/create-classification-application)时，传入 `ai_function` 为 `1426`、`app_name` 和 `classify_types`。[修改应用](/api-reference/adp-api/application-management/update-extraction-application)时，传入 `app_id` 和完整类别列表。新列表会整体替换旧列表。
+3. 用返回的 `config_version` [查询配置](/api-reference/adp-api/application-management/get-application-configuration)。已发布过的应用需要[发布新版本](/api-reference/adp-api/application-management/publish-application-version)后，新任务才会使用该配置。

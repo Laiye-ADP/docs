@@ -1,0 +1,18 @@
+---
+title: "Generate classification field configuration"
+sidebarTitle: "Generate classification field configuration"
+description: "Generate document categories and classification criteria from a sample file."
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/classify-config/generate"
+---
+
+Submit one sample using either `file_url` or `file_base64`. Optionally use `prompt` to describe categories or distinguishing features, for example “Distinguish purchase contracts from invoices and explain how to identify each.” Without a prompt, ADP infers the categories from the sample.
+
+Use a PDF, PNG or JPEG up to 100 MB and 260 pages. ADP reads all pages through 20 pages and samples 20 evenly spaced pages from longer files. If a rare category appears on only a few pages, include those pages in a short sample.
+
+## Use the generated categories
+
+Generation requires no `app_id`. It does not create an application, save or publish a version, or consume classification credits. Check both the HTTP status and the business `code`. On success, `data.classify_types` contains 1–10 categories with a unique `category_key`, a `type_name` and classification criteria in `description`.
+
+1. Review the criteria and edit the names or descriptions as needed. Keep any existing `category_key` values used by downstream systems.
+2. To [create a classification app](/en/api-reference/adp-api/application-management/create-classification-application), set `ai_function` to `1426` and supply `app_name` and `classify_types`. To [update an app](/en/api-reference/adp-api/application-management/update-extraction-application), send `app_id` and the complete list of categories. This replaces the previous list.
+3. Use the returned `config_version` to [check the saved configuration](/en/api-reference/adp-api/application-management/get-application-configuration). If you have published a version before, [publish the new version](/en/api-reference/adp-api/application-management/publish-application-version) to use it for subsequent requests.

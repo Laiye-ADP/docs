@@ -16,6 +16,8 @@ The API identifies the application type from `app_id`. Use the actual ID from [M
 | Standalone classification categories | A new `classify_types` list replaces the entire previous list. Include every category you want to keep. |
 | Splitting a page into regions | Where supported, set `enable_page_segmentation` to `true` or `false`. Omitting it keeps the current setting. To [change only this option](/en/guide/classification#split-multiple-documents-on-one-page), omit `classify_types`. A change creates a new version. |
 
+When editing classification settings, `config_version` selects the reference for omitted settings. The default is the latest saved version. For example, with `v3` as the latest version, submit a complete category list with `config_version` set to `v1` to save `v4` and inherit the page splitting option from `v1`. Metadata-only edits ignore this reference.
+
 For example, enable in-page splitting without replacing the classification categories.
 
 ```json

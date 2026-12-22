@@ -21,6 +21,8 @@ Consider a five-page PDF. The first contract spans pages 1–2, a second contrac
 
 ### 1. Configure a classification app
 
+[Generate categories from a sample](/en/api-reference/adp-api/application-management/generate-classification-field-config), review them and submit `data.classify_types` as `classify_types`.
+
 [Create a classification app](/en/api-reference/adp-api/application-management/create-classification-application) for procurement documents. Set `ai_function` to `1426` and define 1–10 categories in `classify_types`. For this PDF, use Invoice and Purchase contract.
 
 Give each category a unique name (`type_name`) and key (`category_key`). The optional `description` helps distinguish similar categories.

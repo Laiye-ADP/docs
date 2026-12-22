@@ -17,9 +17,9 @@
 - [海外发票](https://adp-doc.laiye.com/guide/extraction/overseas-invoices.md): 从海外发票与收据中抽取交易信息，配置多票拆分、翻译与结果增强。
 - [国内通用票据](https://adp-doc.laiye.com/guide/extraction/domestic-bills.md): 识别国内财务票据，并按需执行发票验真。
 - [国内常见卡证](https://adp-doc.laiye.com/guide/extraction/cards.md): 自动识别常见卡证类别，提取对应的身份、账户、企业或车辆信息。
-- [收货单](https://adp-doc.laiye.com/guide/extraction/receiving-notes.md): 从收货单中提取实际收货日期、收货单位和逐行实收数量，核对订单与到货差异。
 - [采购订单](https://adp-doc.laiye.com/guide/extraction/purchase-orders.md): 识别采购订单要素和商品明细，为采购录入、对账与履约核对准备数据。
 - [送货单](https://adp-doc.laiye.com/guide/extraction/delivery-notes.md): 使用送货单预置应用抽取交付信息和货品明细，通过通用文档抽取接口接入业务系统。
+- [收货单](https://adp-doc.laiye.com/guide/extraction/receiving-notes.md): 从收货单中提取实际收货日期、收货单位和逐行实收数量，核对订单与到货差异。
 - [自定义文档抽取](https://adp-doc.laiye.com/guide/extraction/custom-applications.md): 当现有模板的字段与业务需求差异较大时，自定义需要抽取的信息，创建适合业务的文档抽取应用。
 - [财务应付](https://adp-doc.laiye.com/guide/workflows/finance-payable.md): 审核向供应商等外部单位支付的采购款、服务费和项目款，核对付款依据与合同约定。
 - [费用报销](https://adp-doc.laiye.com/guide/workflows/expense-reimbursement.md): 审核向内部员工报销的差旅、招待等费用，核对报销凭证与企业制度。
@@ -78,8 +78,9 @@
 - [创建分类应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-classification-application.md): 创建独立分类应用，定义需要识别的文档类别。
 - [创建工作流应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-workflow-application-from-template.md): 从财务应付、费用报销或财务报表模板创建并发布当前账号的工作流应用，返回可直接运行的应用 ID。
 - [AI 生成抽取字段配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/generate-extraction-field-config.md): 从一个样例文件生成高速自定义抽取字段配置。
+- [AI 生成分类字段配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/generate-classification-field-config.md): 根据一份样例文件生成文档类别和分类判定标准。
 - [发布应用配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/publish-application-version.md): 指定抽取或独立分类应用运行时优先使用的配置版本。
-- [删除抽取配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-application-configuration.md)
+- [删除应用配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-application-configuration.md)
 - [查询应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/get-application-configuration.md): 按应用 ID 和可选版本号读取抽取字段或分类类别。
 - [修改应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/update-extraction-application.md): 按应用 ID 修改自定义抽取、开箱即用抽取或独立分类应用的配置。
 - [删除应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-extraction-application.md)
@@ -122,9 +123,9 @@
 - [Global invoices and receipts](https://adp-doc.laiye.com/en/guide/extraction/overseas-invoices.md): Extract transaction details from international invoices and receipts, split files by document, and translate field values.
 - [Domestic general bills](https://adp-doc.laiye.com/en/guide/extraction/domestic-bills.md): Identify Chinese bills and invoices, extract their fields, and optionally verify eligible invoices.
 - [Cards and certificates](https://adp-doc.laiye.com/en/guide/extraction/cards.md): Identify common Chinese cards and certificates and extract personal, bank account, business, or vehicle details.
-- [Goods receipt notes](https://adp-doc.laiye.com/en/guide/extraction/receiving-notes.md): Extract receipt dates, receiving organizations, and quantities received for each item to reconcile deliveries against orders.
 - [Purchase orders](https://adp-doc.laiye.com/en/guide/extraction/purchase-orders.md): Extract order details and line items for data entry, reconciliation, and fulfillment checks.
 - [Delivery notes](https://adp-doc.laiye.com/en/guide/extraction/delivery-notes.md): Extract shipment details and line items with the delivery note preset and the standard document extraction API.
+- [Goods receipt notes](https://adp-doc.laiye.com/en/guide/extraction/receiving-notes.md): Extract receipt dates, receiving organizations, and quantities received for each item to reconcile deliveries against orders.
 - [Custom document extraction](https://adp-doc.laiye.com/en/guide/extraction/custom-applications.md): Create an extraction app with your own fields when the available templates differ significantly from your requirements.
 - [Accounts payable](https://adp-doc.laiye.com/en/guide/workflows/finance-payable.md): Check purchase, service, and project payments to suppliers against contracts and supporting documents.
 - [Expense reimbursement](https://adp-doc.laiye.com/en/guide/workflows/expense-reimbursement.md): Review employee travel and business entertainment claims against supporting documents and company policy.
@@ -183,8 +184,9 @@
 - [Create a classification application](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/create-classification-application.md): Define the document categories for a standalone classification application.
 - [Create an application from a workflow template](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/create-workflow-application-from-template.md): Create and publish an accounts payable, expense reimbursement, or financial reporting workflow application for the current account and return its runnable application ID.
 - [Generate extraction field configuration from a sample file](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/generate-extraction-field-config.md): Generate a field configuration for high-speed custom extraction from a single sample file.
+- [Generate classification field configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/generate-classification-field-config.md): Generate document categories and classification criteria from a sample file.
 - [Publish a configuration version](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/publish-application-version.md): Choose the configuration that extraction or standalone classification uses for future runs.
-- [Delete an extraction configuration version](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-application-configuration.md)
+- [Delete an application configuration version](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-application-configuration.md)
 - [Get application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/get-application-configuration.md): Retrieve extraction fields or classification categories for an application ID and optional version.
 - [Update application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/update-extraction-application.md): Update custom extraction, template-based extraction, or standalone classification settings by application ID.
 - [Delete an application](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-extraction-application.md)
