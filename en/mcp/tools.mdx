@@ -105,6 +105,8 @@ The default is `fast_vlm`. Set `enable_highlight: 1` to retain source locations 
 
 `pages` contains original page numbers, starting at 1. Omit it or pass `[]` to process the whole document.
 
+Parsing checks the total page count of the original file even when you pass `pages: [1]`. If `parse_document` or `get_task` returns `PAGE_LIMIT_EXCEEDED`, split the file into parts of at most `error.limit_pages` pages each. Record which original pages each part contains, then submit the parts separately.
+
 ## Synchronous, asynchronous, and cancelled tasks
 
 Parsing, extraction with an app, and classification default to `wait: true` and return synchronously. `wait_timeout_seconds` defaults to 60 seconds and accepts 1–900 seconds. For background processing, set `wait: false`, save the returned `task_ref`, and pass it unchanged to `get_task`. Asynchronous submissions ignore the synchronous wait limit.

@@ -124,6 +124,8 @@ HTTP 上传分为三步：**获取上传授权 → 客户端上传文件 → 取
 
 `pages` 使用从 1 开始的原始页码，省略或传 `[]` 时处理全文。
 
+解析时按原文件总页数检查上限，即使只传 `pages: [1]` 也会检查整份文件。如果 `parse_document` 或 `get_task` 返回 `PAGE_LIMIT_EXCEEDED`，请先拆分原文件，每份不超过 `error.limit_pages` 指定的页数。保留每份文件与原始页码的对应关系，再分别提交解析。
+
 ## 同步、异步与取消
 
 解析、按应用抽取和分类默认 `wait: true`，同步返回结果。`wait_timeout_seconds` 默认 60 秒，可设为 1～900 秒。需要后台处理时传 `wait: false`，保存返回的 `task_ref`，原样传给 `get_task`；异步时忽略同步等待时限。
