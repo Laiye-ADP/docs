@@ -18,6 +18,7 @@ After connecting through [Node.js](/en/mcp/nodejs), [HTTP with an API Key](/en/m
 | Reuse extraction rules | “Create a purchase order extraction app with order number, items, and quantities.” |
 | Classify a mixed file | “Find the invoices, contracts, and proofs of payment in this PDF and list their original page numbers.” |
 | Split a page | “This page contains two invoices. Show the location of each and keep both records.” |
+| Run a workflow | “Find the published Order Check workflow, run it once on this order, and list any discrepancies.” |
 | Check progress | “Check the tasks submitted earlier and group the completed results by file.” |
 | Check credits | “How many credits remain in my ADP account?” |
 
@@ -188,6 +189,41 @@ To make splitting the [app default](/en/mcp/tools#classification-and-in-page-spl
 
 To classify whole pages for a single request later, pass `enable_page_segmentation: false` to `classify_document`. The saved setting stays unchanged.
 
+## Run an existing workflow
+
+Suppose your team has published an Order Check workflow that takes one PDF and a text input named `query`. Call `list_apps` to find it. Omit `app_name` to browse other published workflows.
+
+```json
+{"engine_type": "workflow", "app_name": "Order Check"}
+```
+
+Find the matching `data.list[].app_name` and copy the `app_id` from that entry. If multiple apps share the same name, call `get_app` to check the description and status. Replace `app_order_check` with the actual app ID.
+
+```json
+{"engine_type": "workflow", "app_id": "app_order_check"}
+```
+
+Check the workflow’s input requirements, replace the file URL and inputs, and call `run_workflow`. This example uses `wait: false` for a background run. Omit `files` or `inputs` if the workflow does not need them.
+
+```json
+{
+  "app_id": "app_order_check",
+  "inputs": {"query": "Compare the order total with the sum of its line items and list any differences."},
+  "files": [
+    {"url": "https://example.com/order.pdf", "name": "order.pdf", "mime_type": "application/pdf"}
+  ],
+  "wait": false
+}
+```
+
+Pass the returned `task_ref` unchanged to `get_task`. Here `run_order_001` represents the `run_id` for this run. Use it only to check the run.
+
+```json
+{"task_ref": {"kind": "workflow", "id": "run_order_001"}}
+```
+
+Read `data.output` when `data.status` is `succeeded`. Stop automatic polling on `paused`. If submission is uncertain, check the run history first. Repeating `run_workflow` may duplicate writes or notifications. See [Run a published workflow](/en/mcp/tools#run-a-published-workflow) for more options.
+
 ## Query or cancel an asynchronous task
 
 Parsing, extraction with an app, and classification run synchronously by default. For background processing, pass `wait: false` when submitting. For example, call `parse_document`:
@@ -202,7 +238,7 @@ Save the returned `task_ref` and pass it unchanged to `get_task`. The ID below i
 {"task_ref": {"kind": "parse", "id": "TASK_ID"}}
 ```
 
-When the user asks to stop, pass the same arguments to `cancel_task`. Only queued asynchronous tasks that have not yet been claimed can be cancelled. Continue querying a running or completed task. The cancellation response's top-level `status` describes the operation, while `data.status` describes the task. If cancellation is uncertain, check with `get_task`.
+When the user asks to stop, pass the same arguments to `cancel_task`. Only queued asynchronous document tasks that have not yet been claimed can be cancelled. Workflows do not support this operation. Continue querying a running or completed task. The cancellation response's top-level `status` describes the operation, while `data.status` describes the task. If cancellation is uncertain, check with `get_task`.
 
 Extraction with request-specific `fields` is synchronous only and does not support `wait: false`, task queries, or cancellation. Clients that support parallel tool calls can submit independent documents concurrently and keep each file associated with its result or `task_ref`. See [Rate limits and concurrency](/en/guide/rate-limits).
 

@@ -391,7 +391,7 @@ def nav_paths(node: object):
 def check_mcp_public_catalog(text: str, source: object = "MCP page") -> None:
     """Public pages describe the common catalog; regional extras stay in discovery."""
     expected = {
-        "get_adp_guide", "parse_document", "extract_document", "classify_document",
+        "get_adp_guide", "parse_document", "extract_document", "classify_document", "run_workflow",
         "create_app", "update_app", "delete_app",
         "list_apps", "get_app", "get_task", "cancel_task", "get_credits", "submit_user_feedback",
     }

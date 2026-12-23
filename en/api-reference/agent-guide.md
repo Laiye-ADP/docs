@@ -40,7 +40,7 @@ Store your API Key in the client's credential settings. For OAuth 2.0 and file u
 | --- | --- | --- | --- | --- |
 | Parse/extract | Yes | `parse`/`extract` | `parse_document`, `extract_document` | Same |
 | Document classification | Yes | `classify` | `classify_document` | Same |
-| Workflows | Yes | No | No | No |
+| Run a published workflow | Yes | No | `run_workflow` | Same |
 | Human review | Yes | No dedicated command | No dedicated tools; use REST | Same |
 | Webhook management | Yes | `webhook` | No dedicated tools; use REST | Same |
 | Local files | Client reads Base64/uploads | Process filesystem | No local access; host uploads | Process filesystem |
@@ -55,7 +55,9 @@ In MCP, use `create_app` to save reusable rules. For an extraction app, pass `ap
 
 Pass the classification app's `app_id` and one file's `file_url` to `classify_document`. Results list each document type and its original page numbers, along with unclassified pages. For multiple files, call once per file and group the results by input file. With `wait=false`, pass the returned `task_ref` to `get_task` to query the background task.
 
-MCP uses `get_task` to query and `cancel_task` to cancel document tasks. Pass either `task_ref` or `task_id` plus `task_type`. Only unclaimed queued asynchronous tasks can be cancelled. The CLI uses `query` and `cancel` in the matching document group, for example `adp extract query --file tasks.json --watch --json`. One-off field extraction is synchronous and cannot be queried or cancelled. Current CLI and MCP do not provide workflow commands or tools.
+MCP uses `get_task` to query and `cancel_task` to cancel document tasks. Pass either `task_ref` or `task_id` plus `task_type`. Only unclaimed queued asynchronous document tasks can be cancelled. The CLI uses `query` and `cancel` in the matching document group, for example `adp extract query --file tasks.json --watch --json`. One-off field extraction is synchronous and cannot be queried or cancelled.
+
+Check `tools/list` for `run_workflow` on the current MCP connection. Call `list_apps` with `engine_type=workflow` and pass the published workflow’s `data.list[].app_id` as `app_id` to `run_workflow`. Provide `inputs` and `files[].url` as required by the app. Only existing workflows can run. Template IDs and past `run_id` values cannot start a run. For background runs, set `wait=false` and pass the returned `task_ref` to `get_task`. Workflows do not support `cancel_task`. If submission is uncertain, check the run history to avoid duplicate execution. See [Run an existing workflow](/en/mcp/examples#run-an-existing-workflow).
 
 ## Region and credentials
 

@@ -646,10 +646,39 @@ class DocsContractTests(unittest.TestCase):
                 contract.check_mcp_public_catalog(text, name)
                 for changed in (
                     text.replace("| `get_task` |", "| `verify_invoice` |"),
+                    text.replace("| `run_workflow` |", "| `unknown_tool` |"),
                     text + "\nUse verify_invoice for regional processing.\n",
                 ):
                     with self.assertRaises(AssertionError):
                         contract.check_mcp_public_catalog(changed, name)
+
+    def test_mcp_workflow_examples_use_the_app_id_and_query_the_run(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                folder = ROOT / ("en" if language == "en" else "")
+                text = (folder / "mcp/examples.mdx").read_text(encoding="utf-8")
+                examples = [json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", text, re.S)]
+                calls = [item for item in examples if isinstance(item, dict)]
+                apps = [item for item in calls if item.get("engine_type") == "workflow"]
+                self.assertTrue(any(item.get("app_name") and "app_id" not in item for item in apps))
+                details = next(item for item in apps if "app_id" in item)
+                self.assertNotIn("config_version", details)
+                run = next(item for item in calls if "inputs" in item and "files" in item)
+                self.assertEqual(run["app_id"], details["app_id"])
+                self.assertNotIn("application_id", run)
+                self.assertFalse(run["app_id"].startswith("wftp_app_"))
+                self.assertIs(run["wait"], False)
+                ref = next(item["task_ref"] for item in calls if item.get("task_ref", {}).get("kind") == "workflow")
+                self.assertTrue(ref["id"])
+                self.assertNotEqual(ref["id"], run["app_id"])
+                self.assertRegex(run["files"][0]["url"], r"^https?://")
+                request = {key: value for key, value in run.items() if key not in ("app_id", "wait")}
+                request["application_id"] = run["app_id"]
+                operation = spec["paths"]["/open/agentic_engine/laiye/v1/app/run/create/task"]["post"]
+                body = contract.resolve(spec, operation["requestBody"])
+                instance_validator(spec, body["content"]["application/json"]["schema"]).validate(request)
+                for path in ("products/adp-mcp.mdx", "api-reference/agent-guide.md"):
+                    self.assertIn("`run_workflow`", (folder / path).read_text(encoding="utf-8"))
 
     def test_mcp_classification_examples_preserve_same_page_regions(self):
         flag = "enable_page_segmentation"

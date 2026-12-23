@@ -20,12 +20,13 @@ The table lists business tools shared by Mainland China and Global. Node.js `upl
 | `parse_document` | `file_url` | Read text, tables, and page structure. Pass an optional `app_id` to reuse a parsing app’s settings. Explicit options override them for this call. |
 | `extract_document` | (`app_id` or `fields`) + `file_url` | Extract business data from one file using a saved application or fields specified for this request. |
 | `classify_document` | `app_id` + `file_url` | Identify document types and original page numbers. Use `enable_page_segmentation` to locate individual receipts on the same page. |
+| `run_workflow` | `app_id` | Start a new run with the app ID of a published workflow. Provide `inputs` and `files` as required by the workflow. |
 | `create_app` | `app_name` + (`extract_fields` or `engine_type=classify` + `classify_types`) | Save extraction fields with `engine_type=extract` (default) or classification categories and in-page splitting settings with `engine_type=classify`. Returns the app ID. |
 | `update_app` | `app_id` + (`app_name` or `description` or `extract_fields` or `enable_page_segmentation`) | Edit a custom extraction app’s name, description, or fields, or change a classification app’s in-page splitting setting. |
 | `delete_app` | `app_id` | Delete a custom extraction application and its associated configuration and extracted data. |
-| `list_apps` | None | Get a list of applications available to the current account and filter by type or source. |
-| `get_app` | `app_id` | Check the app type and available settings, such as the parsing mode or extraction fields, by app ID. |
-| `get_task` | `task_ref` or `task_id` + `task_type` | Get the status and available results of a document task. |
+| `list_apps` | None | List parsing, extraction, and classification apps by default. Set `engine_type=workflow` to find the `app_id` of a published workflow. |
+| `get_app` | `app_id` | Check settings such as the parsing mode or extraction fields by app ID. Include `engine_type=workflow` to view workflow details. |
+| `get_task` | `task_ref` or `task_id` + `task_type` | Get the status and available results of a document task or workflow run. |
 | `cancel_task` | `task_ref` or `task_id` + `task_type` | Cancel a queued document task that has not yet been claimed. |
 | `get_credits` | None | Query total, used, expired, and remaining credits for the currently authorized account. Use it to answer how many credits remain. For the usage of a specific document request, read `usage` in the task result. Use `get_task` to check an asynchronous task again. |
 | `submit_user_feedback` | `feedback_type` + `content` | Submit an ADP issue, feature request, or improvement suggestion when the user explicitly asks or agrees to do so. Include the feedback type, summary, and relevant business context. Returns the submission status and any feedback ID provided by the service. The hosted tool accepts text. The Node.js tool attaches specified run logs, extraction configuration, or files only with explicit user authorization. Follow-up contact details can be included in the summary. |
@@ -129,11 +130,28 @@ Check `data.granularity` in the synchronous result or in the completed task retu
 - `page` means the result contains only whole pages. Even with splitting enabled, the service may find no separate regions.
 - `mixed` means at least one entry contains regions. Read the original page number (`page`) and bounding box (`bbox_2d`) in each `data.segments[].page_regions[]` entry. The box lists the left, top, right, and bottom edges on a 0–1000 scale for each axis, measured from the top left. Treat entries without regions as whole pages. See [region examples and pixel conversion](/en/guide/classification#read-page-numbers-and-regions).
 
+## Run a published workflow
+
+Both hosted HTTP and Node.js (STDIO) can start a new run with `run_workflow`. Check `tools/list` for this tool on your connection. MCP runs existing published workflows. It does not create or edit workflows.
+
+1. **Find the app.** Call `list_apps` with `engine_type=workflow` to list published workflows visible to your account. Search by `app_name` and copy the matching `data.list[].app_id`. Omitting `engine_type` lists only parsing, extraction, and classification apps.
+2. **Check the app.** If names match multiple apps, call `get_app` with `engine_type=workflow` and `app_id`. Omit `config_version`. The details omit input definitions, so check the published workflow for the inputs it requires.
+3. **Start a run.** The only required argument for `run_workflow` is the workflow’s `app_id`. The tool does not accept a fixed template ID or a previous `run_id` to start a run. Each submission starts a new run and may write data or send notifications. [Query the original run](/en/mcp/examples#run-an-existing-workflow) to avoid duplicate submissions.
+
+When listing workflows, use `source=all` (default) or `source=custom`. Omit `document_type` and `with_output_schema`. The default `limit` is 20 and the maximum is 100. Start at `offset=0` and advance in multiples of `limit`.
+
+| Optional `run_workflow` argument | How to use it |
+| --- | --- |
+| `inputs` | A JSON object. The workflow defines field names, types, and required values |
+| `files` | An array of files. Each entry requires an HTTP(S) `url` that ADP can download. For local files, use [Node.js](#node-js-local-uploads) or [hosted HTTP](#hosted-http-uploads) to upload first and copy `data.download_url` into `files[].url`. Include `name` and `mime_type` for compatibility with older services that require both. You can also supply `size` and `metadata` |
+| `release_version_id`, `session_id` | Select a published app version and an existing session, respectively. The active published version is the default |
+| `wait`, `wait_timeout_seconds` | Wait synchronously by default, optionally setting a time limit in seconds. Pass `wait: false` for a background run |
+
 ## Synchronous, asynchronous, and cancelled tasks
 
-Parsing, extraction with an app, and classification default to `wait: true` and return synchronously. `wait_timeout_seconds` defaults to 60 seconds and accepts 1–900 seconds. For background processing, set `wait: false`, save the returned `task_ref`, and pass it unchanged to `get_task`. Asynchronous submissions ignore the synchronous wait limit.
+Parsing, extraction with an app, classification, and workflow runs default to `wait: true` and return synchronously. `wait_timeout_seconds` defaults to 60 seconds and accepts 1–900 seconds. For background processing, set `wait: false`, save the returned `task_ref`, and pass it unchanged to `get_task`. Asynchronous submissions ignore the synchronous wait limit.
 
-For a query or cancellation, pass one identifier group: `task_ref` preserving `kind` and `id`, or `task_id` with `task_type` (`parse`, `extract`, or `classify`). Request-specific `fields` extraction is synchronous only and cannot be queried or cancelled.
+Call `get_task` with the original `task_ref` or with both `task_id` and `task_type`. Document task types are `parse`, `extract`, and `classify`. For a workflow run, use `task_type=workflow` and pass the `run_id` as `task_id`. Workflows do not support `cancel_task`. Request-specific `fields` extraction is synchronous only and cannot be queried or cancelled.
 
 `cancel_task` cancels only queued asynchronous document tasks that have not yet been claimed. Running or completed tasks cannot be cancelled. Repeating an accepted cancellation returns the cancelled result. The top-level `status` describes the operation, while `data.status` describes the task. Query the original task if cancellation is uncertain.
 
@@ -146,9 +164,12 @@ A synchronous timeout can leave acceptance uncertain. Do not automatically resub
 | `parse_document` | Read text, tables, and page structure; use source locations to check the original |
 | `extract_document` | Report returned fields and identify missing values |
 | `classify_document` | `data.segments[]` lists categories, original page numbers, and any [regions](#classification-and-in-page-splitting). `data.unclassified_pages` lists selected pages that matched no category |
+| `run_workflow` | Save `data.run_id` and check `data.status`. Read the workflow’s configured `data.output` on success or check `data.error` on failure |
 | App management | Save returned app IDs and check configuration or operation results; confirm user intent before deletion |
 | `get_task` | Check task state and available results; preserve the original `task_ref` |
 | `get_credits` | Read total, used, expired, and remaining account credits |
+
+For workflows, a `data.status` of `pending` or `running` gives a top-level `status` of `pending`. Keep checking the run. Stop automatic polling on `paused`. A run completes with `succeeded`, fails with `failed` or `timeout`, or ends with `cancelled` after cancellation.
 
 Classification accepts one PDF, PNG, or JPEG per call. Result pages start at 1, and the input `pages` selects original document pages. Keep multiple files' page results separate.
 

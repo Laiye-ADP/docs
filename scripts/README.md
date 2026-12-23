@@ -42,7 +42,7 @@ python scripts/generate-error-codes.py --check-source --backend-root /path/to/ba
 
 ## MCP 工具目录
 
-`generate-mcp-tool-catalog.mjs` 从 Node.js 工具定义读取工具名和必填参数，维护中文 `mcp/tools.mdx` 与英文 `en/mcp/tools.mdx` 标记区中的工具表。表格列出 Node.js 与托管 HTTP 共有的 13 个业务工具；`upload_file` 和 `prepare_file_upload` 的上传差异在工具页中另行说明，不纳入生成表格。用途说明由文档维护者审核。
+`generate-mcp-tool-catalog.mjs` 从 Node.js 工具定义读取工具名和必填参数，维护中文 `mcp/tools.mdx` 与英文 `en/mcp/tools.mdx` 标记区中的工具表。表格列出两个区域和两种连接共有的 14 个业务工具。`upload_file` 和 `prepare_file_upload` 的上传差异在工具页中另行说明，不纳入生成表格。用途说明由文档维护者审核。
 
 默认读取仓库下的 `laiye-adp-mcp-nodejs-v2` 源码。也可指定另一个源码目录或已解包的 npm 包目录。
 
@@ -57,7 +57,9 @@ node scripts/generate-mcp-tool-catalog.mjs --check --hosted-root /path/to/agenti
 
 默认校验 Node.js 两个区域的工具名称、区域差异及共同工具的必填参数摘要，并检查中英文表格是否同步。脚本会确认 `parse_document` 接受可选的字符串 `app_id`，`classify_document`、`create_app` 和 `update_app` 接受可选的布尔值 `enable_page_segmentation`，且可单独更新分类应用的页内拆分开关。指定 `--hosted-root` 时也会对 HTTP 版执行这些检查。公开表格保持两个区域共有工具的范围，区域专有工具及参数仍以当前连接的 `tools/list` 为准。一次性抽取使用公开的 `file_url` 与 `fields`，校验同时核对按应用和一次性抽取的输入分支，不把归一化后的 `file.url` 写入公共参数表。
 
-`--hosted-root` 指向包含 `modules/mcp/services/` 的后端仓库根目录。脚本只读其中的 `v2_catalog.zh-CN.json` 和 `v2_input_rules.json`，核对共同 13 个业务工具的名称与必填参数摘要、托管上传使用 `prepare_file_upload` 且不含 `upload_file`，以及解析模式枚举与 Node.js 一致。脚本不导入或运行后端模块，不连接 ADP，也不验证所有可选参数、返回值或线上部署状态。托管连接实际开放的工具以当前连接的完整 `tools/list` 为准。
+工作流检查覆盖 `list_apps` 和 `get_app` 的 `engine_type=workflow`、`run_workflow` 仅必填 `app_id` 以及可选的 `inputs`、`files` 和 `wait`。脚本还会检查 `get_task` 的两种标识都支持查询工作流，`cancel_task` 不接受工作流。
+
+`--hosted-root` 指向包含 `modules/mcp/services/` 的后端仓库根目录。脚本只读其中的 `v2_catalog.zh-CN.json` 和 `v2_input_rules.json`，核对共同 14 个业务工具的名称与必填参数摘要、托管上传使用 `prepare_file_upload` 且不含 `upload_file`，以及解析模式枚举与 Node.js 一致。脚本不导入或运行后端模块，不连接 ADP，也不验证所有可选参数、返回值或线上部署状态。托管连接实际开放的工具以当前连接的完整 `tools/list` 为准。
 
 ## 可选的 SDK 响应验证
 

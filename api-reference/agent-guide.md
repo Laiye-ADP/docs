@@ -40,7 +40,7 @@ adp config set --region cn --lang zh
 | --- | --- | --- | --- | --- |
 | 解析/抽取 | 支持 | `parse`/`extract` | `parse_document`、`extract_document` | 同左 |
 | 文档分类 | 支持 | `classify` | `classify_document` | 同左 |
-| 工作流 | 支持 | 无 | 无 | 无 |
+| 运行已发布的工作流 | 支持 | 无 | `run_workflow` | 同左 |
 | 人机协同 | 支持 | 无专用命令 | 无专用工具，用 REST | 同左 |
 | Webhook 管理 | 支持 | `webhook` | 无专用工具，用 REST | 同左 |
 | 本地文件 | 客户端读 Base64/上传 | 进程文件系统 | 不可读本地，由宿主上传 | 进程文件系统 |
@@ -55,7 +55,9 @@ MCP 的文档解析、抽取和分类仅通过 `file_url` 提供文件。本地�
 
 将分类应用的 `app_id` 和一份文件的 `file_url` 传给 `classify_document`。结果列出每份材料的文种和原始页码，以及未分类页。多个文件逐份调用，按输入文件汇总。`wait=false` 提交后台任务后，用返回的 `task_ref` 调用 `get_task`。
 
-MCP 使用 `get_task` 查询、`cancel_task` 取消文档任务，每次选择 `task_ref` 或 `task_id` 加 `task_type` 一组标识。只支持取消尚未被领取的排队异步任务。CLI 在对应业务组使用 `query`、`cancel`，例如 `adp extract query --file tasks.json --watch --json`。一次性字段抽取同步返回，不能查询或取消；当前 CLI 和 MCP 不提供工作流命令或工具。
+MCP 使用 `get_task` 查询、`cancel_task` 取消文档任务，每次选择 `task_ref` 或 `task_id` 加 `task_type` 一组标识。只支持取消尚未被领取的排队异步文档任务。CLI 在对应业务组使用 `query`、`cancel`，例如 `adp extract query --file tasks.json --watch --json`。一次性字段抽取同步返回，不能查询或取消。
+
+用 `tools/list` 确认当前 MCP 连接提供 `run_workflow`。调用 `list_apps` 时传 `engine_type=workflow`，将已发布工作流的 `data.list[].app_id` 作为 `app_id` 传给 `run_workflow`。按应用要求提供 `inputs` 和 `files[].url`。仅支持运行已有工作流，不能用模板 ID 或历史 `run_id` 发起运行。异步提交时传 `wait=false`，将返回的 `task_ref` 传给 `get_task`。工作流不支持 `cancel_task`。提交结果不明时先查运行记录，避免重复执行。见[运行已有工作流](/mcp/examples#运行已有工作流)。
 
 ## 区域、凭据与调用前检查
 

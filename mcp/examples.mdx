@@ -18,6 +18,7 @@ icon: "message-square"
 | 复用抽取规则 | “创建一个采购订单抽取应用，保存订单号、货品和数量这些字段。” |
 | 分类混合材料 | “找出这份 PDF 中的发票、合同和付款凭证，列出原文件页码。” |
 | 页内拆分 | “这页有两张发票，请分别标出它们的位置，保留两条记录。” |
+| 运行工作流 | “查找已发布的「订单核对」工作流，用这份订单运行一次，完成后列出差异。” |
 | 查询进度 | “继续查询刚才提交的任务，完成后按文件整理结果。” |
 | 查询积分 | “查询我的 ADP 账号还剩多少积分。” |
 
@@ -188,6 +189,41 @@ STDIO 连接可在一次 `upload_file` 调用中上传多份文件：
 
 之后若某次只需要按整页分类，调用 `classify_document` 时传 `enable_page_segmentation: false` 即可，无需修改应用。
 
+## 运行已有工作流
+
+假设团队已发布「订单核对」工作流，接收一份 PDF 和一个文本参数 `query`。先调用 `list_apps` 查找工作流，省略 `app_name` 可查看其他已发布的工作流。
+
+```json
+{"engine_type": "workflow", "app_name": "订单核对"}
+```
+
+按 `data.list[].app_name` 找到目标，复制同一项的 `app_id`。若有同名应用，可调用 `get_app` 核对说明和状态。请将示例中的 `app_order_check` 替换为实际应用 ID。
+
+```json
+{"engine_type": "workflow", "app_id": "app_order_check"}
+```
+
+确认工作流的输入要求后，换成实际文件地址和参数，调用 `run_workflow`。此处用 `wait: false` 在后台运行。工作流无需文件或业务参数时，可分别省略 `files` 或 `inputs`。
+
+```json
+{
+  "app_id": "app_order_check",
+  "inputs": {"query": "核对订单总额与明细合计，列出差异。"},
+  "files": [
+    {"url": "https://example.com/order.pdf", "name": "order.pdf", "mime_type": "application/pdf"}
+  ],
+  "wait": false
+}
+```
+
+把返回的 `task_ref` 原样传给 `get_task`。示例中的 `run_order_001` 代表这次运行的 `run_id`，仅用于查询。
+
+```json
+{"task_ref": {"kind": "workflow", "id": "run_order_001"}}
+```
+
+`data.status` 为 `succeeded` 时读取 `data.output`。若为 `paused`，停止自动轮询。未确认提交结果时先核对运行记录，重复调用 `run_workflow` 可能重复写入数据或发送通知。更多选项见[运行已发布的工作流](/mcp/tools#运行已发布的工作流)。
+
 ## 查询或取消异步任务
 
 解析、按应用抽取和分类默认同步处理。需要后台处理时，在提交工具中传 `wait: false`。例如调用 `parse_document`：
@@ -202,7 +238,7 @@ STDIO 连接可在一次 `upload_file` 调用中上传多份文件：
 {"task_ref": {"kind": "parse", "id": "TASK_ID"}}
 ```
 
-用户要求停止时，可将同一组参数传给 `cancel_task`。只有仍在排队且尚未被领取的异步任务可以取消；运行中或已结束的任务继续查询原任务。取消操作的顶层 `status` 和 `data.status` 分别表示操作结果和实际任务状态。无法确认取消结果时，调用 `get_task` 核实。
+用户要求停止时，可将同一组参数传给 `cancel_task`。只有仍在排队且尚未被领取的异步文档任务可以取消。工作流不支持此操作。运行中或已结束的任务继续查询原任务。取消操作的顶层 `status` 和 `data.status` 分别表示操作结果和实际任务状态。无法确认取消结果时，调用 `get_task` 核实。
 
 本次指定 `fields` 的抽取仅同步返回，不能使用 `wait: false` 或任务查询、取消。多个独立文档可由支持并行工具调用的客户端并发提交，按文件保存结果或 `task_ref`；处理并发见[速率与并发限制](/guide/rate-limits)。
 

@@ -20,12 +20,13 @@ STDIO 连接和 HTTP 连接提供相同的主要业务能力，文件上传方�
 | `parse_document` | `file_url` | 读取正文、表格和页面结构。可传 `app_id` 复用解析应用配置，显式选项仅覆盖本次调用。 |
 | `extract_document` | (`app_id` 或 `fields`) + `file_url` | 按已有抽取应用的规则或本次指定的字段，从一份文件提取业务数据。 |
 | `classify_document` | `app_id` + `file_url` | 识别材料类别和原始页码。可用 `enable_page_segmentation` 分别定位同一页上的多张票据。 |
+| `run_workflow` | `app_id` | 用已发布工作流的应用 ID 发起一次新运行。按工作流要求提供 `inputs` 和 `files`。 |
 | `create_app` | `app_name` + (`extract_fields` 或 `engine_type=classify` + `classify_types`) | 通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别和页内拆分设置，返回应用 ID。 |
 | `update_app` | `app_id` + (`app_name` 或 `description` 或 `extract_fields` 或 `enable_page_segmentation`) | 修改自定义抽取应用的名称、说明或字段，或设置分类应用的页内拆分开关。 |
 | `delete_app` | `app_id` | 删除自定义抽取应用及其关联配置和抽取数据。 |
-| `list_apps` | 无 | 获取当前账号可用的应用列表，可按应用类型或来源筛选。 |
-| `get_app` | `app_id` | 按应用 ID 核对应用类型和可见配置，如解析模式或抽取字段。 |
-| `get_task` | `task_ref` 或 `task_id` + `task_type` | 查询文档任务的状态和可用结果。 |
+| `list_apps` | 无 | 默认列出解析、抽取和分类应用。传 `engine_type=workflow` 查找已发布工作流的 `app_id`。 |
+| `get_app` | `app_id` | 按应用 ID 核对解析模式、抽取字段等可见配置。查看工作流详情时加上 `engine_type=workflow`。 |
+| `get_task` | `task_ref` 或 `task_id` + `task_type` | 查询文档任务或工作流运行的状态和可用结果。 |
 | `cancel_task` | `task_ref` 或 `task_id` + `task_type` | 取消仍在排队且尚未被领取的文档任务。 |
 | `get_credits` | 无 | 查询当前授权账号的积分情况、账号类型和支持的并发数，积分情况包括总积分、已用积分、已过期积分和剩余积分。要查某次文档处理的用量，读取任务结果中的 `usage`，异步任务可用 `get_task` 续查。 |
 | `submit_user_feedback` | `feedback_type` + `content` | 当用户明确要求或同意向 ADP 提交使用问题、功能需求或改进建议时调用。提交反馈类型、问题摘要和相关业务背景，返回提交状态及接口提供的反馈编号。HTTP 连接接收文字反馈。STDIO 连接仅在用户明确授权后附带指定的运行日志、抽取配置或运行文件，并可在摘要中写入用于跟进的联系方式。 |
@@ -146,11 +147,28 @@ HTTP 上传分为三步：**获取上传授权 → 客户端上传文件 → 取
 - `page` 表示本次只返回整页结果。即使开启拆分，也可能没有识别出独立区域。
 - `mixed` 表示至少一条记录包含页内区域。逐条读取 `data.segments[].page_regions[]` 中的原始页码 `page` 和位置框 `bbox_2d`。位置框按左、上、右、下排列，两个方向均以左上角为原点归一化到 0～1000。没有区域的记录仍按整页处理。详见[区域示例与像素换算](/guide/classification#读取页码和区域)。
 
+## 运行已发布的工作流
+
+HTTP 和 Node.js（STDIO）连接都可以用 `run_workflow` 发起新运行。先用 `tools/list` 确认当前连接提供该工具。MCP 仅运行已有的已发布工作流，不支持创建或修改工作流。
+
+1. **查找应用。** 调用 `list_apps` 时指定 `engine_type=workflow`，从当前账号可见的已发布工作流中按 `app_name` 找到目标，读取 `data.list[].app_id`。省略 `engine_type` 时只列出解析、抽取和分类应用。
+2. **核对应用。** 遇到同名应用时，可用 `get_app` 传入 `engine_type=workflow` 和 `app_id` 核对详情，省略 `config_version`。详情不包含输入定义，请按目标工作流的发布配置准备参数。
+3. **发起运行。** 调用 `run_workflow` 时只必填工作流的 `app_id`。模板固定 ID 和历史 `run_id` 都不能用于发起运行。每次调用都会发起新运行，可能触发写入或通知。提交后请[查询原运行](/mcp/examples#运行已有工作流)，避免重复提交。
+
+查找工作流时，`source` 可用 `all`（默认）或 `custom`。请省略 `document_type` 和 `with_output_schema`。`limit` 默认 20，最大 100。`offset` 从 0 开始，按 `limit` 的整数倍翻页。
+
+| `run_workflow` 可选参数 | 用法 |
+| --- | --- |
+| `inputs` | JSON 对象。字段名、类型和必填项由工作流决定 |
+| `files` | 文件数组。每项必填 ADP 可下载的 HTTP(S) 地址 `url`。本地文件先[上传](#文件上传)，将 `data.download_url` 填入 `files[].url`。建议同时提供 `name` 和 `mime_type`，部分旧版服务要求这两项。还可提供 `size` 和 `metadata` |
+| `release_version_id`、`session_id` | 分别指定应用的发布版本和已有会话。省略版本时使用当前生效的发布版本 |
+| `wait`、`wait_timeout_seconds` | 默认同步等待，可指定等待秒数。传 `wait: false` 在后台运行 |
+
 ## 同步、异步与取消
 
-解析、按应用抽取和分类默认 `wait: true`，同步返回结果。`wait_timeout_seconds` 默认 60 秒，可设为 1～900 秒。需要后台处理时传 `wait: false`，保存返回的 `task_ref`，原样传给 `get_task`；异步时忽略同步等待时限。
+解析、按应用抽取、分类和工作流默认 `wait: true`，同步返回结果。`wait_timeout_seconds` 默认 60 秒，可设为 1～900 秒。需要后台处理时传 `wait: false`，保存返回的 `task_ref`，原样传给 `get_task`。异步时忽略同步等待时限。
 
-查询或取消选择一组任务标识：`task_ref`（保留 `kind` 和 `id`），或 `task_id` 加 `task_type`（`parse`、`extract`、`classify`）。本次指定 `fields` 的抽取仅支持同步，不能查询或取消。
+调用 `get_task` 时，原样传入 `task_ref`，或同时传入 `task_id` 和 `task_type`。文档任务类型为 `parse`、`extract`、`classify`。查询工作流时使用 `task_type=workflow`，将 `run_id` 填入 `task_id`。工作流不支持 `cancel_task`。本次指定 `fields` 的抽取仅支持同步，不能查询或取消。
 
 `cancel_task` 仅取消仍在排队且尚未被领取的异步文档任务。运行中或已结束的任务不能取消，重复取消已取消的任务返回已取消结果。取消响应的顶层 `status` 表示操作结果，`data.status` 表示实际任务状态；无法确认时查询原任务。
 
@@ -167,7 +185,10 @@ HTTP 上传分为三步：**获取上传授权 → 客户端上传文件 → 取
 | `parse_document` | 读取正文、表格和页面结构；开启来源位置后可核对原文 |
 | `extract_document` | 按字段查看抽取值，区分未提取到的值与实际为空的值；需要核对时结合原文检查 |
 | `classify_document` | `data.segments[]` 列出材料类别、原始页码和可用的[页内区域](#分类与页内拆分)。`data.unclassified_pages` 列出本次未匹配类别的页码 |
+| `run_workflow` | 保留 `data.run_id`。按 `data.status` 判断运行状态，成功后读取工作流配置的 `data.output`，失败时检查 `data.error` |
 | `get_task` | 检查任务状态和可用结果，保留原始 `task_ref` |
+
+工作流的 `data.status` 为 `pending` 或 `running` 时，顶层 `status` 为 `pending`，可继续查询。`paused` 表示运行暂停，此时停止自动轮询。`succeeded` 表示成功，`failed` 或 `timeout` 表示失败，`cancelled` 表示运行已取消。
 
 分类每次处理一份 PDF、PNG 或 JPEG。结果页码从 1 开始，`pages` 限定的是原文档页码。多份文件分别汇总，避免混淆页码。
 

@@ -9,7 +9,7 @@ import McpClients from "/snippets/mcp/clients-en.mdx";
 
 <span className="mcp-docs-page" />
 
-ADP MCP lets AI clients and agents that support the Model Context Protocol call ADP tools for document parsing, field extraction, classification, and application management. Once connected, describe your task in a conversation and let the client call tools and organize the results.
+ADP MCP lets AI clients and agents that support the Model Context Protocol parse documents, extract fields, classify documents, run published workflows, and manage apps. Once connected, describe your task in a conversation and let the client call tools and organize the results.
 
 ADP MCP is available as a **Node.js server** and a **hosted HTTP service**. Node.js connects over STDIO with an API Key. Hosted HTTP connects over Streamable HTTP with an API Key or OAuth 2.0.
 
@@ -75,6 +75,7 @@ A visible tool list confirms tool discovery. A successful `list_apps` response c
 | Reuse preset or custom extraction rules | `extract_document` with `app_id` |
 | Identify document types and original page numbers | `classify_document` with a classification application ID |
 | [Locate multiple invoices on one page](/en/mcp/examples#locate-multiple-invoices-on-one-page) | Pass `enable_page_segmentation: true` to `classify_document` |
+| [Run an existing workflow](/en/mcp/examples#run-an-existing-workflow) | Call `list_apps` with `engine_type=workflow` and pass the returned `app_id` to `run_workflow` |
 | Save reusable rules | `create_app` |
 
 See [tools and file handling](/en/mcp/tools) for inputs, uploads, and tasks. See [examples and troubleshooting](/en/mcp/examples) for prompts, complete calls, and fixes. The current connection's `tools/list` defines available tools and regional differences.
