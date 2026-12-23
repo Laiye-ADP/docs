@@ -978,6 +978,8 @@ paths:
         Choose a [runnable workflow](/en/api-reference/adp-api/workflows/list-workflow-applications) and pass its `id` as `application_id`. For an application created from a template, use `data.application_id` from the creation response. This call waits for the workflow to finish. Read `data.output` when `data.status` is `succeeded`.
 
         You can also pass a fixed template ID from the template list as `application_id`, even when `can_run=false`. ADP reuses a runnable application under your account or creates and publishes one before running it. Omit `release_version_id` so ADP can select the published version. See [Run a workflow template directly](/en/api-reference/workflows#run-a-workflow-template-directly).
+
+        When the run ends, the top-level `usage` object may include recorded credits and settlement status. Use `settled_credits` for reconciliation when `settlement_status=settled`.
       operationId: runWorkflowApp
       security:
       - ApiKeyAuth: []
@@ -1011,7 +1013,7 @@ paths:
     get:
       tags: [Workflow]
       summary: Query workflow run result
-      description: Query workflow run status and result by run_id. Completed runs with available billing records can include recorded credits and a breakdown by billing category.
+      description: Query the workflow status and result by `run_id`. When the run ends, the top-level `usage` object may include recorded credits and settlement status. Use `settled_credits` for reconciliation when `settlement_status=settled`.
       operationId: queryWorkflowRunTask
       security:
         - ApiKeyAuth: []
@@ -3218,7 +3220,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/WorkflowRunResponse'
+            $ref: '#/components/schemas/WorkflowRunResultResponse'
           example:
             code: success
             message: ''
@@ -3230,6 +3232,15 @@ components:
               error: null
               started_at: '2026-04-30T10:00:00Z'
               ended_at: '2026-04-30T10:00:15Z'
+            usage:
+              credits_consumed: 1.5
+              billing_breakdown:
+                recognition: 1.5
+              settlement_status: settled
+              settled_credits: 1.5
+              nodes:
+                - node_type: parse
+                  credits: 1.5
     FileUploadResponse:
       description: Upload result with the file download URL.
       content:
@@ -3426,12 +3437,7 @@ components:
       content:
         application/json:
           schema:
-            allOf:
-            - $ref: '#/components/schemas/WorkflowRunResponse'
-            - type: object
-              properties:
-                usage:
-                  $ref: '#/components/schemas/WorkflowRunUsage'
+            $ref: '#/components/schemas/WorkflowRunResultResponse'
           examples:
             succeeded:
               summary: Workflow completed with node outputs
@@ -3451,6 +3457,15 @@ components:
                   error: null
                   started_at: '2026-04-30T10:00:00Z'
                   ended_at: '2026-04-30T10:00:15Z'
+                usage:
+                  credits_consumed: 1.5
+                  billing_breakdown:
+                    recognition: 1.5
+                  settlement_status: settled
+                  settled_credits: 1.5
+                  nodes:
+                    - node_type: parse
+                      credits: 1.5
             running:
               summary: Workflow still running
               value:
@@ -3687,16 +3702,58 @@ components:
               started_at: '2026-04-30T10:00:00Z'
               ended_at: '2026-04-30T10:00:05Z'
   schemas:
+    WorkflowRunResultResponse:
+      allOf:
+        - $ref: '#/components/schemas/WorkflowRunResponse'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/WorkflowRunUsage'
     WorkflowRunUsage:
       type: object
-      description: Recorded workflow credits. Settlement determines the final deduction.
+      description: Available after a run ends if billing records exist. Treat missing amounts as unavailable.
       required: [credits_consumed]
+      if:
+        required: [settlement_status]
+        properties:
+          settlement_status:
+            const: settled
+      then:
+        required: [settled_credits]
+      else:
+        not:
+          anyOf:
+            - required: [settled_credits]
+            - required: [nodes]
       properties:
         credits_consumed:
           type: number
           minimum: 0
-          description: Total credits in the available billing records.
+          description: Recorded credits for this run. The actual deduction may differ.
           example: 18.2
+        settlement_status:
+          type: string
+          enum: [pending, settled, unknown]
+          description: pending means at least one record awaits settlement. settled means all records have settled. unknown means settlement cannot be confirmed. Earlier versions may omit this field.
+        settled_credits:
+          type: number
+          minimum: 0
+          description: Total credits deducted for this run in the ADP credit history once all records have settled. An explicit zero means no credits were deducted.
+        nodes:
+          type: array
+          minItems: 1
+          description: Charged nodes, included when the full breakdown is available after settlement. A type may appear more than once. Amounts add up to settled_credits.
+          items:
+            type: object
+            additionalProperties: false
+            required: [node_type, credits]
+            properties:
+              node_type:
+                type: string
+                enum: [parse, extract, text_extract, domestic_bill, classify, layout, audit, llm, vlm]
+              credits:
+                type: number
+                exclusiveMinimum: 0
         billing_breakdown:
           type: object
           minProperties: 1

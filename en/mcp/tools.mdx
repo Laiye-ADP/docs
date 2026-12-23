@@ -20,13 +20,13 @@ The table lists business tools shared by Mainland China and Global. Node.js `upl
 | `parse_document` | `file_url` | Read text, tables, and page structure. Pass an optional `app_id` to reuse a parsing app’s settings. Explicit options override them for this call. |
 | `extract_document` | (`app_id` or `fields`) + `file_url` | Extract business data from one file using a saved application or fields specified for this request. |
 | `classify_document` | `app_id` + `file_url` | Identify document types and original page numbers. Use `enable_page_segmentation` to locate individual receipts on the same page. |
-| `run_workflow` | `app_id` | Start a new run with the app ID of a published workflow. Provide `inputs` and `files` as required by the workflow. |
+| `run_workflow` | `app_id` | Start a new run with the app ID of a published workflow. Provide `inputs` and `files` as required. When a synchronous run ends, use `usage` to [check workflow charges](#check-workflow-charges). |
 | `create_app` | `app_name` + (`extract_fields` or `engine_type=classify` + `classify_types`) | Save extraction fields with `engine_type=extract` (default) or classification categories and in-page splitting settings with `engine_type=classify`. Returns the app ID. |
 | `update_app` | `app_id` + (`app_name` or `description` or `extract_fields` or `enable_page_segmentation`) | Edit a custom extraction app’s name, description, or fields, or change a classification app’s in-page splitting setting. |
 | `delete_app` | `app_id` | Delete a custom extraction application and its associated configuration and extracted data. |
 | `list_apps` | None | List parsing, extraction, and classification apps by default. Set `engine_type=workflow` to find the `app_id` of a published workflow. |
 | `get_app` | `app_id` | Check settings such as the parsing mode or extraction fields by app ID. Include `engine_type=workflow` to view workflow details. |
-| `get_task` | `task_ref` or `task_id` + `task_type` | Get the status and available results of a document task or workflow run. |
+| `get_task` | `task_ref` or `task_id` + `task_type` | Get the status and available results of a document task or workflow run. Use the original `task_ref` to check whether workflow charges have settled. |
 | `cancel_task` | `task_ref` or `task_id` + `task_type` | Cancel a queued document task that has not yet been claimed. |
 | `get_credits` | None | Query total, used, expired, and remaining credits for the currently authorized account. Use it to answer how many credits remain. For the usage of a specific document request, read `usage` in the task result. Use `get_task` to check an asynchronous task again. |
 | `submit_user_feedback` | `feedback_type` + `content` | Submit an ADP issue, feature request, or improvement suggestion when the user explicitly asks or agrees to do so. Include the feedback type, summary, and relevant business context. Returns the submission status and any feedback ID provided by the service. The hosted tool accepts text. The Node.js tool attaches specified run logs, extraction configuration, or files only with explicit user authorization. Follow-up contact details can be included in the summary. |
@@ -136,7 +136,7 @@ Both hosted HTTP and Node.js (STDIO) can start a new run with `run_workflow`. Ch
 
 1. **Find the app.** Call `list_apps` with `engine_type=workflow` to list published workflows visible to your account. Search by `app_name` and copy the matching `data.list[].app_id`. Omitting `engine_type` lists only parsing, extraction, and classification apps.
 2. **Check the app.** If names match multiple apps, call `get_app` with `engine_type=workflow` and `app_id`. Omit `config_version`. The details omit input definitions, so check the published workflow for the inputs it requires.
-3. **Start a run.** The only required argument for `run_workflow` is the workflow’s `app_id`. The tool does not accept a fixed template ID or a previous `run_id` to start a run. Each submission starts a new run and may write data or send notifications. [Query the original run](/en/mcp/examples#run-an-existing-workflow) to avoid duplicate submissions.
+3. **Start a run.** `run_workflow` requires only the workflow’s `app_id` and uses the active published version. The tool does not accept a fixed template ID or a previous `run_id` to start a run. Each submission starts a new run and may write data or send notifications. [Query the original run](/en/mcp/examples#run-an-existing-workflow) to avoid duplicate submissions.
 
 When listing workflows, use `source=all` (default) or `source=custom`. Omit `document_type` and `with_output_schema`. The default `limit` is 20 and the maximum is 100. Start at `offset=0` and advance in multiples of `limit`.
 
@@ -144,7 +144,6 @@ When listing workflows, use `source=all` (default) or `source=custom`. Omit `doc
 | --- | --- |
 | `inputs` | A JSON object. The workflow defines field names, types, and required values |
 | `files` | An array of files. Each entry requires an HTTP(S) `url` that ADP can download. For local files, use [Node.js](#node-js-local-uploads) or [hosted HTTP](#hosted-http-uploads) to upload first and copy `data.download_url` into `files[].url`. Include `name` and `mime_type` for compatibility with older services that require both. You can also supply `size` and `metadata` |
-| `release_version_id`, `session_id` | Select a published app version and an existing session, respectively. The active published version is the default |
 | `wait`, `wait_timeout_seconds` | Wait synchronously by default, optionally setting a time limit in seconds. Pass `wait: false` for a background run |
 
 ## Synchronous, asynchronous, and cancelled tasks
@@ -173,7 +172,37 @@ For workflows, a `data.status` of `pending` or `running` gives a top-level `stat
 
 Classification accepts one PDF, PNG, or JPEG per call. Result pages start at 1, and the input `pages` selects original document pages. Keep multiple files' page results separate.
 
-Request `usage` may contain processed pages (`num_pages`), total recorded credits (`credits_consumed`), and credit line items (`billing_breakdown`). Use `get_task` to check asynchronous tasks again. Fields can be absent while records are incomplete. Refer to your bill for final charges.
+A document task’s `usage` may contain processed pages (`num_pages`), total recorded credits (`credits_consumed`), and credit line items (`billing_breakdown`). Use `get_task` to check asynchronous tasks again. Fields can be absent while records are incomplete. Refer to your bill for final charges.
+
+### Check workflow charges
+
+Both hosted HTTP and Node.js (STDIO) return the same credit fields in synchronous `run_workflow` results and `get_task` responses. With `wait: false`, the initial receipt only confirms submission. Use the original `task_ref` to check the run once it ends. A failed workflow may still incur charges for nodes that ran.
+
+When the top-level `usage_status` is `available`, `usage.credits_consumed` gives the recorded total and `usage.billing_breakdown` groups recorded amounts by billing category. The actual debit may differ from the recorded total. If `usage_status` is `unavailable`, the response contains no recorded amount. Do not treat a missing amount as zero.
+
+| `usage.settlement_status` | How to verify the debit |
+| --- | --- |
+| `settled` | Compare `usage.settled_credits` with the debit in your account’s credit history |
+| `pending` | Settlement is in progress. Call `get_task` later with the original `task_ref` to avoid starting another run |
+| `unknown` or absent | The debit is unconfirmed. Do not infer it from recorded credits |
+
+In this example, the workflow used 3 credits in total. The parsing node used 1 credit and the extraction node used 2. The response includes `usage.nodes` only when the breakdown is complete and adds up to the actual debit. Each entry gives the node type (`node_type`) and credits debited (`credits`). Nodes of the same type appear separately.
+
+```json
+{
+  "usage_status": "available",
+  "usage": {
+    "credits_consumed": 3,
+    "billing_breakdown": { "recognition": 1, "extraction": 2 },
+    "settlement_status": "settled",
+    "settled_credits": 3,
+    "nodes": [
+      { "node_type": "parse", "credits": 1 },
+      { "node_type": "extract", "credits": 2 }
+    ]
+  }
+}
+```
 
 ## Submit feedback
 

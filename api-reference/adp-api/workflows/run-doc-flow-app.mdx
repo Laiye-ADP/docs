@@ -14,6 +14,8 @@ description: "运行已发布的工作流，等待执行完成并获取结果。
 
 也可在 `application_id` 中传入[工作流模板固定 ID](/api-reference/workflows#直接运行工作流模板)，并省略 `release_version_id`。如果当前账号已有对应的可运行应用，系统会复用该应用，否则会先创建并发布应用，再运行。
 
+运行结束后可查看顶层 `usage`。`credits_consumed` 是已记录积分，`settlement_status=settled` 时用 `settled_credits` 核对实扣。若仍在结算，请用原 `data.run_id` [查询积分明细](/api-reference/adp-api/workflows/query-doc-flow-run-task#核对工作流积分)，避免重复运行。
+
 ## 功能与配置指南
 
 财务应付、费用报销、财务报表及自定义工作流共用运行接口，通过 `application_id` 选择目标应用。业务场景、材料准备与操作步骤见指南：

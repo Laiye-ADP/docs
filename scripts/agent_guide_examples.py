@@ -236,6 +236,8 @@ def intro(en: bool, sample: str, smoke: dict, catalog: list[dict]) -> list[str]:
         '`POST /open/agentic_engine/laiye/v1/app/run/create/task`: `{"application_id":"A","files":[{"url":"<download_url>"}]}`.',
         tr("`inputs` 按已发布配置，无额外参数可省略；版本 ID 可省略。`data.run_id` → `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}`；仅 `succeeded` 读 `output`，失败读 `error`，`paused` 非成功。",
            "Optional: published `inputs`, version ID. `data.run_id` → `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}`; only `succeeded`: consume `output`; failure: inspect `error`; `paused` is not success."),
+        tr("工作流同步结果和终态查询中的 `usage.credits_consumed` 是已记录积分。仅当 `usage.settlement_status=settled` 时，用 `usage.settled_credits` 核对实扣。待结算时用原 `run_id` 查询，MCP v2 用原 `task_ref` 调用 `get_task`。缺失金额不能按 0 计算。",
+           "For synchronous workflow results and terminal queries, `usage.credits_consumed` is the recorded total. Check `usage.settled_credits` only when `usage.settlement_status=settled`. For pending charges, query the same `run_id` or call MCP v2 `get_task` with the original `task_ref`. Treat missing amounts as unavailable."),
         "",
         tr("### 3. 自定义抽取与临时开关", "### 3. Custom extraction"), "",
         tr("只处理本次指定的字段时，调用[文档抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast)。直接提交一个 `file` 和 1–20 个 `fields`，使用 `data.extraction_result` 读取同步结果。",

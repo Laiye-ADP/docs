@@ -972,6 +972,8 @@ paths:
         从[可运行的工作流列表](/api-reference/adp-api/workflows/list-workflow-applications)选择目标应用，将其 `id` 填入 `application_id`。从模板创建应用时，可直接使用创建响应中的 `data.application_id`。本接口等待工作流执行完成，`data.status` 为 `succeeded` 时可读取 `data.output`。
 
         备选方式：`application_id` 也可传入模板列表返回的固定模板 ID。系统复用当前账号已有的对应可运行应用；没有时自动创建并发布应用，然后运行。此方式可在 `can_run=false` 时使用，请省略 `release_version_id`，由系统选择对应应用的发布版本。详见[直接运行工作流模板](/api-reference/workflows#直接运行工作流模板)。
+
+        运行结束后，顶层 `usage` 可返回已记录积分和结算状态。核账时读取 `settlement_status=settled` 时的 `settled_credits`。
       operationId: runDocFlowApp
       security:
         - ApiKeyAuth: []
@@ -1004,7 +1006,7 @@ paths:
     get:
       tags: [工作流]
       summary: 查询运行结果
-      description: 根据 run_id 查询工作流应用运行状态和结果。运行结束且有可用计费记录时，返回已记录积分合计和可用的类别明细。
+      description: 根据 `run_id` 查询工作流状态和结果。运行结束后，顶层 `usage` 可返回已记录积分和结算状态。核账时读取 `settlement_status=settled` 时的 `settled_credits`。
       operationId: queryDocFlowRunTask
       security:
         - ApiKeyAuth: []
@@ -3341,7 +3343,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/DocFlowRunResponse'
+            $ref: '#/components/schemas/WorkflowRunResultResponse'
           example:
             code: success
             message: ''
@@ -3353,6 +3355,15 @@ components:
               error: null
               started_at: '2026-04-30T10:00:00Z'
               ended_at: '2026-04-30T10:00:15Z'
+            usage:
+              credits_consumed: 1.5
+              billing_breakdown:
+                recognition: 1.5
+              settlement_status: settled
+              settled_credits: 1.5
+              nodes:
+                - node_type: parse
+                  credits: 1.5
     DocFlowRunCreatedResponse:
       description: 运行已受理。请使用返回的运行 ID 查询状态和结果。
       content:
@@ -3591,12 +3602,7 @@ components:
       content:
         application/json:
           schema:
-            allOf:
-              - $ref: '#/components/schemas/DocFlowRunResponse'
-              - type: object
-                properties:
-                  usage:
-                    $ref: '#/components/schemas/WorkflowRunUsage'
+            $ref: '#/components/schemas/WorkflowRunResultResponse'
           examples:
             succeeded:
               summary: 工作流执行成功，含节点输出
@@ -3616,6 +3622,15 @@ components:
                   error: null
                   started_at: '2026-04-30T10:00:00Z'
                   ended_at: '2026-04-30T10:00:15Z'
+                usage:
+                  credits_consumed: 1.5
+                  billing_breakdown:
+                    recognition: 1.5
+                  settlement_status: settled
+                  settled_credits: 1.5
+                  nodes:
+                    - node_type: parse
+                      credits: 1.5
             running:
               summary: 工作流仍在运行
               value:
@@ -3635,16 +3650,58 @@ components:
           schema:
             $ref: '#/components/schemas/WorkflowRunExportResponse'
   schemas:
+    WorkflowRunResultResponse:
+      allOf:
+        - $ref: '#/components/schemas/DocFlowRunResponse'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/WorkflowRunUsage'
     WorkflowRunUsage:
       type: object
-      description: 工作流的已记录积分。最终实扣以结算为准。
+      description: 工作流结束且有可用记录时返回。缺失的金额不能按 0 计算。
       required: [credits_consumed]
+      if:
+        required: [settlement_status]
+        properties:
+          settlement_status:
+            const: settled
+      then:
+        required: [settled_credits]
+      else:
+        not:
+          anyOf:
+            - required: [settled_credits]
+            - required: [nodes]
       properties:
         credits_consumed:
           type: number
           minimum: 0
-          description: 当前可用计费记录的积分合计。
+          description: 当前可用记录的积分合计，可能与实扣金额不同。
           example: 18.2
+        settlement_status:
+          type: string
+          enum: [pending, settled, unknown]
+          description: pending 表示仍有记录待结算，settled 表示全部记录已结算，unknown 表示无法确认结算状态。旧版本可能省略此字段。
+        settled_credits:
+          type: number
+          minimum: 0
+          description: 全部结算后，本次运行在 ADP 积分流水中的实际扣款合计。明确返回 0 表示未扣积分。
+        nodes:
+          type: array
+          minItems: 1
+          description: 已结算且能完整核对的收费节点明细。相同节点类型可出现多次，金额之和等于 settled_credits。
+          items:
+            type: object
+            additionalProperties: false
+            required: [node_type, credits]
+            properties:
+              node_type:
+                type: string
+                enum: [parse, extract, text_extract, domestic_bill, classify, layout, audit, llm, vlm]
+              credits:
+                type: number
+                exclusiveMinimum: 0
         billing_breakdown:
           type: object
           minProperties: 1

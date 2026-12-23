@@ -192,6 +192,7 @@ Creates/publishes or reuses an account app; call its returned ID A. Fixed templa
 Let the client set the upload boundary. For sync and async runs, set `files[].url` to the returned `data.download_url` or an accessible public file URL. For an exact filename or MIME type, use `data.file_name` for `name` and `data.content_type` for `mime_type`.
 `POST /open/agentic_engine/laiye/v1/app/run/create/task`: `{"application_id":"A","files":[{"url":"<download_url>"}]}`.
 Optional: published `inputs`, version ID. `data.run_id` → `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}`; only `succeeded`: consume `output`; failure: inspect `error`; `paused` is not success.
+For synchronous workflow results and terminal queries, `usage.credits_consumed` is the recorded total. Check `usage.settled_credits` only when `usage.settlement_status=settled`. For pending charges, query the same `run_id` or call MCP v2 `get_task` with the original `task_ref`. Treat missing amounts as unavailable.
 
 ### 3. Custom extraction
 
@@ -264,7 +265,7 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`; W=`/open/agentic_engine/laiye`
 |listBusinessWorkflowTemplates|GET W/v1/app/templates|—;q:search:str;offset:int=0;size:int=20|E+S24|Application management|
 |listWorkflowApplications|GET W/v1/app/applications|—;q:search:str;offset:int=0;size:int=20|E+S25|Workflow|
 |getWorkflowApplication|GET W/v1/app/applications/{application_id}|—|E+S26|Workflow|
-|runWorkflowApp|POST W/v1/app/run|P19|E+S27|Workflow|
+|runWorkflowApp|POST W/v1/app/run|P19|E+S27+usage?|Workflow|
 |createWorkflowRunTask|POST W/v1/app/run/create/task|P19|E+S27|Workflow|
 |queryWorkflowRunTask|GET W/v1/app/run/query/task/{run_id}|—|E+S27+usage?|Workflow|
 |rerunWorkflowRunTask|POST W/v1/app/run/{run_id}/rerun|—|E+S27|Workflow|

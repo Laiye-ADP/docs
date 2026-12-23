@@ -600,6 +600,44 @@ class DocsContractTests(unittest.TestCase):
                     data = response["content"]["application/json"]["example"]["data"]
                     self.assertEqual(data["status"], status)
                     self.assertIsNone(data.get("output"))
+                    self.assertNotIn("usage", response["content"]["application/json"]["example"])
+
+    def test_workflow_usage_for_sync_and_query(self):
+        run = "/open/agentic_engine/laiye/v1/app/run"
+        for language, spec in self.specs.items():
+            for path, method in ((run, "post"), (run + "/query/task/{run_id}", "get")):
+                with self.subTest(language=language, path=path):
+                    operation = spec["paths"][path][method]
+                    response = contract.resolve(spec, operation["responses"]["200"])
+                    media = response["content"]["application/json"]
+                    validator = instance_validator(spec, media["schema"])
+                    example = media.get("example") or media["examples"]["succeeded"]["value"]
+                    validator.validate(example)
+                    settled = example["usage"]
+                    self.assertEqual(settled["settlement_status"], "settled")
+                    self.assertEqual(sum(node["credits"] for node in settled["nodes"]), settled["settled_credits"])
+                    self.assertEqual(sum(settled["billing_breakdown"].values()), settled["credits_consumed"])
+                    validator.validate({key: value for key, value in example.items() if key != "usage"})
+                    recorded = {"credits_consumed": 2}
+                    for usage in (recorded, {**recorded, "settlement_status": "pending"},
+                                  {**recorded, "settlement_status": "unknown"},
+                                  {**recorded, "settlement_status": "settled", "settled_credits": 0}):
+                        validator.validate({**example, "usage": usage})
+                    for usage in (
+                        {"settlement_status": "unknown"},
+                        {**recorded, "settled_credits": 0},
+                        {**recorded, "settlement_status": "settled"},
+                        {**recorded, "settlement_status": "pending", "nodes": settled["nodes"]},
+                        {**settled, "settlement_status": "unknown"},
+                        {**settled, "settled_credits": -1},
+                        {**settled, "nodes": [{"node_type": "parse", "credits": 0}]},
+                        {**settled, "nodes": [{"node_type": "parse", "credits": 1, "node_id": "private"}]},
+                    ):
+                        self.assertFalse(validator.is_valid({**example, "usage": usage}), usage)
+            create = spec["paths"][run + "/create/task"]["post"]
+            response = contract.resolve(spec, create["responses"]["200"])
+            schema = contract.resolve(spec, response["content"]["application/json"]["schema"])
+            self.assertNotIn("WorkflowRunUsage", json.dumps(schema))
 
     def test_document_extract_input_compatibility(self):
         identities = [
@@ -652,6 +690,20 @@ class DocsContractTests(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         contract.check_mcp_public_catalog(changed, name)
 
+    def test_mcp_workflow_usage_example_matches_openapi(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                folder = ROOT / ("en" if language == "en" else "")
+                text = (folder / "mcp/tools.mdx").read_text(encoding="utf-8")
+                blocks = (json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", text, re.S))
+                receipt = next(item for item in blocks if isinstance(item, dict)
+                               and item.get("usage", {}).get("settlement_status") == "settled")
+                self.assertEqual(receipt["usage_status"], "available")
+                usage = receipt["usage"]
+                instance_validator(spec, spec["components"]["schemas"]["WorkflowRunUsage"]).validate(usage)
+                self.assertEqual(sum(node["credits"] for node in usage["nodes"]), usage["settled_credits"])
+                self.assertEqual(sum(usage["billing_breakdown"].values()), usage["credits_consumed"])
+
     def test_mcp_workflow_examples_use_the_app_id_and_query_the_run(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language):
@@ -665,7 +717,10 @@ class DocsContractTests(unittest.TestCase):
                 self.assertNotIn("config_version", details)
                 run = next(item for item in calls if "inputs" in item and "files" in item)
                 self.assertEqual(run["app_id"], details["app_id"])
-                self.assertNotIn("application_id", run)
+                self.assertLessEqual(set(run), {"app_id", "inputs", "files", "wait", "wait_timeout_seconds"})
+                tool_page = (folder / "mcp/tools.mdx").read_text(encoding="utf-8")
+                for field in ("release_version_id", "session_id"):
+                    self.assertNotIn(f"`{field}`", tool_page)
                 self.assertFalse(run["app_id"].startswith("wftp_app_"))
                 self.assertIs(run["wait"], False)
                 ref = next(item["task_ref"] for item in calls if item.get("task_ref", {}).get("kind") == "workflow")

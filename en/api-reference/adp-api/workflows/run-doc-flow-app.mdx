@@ -14,6 +14,8 @@ See [File formats and processing limits](/en/guide/file-limits) for supported fo
 
 You can also pass a [fixed workflow template ID](/en/api-reference/workflows#run-a-workflow-template-directly) as `application_id` and omit `release_version_id`. The service reuses a matching runnable application in the current account. If none exists, it creates and publishes one before starting the run.
 
+After the run ends, check the top-level `usage` object. `credits_consumed` gives the recorded amount. When `settlement_status=settled`, use `settled_credits` to verify the deduction. If settlement is pending, [check the charges](/en/api-reference/adp-api/workflows/query-doc-flow-run-task#check-workflow-charges) with the original `data.run_id` to avoid running the workflow twice.
+
 ## Workflow guides
 
 Accounts payable, expense reimbursement, financial reporting, and custom workflows share this endpoint. Choose the application with `application_id`. See the guides for common scenarios, required documents, and setup steps.

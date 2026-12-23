@@ -23,6 +23,10 @@ description: "查询账号积分汇总，了解文档处理用量与已记录积
 
 `usage` 中的成员均为可选，没有可用成员时省略整个对象。字段或分项缺失不等于 0，明确返回的 `0` 有效。任务创建回执和非成功结果不返回这些字段。旧服务版本可能省略 `usage` 或 `usage.credits_consumed`，有些异步查询响应可能只有 `recorded_credits`。不要为补齐缺失值重新提交处理任务、用同步结果发起异步轮询，或用余额变化代替。
 
+## 工作流实扣积分
+
+[同步运行](/api-reference/adp-api/workflows/run-doc-flow-app)和[查询工作流结果](/api-reference/adp-api/workflows/query-doc-flow-run-task#核对工作流积分)可返回单次运行的 `usage`。用 `usage.credits_consumed` 查看已记录积分。只有 `usage.settlement_status=settled` 时，才用 `usage.settled_credits` 与账户积分流水核对。待结算时请用原 `run_id` 稍后查询。
+
 ## 处理指标不等于积分扣费
 
 Excel 可返回以下等价页处理指标，具体是否返回取决于文件和所调用能力。它们与上述文档用量详情是不同指标：

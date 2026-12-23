@@ -192,6 +192,7 @@ console.log(result.data);
 上传时由客户端设置 boundary。同步和异步运行时，`files[].url` 可填上传返回的 `data.download_url` 或可访问的公网文件地址。需要准确的文件名或 MIME 类型时，可将 `data.file_name` 填入 `name`，将 `data.content_type` 填入 `mime_type`。
 `POST /open/agentic_engine/laiye/v1/app/run/create/task`: `{"application_id":"A","files":[{"url":"<download_url>"}]}`.
 `inputs` 按已发布配置，无额外参数可省略；版本 ID 可省略。`data.run_id` → `GET /open/agentic_engine/laiye/v1/app/run/query/task/{run_id}`；仅 `succeeded` 读 `output`，失败读 `error`，`paused` 非成功。
+工作流同步结果和终态查询中的 `usage.credits_consumed` 是已记录积分。仅当 `usage.settlement_status=settled` 时，用 `usage.settled_credits` 核对实扣。待结算时用原 `run_id` 查询，MCP v2 用原 `task_ref` 调用 `get_task`。缺失金额不能按 0 计算。
 
 ### 3. 自定义抽取与临时开关
 
@@ -264,7 +265,7 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 |listBusinessWorkflowTemplates|GET W/v1/app/templates|—;q:search:str;offset:int=0;size:int=20|E+S24|应用管理|
 |listWorkflowApplications|GET W/v1/app/applications|—;q:search:str;offset:int=0;size:int=20|E+S25|工作流|
 |getWorkflowApplication|GET W/v1/app/applications/{application_id}|—|E+S26|工作流|
-|runDocFlowApp|POST W/v1/app/run|P19|E+S27|工作流|
+|runDocFlowApp|POST W/v1/app/run|P19|E+S27+usage?|工作流|
 |createDocFlowRunTask|POST W/v1/app/run/create/task|P19|E+S27|工作流|
 |queryDocFlowRunTask|GET W/v1/app/run/query/task/{run_id}|—|E+S27+usage?|工作流|
 |rerunDocFlowRunTask|POST W/v1/app/run/{run_id}/rerun|—|E+S27|工作流|

@@ -12,3 +12,5 @@ Use the same request body as for a [synchronous run](/en/api-reference/adp-api/w
 You can also use a [fixed workflow template ID](/en/api-reference/workflows#run-a-workflow-template-directly) and omit `release_version_id`. If the current account has no matching runnable application, the service creates and publishes one before submitting the task.
 
 After a successful submission, save `data.run_id` immediately and [query the run](/en/api-reference/adp-api/workflows/query-doc-flow-run-task) with that ID. At this point, `data.output` may be empty. Keep querying the original run while you wait. Each new submission starts a separate run.
+
+The submission receipt omits credit usage. After the run ends, use the original `data.run_id` to [check workflow charges](/en/api-reference/adp-api/workflows/query-doc-flow-run-task#check-workflow-charges).
