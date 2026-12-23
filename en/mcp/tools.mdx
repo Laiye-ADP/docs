@@ -19,9 +19,9 @@ The table lists business tools shared by Mainland China and Global. Node.js `upl
 | `get_adp_guide` | None | Consult the guide when first using ADP in a conversation to choose full-text parsing, field extraction, classification, or a reusable app. It also covers supported formats, synchronous and asynchronous processing, concurrency and rate limits, credits, and feedback. |
 | `parse_document` | `file_url` | Read text, tables, and page structure. Pass an optional `app_id` to reuse a parsing app’s settings. Explicit options override them for this call. |
 | `extract_document` | (`app_id` or `fields`) + `file_url` | Extract business data from one file using a saved application or fields specified for this request. |
-| `classify_document` | `app_id` + `file_url` | Identify the documents within one file and the original page numbers of each. |
-| `create_app` | `app_name` + (`extract_fields` or `engine_type=classify` + `classify_types`) | Save reusable extraction fields with `engine_type=extract` (default), or classification categories with `engine_type=classify`, and return the application ID. |
-| `update_app` | `app_id` + (`app_name` or `description` or `extract_fields`) | Update the name, description, or fields of a custom extraction application. |
+| `classify_document` | `app_id` + `file_url` | Identify document types and original page numbers. Use `enable_page_segmentation` to locate individual receipts on the same page. |
+| `create_app` | `app_name` + (`extract_fields` or `engine_type=classify` + `classify_types`) | Save extraction fields with `engine_type=extract` (default) or classification categories and in-page splitting settings with `engine_type=classify`. Returns the app ID. |
+| `update_app` | `app_id` + (`app_name` or `description` or `extract_fields` or `enable_page_segmentation`) | Edit a custom extraction app’s name, description, or fields, or change a classification app’s in-page splitting setting. |
 | `delete_app` | `app_id` | Delete a custom extraction application and its associated configuration and extracted data. |
 | `list_apps` | None | Get a list of applications available to the current account and filter by type or source. |
 | `get_app` | `app_id` | Check the app type and available settings, such as the parsing mode or extraction fields, by app ID. |
@@ -112,6 +112,23 @@ Set `enable_highlight: 1` to retain source locations or `0` to disable them. Use
 
 Parsing checks the total page count of the original file even when you pass `pages: [1]`. If `parse_document` or `get_task` returns `PAGE_LIMIT_EXCEEDED`, split the file into parts of at most `error.limit_pages` pages each. Record which original pages each part contains, then submit the parts separately.
 
+## Classification and in-page splitting
+
+If one photo or PDF page contains several receipts, enable [in-page splitting](/en/mcp/examples#locate-multiple-invoices-on-one-page) to get each receipt’s category and location. Both HTTP and Node.js (STDIO) in MCP v2 use the top-level boolean `enable_page_segmentation`. Check `tools/list` to confirm that the tool on your connection accepts this option.
+
+| Goal | Tool | Arguments |
+| --- | --- | --- |
+| Process one file | `classify_document` | Pass `app_id` and `file_url`. Omit the option to use the active app version’s setting. Pass `true` to enable splitting or `false` to disable it for this request only |
+| Create a classification app | `create_app` | Only `engine_type=classify` supports this option. It defaults to `false` |
+| Change the app default | `update_app` | Pass `app_id` and the option. Existing categories stay unchanged. You can also update the name and description. Omit `extract_fields` and `config_version` |
+
+Classification uses the published version if one exists. In that case, [publish the new configuration](/en/api-reference/adp-api/application-management/publish-application-version) after changing the default. Check `data.config_version` in the result to see which version ran.
+
+Check `data.granularity` in the synchronous result or in the completed task returned by `get_task`. Asynchronous tasks keep the setting in effect at submission.
+
+- `page` means the result contains only whole pages. Even with splitting enabled, the service may find no separate regions.
+- `mixed` means at least one entry contains regions. Read the original page number (`page`) and bounding box (`bbox_2d`) in each `data.segments[].page_regions[]` entry. The box lists the left, top, right, and bottom edges on a 0–1000 scale for each axis, measured from the top left. Treat entries without regions as whole pages. See [region examples and pixel conversion](/en/guide/classification#read-page-numbers-and-regions).
+
 ## Synchronous, asynchronous, and cancelled tasks
 
 Parsing, extraction with an app, and classification default to `wait: true` and return synchronously. `wait_timeout_seconds` defaults to 60 seconds and accepts 1–900 seconds. For background processing, set `wait: false`, save the returned `task_ref`, and pass it unchanged to `get_task`. Asynchronous submissions ignore the synchronous wait limit.
@@ -128,7 +145,7 @@ A synchronous timeout can leave acceptance uncertain. Do not automatically resub
 | --- | --- |
 | `parse_document` | Read text, tables, and page structure; use source locations to check the original |
 | `extract_document` | Report returned fields and identify missing values |
-| `classify_document` | `data.segments[]` lists categories and original pages; `data.unclassified_pages` lists selected pages that matched no category |
+| `classify_document` | `data.segments[]` lists categories, original page numbers, and any [regions](#classification-and-in-page-splitting). `data.unclassified_pages` lists selected pages that matched no category |
 | App management | Save returned app IDs and check configuration or operation results; confirm user intent before deletion |
 | `get_task` | Check task state and available results; preserve the original `task_ref` |
 | `get_credits` | Read total, used, expired, and remaining account credits |

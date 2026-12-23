@@ -651,6 +651,33 @@ class DocsContractTests(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         contract.check_mcp_public_catalog(changed, name)
 
+    def test_mcp_classification_examples_preserve_same_page_regions(self):
+        flag = "enable_page_segmentation"
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                page = ROOT / ("en" if language == "en" else "") / "mcp/examples.mdx"
+                examples = [json.loads(block) for block in re.findall(
+                    r"```json\n(.*?)\n```", page.read_text(encoding="utf-8"), re.S)]
+                requests = [item for item in examples if isinstance(item, dict) and flag in item]
+                self.assertTrue(all(type(item[flag]) is bool for item in requests))
+                self.assertTrue(any(item.get("engine_type") == "classify" and item.get("classify_types")
+                                    for item in requests))
+                self.assertTrue(any(set(item) == {"app_id", flag} for item in requests))
+                classify = next(item for item in requests if "file_url" in item and item[flag])
+                self.assertIn("app_id", classify)
+                segments = next(item for item in examples if isinstance(item, list)
+                                and item and "page_regions" in item[0])
+                schema = spec["components"]["schemas"]["AppDocClassifyResponse"]["properties"]["segments"]
+                instance_validator(spec, schema).validate(segments)
+                self.assertEqual(len(segments), 2)
+                self.assertEqual(len({item["category_key"] for item in segments}), 1)
+                regions = [item["page_regions"][0] for item in segments]
+                self.assertEqual(len({region["page"] for region in regions}), 1)
+                self.assertNotEqual(regions[0]["bbox_2d"], regions[1]["bbox_2d"])
+                for item, region in zip(segments, regions):
+                    self.assertEqual(item["pages"], [region["page"]])
+                    self.assertIn(region["page"], classify["pages"])
+
     def test_twelve_result_guard_mutations_are_rejected(self):
         self.assertEqual(len(result_mutations()), 12)
         for language, spec in self.specs.items():

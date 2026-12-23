@@ -33,13 +33,17 @@ const entry = resolve(definitionRoot, packageArg >= 0 ? 'dist/tools.js' : 'src/t
 
 // The package loads the shared JSON catalog and applies its regional filters before exporting tools.
 // Evaluate only those declarations so an unpacked npm package needs no runtime dependencies.
-const source = await readFile(entry, 'utf8');
-const start = source.search(/^const cnCatalog\b/m);
-const exported = /^export const tools\s*=\s*\{[^}]*\};/m.exec(source);
+let source = await readFile(entry, 'utf8');
+// The bundled package may re-export tools from a sibling chunk.
+const chunk = packageArg >= 0 && /^import\s*\{[^}]*\btools\b[^}]*\}\s*from\s*["']\.\/(chunk-[\w-]+\.js)["']/m.exec(source);
+if (chunk) source = await readFile(resolve(dirname(entry), chunk[1]), 'utf8');
+const start = source.search(/^(?:const|var) cnCatalog\b/m);
+const exported = /^(?:export const|var) tools\s*=\s*\{[^}]*\};/m.exec(source);
 if (start < 0 || !exported || exported.index < start) {
   throw new Error(`No v2 JSON catalog export in ${entry}`);
 }
-let declarations = source.slice(start, exported.index + exported[0].length);
+let declarations = source.slice(start, exported.index + exported[0].length)
+  .replace(/^var tools\s*=/m, 'export const tools =');
 if (packageArg < 0) {
   if (!nodeModule.stripTypeScriptTypes) throw new Error('Source checks require Node.js 22.13+, or use --package-root with an unpacked npm package');
   declarations = nodeModule.stripTypeScriptTypes(declarations);
@@ -52,9 +56,9 @@ const descriptions = {
   get_adp_guide: ['当前对话首次使用 ADP 时，查阅指南选择全文解析、字段抽取、文档分类或复用应用。还可了解支持的文件格式、批量任务的同步与异步处理、并发与限流、积分使用和反馈提交方式。', 'Consult the guide when first using ADP in a conversation to choose full-text parsing, field extraction, classification, or a reusable app. It also covers supported formats, synchronous and asynchronous processing, concurrency and rate limits, credits, and feedback.'],
   parse_document: ['读取正文、表格和页面结构。可传 `app_id` 复用解析应用配置，显式选项仅覆盖本次调用。', 'Read text, tables, and page structure. Pass an optional `app_id` to reuse a parsing app’s settings. Explicit options override them for this call.'],
   extract_document: ['按已有抽取应用的规则或本次指定的字段，从一份文件提取业务数据。', 'Extract business data from one file using a saved application or fields specified for this request.'],
-  classify_document: ['识别一份文件中包含哪些材料，以及每份材料在原文件中的页码。', 'Identify the documents within one file and the original page numbers of each.'],
-  create_app: ['通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别，返回应用 ID。', 'Save reusable extraction fields with `engine_type=extract` (default), or classification categories with `engine_type=classify`, and return the application ID.'],
-  update_app: ['修改自定义抽取应用的名称、说明或字段配置。', 'Update the name, description, or fields of a custom extraction application.'],
+  classify_document: ['识别材料类别和原始页码。可用 `enable_page_segmentation` 分别定位同一页上的多张票据。', 'Identify document types and original page numbers. Use `enable_page_segmentation` to locate individual receipts on the same page.'],
+  create_app: ['通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别和页内拆分设置，返回应用 ID。', 'Save extraction fields with `engine_type=extract` (default) or classification categories and in-page splitting settings with `engine_type=classify`. Returns the app ID.'],
+  update_app: ['修改自定义抽取应用的名称、说明或字段，或设置分类应用的页内拆分开关。', 'Edit a custom extraction app’s name, description, or fields, or change a classification app’s in-page splitting setting.'],
   delete_app: ['删除自定义抽取应用及其关联配置和抽取数据。', 'Delete a custom extraction application and its associated configuration and extracted data.'],
   list_apps: ['获取当前账号可用的应用列表，可按应用类型或来源筛选。', 'Get a list of applications available to the current account and filter by type or source.'],
   get_app: ['按应用 ID 核对应用类型和可见配置，如解析模式或抽取字段。', 'Check the app type and available settings, such as the parsing mode or extraction fields, by app ID.'],
@@ -96,6 +100,13 @@ function requiredInput(schema, lang, name, inputRules = rules) {
   }
   if (name === 'classify_document' && !required.includes('app_id')) {
     throw new Error('Classification requires app_id and file_url');
+  }
+  if (['classify_document', 'create_app', 'update_app'].includes(name)
+      && (properties.enable_page_segmentation?.type !== 'boolean' || required.includes('enable_page_segmentation'))) {
+    throw new Error(`${name} must accept an optional boolean enable_page_segmentation`);
+  }
+  if (name === 'update_app' && !groups.some(fields => fields.length === 1 && fields[0] === 'enable_page_segmentation')) {
+    throw new Error('update_app must support changing enable_page_segmentation on its own');
   }
   const parts = required.map(key => joinFields([key]));
   if (groups.length) {

@@ -19,9 +19,9 @@ STDIO 连接和 HTTP 连接提供相同的主要业务能力，文件上传方�
 | `get_adp_guide` | 无 | 当前对话首次使用 ADP 时，查阅指南选择全文解析、字段抽取、文档分类或复用应用。还可了解支持的文件格式、批量任务的同步与异步处理、并发与限流、积分使用和反馈提交方式。 |
 | `parse_document` | `file_url` | 读取正文、表格和页面结构。可传 `app_id` 复用解析应用配置，显式选项仅覆盖本次调用。 |
 | `extract_document` | (`app_id` 或 `fields`) + `file_url` | 按已有抽取应用的规则或本次指定的字段，从一份文件提取业务数据。 |
-| `classify_document` | `app_id` + `file_url` | 识别一份文件中包含哪些材料，以及每份材料在原文件中的页码。 |
-| `create_app` | `app_name` + (`extract_fields` 或 `engine_type=classify` + `classify_types`) | 通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别，返回应用 ID。 |
-| `update_app` | `app_id` + (`app_name` 或 `description` 或 `extract_fields`) | 修改自定义抽取应用的名称、说明或字段配置。 |
+| `classify_document` | `app_id` + `file_url` | 识别材料类别和原始页码。可用 `enable_page_segmentation` 分别定位同一页上的多张票据。 |
+| `create_app` | `app_name` + (`extract_fields` 或 `engine_type=classify` + `classify_types`) | 通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别和页内拆分设置，返回应用 ID。 |
+| `update_app` | `app_id` + (`app_name` 或 `description` 或 `extract_fields` 或 `enable_page_segmentation`) | 修改自定义抽取应用的名称、说明或字段，或设置分类应用的页内拆分开关。 |
 | `delete_app` | `app_id` | 删除自定义抽取应用及其关联配置和抽取数据。 |
 | `list_apps` | 无 | 获取当前账号可用的应用列表，可按应用类型或来源筛选。 |
 | `get_app` | `app_id` | 按应用 ID 核对应用类型和可见配置，如解析模式或抽取字段。 |
@@ -129,6 +129,23 @@ HTTP 上传分为三步：**获取上传授权 → 客户端上传文件 → 取
 
 解析时按原文件总页数检查上限，即使只传 `pages: [1]` 也会检查整份文件。如果 `parse_document` 或 `get_task` 返回 `PAGE_LIMIT_EXCEEDED`，请先拆分原文件，每份不超过 `error.limit_pages` 指定的页数。保留每份文件与原始页码的对应关系，再分别提交解析。
 
+## 分类与页内拆分
+
+如果一张照片或 PDF 的一页上有多张票据，可开启[页内拆分](/mcp/examples#区分同一页上的多张票据)，逐张获取类别和位置。MCP v2 的 HTTP 和 Node.js（STDIO）连接都使用顶层布尔参数 `enable_page_segmentation`。先用 `tools/list` 确认当前连接的工具已提供该参数。
+
+| 目的 | 工具 | 参数用法 |
+| --- | --- | --- |
+| 只处理当前文件 | `classify_document` | 传 `app_id` 和 `file_url`。省略开关时沿用本次生效的应用版本配置。传 `true` 开启或 `false` 关闭，仅影响本次分类 |
+| 创建分类应用 | `create_app` | 仅 `engine_type=classify` 支持该开关，默认关闭 |
+| 修改分类应用的默认值 | `update_app` | 传 `app_id` 和开关，保留原有类别。可同时修改名称和说明，不能同时传 `extract_fields` 或 `config_version` |
+
+分类优先使用已发布版本。若应用已有发布版本，修改默认值后请[发布新配置](/api-reference/adp-api/application-management/publish-application-version)。分类结果中的 `data.config_version` 表示本次使用的版本。
+
+同步结果和异步任务完成后的 `get_task` 结果都可查看 `data.granularity`。异步任务在提交时确定开关值。
+
+- `page` 表示本次只返回整页结果。即使开启拆分，也可能没有识别出独立区域。
+- `mixed` 表示至少一条记录包含页内区域。逐条读取 `data.segments[].page_regions[]` 中的原始页码 `page` 和位置框 `bbox_2d`。位置框按左、上、右、下排列，两个方向均以左上角为原点归一化到 0～1000。没有区域的记录仍按整页处理。详见[区域示例与像素换算](/guide/classification#读取页码和区域)。
+
 ## 同步、异步与取消
 
 解析、按应用抽取和分类默认 `wait: true`，同步返回结果。`wait_timeout_seconds` 默认 60 秒，可设为 1～900 秒。需要后台处理时传 `wait: false`，保存返回的 `task_ref`，原样传给 `get_task`；异步时忽略同步等待时限。
@@ -149,7 +166,7 @@ HTTP 上传分为三步：**获取上传授权 → 客户端上传文件 → 取
 | --- | --- |
 | `parse_document` | 读取正文、表格和页面结构；开启来源位置后可核对原文 |
 | `extract_document` | 按字段查看抽取值，区分未提取到的值与实际为空的值；需要核对时结合原文检查 |
-| `classify_document` | `data.segments[]` 列出材料类别和原文件页码；`data.unclassified_pages` 列出本次未匹配类别的页码 |
+| `classify_document` | `data.segments[]` 列出材料类别、原始页码和可用的[页内区域](#分类与页内拆分)。`data.unclassified_pages` 列出本次未匹配类别的页码 |
 | `get_task` | 检查任务状态和可用结果，保留原始 `task_ref` |
 
 分类每次处理一份 PDF、PNG 或 JPEG。结果页码从 1 开始，`pages` 限定的是原文档页码。多份文件分别汇总，避免混淆页码。

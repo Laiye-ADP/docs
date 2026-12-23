@@ -17,6 +17,7 @@ After connecting through [Node.js](/en/mcp/nodejs), [HTTP with an API Key](/en/m
 | Extract fields once | “Extract the supplier, invoice number, and total including tax from this invoice.” |
 | Reuse extraction rules | “Create a purchase order extraction app with order number, items, and quantities.” |
 | Classify a mixed file | “Find the invoices, contracts, and proofs of payment in this PDF and list their original page numbers.” |
+| Split a page | “This page contains two invoices. Show the location of each and keep both records.” |
 | Check progress | “Check the tasks submitted earlier and group the completed results by file.” |
 | Check credits | “How many credits remain in my ADP account?” |
 
@@ -117,12 +118,19 @@ Saved apps use `extract_fields[].field_name` and `field_key`. Extraction for one
 
 ## Classify a mixed document
 
-Reuse a classification app created by the current account that covers the required categories. If no suitable app exists, call `create_app`:
+Call `list_apps` to find classification apps created by the current account.
+
+```json
+{"engine_type": "classify", "source": "custom"}
+```
+
+Find the app by name and pass its `data.list[].app_id` to `get_app` to check the categories. If no app fits, call `create_app`. The app below classifies whole pages by default.
 
 ```json
 {
   "app_name": "Expense packet classification",
   "engine_type": "classify",
+  "enable_page_segmentation": false,
   "classify_types": [
     {"category_key": "invoice", "type_name": "Invoice"},
     {"category_key": "contract", "type_name": "Contract"},
@@ -131,13 +139,54 @@ Reuse a classification app created by the current account that covers the requir
 }
 ```
 
-Pass the returned `app_id` to `classify_document`:
+For a new app, use the top-level `app_id` returned by `create_app`. Replace the example ID and file URL with your own. Omit the splitting option when calling `classify_document` to use the app’s setting.
 
 ```json
 {"app_id": "<classification-app-id>", "file_url": "https://example.com/expense-packet.pdf"}
 ```
 
 Submit one PDF, PNG, or JPEG per call. Each `data.segments[]` entry lists a document's category and original page numbers, starting at 1. `data.unclassified_pages` lists selected pages that matched no category. Use `pages` to select original pages, such as `[2, 3, 5]`. Process multiple files separately and group results by file.
+
+## Locate multiple invoices on one page
+
+Suppose the first page of a PDF contains two invoices side by side. To enable in-page splitting for this request only, set `enable_page_segmentation: true` at the top level of `classify_document`. Use `pages` to select the original pages to process.
+
+```json
+{
+  "app_id": "<classification-app-id>",
+  "file_url": "https://example.com/invoices.pdf",
+  "pages": [1],
+  "enable_page_segmentation": true,
+  "wait": false
+}
+```
+
+Pass the returned `task_ref` unchanged to `get_task`. For a synchronous response, omit `wait` when submitting. If the service locates both invoices, `data.granularity` is `mixed` and the two entries in `data.segments` might look like this.
+
+```json
+[
+  {
+    "category_key": "invoice", "category_name": "Invoice", "pages": [1],
+    "page_regions": [{"page": 1, "bbox_2d": [60, 100, 460, 900]}]
+  },
+  {
+    "category_key": "invoice", "category_name": "Invoice", "pages": [1],
+    "page_regions": [{"page": 1, "bbox_2d": [540, 100, 940, 900]}]
+  }
+]
+```
+
+These entries share a category and page number. Their `bbox_2d` values locate the invoices on the left and right. Keep both entries when grouping results by page or category.
+
+With splitting disabled, you may still see two entries for the same page. In that case, `data.granularity` is `page` and neither entry has coordinates. Check each entry’s `page_regions` to see whether you can locate the invoices separately.
+
+To make splitting the [app default](/en/mcp/tools#classification-and-in-page-splitting), call `update_app`. The existing categories stay unchanged.
+
+```json
+{"app_id": "<classification-app-id>", "enable_page_segmentation": true}
+```
+
+To classify whole pages for a single request later, pass `enable_page_segmentation: false` to `classify_document`. The saved setting stays unchanged.
 
 ## Query or cancel an asynchronous task
 

@@ -55,7 +55,7 @@ node scripts/generate-mcp-tool-catalog.mjs --check --hosted-root /path/to/agenti
 
 省略 `--check` 会重写两页中的工具表。发布包检查需要 Node.js 20+，源码检查需要 Node.js 22.13+。默认不需要后端仓库，`--package-root` 与 `--source-root` 二选一；两者都可配合可选的 `--hosted-root` 离线执行。
 
-默认校验 Node.js 两个区域的工具名称、区域差异及共同工具的必填参数摘要，并检查中英文表格是否同步。脚本会确认 `parse_document` 接受可选的字符串 `app_id`，指定 `--hosted-root` 时也会对 HTTP 版执行此检查。公开表格保持两个区域共有工具的范围，区域专有工具及参数仍以当前连接的 `tools/list` 为准。一次性抽取使用公开的 `file_url` 与 `fields`，校验同时核对按应用和一次性抽取的输入分支，不把归一化后的 `file.url` 写入公共参数表。
+默认校验 Node.js 两个区域的工具名称、区域差异及共同工具的必填参数摘要，并检查中英文表格是否同步。脚本会确认 `parse_document` 接受可选的字符串 `app_id`，`classify_document`、`create_app` 和 `update_app` 接受可选的布尔值 `enable_page_segmentation`，且可单独更新分类应用的页内拆分开关。指定 `--hosted-root` 时也会对 HTTP 版执行这些检查。公开表格保持两个区域共有工具的范围，区域专有工具及参数仍以当前连接的 `tools/list` 为准。一次性抽取使用公开的 `file_url` 与 `fields`，校验同时核对按应用和一次性抽取的输入分支，不把归一化后的 `file.url` 写入公共参数表。
 
 `--hosted-root` 指向包含 `modules/mcp/services/` 的后端仓库根目录。脚本只读其中的 `v2_catalog.zh-CN.json` 和 `v2_input_rules.json`，核对共同 13 个业务工具的名称与必填参数摘要、托管上传使用 `prepare_file_upload` 且不含 `upload_file`，以及解析模式枚举与 Node.js 一致。脚本不导入或运行后端模块，不连接 ADP，也不验证所有可选参数、返回值或线上部署状态。托管连接实际开放的工具以当前连接的完整 `tools/list` 为准。
 

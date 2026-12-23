@@ -17,6 +17,7 @@ icon: "message-square"
 | 一次性抽取 | “从这份发票提取供应商、发票号码和含税总额。” |
 | 复用抽取规则 | “创建一个采购订单抽取应用，保存订单号、货品和数量这些字段。” |
 | 分类混合材料 | “找出这份 PDF 中的发票、合同和付款凭证，列出原文件页码。” |
+| 页内拆分 | “这页有两张发票，请分别标出它们的位置，保留两条记录。” |
 | 查询进度 | “继续查询刚才提交的任务，完成后按文件整理结果。” |
 | 查询积分 | “查询我的 ADP 账号还剩多少积分。” |
 
@@ -117,12 +118,19 @@ STDIO 连接可在一次 `upload_file` 调用中上传多份文件：
 
 ## 为混合材料分类
 
-先复用当前账号创建、且包含所需类别的分类应用；没有合适应用时，调用 `create_app`：
+先调用 `list_apps` 查找当前账号创建的分类应用。
+
+```json
+{"engine_type": "classify", "source": "custom"}
+```
+
+按名称找到目标应用，读取对应的 `data.list[].app_id`，用 `get_app` 核对类别。没有合适的应用时，可调用 `create_app`。下面的应用默认按整页分类。
 
 ```json
 {
   "app_name": "报销材料分类",
   "engine_type": "classify",
+  "enable_page_segmentation": false,
   "classify_types": [
     {"category_key": "invoice", "type_name": "发票"},
     {"category_key": "contract", "type_name": "合同"},
@@ -131,13 +139,54 @@ STDIO 连接可在一次 `upload_file` 调用中上传多份文件：
 }
 ```
 
-将返回的 `app_id` 传给 `classify_document`：
+新建应用时，直接使用 `create_app` 返回的顶层 `app_id`。将示例中的 ID 和文件地址替换为实际值。调用 `classify_document` 时省略开关，即可沿用应用配置。
 
 ```json
 {"app_id": "<分类应用 ID>", "file_url": "https://example.com/expense-packet.pdf"}
 ```
 
 每次提交一份 PDF、PNG 或 JPEG。`data.segments[]` 列出每份材料的类别和从 1 开始的原文件页码，`data.unclassified_pages` 列出本次未匹配类别的页码。可用 `pages` 限定原始页码，例如 `[2, 3, 5]`。多份文件逐份调用并按文件汇总。
+
+## 区分同一页上的多张票据
+
+假设 PDF 第 1 页并排放着两张发票。要只为这次分类开启页内拆分，调用 `classify_document` 时在顶层传 `enable_page_segmentation: true`。`pages` 指定处理原文件的哪几页。
+
+```json
+{
+  "app_id": "<分类应用 ID>",
+  "file_url": "https://example.com/invoices.pdf",
+  "pages": [1],
+  "enable_page_segmentation": true,
+  "wait": false
+}
+```
+
+将返回的 `task_ref` 原样传给 `get_task`。也可省略 `wait` 同步获取结果。若两张发票均已定位，`data.granularity` 为 `mixed`，`data.segments` 中的两条记录可能如下。
+
+```json
+[
+  {
+    "category_key": "invoice", "category_name": "发票", "pages": [1],
+    "page_regions": [{"page": 1, "bbox_2d": [60, 100, 460, 900]}]
+  },
+  {
+    "category_key": "invoice", "category_name": "发票", "pages": [1],
+    "page_regions": [{"page": 1, "bbox_2d": [540, 100, 940, 900]}]
+  }
+]
+```
+
+两条记录的类别和页码相同，`bbox_2d` 分别指向左侧和右侧的发票。请保留两条记录，避免按页码或类别去重。
+
+关闭拆分时，同一页也可能返回两条记录，此时 `data.granularity` 为 `page`，两条记录都没有区域坐标。判断能否分别定位票据时，请检查每条记录的 `page_regions`。
+
+如果以后都要开启拆分，可用 `update_app` 保存[分类应用的默认值](/mcp/tools#分类与页内拆分)，原有类别不变。
+
+```json
+{"app_id": "<分类应用 ID>", "enable_page_segmentation": true}
+```
+
+之后若某次只需要按整页分类，调用 `classify_document` 时传 `enable_page_segmentation: false` 即可，无需修改应用。
 
 ## 查询或取消异步任务
 

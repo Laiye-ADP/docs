@@ -80,6 +80,7 @@ STDIO 连接使用 API Key 认证，运行环境要求为 Node.js 20+。复用 C
 | 本次只提取指定字段 | `extract_document` + `fields`，无需先创建应用 |
 | 复用预置或自定义抽取规则 | `extract_document` + `app_id` |
 | 定位混合材料的类别和原始页码 | `classify_document` + 分类应用 ID |
+| [区分同一页上的多张票据](/mcp/examples#区分同一页上的多张票据) | 调用 `classify_document` 时传 `enable_page_segmentation: true` |
 | 保存以后反复使用的规则 | `create_app` |
 
 详细参数、文件上传和任务处理见[工具与文件处理](/mcp/tools)；自然语言提示、完整调用和排障见[使用示例与常见问题](/mcp/examples)。可用工具和区域差异以当前连接返回的 `tools/list` 为准。
