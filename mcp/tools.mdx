@@ -17,14 +17,14 @@ STDIO 连接和 HTTP 连接提供相同的主要业务能力，文件上传方�
 | 工具名称 | 必填参数 | 用途 |
 | --- | --- | --- |
 | `get_adp_guide` | 无 | 当前对话首次使用 ADP 时，查阅指南选择全文解析、字段抽取、文档分类或复用应用。还可了解支持的文件格式、批量任务的同步与异步处理、并发与限流、积分使用和反馈提交方式。 |
-| `parse_document` | `file_url` | 读取一份文件的正文、表格和页面结构。 |
+| `parse_document` | `file_url` | 读取正文、表格和页面结构。可传 `app_id` 复用解析应用配置，显式选项仅覆盖本次调用。 |
 | `extract_document` | (`app_id` 或 `fields`) + `file_url` | 按已有抽取应用的规则或本次指定的字段，从一份文件提取业务数据。 |
 | `classify_document` | `app_id` + `file_url` | 识别一份文件中包含哪些材料，以及每份材料在原文件中的页码。 |
 | `create_app` | `app_name` + (`extract_fields` 或 `engine_type=classify` + `classify_types`) | 通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别，返回应用 ID。 |
 | `update_app` | `app_id` + (`app_name` 或 `description` 或 `extract_fields`) | 修改自定义抽取应用的名称、说明或字段配置。 |
 | `delete_app` | `app_id` | 删除自定义抽取应用及其关联配置和抽取数据。 |
 | `list_apps` | 无 | 获取当前账号可用的应用列表，可按应用类型或来源筛选。 |
-| `get_app` | `app_id` | 查询抽取应用的详细配置和字段定义。 |
+| `get_app` | `app_id` | 按应用 ID 核对应用类型和可见配置，如解析模式或抽取字段。 |
 | `get_task` | `task_ref` 或 `task_id` + `task_type` | 查询文档任务的状态和可用结果。 |
 | `cancel_task` | `task_ref` 或 `task_id` + `task_type` | 取消仍在排队且尚未被领取的文档任务。 |
 | `get_credits` | 无 | 查询当前授权账号的积分情况、账号类型和支持的并发数，积分情况包括总积分、已用积分、已过期积分和剩余积分。要查某次文档处理的用量，读取任务结果中的 `usage`，异步任务可用 `get_task` 续查。 |
@@ -101,7 +101,10 @@ HTTP 上传分为三步：**获取上传授权 → 客户端上传文件 → 取
 
 ## 如何选择解析模式？
 
-通常可先使用默认的增强解析 2.0，无需填写 `recognize_mode`。需要识别公式、保留复杂表格结构或处理以泰语为主的文档时，再根据下表选择模式，并用实际文档检查效果。
+`parse_document` 只需提供 `file_url`。HTTP 和 STDIO 都支持通过可选的 `app_id` [复用解析应用配置](/mcp/examples#复用解析应用配置)。同步和异步调用遵循相同规则。
+
+- **省略 `app_id`** 时，默认使用增强解析 2.0（`fast_vlm`）。如果开启 `remove_header_footer: true` 且省略 `recognize_mode`，则使用智能解析 2.0（`agentic_v2`）。
+- **传入 `app_id`** 时，沿用该解析应用保存的模式和选项。显式传入的参数只覆盖本次调用的对应设置，不修改应用。若应用不可用或类型不是解析，工具会返回错误，不提交解析任务。
 
 `parse_document` 的 `recognize_mode` 可选以下值：
 
@@ -112,7 +115,7 @@ HTTP 上传分为三步：**获取上传授权 → 客户端上传文件 → 取
 | `agentic_v2`（智能解析 2.0） | 需要保留复杂表格结构或识别公式的文档 | 支持 |
 | `thai_ocr`（泰语优先） | 以泰语为主的文档 | 不支持 |
 
-默认使用 `fast_vlm`。需要核对原文位置时传 `enable_highlight: 1`，传 `0` 关闭。去除页眉、页脚和页码使用 `remove_header_footer: true`，仅支持 `agentic`、`agentic_v2`；开启此选项但未指定模式时使用 `agentic_v2`。
+需要核对原文位置时传 `enable_highlight: 1`，传 `0` 关闭。要去除页眉、页脚和页码，传 `remove_header_footer: true`。如果要自行指定模式，或应用保存的模式不支持此选项，请将 `recognize_mode` 设为 `agentic` 或 `agentic_v2`。
 
 ```json
 {
@@ -122,7 +125,7 @@ HTTP 上传分为三步：**获取上传授权 → 客户端上传文件 → 取
 }
 ```
 
-`pages` 使用从 1 开始的原始页码，省略或传 `[]` 时处理全文。
+`pages` 使用从 1 开始的原始页码，省略或传 `[]` 时处理全文。指定页码时，为确保只返回所选页面，本次解析会关闭「PDF 文本优先」。
 
 解析时按原文件总页数检查上限，即使只传 `pages: [1]` 也会检查整份文件。如果 `parse_document` 或 `get_task` 返回 `PAGE_LIMIT_EXCEEDED`，请先拆分原文件，每份不超过 `error.limit_pages` 指定的页数。保留每份文件与原始页码的对应关系，再分别提交解析。
 

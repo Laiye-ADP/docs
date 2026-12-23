@@ -13,6 +13,7 @@ After connecting through [Node.js](/en/mcp/nodejs), [HTTP with an API Key](/en/m
 | Goal | Example prompt |
 | --- | --- |
 | Read a document | “Parse this contract, organize its text and tables, and summarize the payment terms.” |
+| Reuse parsing settings | “Read this contract with our Contract Parsing app. Turn off source locations for this file and keep the other settings.” |
 | Extract fields once | “Extract the supplier, invoice number, and total including tax from this invoice.” |
 | Reuse extraction rules | “Create a purchase order extraction app with order number, items, and quantities.” |
 | Classify a mixed file | “Find the invoices, contracts, and proofs of payment in this PDF and list their original page numbers.” |
@@ -20,6 +21,26 @@ After connecting through [Node.js](/en/mcp/nodejs), [HTTP with an API Key](/en/m
 | Check credits | “How many credits remain in my ADP account?” |
 
 Local paths must be readable on the machine running the Node.js MCP server. Hosted HTTP uses HTTP(S) file addresses that ADP can download. See the relevant connection guide for client upload requirements.
+
+## Reuse parsing settings
+
+Check `tools/list` to confirm that `parse_document` accepts `app_id` on your connection. If you need the ID, call `list_apps` to find custom parsing apps.
+
+```json
+{"engine_type": "parse", "source": "custom"}
+```
+
+Find the app by name and copy the corresponding `data.list[].app_id`. If several apps share a name, pass each candidate’s `app_id` to `get_app` to check its settings. Replace the ID and file URL below with your own values and call `parse_document`.
+
+```json
+{
+  "app_id": "<parsing-app-id>",
+  "file_url": "https://example.com/contract.pdf",
+  "enable_highlight": 0
+}
+```
+
+This request disables source locations and keeps the app’s other settings. To use all saved settings, pass only `app_id` and `file_url`. To keep headers, footers, and page numbers for this request only, pass `remove_header_footer: false`.
 
 ## Extract fields for one request
 

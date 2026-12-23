@@ -50,14 +50,14 @@ const { tools } = await import(`data:text/javascript;base64,${Buffer.from(module
 const rules = JSON.parse(await readFile(resolve(definitionRoot, 'catalog/input-rules.json'), 'utf8'));
 const descriptions = {
   get_adp_guide: ['当前对话首次使用 ADP 时，查阅指南选择全文解析、字段抽取、文档分类或复用应用。还可了解支持的文件格式、批量任务的同步与异步处理、并发与限流、积分使用和反馈提交方式。', 'Consult the guide when first using ADP in a conversation to choose full-text parsing, field extraction, classification, or a reusable app. It also covers supported formats, synchronous and asynchronous processing, concurrency and rate limits, credits, and feedback.'],
-  parse_document: ['读取一份文件的正文、表格和页面结构。', 'Read the text, tables, and page structure of one file.'],
+  parse_document: ['读取正文、表格和页面结构。可传 `app_id` 复用解析应用配置，显式选项仅覆盖本次调用。', 'Read text, tables, and page structure. Pass an optional `app_id` to reuse a parsing app’s settings. Explicit options override them for this call.'],
   extract_document: ['按已有抽取应用的规则或本次指定的字段，从一份文件提取业务数据。', 'Extract business data from one file using a saved application or fields specified for this request.'],
   classify_document: ['识别一份文件中包含哪些材料，以及每份材料在原文件中的页码。', 'Identify the documents within one file and the original page numbers of each.'],
   create_app: ['通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别，返回应用 ID。', 'Save reusable extraction fields with `engine_type=extract` (default), or classification categories with `engine_type=classify`, and return the application ID.'],
   update_app: ['修改自定义抽取应用的名称、说明或字段配置。', 'Update the name, description, or fields of a custom extraction application.'],
   delete_app: ['删除自定义抽取应用及其关联配置和抽取数据。', 'Delete a custom extraction application and its associated configuration and extracted data.'],
   list_apps: ['获取当前账号可用的应用列表，可按应用类型或来源筛选。', 'Get a list of applications available to the current account and filter by type or source.'],
-  get_app: ['查询抽取应用的详细配置和字段定义。', 'Get the configuration and field definitions of an extraction application.'],
+  get_app: ['按应用 ID 核对应用类型和可见配置，如解析模式或抽取字段。', 'Check the app type and available settings, such as the parsing mode or extraction fields, by app ID.'],
   get_task: ['查询文档任务的状态和可用结果。', 'Get the status and available results of a document task.'],
   cancel_task: ['取消仍在排队且尚未被领取的文档任务。', 'Cancel a queued document task that has not yet been claimed.'],
   get_credits: ['查询当前授权账号的积分情况、账号类型和支持的并发数，积分情况包括总积分、已用积分、已过期积分和剩余积分。要查某次文档处理的用量，读取任务结果中的 `usage`，异步任务可用 `get_task` 续查。', 'Query total, used, expired, and remaining credits for the currently authorized account. Use it to answer how many credits remain. For the usage of a specific document request, read `usage` in the task result. Use `get_task` to check an asynchronous task again.'],
@@ -80,6 +80,9 @@ function requiredInput(schema, lang, name, inputRules = rules) {
       && (!Object.hasOwn(properties, 'file_url') || Object.hasOwn(properties, 'file_base64') || Object.hasOwn(properties, 'files')
           || (name !== 'extract_document' && !required.includes('file_url')))) {
     throw new Error(`Document tools require one file_url: ${name}`);
+  }
+  if (name === 'parse_document' && (properties.app_id?.type !== 'string' || required.includes('app_id'))) {
+    throw new Error('Parsing must accept an optional app_id');
   }
   if (name === 'extract_document') {
     // The public file_url is normalized into file.url for one-off extraction.

@@ -76,6 +76,7 @@ STDIO 连接使用 API Key 认证，运行环境要求为 Node.js 20+。复用 C
 | 您的目标 | 使用方式 |
 | --- | --- |
 | 阅读正文、表格和页面结构 | `parse_document` |
+| [复用解析应用配置](/mcp/examples#复用解析应用配置) | `parse_document` + 解析应用的 `app_id` |
 | 本次只提取指定字段 | `extract_document` + `fields`，无需先创建应用 |
 | 复用预置或自定义抽取规则 | `extract_document` + `app_id` |
 | 定位混合材料的类别和原始页码 | `classify_document` + 分类应用 ID |

@@ -13,6 +13,7 @@ icon: "message-square"
 | 目标 | 提示词示例 |
 | --- | --- |
 | 阅读文档 | “解析这份合同，整理正文和表格，并概括付款条件。” |
+| 复用解析配置 | “用团队的「合同解析」应用读取这份合同，这次关闭来源位置，其他设置不变。” |
 | 一次性抽取 | “从这份发票提取供应商、发票号码和含税总额。” |
 | 复用抽取规则 | “创建一个采购订单抽取应用，保存订单号、货品和数量这些字段。” |
 | 分类混合材料 | “找出这份 PDF 中的发票、合同和付款凭证，列出原文件页码。” |
@@ -20,6 +21,26 @@ icon: "message-square"
 | 查询积分 | “查询我的 ADP 账号还剩多少积分。” |
 
 本地路径需能由运行 STDIO 服务的机器读取。HTTP 连接使用可供 ADP 下载的 HTTP(S) 文件地址；客户端上传文件的要求见对应接入页。
+
+## 复用解析应用配置
+
+通过 `tools/list` 确认当前连接的 `parse_document` 支持 `app_id`。如果不知道应用 ID，先调用 `list_apps` 查询自定义解析应用。
+
+```json
+{"engine_type": "parse", "source": "custom"}
+```
+
+按名称找到目标应用，读取对应的 `data.list[].app_id`。遇到同名应用时，可将 `app_id` 传给 `get_app` 核对配置。将下面的 ID 和文件地址替换为实际值，再调用 `parse_document`。
+
+```json
+{
+  "app_id": "<解析应用 ID>",
+  "file_url": "https://example.com/contract.pdf",
+  "enable_highlight": 0
+}
+```
+
+本次解析关闭来源位置，其他设置沿用应用配置。只传 `app_id` 和 `file_url` 即可沿用全部解析设置。若要在本次保留页眉、页脚和页码，可传 `remove_header_footer: false`。
 
 ## 按本次指定的字段抽取
 

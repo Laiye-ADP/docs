@@ -17,14 +17,14 @@ The table lists business tools shared by Mainland China and Global. Node.js `upl
 | Tool | Required inputs | Use |
 | --- | --- | --- |
 | `get_adp_guide` | None | Consult the guide when first using ADP in a conversation to choose full-text parsing, field extraction, classification, or a reusable app. It also covers supported formats, synchronous and asynchronous processing, concurrency and rate limits, credits, and feedback. |
-| `parse_document` | `file_url` | Read the text, tables, and page structure of one file. |
+| `parse_document` | `file_url` | Read text, tables, and page structure. Pass an optional `app_id` to reuse a parsing app’s settings. Explicit options override them for this call. |
 | `extract_document` | (`app_id` or `fields`) + `file_url` | Extract business data from one file using a saved application or fields specified for this request. |
 | `classify_document` | `app_id` + `file_url` | Identify the documents within one file and the original page numbers of each. |
 | `create_app` | `app_name` + (`extract_fields` or `engine_type=classify` + `classify_types`) | Save reusable extraction fields with `engine_type=extract` (default), or classification categories with `engine_type=classify`, and return the application ID. |
 | `update_app` | `app_id` + (`app_name` or `description` or `extract_fields`) | Update the name, description, or fields of a custom extraction application. |
 | `delete_app` | `app_id` | Delete a custom extraction application and its associated configuration and extracted data. |
 | `list_apps` | None | Get a list of applications available to the current account and filter by type or source. |
-| `get_app` | `app_id` | Get the configuration and field definitions of an extraction application. |
+| `get_app` | `app_id` | Check the app type and available settings, such as the parsing mode or extraction fields, by app ID. |
 | `get_task` | `task_ref` or `task_id` + `task_type` | Get the status and available results of a document task. |
 | `cancel_task` | `task_ref` or `task_id` + `task_type` | Cancel a queued document task that has not yet been claimed. |
 | `get_credits` | None | Query total, used, expired, and remaining credits for the currently authorized account. Use it to answer how many credits remain. For the usage of a specific document request, read `usage` in the task result. Use `get_task` to check an asynchronous task again. |
@@ -84,6 +84,11 @@ To save extraction rules through `create_app`, use `extract_fields[].field_key`,
 
 ## Parsing modes and source locations
 
+`parse_document` requires only `file_url`. Both HTTP and Node.js (STDIO) support an optional `app_id` to [reuse a parsing app’s settings](/en/mcp/examples#reuse-parsing-settings). The same rules apply to synchronous and asynchronous requests.
+
+- **Omit `app_id`** to use Enhanced 2.0 (`fast_vlm`) by default. If you set `remove_header_footer: true` and omit `recognize_mode`, the default is Smart 2.0 (`agentic_v2`).
+- **Pass `app_id`** to use the parsing app’s saved mode and options. Each option you supply overrides the corresponding setting for this request only. The saved settings stay unchanged. If the app is unavailable or has the wrong type, the tool returns an error without submitting the parsing task.
+
 `parse_document` accepts the following `recognize_mode` values:
 
 | Value | When to use it | Source locations |
@@ -93,7 +98,7 @@ To save extraction rules through `create_app`, use `extract_fields[].field_key`,
 | `agentic_v2` (Smart 2.0) | Complex table structures or formulas | Supported |
 | `thai_ocr` (Thai-first) | Documents written mainly in Thai | Unsupported |
 
-The default is `fast_vlm`. Set `enable_highlight: 1` to retain source locations or `0` to disable them. Use `remove_header_footer: true` to remove recognized headers, footers, and page numbers. This option supports `agentic` and `agentic_v2` only; enabling it without specifying a mode selects `agentic_v2`.
+Set `enable_highlight: 1` to retain source locations or `0` to disable them. Use `remove_header_footer: true` to remove recognized headers, footers, and page numbers. If you choose a mode yourself or need to override an incompatible saved mode, set `recognize_mode` to `agentic` or `agentic_v2`.
 
 ```json
 {
@@ -103,7 +108,7 @@ The default is `fast_vlm`. Set `enable_highlight: 1` to retain source locations 
 }
 ```
 
-`pages` contains original page numbers, starting at 1. Omit it or pass `[]` to process the whole document.
+`pages` contains original page numbers, starting at 1. Omit it or pass `[]` to process the whole document. Selecting specific pages disables **PDF Text First** for this request so that only the selected pages are returned.
 
 Parsing checks the total page count of the original file even when you pass `pages: [1]`. If `parse_document` or `get_task` returns `PAGE_LIMIT_EXCEEDED`, split the file into parts of at most `error.limit_pages` pages each. Record which original pages each part contains, then submit the parts separately.
 
