@@ -53,3 +53,9 @@ When both invoices match the same application, its `object_values` array has two
 - Check `unclassified_pages` for unmatched pages. A successful task can still leave pages unmatched or without extracted fields.
 
 For background processing, [submit an asynchronous task](/en/api-reference/adp-api/routed-extraction/create-routed-task) and then [query the result](/en/api-reference/adp-api/routed-extraction/query-routed-task).
+
+## Check charges
+
+On supported deployments, top-level `usage` can report recorded credits for classification and extraction. Check the actual debit in `usage.settled_credits` only when `usage.settlement_status` is `settled`. See [usage fields and an example](/en/api-reference/adp-api/routed-extraction/query-routed-task#check-routed-extraction-charges).
+
+The synchronous `data.task_id` identifies this execution only. You cannot use it for asynchronous queries. If settlement is pending, check your credit history later without resubmitting the file.

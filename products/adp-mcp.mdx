@@ -81,6 +81,7 @@ STDIO 连接使用 API Key 认证，运行环境要求为 Node.js 20+。复用 C
 | 复用预置或自定义抽取规则 | `extract_document` + `app_id` |
 | 定位混合材料的类别和原始页码 | `classify_document` + 分类应用 ID |
 | [区分同一页上的多张票据](/mcp/examples#区分同一页上的多张票据) | 调用 `classify_document` 时传 `enable_page_segmentation: true` |
+| [从合同和发票混合的 PDF 中分别抽取字段](/mcp/examples#混合材料智能匹配抽取) | 用 `list_apps` 找到支持智能匹配抽取的应用，将 `app_ids` 和 `file_url` 传给 `extract_document_auto_match` |
 | [运行已有工作流](/mcp/examples#运行已有工作流) | 用 `list_apps` 传 `engine_type=workflow` 查找应用，将 `app_id` 传给 `run_workflow` |
 | 保存以后反复使用的规则 | `create_app` |
 

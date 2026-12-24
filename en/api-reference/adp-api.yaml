@@ -1432,18 +1432,27 @@ paths:
           type: string
       responses:
         '200':
-          description: Query result; check code and data.status.
+          description: After processing ends, top-level usage can include classification and extraction charges. Check settled_credits only when settlement_status is settled.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RoutedExtractionResult'
+                $ref: '#/components/schemas/RoutedExtractionUsageResult'
               examples:
                 example:
-                  summary: Response structure; extracted fields are abbreviated
+                  summary: Whole-page result with settled credits and abbreviated fields
                   value:
                     code: success
                     message: ''
+                    usage:
+                      num_pages: 5
+                      credits_consumed: 5.5
+                      billing_breakdown:
+                        split_classification: 2.5
+                        extraction: 3
+                      settlement_status: settled
+                      settled_credits: 5.5
                     data:
+                      response_type: routed_extract
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: success
                       granularity: page
@@ -1474,13 +1483,18 @@ paths:
                           status: success
                           extraction_result: []
                       unclassified_pages:
+                      - 4
                       - 5
                 partialSuccess:
                   summary: Partial success with an isolated failure
                   value:
                     code: success
                     message: ''
+                    usage:
+                      num_pages: 5
+                      settlement_status: pending
                     data:
+                      response_type: routed_extract
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: partial_success
                       granularity: page
@@ -1542,7 +1556,7 @@ paths:
       - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
-          description: Operation result; check code and task status.
+          description: The submission receipt omits usage. Save data.task_id to query the result and charges after processing ends.
           content:
             application/json:
               schema:
@@ -1602,18 +1616,27 @@ paths:
       - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
-          description: Operation result; check code and task status.
+          description: After processing ends, top-level usage can include classification and extraction charges. Check settled_credits only when settlement_status is settled.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RoutedExtractionResult'
+                $ref: '#/components/schemas/RoutedExtractionUsageResult'
               examples:
                 example:
-                  summary: Response structure; extracted fields are abbreviated
+                  summary: Whole-page result with settled credits and abbreviated fields
                   value:
                     code: success
                     message: ''
+                    usage:
+                      num_pages: 5
+                      credits_consumed: 5.5
+                      billing_breakdown:
+                        split_classification: 2.5
+                        extraction: 3
+                      settlement_status: settled
+                      settled_credits: 5.5
                     data:
+                      response_type: routed_extract
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: success
                       granularity: page
@@ -1644,13 +1667,18 @@ paths:
                           status: success
                           extraction_result: []
                       unclassified_pages:
+                      - 4
                       - 5
                 partialSuccess:
                   summary: Partial success with an isolated failure
                   value:
                     code: success
                     message: ''
+                    usage:
+                      num_pages: 5
+                      settlement_status: pending
                     data:
+                      response_type: routed_extract
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: partial_success
                       granularity: page
@@ -2128,6 +2156,14 @@ components:
       value:
         code: success
         message: ''
+        usage:
+          num_pages: 1
+          credits_consumed: 2.5
+          billing_breakdown:
+            split_classification: 0.5
+            extraction: 2
+          settlement_status: settled
+          settled_credits: 2.5
         data:
           response_type: routed_extract
           task_id: b2140f5fc6434e428caf35df0abf7862
@@ -7567,6 +7603,71 @@ components:
               - description: Published application configuration version information.
                 $ref: '#/components/schemas/AppManagePublishResponse'
               - enum: [null]
+    RoutedExtractionUsageResult:
+      allOf:
+        - $ref: '#/components/schemas/RoutedExtractionResult'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/RoutedExtractionUsage'
+          if:
+            required: [usage]
+          then:
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    enum: [success, partial_success, failed]
+    RoutedExtractionUsage:
+      type: object
+      readOnly: true
+      additionalProperties: false
+      description: Available on synchronous results and final asynchronous queries. Submitting a task returns no usage. Partial or failed tasks can incur charges. A missing amount does not imply zero.
+      required: [settlement_status]
+      dependentRequired:
+        credits_consumed: [billing_breakdown]
+        billing_breakdown: [credits_consumed]
+      if:
+        properties:
+          settlement_status:
+            const: settled
+      then:
+        required: [settled_credits]
+      else:
+        not:
+          required: [settled_credits]
+      properties:
+        num_pages:
+          type: integer
+          minimum: 0
+          description: Number of original pages processed. A page counts once even when split into multiple documents.
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: Total recorded credits for classification and all matching extractions. The actual debit can differ.
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          additionalProperties: false
+          description: Recorded charges by category. split_classification covers matching and classification. extraction covers extraction across matched documents. Classification may incur a charge even if nothing matches.
+          properties:
+            split_classification:
+              type: number
+              minimum: 0
+            extraction:
+              type: number
+              minimum: 0
+        settlement_status:
+          type: string
+          enum: [pending, settled, unknown]
+          description: pending means settlement is in progress, settled means it is complete, and unknown means it cannot be confirmed. For a pending asynchronous charge, query the same task ID later.
+        settled_credits:
+          type: number
+          minimum: 0
+          description: Total credits actually deducted across all related credit history entries. Available only after settlement. An explicit 0 means no credits were deducted.
     RoutedExtractionResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'

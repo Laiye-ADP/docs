@@ -588,6 +588,75 @@ class DocsContractTests(unittest.TestCase):
                     for invalid in (None, [], [{"page": 2, "bbox_2d": [0, 0, 1001, 50]}]):
                         self.assertFalse(document.is_valid({**left, "page_regions": invalid}))
 
+    def test_routed_usage_is_optional_and_only_for_terminal_results(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                create = operations(spec)["createRoutedExtractionTask"]
+                receipt = create["responses"]["200"]["content"]["application/json"]
+                self.assertNotIn("usage", contract.schema_fields(spec, receipt["schema"]))
+                self.assertNotIn("usage", receipt["examples"]["example"]["value"])
+            for name in ("extractRoutedDocument", "queryRoutedExtractionTask"):
+                with self.subTest(language=language, operation=name):
+                    media = operations(spec)[name]["responses"]["200"]["content"]["application/json"]
+                    check = instance_validator(spec, media["schema"])
+                    examples = {k: contract.resolve(spec, v)["value"] for k, v in media["examples"].items()}
+                    for example in examples.values():
+                        check.validate(example)
+                        check.validate({key: val for key, val in example.items() if key != "usage"})
+                    self.assertEqual(examples["mixed"]["usage"]["num_pages"], 1)
+                    self.assertEqual(examples["partialSuccess"]["usage"]["settlement_status"], "pending")
+                    example = examples["example"]
+                    settled = example["usage"]
+                    self.assertEqual(settled["settlement_status"], "settled")
+                    self.assertEqual(sum(settled["billing_breakdown"].values()), settled["credits_consumed"])
+                    for status in ("pending", "running"):
+                        self.assertFalse(check.is_valid({**example, "data": {"task_id": "t", "status": status}}))
+                    for status in ("success", "partial_success", "failed"):
+                        check.validate({**example, "data": {**example["data"], "status": status}})
+                    recorded = {"credits_consumed": 0.5, "billing_breakdown": {"split_classification": 0.5}}
+                    for usage in ({"settlement_status": "unknown"}, {"settlement_status": "pending"},
+                                  {**recorded, "settlement_status": "pending"},
+                                  {**recorded, "settlement_status": "settled", "settled_credits": 0},
+                                  {"credits_consumed": 0, "billing_breakdown": {"extraction": 0},
+                                   "settlement_status": "settled", "settled_credits": 0}):
+                        check.validate({**example, "usage": usage})
+                    for usage in (
+                        {}, recorded, {"settlement_status": "settled"},
+                        {**settled, "settlement_status": "pending"}, {**settled, "settlement_status": "unknown"},
+                        {**settled, "settled_credits": -1}, {**settled, "num_pages": -1},
+                        {**settled, "billing_breakdown": {}}, {**settled, "billing_breakdown": {"recognition": 2}},
+                        {**settled, "billing_breakdown": {"extraction": -1}}, {**settled, "nodes": []},
+                        {"settlement_status": "pending", "credits_consumed": 0.5},
+                        {"settlement_status": "unknown", "billing_breakdown": {"extraction": 1}},
+                    ):
+                        self.assertFalse(check.is_valid({**example, "usage": usage}), usage)
+
+    def test_routed_usage_examples_match_openapi_and_count_original_pages(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                folder = ROOT / ("en" if language == "en" else "")
+                validator = instance_validator(spec, spec["components"]["schemas"]["RoutedExtractionUsage"])
+                for path in ("mcp/tools.mdx", "api-reference/adp-api/routed-extraction/query-routed-task.mdx"):
+                    text = (folder / path).read_text(encoding="utf-8")
+                    blocks = (json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", text, re.S))
+                    examples = [item for item in blocks if isinstance(item, dict)
+                                and "split_classification" in item.get("usage", {}).get("billing_breakdown", {})]
+                    for example in examples:
+                        usage = example["usage"]
+                        validator.validate(usage)
+                        self.assertEqual(usage["num_pages"], 1)
+                        self.assertEqual(sum(usage["billing_breakdown"].values()), usage["credits_consumed"])
+                        self.assertEqual(usage["settlement_status"], "settled")
+                    if path.startswith("mcp/"):
+                        self.assertEqual(examples[0]["usage_status"], "available")
+                    else:
+                        self.assertEqual(examples[0]["usage"],
+                                         spec["components"]["examples"]["RoutedWithRegions"]["value"]["usage"])
+                        unmatched = next(item for item in examples if item.get("data", {}).get("unclassified_pages"))
+                        self.assertEqual(unmatched["data"]["extraction_result"], [])
+                        self.assertEqual(set(unmatched["usage"]["billing_breakdown"]), {"split_classification"})
+                        self.assertGreater(unmatched["usage"]["settled_credits"], 0)
+
     def test_workflow_examples_distinguish_acceptance_and_result(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language):
@@ -716,6 +785,7 @@ class DocsContractTests(unittest.TestCase):
                 contract.check_mcp_public_catalog(text, name)
                 for changed in (
                     text.replace("| `get_task` |", "| `verify_invoice` |"),
+                    text.replace("| `extract_document_auto_match` |", "| `extract_document` |"),
                     text.replace("| `run_workflow` |", "| `unknown_tool` |"),
                     text + "\nUse verify_invoice for regional processing.\n",
                 ):
@@ -729,9 +799,10 @@ class DocsContractTests(unittest.TestCase):
                 text = (folder / "mcp/tools.mdx").read_text(encoding="utf-8")
                 blocks = (json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", text, re.S))
                 receipt = next(item for item in blocks if isinstance(item, dict)
-                               and item.get("usage", {}).get("settlement_status") == "settled")
+                               and "nodes" in item.get("usage", {}))
                 self.assertEqual(receipt["usage_status"], "available")
                 usage = receipt["usage"]
+                self.assertEqual(usage["settlement_status"], "settled")
                 instance_validator(spec, spec["components"]["schemas"]["WorkflowRunUsage"]).validate(usage)
                 self.assertEqual(sum(node["credits"] for node in usage["nodes"]), usage["settled_credits"])
                 self.assertEqual(sum(usage["billing_breakdown"].values()), usage["credits_consumed"])
@@ -767,6 +838,39 @@ class DocsContractTests(unittest.TestCase):
                 for path in ("products/adp-mcp.mdx", "api-reference/agent-guide.md"):
                     self.assertIn("`run_workflow`", (folder / path).read_text(encoding="utf-8"))
 
+    def test_mcp_routed_extraction_uses_candidate_ids_and_its_own_task_kind(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                folder = ROOT / ("en" if language == "en" else "")
+                text = (folder / "mcp/examples.mdx").read_text(encoding="utf-8")
+                blocks = (json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", text, re.S))
+                calls = [item for item in blocks if isinstance(item, dict)]
+                self.assertIn({"engine_type": "extract", "source": "custom"}, calls)
+                self.assertTrue(all("supports_auto_match_extraction" not in item for item in calls))
+                run = next(item for item in calls if "app_ids" in item)
+                self.assertEqual(set(run), {"file_url", "app_ids", "enable_page_segmentation", "wait"})
+                self.assertIs(run["enable_page_segmentation"], True)
+                self.assertIs(run["wait"], False)
+                self.assertRegex(run["file_url"], r"^https?://")
+                self.assertGreaterEqual(len(run["app_ids"]), 2)
+                self.assertFalse(any(app_id.startswith("ootb_") for app_id in run["app_ids"]))
+                self.assertIn({"app_id": run["app_ids"][0]}, calls)
+                ref = next(item["task_ref"] for item in calls
+                           if item.get("task_ref", {}).get("kind") == "routed_extract")
+                self.assertTrue(ref["id"])
+                self.assertNotIn(ref["id"], run["app_ids"])
+                request = {"app_ids": run["app_ids"], "file_url": run["file_url"],
+                           "model_params": {"enable_page_segmentation": run["enable_page_segmentation"]}}
+                for name in ("extractRoutedDocument", "createRoutedExtractionTask"):
+                    body = contract.resolve(spec, operations(spec)[name]["requestBody"])
+                    instance_validator(spec, body["content"]["application/json"]["schema"]).validate(request)
+                for path in ("mcp/tools.mdx", "guide/get-application-id.mdx", "api-reference/agent-guide.md"):
+                    page = (folder / path).read_text(encoding="utf-8")
+                    self.assertIn("supports_auto_match_extraction", page)
+                    self.assertIn("extract_document_auto_match", page)
+                for field in ("partial_success", "object_values", "page_regions", "unclassified_pages"):
+                    self.assertIn(field, text)
+
     def test_mcp_classification_examples_preserve_same_page_regions(self):
         flag = "enable_page_segmentation"
         for language, spec in self.specs.items():
@@ -779,7 +883,7 @@ class DocsContractTests(unittest.TestCase):
                 self.assertTrue(any(item.get("engine_type") == "classify" and item.get("classify_types")
                                     for item in requests))
                 self.assertTrue(any(set(item) == {"app_id", flag} for item in requests))
-                classify = next(item for item in requests if "file_url" in item and item[flag])
+                classify = next(item for item in requests if "file_url" in item and "app_ids" not in item and item[flag])
                 self.assertIn("app_id", classify)
                 segments = next(item for item in examples if isinstance(item, list)
                                 and item and "page_regions" in item[0])

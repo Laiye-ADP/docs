@@ -18,6 +18,7 @@ icon: "message-square"
 | 复用抽取规则 | “创建一个采购订单抽取应用，保存订单号、货品和数量这些字段。” |
 | 分类混合材料 | “找出这份 PDF 中的发票、合同和付款凭证，列出原文件页码。” |
 | 页内拆分 | “这页有两张发票，请分别标出它们的位置，保留两条记录。” |
+| 智能匹配抽取 | “用我的合同和海外发票应用处理这份 PDF，列出合同编号和每张发票的金额。同页的两张发票请分别列出。” |
 | 运行工作流 | “查找已发布的「订单核对」工作流，用这份订单运行一次，完成后列出差异。” |
 | 查询进度 | “继续查询刚才提交的任务，完成后按文件整理结果。” |
 | 查询积分 | “查询我的 ADP 账号还剩多少积分。” |
@@ -210,6 +211,51 @@ STDIO 连接可在一次 `upload_file` 调用中上传多份文件：
 
 之后若某次只需要按整页分类，调用 `classify_document` 时传 `enable_page_segmentation: false` 即可，无需修改应用。
 
+## 混合材料智能匹配抽取
+
+假设 PDF 第 1～2 页是一份采购合同，第 3 页并排放着两张海外发票。以下示例使用 `extract_document_auto_match` 为各份材料匹配应用并抽取字段。请替换示例中的应用 ID、文件地址和任务 ID。
+
+**查找候选应用。** 调用 `list_apps`，在 `data.list[]` 中找到 `supports_auto_match_extraction=true` 的采购合同和海外发票应用。
+
+```json
+{"engine_type": "extract", "source": "custom"}
+```
+
+如需核对某个应用，调用 `get_app`。查看返回的 `data.app_name` 和 `data.supports_auto_match_extraction`。
+
+```json
+{"app_id": "a1111111111111111111111111111111"}
+```
+
+**提交抽取。** 调用 `extract_document_auto_match`，把两个应用 ID 放入 `app_ids`。在顶层开启页内拆分，以便分别抽取两张发票。省略 `pages` 即可处理全部页面。
+
+```json
+{
+  "app_ids": ["a1111111111111111111111111111111", "b2222222222222222222222222222222"],
+  "file_url": "https://files.example.com/contract-and-invoices.pdf",
+  "enable_page_segmentation": true,
+  "wait": false
+}
+```
+
+**查询结果。** 将提交回执中的 `task_ref` 原样传给 `get_task`。如果希望同步返回结果，提交时省略 `wait`，无需另行查询。
+
+```json
+{"task_ref": {"kind": "routed_extract", "id": "route_001"}}
+```
+
+任务完成后，按 `data.extraction_result[].app_id` 区分合同和发票结果。下表展示匹配成功时如何逐项读取各组的 `object_values[]`。
+
+| 应用 | 原始页码 `pages` | 材料位置 | 从该项的 `extraction_result` 读取 |
+| --- | --- | --- | --- |
+| 采购合同 | `[1, 2]` | 连续两页 | 合同编号 |
+| 海外发票 | `[3]` | 左侧发票 | 第一张发票金额 |
+| 海外发票 | `[3]` | 右侧发票 | 第二张发票金额 |
+
+两张发票的页码相同，用各自的 `page_regions[].bbox_2d` 区分位置，保留两项结果。若出现 `partial_success`，请逐项检查 `status` 和 `error`，保留成功项。另查 `data.unclassified_pages` 确认是否有未匹配页面。详见[智能匹配抽取选项](/mcp/tools#智能匹配抽取)。
+
+**核对积分。** 本例处理 3 个原始页面。查看 `usage.billing_breakdown` 中的分类和抽取分项。若结算状态为 `pending`，请用上面的 `task_ref` 续查。等到 `settled` 后，再用 `usage.settled_credits` [核对实扣积分](/mcp/tools#核对智能匹配抽取积分)。
+
 ## 运行已有工作流
 
 假设团队已发布「订单核对」工作流，接收一份 PDF 和一个文本参数 `query`。先调用 `list_apps` 查找工作流，省略 `app_name` 可查看其他已发布的工作流。
@@ -247,7 +293,7 @@ STDIO 连接可在一次 `upload_file` 调用中上传多份文件：
 
 ## 查询或取消异步任务
 
-解析、按应用抽取和分类默认同步处理。需要后台处理时，在提交工具中传 `wait: false`。例如调用 `parse_document`：
+解析、按应用抽取、分类和智能匹配抽取默认同步处理。需要后台处理时，在提交工具中传 `wait: false`。下面以 `parse_document` 为例。
 
 ```json
 {"file_url": "https://example.com/report.pdf", "wait": false}
@@ -259,7 +305,7 @@ STDIO 连接可在一次 `upload_file` 调用中上传多份文件：
 {"task_ref": {"kind": "parse", "id": "TASK_ID"}}
 ```
 
-用户要求停止时，可将同一组参数传给 `cancel_task`。只有仍在排队且尚未被领取的异步文档任务可以取消。工作流不支持此操作。运行中或已结束的任务继续查询原任务。取消操作的顶层 `status` 和 `data.status` 分别表示操作结果和实际任务状态。无法确认取消结果时，调用 `get_task` 核实。
+用户要求停止时，可将同一组参数传给 `cancel_task`。仅支持取消仍在排队且尚未被领取的解析、单应用抽取和分类任务。智能匹配抽取和工作流不支持此操作。运行中或已结束的任务继续查询原任务。取消操作的顶层 `status` 和 `data.status` 分别表示操作结果和实际任务状态。无法确认取消结果时，调用 `get_task` 核实。
 
 本次指定 `fields` 的抽取仅同步返回，不能使用 `wait: false` 或任务查询、取消。多个独立文档可由支持并行工具调用的客户端并发提交，按文件保存结果或 `task_ref`；处理并发见[速率与并发限制](/guide/rate-limits)。
 

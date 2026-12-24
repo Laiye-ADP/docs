@@ -18,6 +18,7 @@ After connecting through [Node.js](/en/mcp/nodejs), [HTTP with an API Key](/en/m
 | Reuse extraction rules | “Create a purchase order extraction app with order number, items, and quantities.” |
 | Classify a mixed file | “Find the invoices, contracts, and proofs of payment in this PDF and list their original page numbers.” |
 | Split a page | “This page contains two invoices. Show the location of each and keep both records.” |
+| Routed extraction | “Use my contract and global invoice apps on this PDF. List the contract number and each invoice amount, keeping the two invoices on the same page separate.” |
 | Run a workflow | “Find the published Order Check workflow, run it once on this order, and list any discrepancies.” |
 | Check progress | “Check the tasks submitted earlier and group the completed results by file.” |
 | Check credits | “How many credits remain in my ADP account?” |
@@ -210,6 +211,51 @@ To make splitting the [app default](/en/mcp/tools#classification-and-in-page-spl
 
 To classify whole pages for a single request later, pass `enable_page_segmentation: false` to `classify_document`. The saved setting stays unchanged.
 
+## Extract from a mixed file
+
+Suppose pages 1–2 contain a purchase contract and page 3 has two invoices side by side. Use `extract_document_auto_match` to match each document to an app and extract its fields. Replace the example app IDs, file URL, and task ID with your own.
+
+**Find candidate apps.** Call `list_apps`. In `data.list[]`, find the contract and global invoice apps with `supports_auto_match_extraction=true`.
+
+```json
+{"engine_type": "extract", "source": "custom"}
+```
+
+To check an app, call `get_app` and review `data.app_name` and `data.supports_auto_match_extraction`.
+
+```json
+{"app_id": "a1111111111111111111111111111111"}
+```
+
+**Start extraction.** Call `extract_document_auto_match` with both IDs in `app_ids`. Turn on in-page splitting at the top level to extract the two invoices separately. Omit `pages` to process every page.
+
+```json
+{
+  "app_ids": ["a1111111111111111111111111111111", "b2222222222222222222222222222222"],
+  "file_url": "https://files.example.com/contract-and-invoices.pdf",
+  "enable_page_segmentation": true,
+  "wait": false
+}
+```
+
+**Get results.** Pass the original `task_ref` from the submission receipt to `get_task`. For synchronous results, omit `wait` when submitting and skip this query.
+
+```json
+{"task_ref": {"kind": "routed_extract", "id": "route_001"}}
+```
+
+Once the task finishes, use `data.extraction_result[].app_id` to identify each app’s results. For a successful match, read each entry in that group’s `object_values[]` as follows.
+
+| App | Original `pages` | Location | Read from this entry’s `extraction_result` |
+| --- | --- | --- | --- |
+| Purchase contract | `[1, 2]` | Two consecutive pages | Contract number |
+| Global invoices | `[3]` | Left invoice | First invoice amount |
+| Global invoices | `[3]` | Right invoice | Second invoice amount |
+
+Both invoices have the same page number. Use `page_regions[].bbox_2d` to distinguish their locations and keep both entries. On `partial_success`, inspect each entry’s `status` and `error` and keep successful results. Also check `data.unclassified_pages` for unmatched pages. See [Routed extraction options](/en/mcp/tools#routed-extraction).
+
+**Check charges.** This file has three original pages. Check the classification and extraction amounts in `usage.billing_breakdown`. If settlement is `pending`, query again using the `task_ref` above. Once it is `settled`, use `usage.settled_credits` to [check the actual debit](/en/mcp/tools#check-routed-extraction-charges).
+
 ## Run an existing workflow
 
 Suppose your team has published an Order Check workflow that takes one PDF and a text input named `query`. Call `list_apps` to find it. Omit `app_name` to browse other published workflows.
@@ -247,7 +293,7 @@ Read `data.output` when `data.status` is `succeeded`. Stop automatic polling on 
 
 ## Query or cancel an asynchronous task
 
-Parsing, extraction with an app, and classification run synchronously by default. For background processing, pass `wait: false` when submitting. For example, call `parse_document`:
+Parsing, extraction with an app, classification, and routed extraction run synchronously by default. For background processing, pass `wait: false` when submitting. This example uses `parse_document`.
 
 ```json
 {"file_url": "https://example.com/report.pdf", "wait": false}
@@ -259,7 +305,7 @@ Save the returned `task_ref` and pass it unchanged to `get_task`. The ID below i
 {"task_ref": {"kind": "parse", "id": "TASK_ID"}}
 ```
 
-When the user asks to stop, pass the same arguments to `cancel_task`. Only queued asynchronous document tasks that have not yet been claimed can be cancelled. Workflows do not support this operation. Continue querying a running or completed task. The cancellation response's top-level `status` describes the operation, while `data.status` describes the task. If cancellation is uncertain, check with `get_task`.
+When the user asks to stop, pass the same arguments to `cancel_task`. You can cancel unclaimed queue entries for parsing, single-app extraction, and classification only. Routed extraction and workflows do not support this operation. Continue querying a running or completed task. The cancellation response's top-level `status` describes the operation, while `data.status` describes the task. If cancellation is uncertain, check with `get_task`.
 
 Extraction with request-specific `fields` is synchronous only and does not support `wait: false`, task queries, or cancellation. Clients that support parallel tool calls can submit independent documents concurrently and keep each file associated with its result or `task_ref`. See [Rate limits and concurrency](/en/guide/rate-limits).
 

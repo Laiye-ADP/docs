@@ -46,9 +46,42 @@ openapi: /api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_nam
 
 某份材料抽取失败时，该项保留 `pages` 和 `page_regions`，检查其 `status` 和 `error` 即可。其他成功项仍可使用。只有整页未匹配任何候选应用时，页码才列入 `unclassified_pages`。
 
+## 核对智能匹配抽取积分
+
+支持此功能的服务版本可在同步结果和异步终态查询中返回顶层 `usage`。即使任务部分成功或失败，已完成的处理也可能产生费用。全部页面都未匹配时，仍可能有分类费用。
+
+| 字段 | 如何查看 |
+| --- | --- |
+| `usage.num_pages` | 实际处理的原始页数。同一页拆出多份材料仍计一页 |
+| `usage.credits_consumed` | 已记录的积分合计，可能与实扣不同 |
+| `usage.billing_breakdown.split_classification` | 匹配分类的已记录积分 |
+| `usage.billing_breakdown.extraction` | 所有匹配应用的抽取记账合计 |
+| `usage.settlement_status` | `settled` 已结算，`pending` 仍在结算，`unknown` 暂时无法确认 |
+| `usage.settled_credits` | 仅在已结算时返回，表示该任务实际扣除的积分合计 |
+
+记账信息齐全后，响应会同时提供 `credits_consumed` 和 `billing_breakdown`。仅计算返回的分项，未发生抽取时可能只有 `split_classification`。
+
+以下响应节选对应上面同页两张发票的示例。仅处理原文件第 2 页，所以 `num_pages` 为 1。示例金额仅用于说明。
+
+```json
+{
+  "usage": {
+    "num_pages": 1,
+    "credits_consumed": 2.5,
+    "billing_breakdown": { "split_classification": 0.5, "extraction": 2 },
+    "settlement_status": "settled",
+    "settled_credits": 2.5
+  }
+}
+```
+
+任务结束时，积分可能仍在结算。若 `usage.settlement_status` 为 `pending`，请稍后用原异步 `task_id` 再查。字段缺失或状态为 `unknown` 时，不能据此认定扣费为零。明确返回的 `settled_credits: 0` 表示实扣为零。
+
+在账户积分流水中，一次调用可能对应多笔记录。请合并核对相关的分类和抽取费用。直接通过 OpenAPI 发起的调用显示为 API，通过 MCP 发起的调用显示为 MCP。旧记录可能缺少来源。
+
 ## 任务成功却没有抽取结果
 
-例如，一份单页发票只配置了合同类候选应用。下列响应节选表示任务已完成，第 1 页未匹配到应用。
+例如，一份单页发票只配置了合同类候选应用。下列响应节选表示任务已完成，第 1 页未匹配到应用。本例仅产生了 0.5 积分的分类费用。
 
 ```json
 {
@@ -57,6 +90,13 @@ openapi: /api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_nam
     "status": "success",
     "extraction_result": [],
     "unclassified_pages": [1]
+  },
+  "usage": {
+    "num_pages": 1,
+    "credits_consumed": 0.5,
+    "billing_breakdown": { "split_classification": 0.5 },
+    "settlement_status": "settled",
+    "settled_credits": 0.5
   }
 }
 ```

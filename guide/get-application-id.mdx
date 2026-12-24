@@ -35,6 +35,8 @@ icon: "app-window"
 
 客户端可调用 `list_apps` 工具查询应用列表，并按应用类型或来源筛选。找到目标应用后，保留其应用 ID，用于后续文档处理。同名应用请结合来源和配置确认，避免选错。
 
+[智能匹配抽取](/mcp/tools#智能匹配抽取)需要 1～10 个候选应用 ID。用 `list_apps` 传 `engine_type=extract` 和 `source=custom`，从 `data.list[]` 中选取 `supports_auto_match_extraction=true` 的应用，将它们的 `app_id` 放入 `extract_document_auto_match` 的 `app_ids`。已知 ID 时也可用 `get_app` 核对 `data.supports_auto_match_extraction`。
+
 连接方式见 [MCP 接入说明](/products/adp-mcp)，工具说明见 [MCP 工具与文件处理](/mcp/tools)。
 
 ## 方式三：通过 CLI 命令查询

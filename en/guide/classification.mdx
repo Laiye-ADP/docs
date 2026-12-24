@@ -153,6 +153,8 @@ To extract multiple documents from the same page, set `model_params.enable_page_
 
 For background processing, [create a routed extraction task](/en/api-reference/adp-api/routed-extraction/create-routed-task) and [query the result](/en/api-reference/adp-api/routed-extraction/query-routed-task).
 
+A single request can produce multiple credit history entries. See [routed extraction charges](/en/api-reference/adp-api/routed-extraction/query-routed-task#check-routed-extraction-charges) to check the total debit for classification and extraction.
+
 ### 3. Read the extracted fields
 
 Results in `data.extraction_result` are grouped by app. The `app_id` identifies the match. Each group's `object_values` contains page numbers and extracted fields. Check the overall status, each document's status, and any unmatched pages in `unclassified_pages`. See [Classify, then extract](/en/guide/advanced-cases/classify-then-extract) for a complete example.

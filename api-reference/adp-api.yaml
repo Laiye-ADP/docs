@@ -1421,18 +1421,27 @@ paths:
           type: string
       responses:
         '200':
-          description: 查询结果；请检查 code 与 data.status。
+          description: 任务结束后可返回顶层 usage，汇总匹配分类和命中材料的抽取费用。仅当 settlement_status=settled 时，才用 settled_credits 核对实扣积分。
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RoutedExtractionResult'
+                $ref: '#/components/schemas/RoutedExtractionUsageResult'
               examples:
                 example:
-                  summary: 返回结构示例，抽取字段已简写
+                  summary: 整页结果与已结算积分，抽取字段已简写
                   value:
                     code: success
                     message: ''
+                    usage:
+                      num_pages: 5
+                      credits_consumed: 5.5
+                      billing_breakdown:
+                        split_classification: 2.5
+                        extraction: 3
+                      settlement_status: settled
+                      settled_credits: 5.5
                     data:
+                      response_type: routed_extract
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: success
                       granularity: page
@@ -1463,13 +1472,18 @@ paths:
                           status: success
                           extraction_result: []
                       unclassified_pages:
+                      - 4
                       - 5
                 partialSuccess:
                   summary: 保留成功结果并返回失败实例
                   value:
                     code: success
                     message: ''
+                    usage:
+                      num_pages: 5
+                      settlement_status: pending
                     data:
+                      response_type: routed_extract
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: partial_success
                       granularity: page
@@ -1531,7 +1545,7 @@ paths:
       - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
-          description: 操作结果；同时检查code与任务status。
+          description: 提交回执不含 usage。请保存 data.task_id，在任务结束后查询结果和积分。
           content:
             application/json:
               schema:
@@ -1591,18 +1605,27 @@ paths:
       - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
-          description: 操作结果；同时检查code与任务status。
+          description: 任务结束后可返回顶层 usage，汇总匹配分类和命中材料的抽取费用。仅当 settlement_status=settled 时，才用 settled_credits 核对实扣积分。
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RoutedExtractionResult'
+                $ref: '#/components/schemas/RoutedExtractionUsageResult'
               examples:
                 example:
-                  summary: 返回结构示例，抽取字段已简写
+                  summary: 整页结果与已结算积分，抽取字段已简写
                   value:
                     code: success
                     message: ''
+                    usage:
+                      num_pages: 5
+                      credits_consumed: 5.5
+                      billing_breakdown:
+                        split_classification: 2.5
+                        extraction: 3
+                      settlement_status: settled
+                      settled_credits: 5.5
                     data:
+                      response_type: routed_extract
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: success
                       granularity: page
@@ -1633,13 +1656,18 @@ paths:
                           status: success
                           extraction_result: []
                       unclassified_pages:
+                      - 4
                       - 5
                 partialSuccess:
                   summary: 保留成功结果并返回失败实例
                   value:
                     code: success
                     message: ''
+                    usage:
+                      num_pages: 5
+                      settlement_status: pending
                     data:
+                      response_type: routed_extract
                       task_id: b2140f5fc6434e428caf35df0abf7862
                       status: partial_success
                       granularity: page
@@ -2089,6 +2117,14 @@ components:
       value:
         code: success
         message: ''
+        usage:
+          num_pages: 1
+          credits_consumed: 2.5
+          billing_breakdown:
+            split_classification: 0.5
+            extraction: 2
+          settlement_status: settled
+          settled_credits: 2.5
         data:
           response_type: routed_extract
           task_id: b2140f5fc6434e428caf35df0abf7862
@@ -7434,6 +7470,71 @@ components:
               - description: 已发布的应用配置版本信息。
                 $ref: '#/components/schemas/AppManagePublishResponse'
               - enum: [null]
+    RoutedExtractionUsageResult:
+      allOf:
+        - $ref: '#/components/schemas/RoutedExtractionResult'
+        - type: object
+          properties:
+            usage:
+              $ref: '#/components/schemas/RoutedExtractionUsage'
+          if:
+            required: [usage]
+          then:
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    enum: [success, partial_success, failed]
+    RoutedExtractionUsage:
+      type: object
+      readOnly: true
+      additionalProperties: false
+      description: 同步结果和异步任务的终态查询可返回此字段。创建回执不含用量。部分成功或失败时也可能产生费用。缺失的金额不能按 0 计算。
+      required: [settlement_status]
+      dependentRequired:
+        credits_consumed: [billing_breakdown]
+        billing_breakdown: [credits_consumed]
+      if:
+        properties:
+          settlement_status:
+            const: settled
+      then:
+        required: [settled_credits]
+      else:
+        not:
+          required: [settled_credits]
+      properties:
+        num_pages:
+          type: integer
+          minimum: 0
+          description: 本次实际处理的原始页数。同一页拆出多份材料仍计为一页。
+        credits_consumed:
+          type: number
+          minimum: 0
+          description: 本次匹配分类与各份材料抽取的已记录积分合计。实际扣费可能不同。
+        billing_breakdown:
+          type: object
+          minProperties: 1
+          additionalProperties: false
+          description: 已记录积分分项。split_classification 表示匹配分类，extraction 表示各份材料的抽取合计。全部未匹配也可能产生分类费用。
+          properties:
+            split_classification:
+              type: number
+              minimum: 0
+            extraction:
+              type: number
+              minimum: 0
+        settlement_status:
+          type: string
+          enum: [pending, settled, unknown]
+          description: pending 表示仍在结算，settled 表示已结算，unknown 表示无法确认。异步任务待结算时可用原任务 ID 稍后再查。
+        settled_credits:
+          type: number
+          minimum: 0
+          description: 仅结算完成时返回。与本次处理相关的账户积分流水实扣合计。明确返回 0 表示未扣积分。
     RoutedExtractionResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'

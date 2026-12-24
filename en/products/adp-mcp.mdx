@@ -75,6 +75,7 @@ A visible tool list confirms tool discovery. A successful `list_apps` response c
 | Reuse preset or custom extraction rules | `extract_document` with `app_id` |
 | Identify document types and original page numbers | `classify_document` with a classification application ID |
 | [Locate multiple invoices on one page](/en/mcp/examples#locate-multiple-invoices-on-one-page) | Pass `enable_page_segmentation: true` to `classify_document` |
+| [Extract fields from contracts and invoices in one PDF](/en/mcp/examples#extract-from-a-mixed-file) | Find eligible apps with `list_apps`, then pass `app_ids` and `file_url` to `extract_document_auto_match` |
 | [Run an existing workflow](/en/mcp/examples#run-an-existing-workflow) | Call `list_apps` with `engine_type=workflow` and pass the returned `app_id` to `run_workflow` |
 | Save reusable rules | `create_app` |
 

@@ -33,6 +33,8 @@ Connect and authorize ADP MCP, then ask your AI client for the app you want.
 
 The client can call `list_apps` and filter by app type or source. If multiple apps share a name, check their source and settings before saving the ID for later processing.
 
+[Routed extraction](/en/mcp/tools#routed-extraction) requires 1–10 candidate application IDs. Call `list_apps` with `engine_type=extract` and `source=custom`. In `data.list[]`, choose apps with `supports_auto_match_extraction=true` and pass their `app_id` values to `extract_document_auto_match` in `app_ids`. If you already have an ID, call `get_app` to check `data.supports_auto_match_extraction`.
+
 See [Connect ADP MCP](/en/products/adp-mcp) and [MCP tools and file processing](/en/mcp/tools).
 
 ## Use the CLI

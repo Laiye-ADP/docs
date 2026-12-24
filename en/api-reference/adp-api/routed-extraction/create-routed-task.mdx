@@ -8,6 +8,8 @@ Submit one PDF, PNG, or JPEG up to 100 MiB and 260 pages. These [limits](/en/gui
 
 Supply 1–10 candidate application IDs in `app_ids` and exactly one of `file_url` or `file_base64`. Once the service accepts the request, it returns `data.task_id`. Use this ID to [query the status and extraction results grouped by application](/en/api-reference/adp-api/routed-extraction/query-routed-task).
 
+The submission receipt confirms acceptance and omits `usage`. When processing ends, use the original `task_id` to [check charges](/en/api-reference/adp-api/routed-extraction/query-routed-task#check-routed-extraction-charges).
+
 ## Enable in-page splitting at submission
 
 For multiple invoices or receipts on a page, set `model_params.enable_page_segmentation` to `true` alongside `pages`. This option accepts only a boolean. Omit it or set it to `false` for whole-page processing. You can reuse the [synchronous request example](/en/api-reference/adp-api/routed-extraction/extract-routed-document#extract-multiple-documents-on-one-page).

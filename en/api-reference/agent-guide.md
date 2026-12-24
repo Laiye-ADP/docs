@@ -40,6 +40,7 @@ Store your API Key in the client's credential settings. For OAuth 2.0 and file u
 | --- | --- | --- | --- | --- |
 | Parse/extract | Yes | `parse`/`extract` | `parse_document`, `extract_document` | Same |
 | Document classification | Yes | `classify` | `classify_document` | Same |
+| Routed extraction | Yes | No dedicated command | `extract_document_auto_match` | Same |
 | Run a published workflow | Yes | No | `run_workflow` | Same |
 | Human review | Yes | No dedicated command | No dedicated tools; use REST | Same |
 | Webhook management | Yes | `webhook` | No dedicated tools; use REST | Same |
@@ -55,7 +56,9 @@ In MCP, use `create_app` to save reusable rules. For an extraction app, pass `ap
 
 Pass the classification app's `app_id` and one file's `file_url` to `classify_document`. Results list each document type and its original page numbers, along with unclassified pages. For multiple files, call once per file and group the results by input file. With `wait=false`, pass the returned `task_ref` to `get_task` to query the background task.
 
-MCP uses `get_task` to query and `cancel_task` to cancel document tasks. Pass either `task_ref` or `task_id` plus `task_type`. Only unclaimed queued asynchronous document tasks can be cancelled. The CLI uses `query` and `cancel` in the matching document group, for example `adp extract query --file tasks.json --watch --json`. One-off field extraction is synchronous and cannot be queried or cancelled.
+For mixed files, check `tools/list` for `extract_document_auto_match`. Call `list_apps` with `engine_type=extract` and `source=custom`, then select results with `supports_auto_match_extraction=true`. For known IDs, check `get_app`. Pass 1–10 distinct app IDs in `app_ids` alongside `file_url`. Set top-level `enable_page_segmentation=true` for multiple receipts per page. With `wait=false`, pass the original `task_ref` (`kind=routed_extract`) to `get_task`. Read each entry in `data.extraction_result[].object_values[]`, keep separate documents on the same page, and check for `partial_success` and `data.unclassified_pages`. Check `usage.settlement_status` and [verify the debit](/en/mcp/tools#check-routed-extraction-charges) with `usage.settled_credits` after settlement. See the [example](/en/mcp/examples#extract-from-a-mixed-file).
+
+MCP uses `get_task` to query and `cancel_task` to cancel document tasks. Pass either `task_ref` or `task_id` plus `task_type`. Cancellation is limited to unclaimed queue entries for parsing, single-app extraction, or classification. The CLI uses `query` and `cancel` in the matching document group, for example `adp extract query --file tasks.json --watch --json`. One-off field extraction is synchronous and cannot be queried or cancelled.
 
 Check `tools/list` for `run_workflow` on the current MCP connection. Call `list_apps` with `engine_type=workflow` and pass the published workflow’s `data.list[].app_id` as `app_id` to `run_workflow`. Provide `inputs` and `files[].url` as required by the app. Only existing workflows can run. Template IDs and past `run_id` values cannot start a run. For background runs, set `wait=false` and pass the returned `task_ref` to `get_task`. Workflows do not support `cancel_task`. If submission is uncertain, check the run history to avoid duplicate execution. See [Run an existing workflow](/en/mcp/examples#run-an-existing-workflow).
 
@@ -215,6 +218,7 @@ Correction: `{"file_task_id":"<review-id>","collaboration_result":[{"field_name"
 
 Classification app: `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`. `/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`; read `segments[].category_key/category_name/pages` and `unclassified_pages`. Where supported, set `enable_page_segmentation` at the top level when creating or updating the app. It defaults to false and keeps its value if omitted on update. For synchronous or asynchronous classification, pass top-level `enable_page_segmentation` to override just that request. Omit it to inherit the app setting. For `granularity=mixed`, read `page` and `bbox_2d` for each entry in `segments[].page_regions`. Treat entries without regions as whole pages. Keep separate instances with the same category and page. Where version publishing is supported, classification uses the published version first. Check `data.config_version`.
 Submit `app_ids` with 1–10 apps of types 1425/1423/1424 to `/app/doc/extract/routed` or `/app/doc/extract/routed/create/task`. Matching uses names and descriptions. Trimmed names must be unique ignoring case. Query `/app/doc/extract/routed/query/task/{task_id}` for async tasks. Set `model_params.enable_page_segmentation=true` for multiple documents on one page. Iterate `extraction_result[].object_values[]` grouped by app. For `granularity=mixed` inspect each entry for `page_regions` and keep distinct entries with the same page number. Check each `status` on `partial_success`.
+For routed extraction, synchronous results and final asynchronous queries can include top-level `usage` with the original page count `num_pages`, recorded credits `credits_consumed` and `billing_breakdown` (`split_classification` and `extraction`). Check `settled_credits` only when `settlement_status=settled`. For `pending`, query the same asynchronous task later. An `unknown` status or missing amount does not imply zero. Classification may incur a charge even with no matches. Avoid resubmitting the file to check charges.
 Both accept PDF, PNG, or JPEG files up to 100 MiB and 260 original pages. Choose exactly one file source. Page numbers start at 1. Classification states: pending/running/success/failed/cancelled. Routing states: pending/running/success/partial_success/failed. Sync classification task_id cannot be queried asynchronously.
 
 ## Results and SDKs
@@ -280,9 +284,9 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`; W=`/open/agentic_engine/laiye`
 |deleteCollaborationRule|POST D/collaboration/rules/delete|P13|E+S14|Human collaboration|
 |getCollaborationTask|GET D/collaboration/task/{task_id}|—|E+S32|Human collaboration|
 |updateCollaborationResult|POST D/collaboration/result/update|P24|E+S33|Human collaboration|
-|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S34|Document extraction|
+|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S34+usage?|Document extraction|
 |createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P25|E+S34|Document extraction|
-|extractRoutedDocument|POST D/app/doc/extract/routed|P25|E+S34|Document extraction|
+|extractRoutedDocument|POST D/app/doc/extract/routed|P25|E+S34+usage?|Document extraction|
 |queryClassificationTask|GET D/app/doc/classify/query/task/{task_id}|—|E+S35|Document extraction|
 |cancelDocumentClassifyTask|POST D/app/doc/classify/cancel/task/{task_id}|—|E+S5|Document Extraction|
 |createClassificationTask|POST D/app/doc/classify/create/task|P26|E+S35|Document extraction|

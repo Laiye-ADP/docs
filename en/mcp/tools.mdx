@@ -20,14 +20,15 @@ The table lists business tools shared by Mainland China and Global. Node.js `upl
 | `parse_document` | `file_url` | Read text, tables, and page structure. Pass an optional `app_id` to reuse a parsing app’s settings. Explicit options override them for this call. |
 | `extract_document` | (`app_id` or `fields`) + `file_url` | Extract business data from one file using a saved application or fields specified for this request. |
 | `classify_document` | `app_id` + `file_url` | Identify document types and original page numbers. Use `enable_page_segmentation` to locate individual receipts on the same page. |
+| `extract_document_auto_match` | `app_ids` + `file_url` | [Routed extraction](#routed-extraction) matches each document to a candidate app by name and description, then extracts its fields. Use the result to [check charges](#check-routed-extraction-charges). |
 | `run_workflow` | `app_id` | Start a new run with the app ID of a published workflow. Provide `inputs` and `files` as required. When a synchronous run ends, use `usage` to [check workflow charges](#check-workflow-charges). |
 | `create_app` | `app_name` + (`extract_fields` or `engine_type=classify` + `classify_types`) | Save extraction fields with `engine_type=extract` (default) or classification categories and in-page splitting settings with `engine_type=classify`. Returns the app ID. |
 | `update_app` | `app_id` + (`app_name` or `description` or `extract_fields` or `enable_page_segmentation`) | Edit a custom extraction app’s name, description, or fields, or change a classification app’s in-page splitting setting. |
 | `delete_app` | `app_id` | Delete a custom extraction application and its associated configuration and extracted data. |
 | `list_apps` | None | List parsing, extraction, and classification apps by default. Set `engine_type=workflow` to find the `app_id` of a published workflow. |
 | `get_app` | `app_id` | Check settings such as the parsing mode or extraction fields by app ID. Include `engine_type=workflow` to view workflow details. |
-| `get_task` | `task_ref` or `task_id` + `task_type` | Get the status and available results of a document task or workflow run. Use the original `task_ref` to check whether workflow charges have settled. |
-| `cancel_task` | `task_ref` or `task_id` + `task_type` | Cancel a queued document task that has not yet been claimed. |
+| `get_task` | `task_ref` or `task_id` + `task_type` | Get the status and available results of a document task or workflow run. Use the original `task_ref` to check settlement for routed extraction or a workflow run. |
+| `cancel_task` | `task_ref` or `task_id` + `task_type` | Cancel an unclaimed, queued task for parsing, single-app extraction, or classification. |
 | `get_credits` | None | Query total, used, expired, and remaining credits for the currently authorized account. Use it to answer how many credits remain. For the usage of a specific document request, read `usage` in the task result. Use `get_task` to check an asynchronous task again. |
 | `submit_user_feedback` | `feedback_type` + `content` | Submit an ADP issue, feature request, or improvement suggestion when the user explicitly asks or agrees to do so. Include the feedback type, summary, and relevant business context. Returns the submission status and any feedback ID provided by the service. The hosted tool accepts text. The Node.js tool attaches specified run logs, extraction configuration, or files only with explicit user authorization. Follow-up contact details can be included in the summary. |
 
@@ -66,17 +67,18 @@ Example arguments for a batch:
 
 The host may upload concurrently and must report each outcome to the Agent. Preserve successful URLs, handle failed files individually, and check uncertain uploads before retrying. Connecting MCP does not give the client upload capabilities. The hosted service cannot read paths on the user's computer.
 
-Both upload methods accept up to **200 MiB** per file. Older deployments may enforce a 64 MiB limit. For `classify_document`, keep each file within 100 MiB and 260 pages. If a file in a batch is too large, compress or split it and retry only the failed items.
+Both upload methods accept up to **200 MiB** per file. Older deployments may enforce a 64 MiB limit. Both `classify_document` and `extract_document_auto_match` accept PDF, PNG, and JPEG files up to 100 MiB and 260 pages. These limits apply to the original file even if you select only some pages. If a file in a batch is too large, compress or split it and retry only the failed items.
 
 Uploads do not consume document parsing or extraction processing slots. See [File formats and processing limits](/en/guide/file-limits) and [Rate limits, concurrency, and timeouts](/en/guide/rate-limits).
 
 ## Choose extraction inputs
 
-`extract_document` processes one file per call. Choose one input form:
+Each call processes one file. Use `extract_document` for a known app or set of fields. To select an app automatically, use `extract_document_auto_match`.
 
 | Form | Required inputs | Behavior |
 | --- | --- | --- |
 | Existing app | `app_id`, `file_url` | Extract using a preset or custom app, synchronously or asynchronously |
+| [Routed extraction](#routed-extraction) | `app_ids`, `file_url` | Use `extract_document_auto_match` for mixed files or when you need to choose among several apps |
 | Fields for this request | `file_url`, `fields` | Return the requested values synchronously without creating an app |
 
 For a single request, provide 1–20 entries in `fields`, each with a `name`. Omit `app_id`, `wait`, `wait_timeout_seconds`, `file_name`, `pages`, and other app extraction options.
@@ -138,6 +140,26 @@ Check `data.granularity` in the synchronous result or in the completed task retu
 - `page` means the result contains only whole pages. Even with splitting enabled, the service may find no separate regions.
 - `mixed` means at least one entry contains regions. Read the original page number (`page`) and bounding box (`bbox_2d`) in each `data.segments[].page_regions[]` entry. The box lists the left, top, right, and bottom edges on a 0–1000 scale for each axis, measured from the top left. Treat entries without regions as whole pages. See [region examples and pixel conversion](/en/guide/classification#read-page-numbers-and-regions).
 
+## Routed extraction
+
+For a PDF containing a contract and two invoices, `extract_document_auto_match` matches each document to a candidate app by name and description, then extracts the fields configured in that app. Both hosted HTTP and Node.js (STDIO) support this without a separate classification app. For just the document types and page numbers, use `classify_document`.
+
+1. Check `tools/list` for the tool on your connection. Call `list_apps` with `engine_type=extract` and `source=custom`. Choose entries in `data.list[]` with `supports_auto_match_extraction=true`. If you already have an ID, call `get_app` and check `data.supports_auto_match_extraction`.
+2. Add 1–10 distinct application IDs to `app_ids`. Eligible apps include high-speed custom extraction and global invoices and receipts in international or Southeast Asia mode. Use actual application IDs. Preset aliases such as `ootb_*` are ineligible. After trimming whitespace and ignoring case, app names must be unique and cannot be blank or equal to `unclassified`.
+3. Set `file_url` to a downloadable HTTP(S) URL. For local files, upload with [Node.js](#node-js-local-uploads) or [hosted HTTP](#hosted-http-uploads) first and use the returned `data.download_url`. Include `file_name` if needed. See [Extract from a mixed file](/en/mcp/examples#extract-from-a-mixed-file).
+
+Only extraction apps return `supports_auto_match_extraction`. It is an output field only. A value of `true` means the app type and ID are eligible. ADP still checks permissions and settings when you run the tool. Skip apps marked `false`.
+
+Pass these options alongside `app_ids` for this request only. Omit `model_params` in MCP calls.
+
+| Option | Usage |
+| --- | --- |
+| `pages` | Provide 1–260 distinct original page numbers, starting at 1. Omit to process all pages |
+| `enable_page_segmentation` | By default, ADP processes whole pages. Set to `true` to match and extract each receipt on a shared page |
+| `enable_highlight`, `enable_confidence`, `enable_field_value_translation` | Control source locations, field confidence, and field value translation. Omit an option to keep each app’s setting |
+| `wait`, `wait_timeout_seconds` | Wait synchronously by default, optionally setting a time limit in seconds. With `wait: false`, pass the original `task_ref` to `get_task`. The synchronous `data.task_id` identifies that execution only and cannot be queried as a background task |
+| `context`, `llm_model` | Optionally describe the business purpose briefly and identify the calling model if known. Omit document contents, download URLs, and personal information |
+
 ## Run a published workflow
 
 Both hosted HTTP and Node.js (STDIO) can start a new run with `run_workflow`. Check `tools/list` for this tool on your connection. MCP runs existing published workflows. It does not create or edit workflows.
@@ -156,9 +178,9 @@ When listing workflows, use `source=all` (default) or `source=custom`. Omit `doc
 
 ## Synchronous, asynchronous, and cancelled tasks
 
-Parsing, extraction with an app, classification, and workflow runs default to `wait: true` and return synchronously. `wait_timeout_seconds` defaults to 60 seconds and accepts 1–900 seconds. For background processing, set `wait: false`, save the returned `task_ref`, and pass it unchanged to `get_task`. Asynchronous submissions ignore the synchronous wait limit.
+Parsing, extraction with an app, classification, routed extraction, and workflow runs default to `wait: true` and return synchronously. `wait_timeout_seconds` defaults to 60 seconds and accepts 1–900 seconds. For background processing, set `wait: false`, save the returned `task_ref`, and pass it unchanged to `get_task`. Asynchronous submissions ignore the synchronous wait limit.
 
-Call `get_task` with the original `task_ref` or with both `task_id` and `task_type`. Document task types are `parse`, `extract`, and `classify`. For a workflow run, use `task_type=workflow` and pass the `run_id` as `task_id`. Workflows do not support `cancel_task`. Request-specific `fields` extraction is synchronous only and cannot be queried or cancelled.
+Call `get_task` with the original `task_ref` or with both `task_id` and `task_type`. Document task types are `parse`, `extract`, `classify`, and `routed_extract` (routed extraction). For a workflow run, use `task_type=workflow` and pass the `run_id` as `task_id`. Routed extraction and workflows do not support `cancel_task`. Request-specific `fields` extraction is synchronous only and cannot be queried or cancelled.
 
 `cancel_task` cancels only queued asynchronous document tasks that have not yet been claimed. Running or completed tasks cannot be cancelled. Repeating an accepted cancellation returns the cancelled result. The top-level `status` describes the operation, while `data.status` describes the task. Query the original task if cancellation is uncertain.
 
@@ -171,16 +193,46 @@ A synchronous timeout can leave acceptance uncertain. Do not automatically resub
 | `parse_document` | Read text, tables, and page structure; use source locations to check the original |
 | `extract_document` | Report returned fields and identify missing values |
 | `classify_document` | `data.segments[]` lists categories, original page numbers, and any [regions](#classification-and-in-page-splitting). `data.unclassified_pages` lists selected pages that matched no category |
+| `extract_document_auto_match` | `data.extraction_result[]` groups documents by matched `app_id`. For each entry in `object_values[]`, read `pages`, any `page_regions`, and its own `extraction_result`. Keep separate entries for documents on the same page |
 | `run_workflow` | Save `data.run_id` and check `data.status`. Read the workflow’s configured `data.output` on success or check `data.error` on failure |
 | App management | Save returned app IDs and check configuration or operation results; confirm user intent before deletion |
 | `get_task` | Check task state and available results; preserve the original `task_ref` |
 | `get_credits` | Read total, used, expired, and remaining account credits |
+
+For routed extraction, `data.granularity` is `mixed` when at least one document has `page_regions`. If ADP detects no separate regions, it returns whole pages even with splitting enabled.
+
+On `partial_success`, keep successful entries and inspect each document’s `status` and `error`. Even when the top-level `status` is `succeeded`, check `data.unclassified_pages`. If no document matched, `data.extraction_result` can be empty.
 
 For workflows, a `data.status` of `pending` or `running` gives a top-level `status` of `pending`. Keep checking the run. Stop automatic polling on `paused`. A run completes with `succeeded`, fails with `failed` or `timeout`, or ends with `cancelled` after cancellation.
 
 Classification accepts one PDF, PNG, or JPEG per call. Result pages start at 1, and the input `pages` selects original document pages. Keep multiple files' page results separate.
 
 A document task’s `usage` may contain processed pages (`num_pages`), total recorded credits (`credits_consumed`), and credit line items (`billing_breakdown`). Use `get_task` to check asynchronous tasks again. Fields can be absent while records are incomplete. Refer to your bill for final charges.
+
+### Check routed extraction charges
+
+Both HTTP and Node.js (STDIO) can return top-level `usage` with synchronous `extract_document_auto_match` results and final `get_task` responses. Asynchronous submission receipts omit credit amounts. Save the `task_ref` to check later. Partial and failed tasks can incur charges. Classification can also incur a charge if nothing matches.
+
+`usage_status=available` indicates that a credit amount is available. `usage.credits_consumed` gives the recorded total. Within `usage.billing_breakdown`, `split_classification` covers matching and classification, and `extraction` covers all matched documents. With `usage_status=unavailable` you may still see the page count or settlement status. Missing amounts do not imply zero.
+
+- For `usage.settlement_status=settled`, compare `usage.settled_credits` with the total of the related MCP entries in your credit history. An explicit `0` means no credits were deducted.
+- For `pending`, check an asynchronous task later with `get_task` and the original `task_ref`. For a synchronous request, check your credit history later without resubmitting.
+- If the status is `unknown` or absent, the actual charge cannot be confirmed yet.
+
+This example shows three receipts on one page. `num_pages` counts original pages, so the result shows one page. The amounts are illustrative.
+
+```json
+{
+  "usage_status": "available",
+  "usage": {
+    "num_pages": 1,
+    "credits_consumed": 3.5,
+    "billing_breakdown": { "split_classification": 0.5, "extraction": 3 },
+    "settlement_status": "settled",
+    "settled_credits": 3.5
+  }
+}
+```
 
 ### Check workflow charges
 

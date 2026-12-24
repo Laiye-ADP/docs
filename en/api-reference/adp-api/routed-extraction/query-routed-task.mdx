@@ -46,9 +46,42 @@ The `page` field gives the original page number starting at 1. The four values i
 
 If extraction fails for an in-page document, its entry retains `pages` and `page_regions`. Check its `status` and `error` and keep the other successful entries. A page appears in `unclassified_pages` only if no candidate matched any document on that page.
 
+## Check routed extraction charges
+
+On supported deployments, synchronous results and final asynchronous queries can include top-level `usage`. A partial or failed task can still incur charges. Classification may incur a charge even if no page matched an app.
+
+| Field | Meaning |
+| --- | --- |
+| `usage.num_pages` | Original pages processed. A page counts once even when split into multiple documents |
+| `usage.credits_consumed` | Total recorded credits. The actual debit can differ |
+| `usage.billing_breakdown.split_classification` | Recorded credits for matching and classification |
+| `usage.billing_breakdown.extraction` | Recorded extraction credits across all matched apps |
+| `usage.settlement_status` | `settled` for completed settlement, `pending` for settlement in progress, or `unknown` if unconfirmed |
+| `usage.settled_credits` | Total credits actually deducted for this task. Present only after settlement |
+
+Once the records are complete, the response includes both `credits_consumed` and `billing_breakdown`. Only the applicable categories appear. If no extraction ran, the breakdown may contain only `split_classification`.
+
+This response excerpt continues the two-invoice example above. Only page 2 was processed, so `num_pages` is 1. The amounts are illustrative.
+
+```json
+{
+  "usage": {
+    "num_pages": 1,
+    "credits_consumed": 2.5,
+    "billing_breakdown": { "split_classification": 0.5, "extraction": 2 },
+    "settlement_status": "settled",
+    "settled_credits": 2.5
+  }
+}
+```
+
+Settlement can still be pending when processing ends. For `usage.settlement_status=pending`, query the original asynchronous `task_id` later. Missing amounts or an `unknown` status do not imply a zero charge. An explicit `settled_credits: 0` confirms a zero debit.
+
+A single task can appear as multiple entries in your credit history. Compare the total of the related classification and extraction entries. Calls made directly through OpenAPI appear under API and calls through MCP appear under MCP. Older entries may lack channel information.
+
 ## The task succeeded but returned no extracted fields
 
-Suppose you submit a one-page invoice with only contract applications as candidates. This response excerpt shows that the task finished and page 1 matched no application.
+Suppose you submit a one-page invoice with only contract applications as candidates. This response excerpt shows that the task finished and page 1 matched no application. The only charge in this example is 0.5 credits for classification.
 
 ```json
 {
@@ -57,6 +90,13 @@ Suppose you submit a one-page invoice with only contract applications as candida
     "status": "success",
     "extraction_result": [],
     "unclassified_pages": [1]
+  },
+  "usage": {
+    "num_pages": 1,
+    "credits_consumed": 0.5,
+    "billing_breakdown": { "split_classification": 0.5 },
+    "settlement_status": "settled",
+    "settled_credits": 0.5
   }
 }
 ```

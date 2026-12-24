@@ -53,3 +53,9 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 - 检查 `unclassified_pages` 中未匹配的页面；任务成功不代表所有页面均已匹配并完成抽取。
 
 需要后台处理时，使用[智能匹配抽取（异步）](/api-reference/adp-api/routed-extraction/create-routed-task)，再[查询智能匹配抽取结果](/api-reference/adp-api/routed-extraction/query-routed-task)。
+
+## 核对积分
+
+支持此功能的服务版本可在顶层 `usage` 返回匹配分类和材料抽取的已记录积分。仅当 `usage.settlement_status` 为 `settled` 时，用 `usage.settled_credits` 核对实扣金额。参见[积分字段和示例](/api-reference/adp-api/routed-extraction/query-routed-task#核对智能匹配抽取积分)。
+
+同步返回的 `data.task_id` 仅标识本次执行，不能用于异步查询。若积分仍在结算，请稍后查看账户积分流水，避免重复提交文件。

@@ -40,6 +40,7 @@ adp config set --region cn --lang zh
 | --- | --- | --- | --- | --- |
 | 解析/抽取 | 支持 | `parse`/`extract` | `parse_document`、`extract_document` | 同左 |
 | 文档分类 | 支持 | `classify` | `classify_document` | 同左 |
+| 智能匹配抽取 | 支持 | 无专用命令 | `extract_document_auto_match` | 同左 |
 | 运行已发布的工作流 | 支持 | 无 | `run_workflow` | 同左 |
 | 人机协同 | 支持 | 无专用命令 | 无专用工具，用 REST | 同左 |
 | Webhook 管理 | 支持 | `webhook` | 无专用工具，用 REST | 同左 |
@@ -55,7 +56,9 @@ MCP 的文档解析、抽取和分类仅通过 `file_url` 提供文件。本地�
 
 将分类应用的 `app_id` 和一份文件的 `file_url` 传给 `classify_document`。结果列出每份材料的文种和原始页码，以及未分类页。多个文件逐份调用，按输入文件汇总。`wait=false` 提交后台任务后，用返回的 `task_ref` 调用 `get_task`。
 
-MCP 使用 `get_task` 查询、`cancel_task` 取消文档任务，每次选择 `task_ref` 或 `task_id` 加 `task_type` 一组标识。只支持取消尚未被领取的排队异步文档任务。CLI 在对应业务组使用 `query`、`cancel`，例如 `adp extract query --file tasks.json --watch --json`。一次性字段抽取同步返回，不能查询或取消。
+需要为混合材料匹配应用并抽取字段时，先用 `tools/list` 确认当前连接支持 `extract_document_auto_match`。用 `list_apps` 传 `engine_type=extract`、`source=custom`，从返回结果中选取 `supports_auto_match_extraction=true` 的应用。已知 ID 时也可用 `get_app` 核对。把 1～10 个不同的实际应用 ID 放入 `app_ids`，与 `file_url` 一起传给工具。同页多张票据时在顶层传 `enable_page_segmentation=true`。传 `wait=false` 后用原 `task_ref`（`kind=routed_extract`）调用 `get_task`。逐项读取 `data.extraction_result[].object_values[]`，保留同页不同实例，检查 `partial_success` 和 `data.unclassified_pages`。用 `usage.settlement_status` 判断是否已结算，按 `usage.settled_credits` [核对实扣积分](/mcp/tools#核对智能匹配抽取积分)。见[调用示例](/mcp/examples#混合材料智能匹配抽取)。
+
+MCP 使用 `get_task` 查询、`cancel_task` 取消文档任务，每次选择 `task_ref` 或 `task_id` 加 `task_type` 一组标识。仅支持取消尚未被领取的排队解析、单应用抽取或分类任务。CLI 在对应业务组使用 `query`、`cancel`，例如 `adp extract query --file tasks.json --watch --json`。一次性字段抽取同步返回，不能查询或取消。
 
 用 `tools/list` 确认当前 MCP 连接提供 `run_workflow`。调用 `list_apps` 时传 `engine_type=workflow`，将已发布工作流的 `data.list[].app_id` 作为 `app_id` 传给 `run_workflow`。按应用要求提供 `inputs` 和 `files[].url`。仅支持运行已有工作流，不能用模板 ID 或历史 `run_id` 发起运行。异步提交时传 `wait=false`，将返回的 `task_ref` 传给 `get_task`。工作流不支持 `cancel_task`。提交结果不明时先查运行记录，避免重复执行。见[运行已有工作流](/mcp/examples#运行已有工作流)。
 
@@ -215,6 +218,7 @@ console.log(result.data);
 
 分类创建 `{"ai_function":1426,"app_name":"Classify","classify_types":[{"category_key":"contract","type_name":"Contract","description":"Signed contract"}]}`。`/app/doc/classify/create/task` → task_id → `/app/doc/classify/query/task/{task_id}`；读 `segments[].category_key/category_name/pages`、`unclassified_pages`。在支持页内拆分的环境中，创建或更新应用时可在顶层设置 `enable_page_segmentation`。默认关闭，更新时省略则保留原值。同步分类和异步提交可在顶层传布尔值 `enable_page_segmentation` 仅覆盖本次请求，省略时沿用应用配置。若 `granularity=mixed`，逐项读取 `segments[].page_regions` 的 `page` 和 `bbox_2d`，无区域的按整页处理。同页同类的不同实例分别保留。支持分类版本发布的环境中，优先运行已发布版，核对 `data.config_version`。
 智能匹配抽取 `/app/doc/extract/routed` 或 `/app/doc/extract/routed/create/task` 接受 1～10 个 1425/1423/1424 应用 ID（`app_ids`）。名称去除首尾空格后忽略大小写判重，按名称和描述匹配。异步查询 `/app/doc/extract/routed/query/task/{task_id}`。同页多份材料可传 `model_params.enable_page_segmentation=true`。按应用遍历 `extraction_result[].object_values[]`，`granularity=mixed` 时逐项检查 `page_regions`，保留页码相同的不同实例。`partial_success` 时逐份检查 `status`。
+智能匹配抽取同步结果及异步终态查询可在顶层 `usage` 返回原始处理页数 `num_pages`、已记录积分 `credits_consumed` 和分项 `billing_breakdown`（`split_classification`、`extraction`）。仅当 `settlement_status=settled` 时，用 `settled_credits` 核对实扣合计。`pending` 时可稍后查原异步任务，`unknown` 或金额缺失不能按 0 计算。未匹配也可能有分类费用。不要为查积分重新提交文件。
 两者仅支持 PDF、PNG、JPEG，原文件不超过 100 MiB、260 页。文件来源严格二选一，页码从 1 起。分类状态pending/running/success/failed/cancelled；路由状态pending/running/success/partial_success/failed。分类同步task_id不能异步查询。
 
 ## 通用结果、重试与 SDK 规则
@@ -280,9 +284,9 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 |deleteCollaborationRule|POST D/collaboration/rules/delete|P13|E+S14|人机协同|
 |getCollaborationTask|GET D/collaboration/task/{task_id}|—|E+S32|人机协同|
 |updateCollaborationResult|POST D/collaboration/result/update|P24|E+S33|人机协同|
-|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S34|文档抽取|
+|queryRoutedExtractionTask|GET D/app/doc/extract/routed/query/task/{task_id}|—|E+S34+usage?|文档抽取|
 |createRoutedExtractionTask|POST D/app/doc/extract/routed/create/task|P25|E+S34|文档抽取|
-|extractRoutedDocument|POST D/app/doc/extract/routed|P25|E+S34|文档抽取|
+|extractRoutedDocument|POST D/app/doc/extract/routed|P25|E+S34+usage?|文档抽取|
 |queryClassificationTask|GET D/app/doc/classify/query/task/{task_id}|—|E+S35|文档抽取|
 |cancelDocumentClassifyTask|POST D/app/doc/classify/cancel/task/{task_id}|—|E+S5|文档抽取|
 |createClassificationTask|POST D/app/doc/classify/create/task|P26|E+S35|文档抽取|
