@@ -43,7 +43,7 @@ base_url = "https://adp.laiye.com"
 file_bytes = Path("invoice.pdf").read_bytes()
 payload = {
     "file": {"base64": base64.b64encode(file_bytes).decode("ascii")},
-    "fields": [{"name": "发票号码", "prompt": "仅提取发票号码，保留前导零。"}],
+    "fields": [{"name": "发票号码", "field_type": "string", "prompt": "仅提取发票号码，保留前导零。"}],
 }
 request = Request(
     base_url + "/open/agentic_doc_processor/laiye/v1/app/doc/extract/direct-fast",

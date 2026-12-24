@@ -79,7 +79,15 @@ Uploads do not consume document parsing or extraction processing slots. See [Fil
 | Existing app | `app_id`, `file_url` | Extract using a preset or custom app, synchronously or asynchronously |
 | Fields for this request | `file_url`, `fields` | Return the requested values synchronously without creating an app |
 
-Request-specific fields use `fields[].name` with optional `field_type` and `prompt`, plus `sub_fields` for table columns. Provide 1–20 fields. Omit `app_id`, `wait`, `wait_timeout_seconds`, `file_name`, `pages`, and other app extraction options. Keep the two input forms separate.
+For a single request, provide 1–20 entries in `fields`, each with a `name`. Omit `app_id`, `wait`, `wait_timeout_seconds`, `file_name`, `pages`, and other app extraction options.
+
+Agents should follow these rules when preparing fields for a single request.
+
+- **Common fields** Include `name` and `field_type` whenever possible, even if the user only provides field names. Use `string` for identifiers and ID document numbers to preserve leading zeros, `number` for amounts and quantities, and `date` for dates. Avoid setting every field to `string`. Let the service infer uncertain types.
+- **Uncommon or ambiguous fields and fields with special requirements** Include `name`, `field_type`, and `prompt` whenever possible. Use known details to explain what the field means, where to find it, or how to select the value. Avoid repeating the field name or guessing rules.
+- **Tables, lists, and line items** Always set `field_type: "table"` to keep each row's values together. List known columns in order in `sub_fields` and specify each column's type when possible. If the columns are unknown, keep `table` and omit `sub_fields` so the service can infer them.
+
+When every non-table field has a type and every table lists its columns, the service extracts directly from those definitions. If you omit `prompt`, the service uses a default instruction based on the field name. Existing requests can still provide only a field name or specify a table with `name` and `sub_fields`. Columns with only a `name` default to `string`.
 
 To save extraction rules through `create_app`, use `extract_fields[].field_key`, `field_name`, and `field_type`, with table columns in `sub_fields`. To create a classification app, use `engine_type=classify` and `classify_types`. See [Examples](/en/mcp/examples) for complete arguments.
 

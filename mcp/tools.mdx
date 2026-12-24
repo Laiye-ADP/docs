@@ -92,7 +92,15 @@ HTTP 上传分为三步：**获取上传授权 → 客户端上传文件 → 取
 
 **已有抽取应用：** 不清楚应用 ID 时，可先用 `list_apps` 查找。抽取时不传 `fields`，由应用配置决定提取哪些信息，支持同步或异步调用。
 
-**无应用，一次性抽取：** `fields` 支持 1～20 个字段，每个字段通过 `name` 指定名称，可用 `field_type`、`prompt` 补充类型和抽取要求，表格列使用 `sub_fields`。此方式仅支持同步返回，不保存应用；省略 `app_id`、`wait`、`wait_timeout_seconds`、`file_name`、`pages` 等应用抽取选项。
+**无应用，一次性抽取** 支持 1～20 个 `fields`，每项必填 `name`。仅同步返回，不保存应用。省略 `app_id`、`wait`、`wait_timeout_seconds`、`file_name`、`pages` 等应用抽取选项。
+
+Agent 组织一次性抽取参数时，按以下规则填写字段。
+
+- **常见字段** 即使用户只给了字段名，也尽量填写 `name` 和 `field_type`。编号、证件号用 `string` 保留前导零，金额、数量用 `number`，日期用 `date`。不确定的类型留给服务推断，避免统一填成 `string`。
+- **不常见、有歧义或有特殊要求的字段** 尽量填写 `name`、`field_type` 和 `prompt`。根据已知信息说明字段含义、所在位置或取值条件，避免重复字段名或猜测规则。
+- **表格、清单和多行明细** 必须使用 `field_type: "table"`，保留每行各列的对应关系。已知列时按顺序填写 `sub_fields`，尽量指定每列的类型。列未知时保留 `table`，省略 `sub_fields`，由服务推断列。
+
+普通字段都指定了类型、表格都列出了所需列时，服务会直接按这些定义抽取。省略 `prompt` 时，服务按字段名提供默认说明。已有请求仍可只传字段名，或用 `name` 和 `sub_fields` 表示表格。列只填 `name` 时默认按 `string` 处理。
 
 **无应用，创建应用后抽取：** 创建时选择 `engine_type=extract`（默认值），在 `extract_fields` 中为每个字段填写 `field_key`、`field_name`、`field_type`；表格列放在 `sub_fields` 中。创建应用只保存配置，不会自动处理文件。拿到应用 ID 后，再按“已有抽取应用”的方式提交文件，后续可重复使用该 ID。
 

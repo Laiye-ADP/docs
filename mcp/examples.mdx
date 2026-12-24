@@ -46,7 +46,7 @@ icon: "message-square"
 
 ## 按本次指定的字段抽取
 
-只需处理本次字段时，直接调用 `extract_document`，无需先创建应用。以下为完整的工具参数示例：
+只需处理本次字段时，直接调用 `extract_document`，无需先创建应用。即使用户只给出发票号码和开票日期这两个字段名，也可以分别指定 `string` 和 `date`。本例还需要提取发票金额，已知应取含税总额，因此用 `prompt` 说明取值条件。
 
 ```json
 {
@@ -54,12 +54,33 @@ icon: "message-square"
   "fields": [
     {"name": "供应商", "field_type": "string"},
     {"name": "发票号码", "field_type": "string"},
-    {"name": "含税总额", "field_type": "number", "prompt": "提取包含税额的最终应付金额。"}
+    {"name": "开票日期", "field_type": "date"},
+    {"name": "发票金额", "field_type": "number", "prompt": "取价税合计栏的含税总额。"}
   ]
 }
 ```
 
-此方式使用 `file_url` 和 `fields[].name`，同步返回结果。省略 `app_id`、`wait`、`file_name` 和 `pages`。使用已有应用抽取时，传 `app_id` 和 `file_url`，不传 `fields`；三种使用场景见[选择抽取方式](/mcp/tools#选择抽取方式)：已有应用、一次性抽取、创建应用后抽取。其中，创建应用后仍按已有应用的请求形式调用。
+提取采购订单的多行商品明细时，使用 `field_type: "table"`，把每种商品和订购数量保留在同一行。按顺序在 `sub_fields` 中列出所需列及类型。把示例地址替换为实际文件地址。
+
+```json
+{
+  "file_url": "https://files.example.com/purchase-order.pdf",
+  "fields": [
+    {
+      "name": "商品明细",
+      "field_type": "table",
+      "sub_fields": [
+        {"name": "商品名称", "field_type": "string"},
+        {"name": "订购数量", "field_type": "number"}
+      ]
+    }
+  ]
+}
+```
+
+如果只知道需要整张商品明细表，字段写成 `{"name":"商品明细","field_type":"table"}` 即可，由服务推断列。
+
+以上两次调用都同步返回结果。省略 `app_id`、`wait`、`file_name` 和 `pages`。使用已有应用抽取时，传 `app_id` 和 `file_url`，省略 `fields`。更多场景见[选择抽取方式](/mcp/tools#选择抽取方式)。
 
 ## 上传多份本地文件
 

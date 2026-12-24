@@ -639,6 +639,38 @@ class DocsContractTests(unittest.TestCase):
             schema = contract.resolve(spec, response["content"]["application/json"]["schema"])
             self.assertNotIn("WorkflowRunUsage", json.dumps(schema))
 
+    def test_direct_fast_fields_and_mcp_examples(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                operation = operations(spec)["extractDocumentDirectFast"]
+                media = operation["requestBody"]["content"]["application/json"]
+                validator = instance_validator(spec, media["schema"])
+                validator.validate(media["example"])
+                source = media["example"]["file"]
+                validator.validate({"file": source, "fields": [
+                    {"name": "Supplier"},
+                    {"name": "Total", "prompt": "Include tax"},
+                    {"name": "Date", "field_type": "date"},
+                    {"name": "Items", "field_type": "table"},
+                    {"name": "Charges", "sub_fields": [{"name": "Description"}]},
+                ]})
+                self.assertFalse(validator.is_valid({"file": source, "fields": [
+                    {"name": "Total", "field_type": "number", "sub_fields": [{"name": "Amount"}]},
+                ]}))
+
+                folder = ROOT / ("en" if language == "en" else "")
+                for path in ("api-reference/adp-api/document-extraction/extract-document-direct-fast.mdx",
+                             "mcp/examples.mdx"):
+                    text = (folder / path).read_text(encoding="utf-8")
+                    examples = (json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", text, re.S))
+                    calls = [item for item in examples if isinstance(item, dict) and "fields" in item]
+                    self.assertTrue(any("sub_fields" in field for call in calls for field in call["fields"]), path)
+                    for call in calls:
+                        if path.startswith("mcp/"):
+                            self.assertEqual(set(call), {"file_url", "fields"})
+                            call = {"file": {"url": call["file_url"]}, "fields": call["fields"]}
+                        validator.validate(call)
+
     def test_document_extract_input_compatibility(self):
         identities = [
             {"app_id": "test-app"},

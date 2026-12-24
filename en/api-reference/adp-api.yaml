@@ -289,6 +289,7 @@ paths:
                 url: https://files.example.com/contract.pdf
               fields:
               - name: Contract number
+                field_type: string
                 prompt: Read the contract number on the first page.
       responses:
         '200':
@@ -5400,7 +5401,7 @@ components:
           type: array
           minItems: 1
           maxItems: 20
-          description: Fields to extract, in the desired result order. Names must be unique after trimming whitespace and ignoring case.
+          description: List fields in the desired result order. Names must be unique after trimming whitespace and ignoring case. Specify the type of each ordinary field and the columns of each table to extract directly from these definitions.
           items:
             $ref: '#/components/schemas/DirectDocumentExtractField'
     DirectDocumentExtractFile:
@@ -5436,15 +5437,15 @@ components:
           description: Field name. Provide at least one non-whitespace character.
         prompt:
           type: [string, 'null']
-          description: Instructions for extracting this field. If omitted or blank, the service derives instructions from the field name.
+          description: Optional extraction instructions. If omitted or blank, the service uses default instructions based on the field name.
         field_type:
           enum: [string, number, date, table, null]
-          description: Optional field type. Omit to infer the type from the name and prompt.
+          description: Specify the type when known. Providing sub_fields implies a table. If you omit both, the service infers the type from the name and any instructions you provide.
         sub_fields:
           type: [array, 'null']
           minItems: 1
           maxItems: 30
-          description: Ordered table columns. Providing columns implies table. Omit to infer columns.
+          description: List columns in order. Each column requires only a name and defaults to string. If you specify table without columns, the service infers them.
           items:
             type: object
             additionalProperties: false

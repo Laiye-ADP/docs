@@ -197,6 +197,7 @@ For synchronous workflow results and terminal queries, `usage.credits_consumed` 
 ### 3. Custom extraction
 
 To extract fields defined for a single request, use [Extract document](/en/api-reference/adp-api/document-extraction/extract-document-direct-fast). Pass one `file` and 1–20 `fields`, then read the synchronous result in `data.extraction_result`.
+Set `fields[].field_type` when the user's request makes the type clear. List known table columns in `sub_fields`. Columns with only a `name` default to `string`. Let the service infer uncertain types and missing column lists. Add a `prompt` only for specific requirements.
 Create only when requested: `{"ai_function":1425,"app_name":"Invoice","extract_fields":[{"field_key":"no","field_name":"Number","field_type":"string"}]}`. Tables require `field_type=table` plus `sub_fields`. A returned `config_version` is not publication; publish as needed.
 Single-app top-level `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement`: omitted/null inherit, false disables; one call. Cross-page requires highlight/confidence=false. High-speed extraction omits parsing results even with `with_rec_result=true`.
 

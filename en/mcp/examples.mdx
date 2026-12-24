@@ -46,7 +46,7 @@ This request disables source locations and keeps the app’s other settings. To 
 
 ## Extract fields for one request
 
-Call `extract_document` directly when the fields are needed only for this request. You do not need to create an app first. This is a complete tool argument example:
+Call `extract_document` directly when you only need the fields for this request. Even if the user only names the invoice number and invoice date, you can specify `string` and `date` respectively. This example also asks for the invoice amount including tax, so the `prompt` specifies which total to use.
 
 ```json
 {
@@ -54,12 +54,33 @@ Call `extract_document` directly when the fields are needed only for this reques
   "fields": [
     {"name": "Supplier", "field_type": "string"},
     {"name": "Invoice number", "field_type": "string"},
-    {"name": "Total including tax", "field_type": "number", "prompt": "Extract the final amount payable, including tax."}
+    {"name": "Invoice date", "field_type": "date"},
+    {"name": "Invoice amount", "field_type": "number", "prompt": "Use the grand total including tax."}
   ]
 }
 ```
 
-This input uses `file_url` and `fields[].name` and returns synchronously. Omit `app_id`, `wait`, `file_name`, and `pages`. To extract with an existing app, provide `app_id` and `file_url` and omit `fields`. See [Tool reference](/en/mcp/tools) for both input forms.
+For purchase order line items, set `field_type: "table"` to keep each product and its quantity in the same row. List the columns and their types in order in `sub_fields`. Replace the example URL with your file URL.
+
+```json
+{
+  "file_url": "https://files.example.com/purchase-order.pdf",
+  "fields": [
+    {
+      "name": "Line items",
+      "field_type": "table",
+      "sub_fields": [
+        {"name": "Product name", "field_type": "string"},
+        {"name": "Quantity ordered", "field_type": "number"}
+      ]
+    }
+  ]
+}
+```
+
+If you need the whole table and don't know the columns, use `{"name":"Line items","field_type":"table"}` to let the service infer them.
+
+Both calls return synchronously. Omit `app_id`, `wait`, `file_name`, and `pages`. To extract with an existing app, provide `app_id` and `file_url` and omit `fields`. See [Tool reference](/en/mcp/tools) for both input forms.
 
 ## Upload multiple local files
 

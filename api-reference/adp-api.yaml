@@ -289,6 +289,7 @@ paths:
                 url: https://files.example.com/contract.pdf
               fields:
               - name: 合同编号
+                field_type: string
                 prompt: 提取合同首页标注的编号。
       responses:
         '200':
@@ -5313,7 +5314,7 @@ components:
           type: array
           minItems: 1
           maxItems: 20
-          description: 按预期的返回顺序填写字段。字段名称去除首尾空白后按不区分大小写判重。
+          description: 按预期的返回顺序填写字段。字段名称去除首尾空白后按不区分大小写判重。如果所有普通字段都指定了类型，所有表格都提供了列，服务会直接按这些定义抽取。
           items:
             $ref: '#/components/schemas/DirectDocumentExtractField'
     DirectDocumentExtractFile:
@@ -5349,15 +5350,15 @@ components:
           description: 字段名称。至少包含一个非空白字符。
         prompt:
           type: [string, 'null']
-          description: 该字段的抽取说明。省略或传入空白时，服务会根据字段名称生成说明。
+          description: 可选的取值要求。省略或留空时，服务根据字段名称提供默认说明。
         field_type:
           enum: [string, number, date, table, null]
-          description: 可选字段类型。省略时根据名称和提示词推断。
+          description: 已知类型时建议填写。提供 sub_fields 即表示表格。两项都省略时，服务根据字段名和取值要求推断类型。
         sub_fields:
           type: [array, 'null']
           minItems: 1
           maxItems: 30
-          description: 按顺序填写的表格列。提供列即表示 table；省略时自动推断列。
+          description: 按顺序填写列名，每列仅需 name，列类型默认为 string。若指定 table 但未提供列，服务会推断列。
           items:
             type: object
             additionalProperties: false

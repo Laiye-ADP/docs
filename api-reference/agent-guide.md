@@ -197,6 +197,7 @@ console.log(result.data);
 ### 3. 自定义抽取与临时开关
 
 只处理本次指定的字段时，调用[文档抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast)。直接提交一个 `file` 和 1–20 个 `fields`，使用 `data.extraction_result` 读取同步结果。
+能从用户要求确定类型时，填写 `fields[].field_type`。已知表格列时，列在 `sub_fields` 中，每列只填 `name` 时默认按 `string` 处理。不确定的类型和列交给服务推断。仅在有具体取值要求时填写 `prompt`。
 仅新建时用例 `{"ai_function":1425,"app_name":"Invoice","extract_fields":[{"field_key":"no","field_name":"Number","field_type":"string"}]}`；表格 `field_type=table` 需 `sub_fields`。返回 `config_version` 不等于发布，可按需发布。
 单应用 `enable_highlight/enable_confidence/enable_field_value_translation/enable_cross_page_enhancement` 放顶层：省略/null 继承，false 关闭，仅本次生效。跨页增强需同时关闭 highlight/confidence。高速版即使传 `with_rec_result=true` 也不返回解析结果。
 

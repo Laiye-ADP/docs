@@ -43,7 +43,7 @@ base_url = "https://adp-global.laiye.com"
 file_bytes = Path("invoice.pdf").read_bytes()
 payload = {
     "file": {"base64": base64.b64encode(file_bytes).decode("ascii")},
-    "fields": [{"name": "Invoice number", "prompt": "Extract only the invoice number. Preserve leading zeros."}],
+    "fields": [{"name": "Invoice number", "field_type": "string", "prompt": "Extract only the invoice number. Preserve leading zeros."}],
 }
 request = Request(
     base_url + "/open/agentic_doc_processor/laiye/v1/app/doc/extract/direct-fast",
