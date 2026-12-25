@@ -142,11 +142,13 @@ Check `data.granularity` in the synchronous result or in the completed task retu
 
 ## Routed extraction
 
-For a PDF containing a contract and two invoices, `extract_document_auto_match` matches each document to a candidate app by name and description, then extracts the fields configured in that app. Both hosted HTTP and Node.js (STDIO) support this without a separate classification app. For just the document types and page numbers, use `classify_document`.
+Use `extract_document_auto_match` when you’re unsure of the document type or a folder contains several types of files. Choose up to 10 candidate apps for the document types you expect. ADP uses the app names and descriptions to match each document to the most suitable app and extract its fields.
+
+Both hosted HTTP and Node.js (STDIO) support this tool. You can also extract a contract and invoices from a single PDF without a separate classification app. For just the document types and page numbers, use `classify_document`.
 
 1. Check `tools/list` for the tool on your connection. Call `list_apps` with `engine_type=extract` and `source=custom`. Choose entries in `data.list[]` with `supports_auto_match_extraction=true`. If you already have an ID, call `get_app` and check `data.supports_auto_match_extraction`.
 2. Add 1–10 distinct application IDs to `app_ids`. Eligible apps include high-speed custom extraction and global invoices and receipts in international or Southeast Asia mode. Use actual application IDs. Preset aliases such as `ootb_*` are ineligible. After trimming whitespace and ignoring case, app names must be unique and cannot be blank or equal to `unclassified`.
-3. Set `file_url` to a downloadable HTTP(S) URL. For local files, upload with [Node.js](#node-js-local-uploads) or [hosted HTTP](#hosted-http-uploads) first and use the returned `data.download_url`. Include `file_name` if needed. See [Extract from a mixed file](/en/mcp/examples#extract-from-a-mixed-file).
+3. Set `file_url` to one file’s HTTP(S) download URL. For a folder, call the tool once per file. You can reuse the same `app_ids`. For local files, upload with [Node.js](#node-js-local-uploads) or [hosted HTTP](#hosted-http-uploads) first and use the returned `data.download_url`. Include `file_name` if needed. See [Extract from a mixed file](/en/mcp/examples#extract-from-a-mixed-file).
 
 Only extraction apps return `supports_auto_match_extraction`. It is an output field only. A value of `true` means the app type and ID are eligible. ADP still checks permissions and settings when you run the tool. Skip apps marked `false`.
 

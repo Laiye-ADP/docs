@@ -159,11 +159,13 @@ Agent 组织一次性抽取参数时，按以下规则填写字段。
 
 ## 智能匹配抽取
 
-例如，一份 PDF 包含合同和两张发票。HTTP 和 Node.js（STDIO）连接都可以用 `extract_document_auto_match` 根据候选应用的名称和描述分别匹配材料，再按各应用的字段配置抽取。无需另建分类应用。只需要类别和页码时，用 `classify_document`。
+当不清楚待处理材料是什么类型，或者待处理文件夹内包含多种类型的文件，可以使用 `extract_document_auto_match` 工具，将文件夹内可能存在的文档类型作为备选应用，最多支持10个备选应用，系统根据应用名称和描述为每份材料匹配最合适的应用进行抽取。
+
+HTTP 和 Node.js（STDIO）都支持此工具。同一份 PDF 里有合同和发票时，也能分别匹配和抽取，无需另建分类应用。只需要类别和页码时，用 `classify_document`。
 
 1. 用 `tools/list` 确认当前连接提供该工具。调用 `list_apps`，传 `engine_type=extract` 和 `source=custom`。从 `data.list[]` 中选择 `supports_auto_match_extraction=true` 的应用。已知 ID 时，调用 `get_app` 查看 `data.supports_auto_match_extraction`。
 2. 选择 1～10 个不同的应用，将各自的 `app_id` 放入 `app_ids`。支持高速版自定义抽取和海外发票及收据应用（国际通用或东南亚模式）。请使用实际应用 ID，不能直接传 `ootb_*` 预置别名。应用名称去除首尾空格并忽略大小写后须唯一，不能为空或为 `unclassified`。
-3. 在 `file_url` 填写可下载的 HTTP(S) 地址。本地文件先[上传](#文件上传)，使用上传结果中的 `data.download_url`。可选传入 `file_name`。完整调用见[混合材料智能匹配抽取](/mcp/examples#混合材料智能匹配抽取)。
+3. 每次在 `file_url` 填写一个文件的 HTTP(S) 下载地址。处理文件夹时，每个文件调用一次，可复用同一组 `app_ids`。本地文件先[上传](#文件上传)，使用上传结果中的 `data.download_url`。可选传入 `file_name`。完整调用见[混合材料智能匹配抽取](/mcp/examples#混合材料智能匹配抽取)。
 
 `supports_auto_match_extraction` 只在抽取应用的返回结果中提供，不能作为查询参数。`true` 表示应用类型和 ID 符合候选条件，实际运行仍会检查权限和配置。值为 `false` 时，请跳过该应用。
 
