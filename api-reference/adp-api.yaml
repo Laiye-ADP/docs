@@ -19,7 +19,7 @@ tags:
   - name: 文档转换
     description: 将 PDF、Office、OFD 和图片转换为页面图片或电子表格结构。
   - name: 应用管理
-    description: 创建、修改、删除和查询抽取应用及配置，查询业务工作流模板。
+    description: 创建、修改和查询应用及配置，删除应用实例，查询业务工作流模板。
   - name: Webhook
     description: 查询事件目录并管理事件回调。
   - name: 账户
@@ -641,8 +641,8 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/delete:
     post:
       tags: [应用管理]
-      summary: 删除抽取应用
-      description: 删除抽取应用，删除后无法恢复。删除高速版自定义抽取应用时，复用该接口并传入高速版应用的 app_id。
+      summary: 删除应用
+      description: 删除指定的应用实例及其关联配置和数据。抽取、解析、分类、工作流和从开箱即用模板创建的应用均使用目标实例的 `app_id`。删除实例不会删除共享模板。删除后无法恢复，请先核对应用 ID，并通过响应中的 `data.success` 确认是否删除成功。
       operationId: deleteExtractionApp
       security:
         - ApiKeyAuth: []
@@ -3158,7 +3158,7 @@ components:
             classification:
               $ref: '#/components/examples/ClassificationAppConfig'
     ExtractionAppDeleteResponse:
-      description: 抽取应用删除结果。
+      description: 应用删除结果。
       content:
         application/json:
           schema:
@@ -6168,7 +6168,7 @@ components:
       properties:
         app_id:
           type: string
-          description: 应用 ID。删除高速版自定义抽取应用时，传入高速版应用的 app_id。
+          description: 目标应用的真实实例 ID。若仅有 `ootb_*` 模板别名，请在工作台「我的应用」中核实并删除目标实例。
       required: [app_id]
     AppVersionDeleteRequest:
       type: object

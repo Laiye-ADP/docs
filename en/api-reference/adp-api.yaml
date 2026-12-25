@@ -19,7 +19,7 @@ tags:
   - name: Document conversion
     description: Convert PDFs, Office documents, OFD files, and images into page images or native spreadsheet structures.
   - name: Application management
-    description: Create, update, delete, and query extraction applications and configurations, and discover business workflow templates.
+    description: Create, update, and query applications and configurations, delete application instances, and discover business workflow templates.
   - name: Webhook
     description: List system events and manage event callbacks.
   - name: Account
@@ -641,8 +641,8 @@ paths:
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/delete:
     post:
       tags: [Application management]
-      summary: Delete extraction application
-      description: Delete an extraction application. This action cannot be undone. To delete a high-speed custom extraction application, reuse this endpoint and pass the app_id of the high-speed application.
+      summary: Delete an application
+      description: Delete an application instance and its associated configuration and data. For extraction, parsing, classification, workflow, and ready-to-use applications, supply the target instance’s `app_id`. Deleting an instance leaves the shared template intact. This action cannot be undone. Verify the ID before submitting and check `data.success` in the response.
       operationId: deleteExtractionApp
       security:
         - ApiKeyAuth: []
@@ -3035,7 +3035,7 @@ components:
             classification:
               $ref: '#/components/examples/ClassificationAppConfig'
     ExtractionAppDeleteResponse:
-      description: Extraction application deletion result.
+      description: Application deletion result.
       content:
         application/json:
           schema:
@@ -6267,7 +6267,7 @@ components:
       properties:
         app_id:
           type: string
-          description: Application ID. To delete a high-speed custom extraction application, pass the app_id of the high-speed application.
+          description: ID of the target application instance. If you only have an `ootb_*` template alias, identify and delete the intended instance under My applications in the workspace.
       required: [app_id]
     AppVersionDeleteRequest:
       type: object

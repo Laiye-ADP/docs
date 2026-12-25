@@ -24,7 +24,7 @@ The table lists business tools shared by Mainland China and Global. Node.js `upl
 | `run_workflow` | `app_id` | Start a new run with the app ID of a published workflow. Provide `inputs` and `files` as required. When a synchronous run ends, use `usage` to [check workflow charges](#check-workflow-charges). |
 | `create_app` | `app_name` + (`extract_fields` or `engine_type=classify` + `classify_types`) | Save extraction fields with `engine_type=extract` (default) or classification categories and in-page splitting settings with `engine_type=classify`. Returns the app ID. |
 | `update_app` | `app_id` + (`app_name` or `description` or `extract_fields` or `enable_page_segmentation`) | Edit a custom extraction app’s name, description, or fields, or change a classification app’s in-page splitting setting. |
-| `delete_app` | `app_id` | Delete a custom extraction application and its associated configuration and extracted data. |
+| `delete_app` | `app_id` | Use the instance ID to [delete an application](/en/api-reference/adp-api/application-management/delete-extraction-application) and its associated configuration and data. Template IDs starting with `ootb_` cannot be used for deletion. This action cannot be undone. |
 | `list_apps` | None | List parsing, extraction, and classification apps by default. Set `engine_type=workflow` to find the `app_id` of a published workflow. |
 | `get_app` | `app_id` | Check settings such as the parsing mode or extraction fields by app ID. Include `engine_type=workflow` to view workflow details. |
 | `get_task` | `task_ref` or `task_id` + `task_type` | Get the status and available results of a document task or workflow run. Use the original `task_ref` to check settlement for routed extraction or a workflow run. |
@@ -33,6 +33,13 @@ The table lists business tools shared by Mainland China and Global. Node.js `upl
 | `submit_user_feedback` | `feedback_type` + `content` | Submit an ADP issue, feature request, or improvement suggestion when the user explicitly asks or agrees to do so. Include the feedback type, summary, and relevant business context. Returns the submission status and any feedback ID provided by the service. The hosted tool accepts text. The Node.js tool attaches specified run logs, extraction configuration, or files only with explicit user authorization. Follow-up contact details can be included in the summary. |
 
 {/* mcp-tool-catalog:end */}
+
+## Confirm the instance ID before deleting an app
+
+Both `data.list[].app_id` from `list_apps` and `data.app_id` from `get_app` can contain a ready-to-use template ID. IDs starting with `ootb_` work for document processing. Several app instances can share one template, so its ID cannot identify which instance to delete.
+
+1. Use `delete_app` only when the user explicitly asks to delete the entire app. If you only know the name, look it up with `list_apps`. If several apps share the same name, confirm the target with the user.
+2. Pass the target instance ID as `app_id` to `delete_app`. If you only find a template ID, ask the user for the instance ID returned when the app was created. Confirm it before deleting the app. The shared template remains available.
 
 ## Node.js local uploads
 

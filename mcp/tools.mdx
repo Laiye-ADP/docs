@@ -24,7 +24,7 @@ STDIO 连接和 HTTP 连接提供相同的主要业务能力，文件上传方�
 | `run_workflow` | `app_id` | 用已发布工作流的应用 ID 发起一次新运行。按工作流要求提供 `inputs` 和 `files`。同步运行结束后可在 `usage` 中[核对工作流积分](#核对工作流积分)。 |
 | `create_app` | `app_name` + (`extract_fields` 或 `engine_type=classify` + `classify_types`) | 通过 `engine_type=extract`（默认）保存抽取字段，或通过 `engine_type=classify` 保存分类类别和页内拆分设置，返回应用 ID。 |
 | `update_app` | `app_id` + (`app_name` 或 `description` 或 `extract_fields` 或 `enable_page_segmentation`) | 修改自定义抽取应用的名称、说明或字段，或设置分类应用的页内拆分开关。 |
-| `delete_app` | `app_id` | 删除自定义抽取应用及其关联配置和抽取数据。 |
+| `delete_app` | `app_id` | 用实例 ID [删除应用](/api-reference/adp-api/application-management/delete-extraction-application)及其关联配置和数据。不能使用 `ootb_` 开头的模板标识。删除后无法恢复。 |
 | `list_apps` | 无 | 默认列出解析、抽取和分类应用。传 `engine_type=workflow` 查找已发布工作流的 `app_id`。 |
 | `get_app` | `app_id` | 按应用 ID 核对解析模式、抽取字段等可见配置。查看工作流详情时加上 `engine_type=workflow`。 |
 | `get_task` | `task_ref` 或 `task_id` + `task_type` | 查询文档任务或工作流运行的状态和可用结果。用原 `task_ref` 查询智能匹配抽取或工作流的积分结算情况。 |
@@ -33,6 +33,13 @@ STDIO 连接和 HTTP 连接提供相同的主要业务能力，文件上传方�
 | `submit_user_feedback` | `feedback_type` + `content` | 当用户明确要求或同意向 ADP 提交使用问题、功能需求或改进建议时调用。提交反馈类型、问题摘要和相关业务背景，返回提交状态及接口提供的反馈编号。HTTP 连接接收文字反馈。STDIO 连接仅在用户明确授权后附带指定的运行日志、抽取配置或运行文件，并可在摘要中写入用于跟进的联系方式。 |
 
 {/* mcp-tool-catalog:end */}
+
+## 删除应用前确认实例 ID
+
+`list_apps` 返回的 `data.list[].app_id` 和 `get_app` 返回的 `data.app_id` 都可能是开箱即用模板标识。以 `ootb_` 开头的 ID 可用于文档处理，但同一个模板可以创建多个应用实例，无法用它确定要删除哪一个。
+
+1. 仅在用户明确要求删除整个应用时使用 `delete_app`。只知道名称时，用 `list_apps` 查找。若有重名，先与用户确认目标应用。
+2. 将目标实例的真实 ID 传给 `delete_app` 的 `app_id`。如果只查到模板标识，请用户提供创建应用时返回的实例 ID，确认后再删除。删除实例不会删除共享模板。
 
 ## 文件上传
 

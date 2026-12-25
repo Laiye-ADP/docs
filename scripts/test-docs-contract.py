@@ -792,6 +792,19 @@ class DocsContractTests(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         contract.check_mcp_public_catalog(changed, name)
 
+    def test_mcp_deletion_distinguishes_template_and_instance_ids(self):
+        for page, terms in (
+            ("mcp/tools.mdx", ("文档处理", "多个应用实例", "请用户提供", "实例 ID")),
+            ("en/mcp/tools.mdx", ("document processing", "app instances", "ask the user", "instance ID")),
+        ):
+            with self.subTest(page=page):
+                text = (ROOT / page).read_text(encoding="utf-8")
+                row = next(line for line in text.splitlines() if line.startswith("| `delete_app` |"))
+                self.assertIn("`ootb_`", row)
+                section = next(s for s in text.split("\n## ") if "`delete_app`" in s and "`data.list[].app_id`" in s)
+                for term in ("`list_apps`", "`get_app`", "`data.app_id`", "`ootb_`", *terms):
+                    self.assertIn(term, section)
+
     def test_mcp_workflow_usage_example_matches_openapi(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language):
