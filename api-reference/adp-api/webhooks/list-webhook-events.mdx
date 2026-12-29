@@ -2,4 +2,7 @@
 title: "查询 Webhook 事件目录"
 sidebarTitle: "查询 Webhook 事件目录"
 openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/webhook/events"
+description: "列出可订阅的 Webhook 事件。"
 ---
+
+不同事件的回调内容可能不同。`collaboration_timeout` 可配置订阅，但不保证实际投递。

@@ -2,4 +2,7 @@
 title: "Update Webhook"
 sidebarTitle: "Update Webhook"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/webhook/update"
+description: "Update a webhook’s callback URL, events, or application scope."
 ---
+
+Omit `app_id` to keep the current scope. Passing `null` or an empty array subscribes the webhook to all apps in the account.

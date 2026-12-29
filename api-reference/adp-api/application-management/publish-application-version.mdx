@@ -4,13 +4,6 @@ description: 指定抽取或独立分类应用运行时优先使用的配置版�
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish
 ---
 
-建议指定 `app_id` 和 `config_version`，例如 `v2`。成功后核对 `data.published` 为 `true`，且 `data.config_version` 与预期一致。重复指定当前已发布版本会返回相同的版本号。
+建议指定要发布的版本。分类应用已有发布版本时，[修改配置](/api-reference/adp-api/application-management/update-extraction-application)后需重新发布，后续任务才会使用新配置。
 
-| 应用类型 | 省略 `config_version` 时的行为 |
-| --- | --- |
-| 经典版、高速版及海外发票抽取 | 发布最新的未发布版本。如果没有可发布版本，接口返回错误。 |
-| 独立分类（`1426`，需所在环境支持分类版本发布） | 发布最新保存的版本。 |
-
-## 分类结果仍沿用旧配置时
-
-独立分类优先使用已发布的配置，从未发布过时使用最新保存的配置。例如，发布 `v1` 后[更新类别或开启页内拆分](/api-reference/adp-api/application-management/update-extraction-application)得到 `v2`，在发布 `v2` 之前，新任务仍使用 `v1`。发布后重新提交[文档分类](/api-reference/adp-api/document-classification/classify-document)，在返回的 `data.config_version` 中确认实际使用的版本。
+发布后，可[对文档重新分类](/api-reference/adp-api/document-classification/classify-document)，通过 `data.config_version` 核对实际使用的版本。

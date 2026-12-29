@@ -4,7 +4,6 @@
   const REQUIRED_PILL_SELECTOR = '[data-component-part="field-required-pill"]';
   const BLOCKED_ATTR = 'data-api-required-blocked';
   const FILE_SOURCE_ENDPOINT = /\/v1\/app\/doc\/(?:classify|extract\/routed)(?:\/create\/task)?$/;
-  const SHOW_CHILD_ATTRIBUTES_PATTERN = /^(Show child attributes|显示子属性)$/i;
   const REQUEST_SCHEMA_PARAM = 'request-schema';
   const REQUEST_SCHEMA_MAX_RETRIES = 80;
   const APP_LIST_CAPABILITIES = [
@@ -28,13 +27,11 @@
   };
 
   let scheduled = false;
-  let childAttributesScheduled = false;
   let requestSchemaScheduled = false;
   let requestSchemaRetryCount = 0;
   let requestSchemaRetryTimer;
   let requestSchemaLocationKey = '';
   let appliedSchemaTabs = new WeakSet();
-  const expandedChildAttributeButtons = new WeakSet();
 
   function isVisible(element) {
     if (!(element instanceof HTMLElement)) {
@@ -295,54 +292,6 @@
     }
   }
 
-  function isShowChildAttributesButton(element) {
-    if (!(element instanceof HTMLElement)) {
-      return false;
-    }
-
-    const label = (element.getAttribute('aria-label') || element.textContent || '')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    return SHOW_CHILD_ATTRIBUTES_PATTERN.test(label);
-  }
-
-  function childAttributesControls() {
-    const controls = new Set();
-
-    Array.from(document.querySelectorAll('*'))
-      .filter(isShowChildAttributesButton)
-      .forEach((element) => {
-        controls.add(
-          element.closest('button, [role="button"], [tabindex], summary') || element
-        );
-      });
-
-    return Array.from(controls);
-  }
-
-  function expandChildAttributes() {
-    childAttributesScheduled = false;
-
-    childAttributesControls().forEach((control) => {
-      if (expandedChildAttributeButtons.has(control)) {
-        return;
-      }
-
-      expandedChildAttributeButtons.add(control);
-      control.click();
-    });
-  }
-
-  function scheduleChildAttributesExpansion() {
-    if (childAttributesScheduled) {
-      return;
-    }
-
-    childAttributesScheduled = true;
-    window.requestAnimationFrame(expandChildAttributes);
-  }
-
   function retryRequestSchemaSelection() {
     if (
       requestSchemaRetryTimer ||
@@ -421,7 +370,6 @@
 
   new MutationObserver(() => {
     scheduleUpdate();
-    scheduleChildAttributesExpansion();
     scheduleRequestSchemaSelection();
   }).observe(document.documentElement, {
     attributes: true,
@@ -430,10 +378,8 @@
   });
 
   window.addEventListener('pageshow', scheduleUpdate);
-  window.addEventListener('pageshow', scheduleChildAttributesExpansion);
   window.addEventListener('pageshow', scheduleRequestSchemaSelection);
   window.addEventListener('popstate', scheduleRequestSchemaSelection);
   scheduleUpdate();
-  scheduleChildAttributesExpansion();
   scheduleRequestSchemaSelection();
 })();

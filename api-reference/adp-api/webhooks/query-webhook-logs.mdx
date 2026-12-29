@@ -2,4 +2,7 @@
 title: "查询 Webhook 投递日志"
 sidebarTitle: "查询 Webhook 投递日志"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/webhook/logs"
+description: "查询 Webhook 的投递状态和接收端响应。"
 ---
+
+每次最多查询 30 天。日志可能包含同一租户下其他账号的投递记录和敏感信息。仅限受信任的租户管理员使用，建议按 `webhook_id` 缩小查询范围。请勿向终端用户展示原始日志。

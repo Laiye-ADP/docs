@@ -2,4 +2,11 @@
 title: "Create Webhook"
 sidebarTitle: "Create Webhook"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/webhook/create"
+description: "Subscribe to application events at a public HTTPS endpoint you control."
 ---
+
+Each account can have up to five webhooks. Choose the [events to subscribe to](/en/api-reference/adp-api/webhooks/list-webhook-events) and configure the receiver to return HTTP 200 promptly.
+
+<Accordion title="Callback delivery and signature verification">
+  Each callback sends a JSON POST body containing `event_type`, `timestamp`, and `data`. Production callbacks include `X-Webhook-Signature` and `X-Webhook-Timestamp`. The API does not provide the signing secret, so its responses alone cannot verify signatures. Retry timing and counts are not guaranteed.
+</Accordion>

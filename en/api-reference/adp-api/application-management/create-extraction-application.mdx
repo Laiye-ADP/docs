@@ -5,13 +5,6 @@ openapi: "/en/api-reference/create-extraction-application.yaml POST /open/agenti
 description: "Create a high-speed or standard custom extraction application and get its ID."
 ---
 
-Choose an application type, then define the fields in `extract_fields`.
+For high-speed extraction, you can [generate fields from a sample file](/en/api-reference/adp-api/application-management/generate-extraction-field-config) before creating the application.
 
-| Type | `ai_function` | Field configuration |
-| --- | --- | --- |
-| High-speed | `1425` | Up to 100 individual fields and 10 tables, with up to 30 columns per table. Give each field, table, and column a unique `field_key`. |
-| Standard | `1406` | Up to 20 fields. Specify `parse_mode` when you create the application. |
-
-For high-speed extraction, you can [generate fields from a sample file](/en/api-reference/adp-api/application-management/generate-extraction-field-config). Field value translation, source highlighting, and confidence scores are off by default.
-
-Save the returned `data.app_id` for [document extraction](/en/api-reference/adp-api/document-extraction/extract-document). To pin a configuration for future runs, [publish a version](/en/api-reference/adp-api/application-management/publish-application-version). To split a document by category, [create a classification application](/en/api-reference/adp-api/application-management/create-classification-application).
+Use the returned `data.app_id` to [extract a document](/en/api-reference/adp-api/document-extraction/extract-document). To pin the configuration for future runs, [publish a version](/en/api-reference/adp-api/application-management/publish-application-version).
