@@ -38,6 +38,12 @@ description: "将文档中的文字、表格和页面结构整理成可阅读、
 
 解析成功后，从 `data.doc_recognize_result` 读取内容。用于知识库前，建议先对照原文检查扫描不清晰的页面、表格和多栏文字的阅读顺序。
 
+## 复用解析配置
+
+经常处理同类文档时，可以先[查询自定义解析应用的配置](/api-reference/adp-api/application-management/get-parsing-application-configuration)。在支持[更新解析配置](/api-reference/adp-api/application-management/update-parsing-application)的环境中，有权限的用户可以调整模式和选项，供后续处理复用。如果只想用一份文件对比效果，可在解析请求中临时指定参数。
+
+需要在业务系统里上传文件、调整应用配置并重新解析时，可以嵌入[文档解析页](/sdk/frontend-components/extraction-parsing)。保存配置不会自动重跑已处理的文档。
+
 ## PDF 文本优先
 
 在文档解析应用中，打开「应用配置」，展开「解析配置」，即可开启「PDF 文本优先」。

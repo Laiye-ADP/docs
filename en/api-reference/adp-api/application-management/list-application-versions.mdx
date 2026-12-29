@@ -1,0 +1,41 @@
+---
+title: "List extraction app versions"
+sidebarTitle: "List extraction app versions"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/list"
+description: "List saved versions of a custom extraction app and identify the published version."
+---
+
+Use this endpoint in deployments that support version listing for [custom extraction apps](/en/guide/extraction/custom-applications). It accepts standard (`1406`) and high-speed (`1425`) apps you can read. Preset apps and classification apps are excluded.
+
+## Request
+
+Set up [authentication](/en/products/adp-api) and replace `YOUR_APP_ID` with the [application ID](/en/guide/get-application-id). Only `app_id` is accepted in the JSON body. Use a nonempty ID without whitespace.
+
+```json
+{
+  "app_id": "YOUR_APP_ID"
+}
+```
+
+## Identify the published version
+
+Check that `code` is `success`. The entries in `data.list` are ordered by creation time, newest first. Look for `published: true` to find the version used for new requests. If every entry is `false`, the app has no published version. An empty list means no versions have been saved.
+
+```json
+{
+  "code": "success",
+  "message": "",
+  "tips": null,
+  "data": {
+    "app_id": "YOUR_APP_ID",
+    "list": [
+      { "config_version": "v2", "published": false, "description": "" },
+      { "config_version": "v1", "published": true, "description": "" }
+    ]
+  }
+}
+```
+
+Here, `v2` is the latest save and `v1` is still published. Pass `app_id` and `config_version` to [inspect a configuration](/en/api-reference/adp-api/application-management/get-application-configuration). To switch the version used for future requests, [publish the chosen version](/en/api-reference/adp-api/application-management/publish-application-version).
+
+If `error.code` is `APPLICATION_NOT_AVAILABLE`, check the app ID, app type, and read permissions. See [error codes](/en/api-reference/error-codes).

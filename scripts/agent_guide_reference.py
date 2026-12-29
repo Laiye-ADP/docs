@@ -24,6 +24,7 @@ CORE_RESPONSE_FIELDS = {
     "id", "task_number", "task_state", "output_result", "collaboration_result",
     "field_verify_state", "field_verify_values", "table_verify_values",
     "config_version", "app_id", "app_name", "app_code", "ai_function",
+    "allowed_parse_modes", "stamp_recognition_available",
     "extract_fields", "sub_fields", "classify_types", "type_name", "description",
     "range", "offset", "size", "total", "list", "events", "event_types",
     "webhook_id", "webhook_url", "webhook_list", "logs", "is_active",

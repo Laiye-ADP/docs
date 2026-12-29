@@ -267,6 +267,7 @@
                     "pages": [
                       "api-reference/adp-api/application-management/generate-extraction-field-config",
                       "api-reference/adp-api/application-management/generate-classification-field-config",
+                      "api-reference/adp-api/application-management/list-application-versions",
                       "api-reference/adp-api/application-management/publish-application-version",
                       "api-reference/adp-api/application-management/delete-application-configuration"
                     ]
@@ -277,6 +278,8 @@
                     "expanded": false,
                     "pages": [
                       "api-reference/adp-api/application-management/get-application-configuration",
+                      "api-reference/adp-api/application-management/get-parsing-application-configuration",
+                      "api-reference/adp-api/application-management/update-parsing-application",
                       "api-reference/adp-api/application-management/update-extraction-application",
                       "api-reference/adp-api/application-management/delete-extraction-application"
                     ]
@@ -673,6 +676,7 @@
                     "pages": [
                       "en/api-reference/adp-api/application-management/generate-extraction-field-config",
                       "en/api-reference/adp-api/application-management/generate-classification-field-config",
+                      "en/api-reference/adp-api/application-management/list-application-versions",
                       "en/api-reference/adp-api/application-management/publish-application-version",
                       "en/api-reference/adp-api/application-management/delete-application-configuration"
                     ]
@@ -683,6 +687,8 @@
                     "expanded": false,
                     "pages": [
                       "en/api-reference/adp-api/application-management/get-application-configuration",
+                      "en/api-reference/adp-api/application-management/get-parsing-application-configuration",
+                      "en/api-reference/adp-api/application-management/update-parsing-application",
                       "en/api-reference/adp-api/application-management/update-extraction-application",
                       "en/api-reference/adp-api/application-management/delete-extraction-application"
                     ]

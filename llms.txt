@@ -79,9 +79,12 @@
 - [创建工作流应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/create-workflow-application-from-template.md): 从财务应付、费用报销或财务报表模板创建并发布当前账号的工作流应用，返回可直接运行的应用 ID。
 - [AI 生成抽取字段配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/generate-extraction-field-config.md): 从一个样例文件生成高速自定义抽取字段配置。
 - [AI 生成分类字段配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/generate-classification-field-config.md): 根据一份样例文件生成文档类别和分类判定标准。
+- [查询抽取应用配置版本列表](https://adp-doc.laiye.com/api-reference/adp-api/application-management/list-application-versions.md): 列出自定义抽取应用保存的配置版本，确认当前发布的是哪一版。
 - [发布应用配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/publish-application-version.md): 指定抽取或独立分类应用运行时优先使用的配置版本。
 - [删除应用配置版本](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-application-configuration.md)
 - [查询应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/get-application-configuration.md): 按应用 ID 和可选版本号读取抽取字段或分类类别。
+- [查询解析应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/get-parsing-application-configuration.md): 按应用 ID 读取自定义解析应用的解析模式和已保存的选项。
+- [更新解析应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/update-parsing-application.md): 修改已有自定义解析应用的解析模式或解析选项。
 - [修改应用配置](https://adp-doc.laiye.com/api-reference/adp-api/application-management/update-extraction-application.md): 按应用 ID 修改自定义抽取、开箱即用抽取或独立分类应用的配置。
 - [删除应用](https://adp-doc.laiye.com/api-reference/adp-api/application-management/delete-extraction-application.md)
 - [创建协同规则](https://adp-doc.laiye.com/api-reference/adp-api/collaboration/create-collaboration-rule.md): 为抽取应用创建转人工审核的触发规则。
@@ -101,7 +104,7 @@
 - [Python SDK](https://adp-doc.laiye.com/sdk/python.md): 使用 Python SDK 调用 ADP，并对接文档组件。
 - [Java SDK](https://adp-doc.laiye.com/sdk/java.md): 使用 Java SDK 调用 ADP，并对接文档组件。
 - [Node.js SDK](https://adp-doc.laiye.com/sdk/nodejs.md): 使用 Node.js SDK 调用 ADP，并对接文档组件。
-- [抽取与解析组件](https://adp-doc.laiye.com/sdk/frontend-components/extraction-parsing.md): 在业务页面展示原文、解析结果和抽取字段，并支持双向定位。
+- [抽取与解析组件](https://adp-doc.laiye.com/sdk/frontend-components/extraction-parsing.md): 嵌入解析或高速抽取应用，修改配置并处理文档，或单独展示已有结果。
 - [人机协同组件](https://adp-doc.laiye.com/sdk/frontend-components/human-review.md): 加载审核任务，查看原文和抽取字段，修改并提交审核。
 - [ADP MCP](https://adp-doc.laiye.com/products/adp-mcp.md): 按 Cursor、Claude Code、Claude、VS Code、ChatGPT、Codex、Windsurf 等客户端快速配置 ADP MCP。
 - [STDIO 连接](https://adp-doc.laiye.com/mcp/nodejs.md): 通过 STDIO 和 API Key 连接 ADP MCP，上传本地文件并处理文档。
@@ -185,9 +188,12 @@
 - [Create an application from a workflow template](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/create-workflow-application-from-template.md): Create and publish an accounts payable, expense reimbursement, or financial reporting workflow application for the current account and return its runnable application ID.
 - [Generate extraction field configuration from a sample file](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/generate-extraction-field-config.md): Generate a field configuration for high-speed custom extraction from a single sample file.
 - [Generate classification field configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/generate-classification-field-config.md): Generate document categories and classification criteria from a sample file.
+- [List extraction app versions](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/list-application-versions.md): List saved versions of a custom extraction app and identify the published version.
 - [Publish a configuration version](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/publish-application-version.md): Choose the configuration that extraction or standalone classification uses for future runs.
 - [Delete an application configuration version](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-application-configuration.md)
 - [Get application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/get-application-configuration.md): Retrieve extraction fields or classification categories for an application ID and optional version.
+- [Get parsing app settings](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/get-parsing-application-configuration.md): Read the saved mode and options for a custom parsing app by ID.
+- [Update parsing app settings](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/update-parsing-application.md): Save the parsing mode or options in an existing custom parsing app.
 - [Update application configuration](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/update-extraction-application.md): Update custom extraction, template-based extraction, or standalone classification settings by application ID.
 - [Delete an application](https://adp-doc.laiye.com/en/api-reference/adp-api/application-management/delete-extraction-application.md)
 - [Create collaboration rule](https://adp-doc.laiye.com/en/api-reference/adp-api/collaboration/create-collaboration-rule.md): Create conditions that route extraction results to human review.
@@ -207,7 +213,7 @@
 - [Python SDK](https://adp-doc.laiye.com/en/sdk/python.md): Call ADP and connect document components with the Python SDK.
 - [Java SDK](https://adp-doc.laiye.com/en/sdk/java.md): Call ADP and connect document components with the Java SDK.
 - [Node.js SDK](https://adp-doc.laiye.com/en/sdk/nodejs.md): Call ADP and connect document components with the Node.js SDK.
-- [Extraction and parsing component](https://adp-doc.laiye.com/en/sdk/frontend-components/extraction-parsing.md): Display source documents, parsing results, and extracted fields with linked highlighting.
+- [Extraction and parsing component](https://adp-doc.laiye.com/en/sdk/frontend-components/extraction-parsing.md): Embed a parsing or extraction app, edit settings and run processing, or display existing results.
 - [Human review component](https://adp-doc.laiye.com/en/sdk/frontend-components/human-review.md): Load a review task, compare extracted fields with the source document, and submit the review.
 - [ADP MCP](https://adp-doc.laiye.com/en/products/adp-mcp.md): Quickly configure ADP MCP in Cursor, Claude Code, Claude, VS Code, ChatGPT, Codex, Windsurf, and other clients.
 - [Node.js](https://adp-doc.laiye.com/en/mcp/nodejs.md): Connect to ADP MCP over STDIO with an API key, upload local files, and process documents.

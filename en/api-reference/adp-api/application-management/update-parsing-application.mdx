@@ -1,0 +1,52 @@
+---
+title: "Update parsing app settings"
+sidebarTitle: "Update parsing app settings"
+openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-catalog/parse/update"
+description: "Save the parsing mode or options in an existing custom parsing app."
+---
+
+Use this operation only in deployments that support saving custom parsing app settings. You need edit permission for the custom parsing app (`1407`). [Read the current settings](/en/api-reference/adp-api/application-management/get-parsing-application-configuration) first. The update changes the app in place and can affect other callers. It does not create or publish a version.
+
+## Enable PDF text priority
+
+Set the [authentication header](/en/products/adp-api) and replace `YOUR_APP_ID` with your app ID. Send `app_id` and at least one setting. To disable an option, send `false`. Do not send `null`, `config_version` or other fields from the response.
+
+```json
+{
+  "app_id": "YOUR_APP_ID",
+  "enable_pdf_parse": true
+}
+```
+
+## Check the saved value and parse again
+
+Check that `code` is `success` and `data.enable_pdf_parse` is `true`. In this example, the version name stays `v1`. The response is abbreviated.
+
+```json
+{
+  "code": "success",
+  "message": "",
+  "tips": null,
+  "data": {
+    "app_id": "YOUR_APP_ID",
+    "app_name": "Policy documents",
+    "source": "custom",
+    "engine_type": "parse",
+    "ai_function": 1407,
+    "config_version": "v1",
+    "parse_mode": "standard",
+    "remove_header_footer": false,
+    "enable_highlight": true,
+    "enable_pdf_parse": true,
+    "enable_stamp_recognition": false,
+    "allowed_parse_modes": ["standard", "fast_vlm", "agentic_v2", "thai_ocr"],
+    "stamp_recognition_available": true
+  }
+}
+```
+
+The response may also include the read-only fields `data.allowed_parse_modes` and `data.stamp_recognition_available`. Do not copy them into the update request. Change the mode with `parse_mode` or toggle stamp recognition with `enable_stamp_recognition`.
+
+Saving does not reprocess a file. Submit the file and the same `app_id` to [Parse a document](/en/api-reference/adp-api/document-parsing/recognize-document) to get a new result. For a one-time override, use `model_params.recognize_config` on the parsing request.
+
+If a different version is published, resolve the version conflict before trying to save again. For other failures, check edit permission, the modes available in your deployment and the [error details](/en/api-reference/error-codes).

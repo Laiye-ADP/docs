@@ -27,6 +27,8 @@ curl 'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-catal
 
 When `code` is `success`, check the name and source of each entry in `data.list`. Pass the selected entry's `app_id` to the extraction, parsing, or classification endpoint. To inspect extraction fields, add `with_output_schema=true` and read the entry's `output_schema`.
 
+For a custom parsing app, use `engine_type=parse&source=custom` and [read its settings](/en/api-reference/adp-api/application-management/get-parsing-application-configuration) by `app_id`. Listing an app does not grant edit permission.
+
 The `document_type` filter limits results to extraction apps. Omit `engine_type` or set it to `extract` or `document` when using this filter. If `code` differs from `success`, check the filter combination and see [Common errors](/en/api-reference/error-codes).
 
 ## Find workflows

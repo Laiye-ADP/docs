@@ -291,27 +291,30 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 |cancelDocumentClassifyTask|POST D/app/doc/classify/cancel/task/{task_id}|—|E+S5|文档抽取|
 |createClassificationTask|POST D/app/doc/classify/create/task|P26|E+S35|文档抽取|
 |classifyDocument|POST D/app/doc/classify|P26|E+S35|文档抽取|
-|publishApplicationVersion|POST D/app-manage/version/publish|P27|E+S36|应用管理|
-|listAppCatalog|GET D/app-catalog|—;q:engine_type:"extract"/"parse"/"classify"/"workflow"/"document";source:"all"/"preset"/"custom"="all";app_name:str;document_type:str;with_output_schema:bool=false;offset:int=0;limit:int=20|E+S37|应用管理|
+|listApplicationVersions|POST D/app-manage/version/list|P13|E+S36|应用管理|
+|publishApplicationVersion|POST D/app-manage/version/publish|P27|E+S37|应用管理|
+|listAppCatalog|GET D/app-catalog|—;q:engine_type:"extract"/"parse"/"classify"/"workflow"/"document";source:"all"/"preset"/"custom"="all";app_name:str;document_type:str;with_output_schema:bool=false;offset:int=0;limit:int=20|E+S38|应用管理|
+|getParsingApplicationConfiguration|GET D/app-catalog/detail|—;q:app_id*:str|E+S39|应用管理|
+|updateParsingApplication|POST D/app-catalog/parse/update|P28|E+S39|应用管理|
 
 ### 内置操作变体
 
 复用目标操作路径与输入 P，app_id 选择上方内置目录，不查私有应用列表；响应 shape 仍按内置契约区分。
 |operationId|Preset|Target / distinct endpoint|HTTP200|
 |---|---|---|---|
-|extractDomesticBill|domestic|extractDocument;P28|E+S38+usage?|
-|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P28|E+S39|
-|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S38+recorded_credits?+usage?|
-|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P29|E+S40|
-|extractCardDocument|cards|extractDocument;P30|E+S41+usage?|
-|createCardDocumentExtractTask|cards|createDocumentExtractTask;P30|E+S39|
-|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S41+recorded_credits?+usage?|
-|extractPurchaseOrder|orders|extractDocument;P31|E+S41+usage?|
-|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P31|E+S39|
-|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S41+recorded_credits?+usage?|
-|extractOverseasDocuments|overseas|extractDocument;P32|E+S42+usage?|
-|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P33|E+S39|
-|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S42+recorded_credits?+usage?|
+|extractDomesticBill|domestic|extractDocument;P29|E+S40+usage?|
+|createDomesticBillExtractTask|domestic|createDocumentExtractTask;P29|E+S41|
+|queryDomesticBillExtractTask|domestic|queryDocumentExtractTask;—|E+S40+recorded_credits?+usage?|
+|verifyDomesticInvoice|domestic|POST D/app/invoice/verify;P30|E+S42|
+|extractCardDocument|cards|extractDocument;P31|E+S43+usage?|
+|createCardDocumentExtractTask|cards|createDocumentExtractTask;P31|E+S41|
+|queryCardDocumentExtractTask|cards|queryDocumentExtractTask;—|E+S43+recorded_credits?+usage?|
+|extractPurchaseOrder|orders|extractDocument;P32|E+S43+usage?|
+|createPurchaseOrderExtractTask|orders|createDocumentExtractTask;P32|E+S41|
+|queryPurchaseOrderExtractTask|orders|queryDocumentExtractTask;—|E+S43+recorded_credits?+usage?|
+|extractOverseasDocuments|overseas|extractDocument;P33|E+S44+usage?|
+|createOverseasDocumentExtractTask|overseas|createDocumentExtractTask;P34|E+S41|
+|queryOverseasDocumentExtractTask|overseas|queryDocumentExtractTask;—|E+S44+recorded_credits?+usage?|
 
 ### 请求参数 P
 
@@ -342,12 +345,13 @@ D=`/open/agentic_doc_processor/{tenant_name}/v1`，W=`/open/agentic_engine/laiye
 - P25: `app_ids*:[str];file_url:str/null=null;file_base64:str/null=null;file_name:str/null=null;model_params:RoutedExtractionModelParams`
 - P26: `app_id*:str;file_url:str/null=null;file_base64:str/null=null;file_name:str="";enable_page_segmentation:bool;model_params:ClassificationModelParams`
 - P27: `app_id*:str;config_version:str/null=null`
-- P28: `file_url:str;file_name:str;app_id*:str;enable_invoice_verify:bool/null=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P29: `fpNumber*:str;fpDate*:str;fpAmount:str;type_key:branch-selector;fpCode:str;fpNoTaxAmount:str;fpCRC:str;oneOf(fpAmount+fpDate+fpNumber \| type_key="vat_special_invoice"/type_key="vat_electronic_special_invoice"/type_key="motor_vehicle_sale_invoice":fpCode+fpDate+fpNoTaxAmount+fpNumber \| type_key="vat_common_invoice"/type_key="vat_electronic_invoice"/type_key="vat_roll_invoice":fpCRC+fpCode+fpDate+fpNumber \| type_key="vat_electronic_special_invoice_new"/type_key="vat_electronic_invoice_new"/type_key="electronic_air_transport"/type_key="electronic_train_ticket":fpAmount+fpDate+fpNumber \| type_key="used_car_purchase_invoice":fpAmount+fpCode+fpDate+fpNumber)`
-- P30: `file_url:str;file_name:str;app_id*:CardAppId;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P31: `file_url:str;file_name:str;app_id*:str;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
-- P32: `app_id*:str;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(file_url \| file_base64)`
-- P33: `app_id:str/null;app_key:str/null;app_secret:str/null;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
+- P28: `app_id*:str;parse_mode:enum(6);remove_header_footer:bool;enable_highlight:bool;enable_pdf_parse:bool;enable_stamp_recognition:bool`
+- P29: `file_url:str;file_name:str;app_id*:str;enable_invoice_verify:bool/null=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P30: `fpNumber*:str;fpDate*:str;fpAmount:str;type_key:branch-selector;fpCode:str;fpNoTaxAmount:str;fpCRC:str;oneOf(fpAmount+fpDate+fpNumber \| type_key="vat_special_invoice"/type_key="vat_electronic_special_invoice"/type_key="motor_vehicle_sale_invoice":fpCode+fpDate+fpNoTaxAmount+fpNumber \| type_key="vat_common_invoice"/type_key="vat_electronic_invoice"/type_key="vat_roll_invoice":fpCRC+fpCode+fpDate+fpNumber \| type_key="vat_electronic_special_invoice_new"/type_key="vat_electronic_invoice_new"/type_key="electronic_air_transport"/type_key="electronic_train_ticket":fpAmount+fpDate+fpNumber \| type_key="used_car_purchase_invoice":fpAmount+fpCode+fpDate+fpNumber)`
+- P31: `file_url:str;file_name:str;app_id*:CardAppId;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P32: `file_url:str;file_name:str;app_id*:str;with_rec_result:bool=false;file_base64:str;oneOf(app_id+file_url \| app_id+file_base64)`
+- P33: `app_id*:str;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(file_url \| file_base64)`
+- P34: `app_id:str/null;app_key:str/null;app_secret:str/null;file_url:str/null;file_name:str;enable_multi_ticket:bool=true;enable_field_value_translation:bool/null;enable_highlight:bool/null;enable_confidence:bool/null;file_base64:str/null;anyOf(app_id \| app_key+app_secret);anyOf(file_url \| file_base64)`
 
 ### 必要嵌套参数
 
@@ -423,12 +427,14 @@ WebhookEventType：doc_parse_completed/doc_extract_completed/collaboration_start
   "S33":{"file_status":0},
   "S34":{"response_type":"routed_extract","task_id":"id1","status":"success","extraction_result":[{"app_id":"id1","app_name":"X","app_code":"X","config_version":"v1","object_values":[{"doc_type":"X","pages":[1],"status":"success","extraction_result":[]}]}],"unclassified_pages":[1]},
   "S35":{"response_type":"classify","task_id":"id1","status":"success","app_id":"id1","config_version":"v1","segments":[{"category_key":"invoice_no","category_name":"X","pages":[1]}],"unclassified_pages":[1],"message":""},
-  "S36":{"app_id":"id1","config_version":"v1","published":true},
-  "S37":{"range":{"offset":0,"size":20,"total":1},"list":[{"app_id":"ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5","app_name":"采购订单","source":"preset","engine_type":"extract","ai_function":1409,"template_key":"purchase-order","description":"多语种采购订单智能提取字段"}]},
-  "S38":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
-  "S39":{"response_type":"extract","task_id":"id1","metadata":{}},
-  "S40":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
-  "S41":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
-  "S42":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
+  "S36":{"app_id":"id1","list":[{"config_version":"v1","published":true,"description":"X"}]},
+  "S37":{"app_id":"id1","config_version":"v1","published":true},
+  "S38":{"range":{"offset":0,"size":20,"total":1},"list":[{"app_id":"ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5","app_name":"采购订单","source":"preset","engine_type":"extract","ai_function":1409,"template_key":"purchase-order","description":"多语种采购订单智能提取字段"}]},
+  "S39":{"app_id":"id1","app_name":"X","source":"custom","ai_function":1407,"config_version":"v1","allowed_parse_modes":["standard"],"stamp_recognition_available":true},
+  "S40":{"response_type":"extract","task_id":"id1","message":"","status":4,"doc_recognize_result":[],"extraction_result":[{"field_key":"invoice_no","field_name":"X","object_values":[{"pages":[1],"extraction_result":[]}]}],"metadata":{}},
+  "S41":{"response_type":"extract","task_id":"id1","metadata":{}},
+  "S42":{"result":{},"metadata":{"trace_id":"id1","attempt_verify_page_count":0,"actual_consume_page_count":0,"billable_pages":[1]}},
+  "S43":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[]},
+  "S44":{"response_type":"extract","task_id":"id1","status":4,"message":"","metadata":{},"doc_recognize_result":[],"extraction_result":[],"ticket_count":1,"tickets":[{"ticket_id":"id1","ticket_index":1,"doc_type":"invoice","pages":[1],"extraction_result":[]}],"page_labels":[{}]}
 }
 ```

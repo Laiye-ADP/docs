@@ -4,7 +4,16 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Choose the configuration that extraction or standalone classification uses for future runs."
 ---
 
-Specify `app_id` and preferably `config_version`, such as `v2`. Check that `data.published` is `true` and `data.config_version` matches the version you requested. Publishing the current version again returns the same version number.
+For standard and high-speed custom extraction apps, specify `config_version` to publish for the first time or to switch back to an earlier saved version. Use the [version list](/en/api-reference/adp-api/application-management/list-application-versions) to check which version is live. For example, if `v2` is published, the following request makes new calls use `v1` without running extraction.
+
+```json
+{
+  "app_id": "YOUR_APP_ID",
+  "config_version": "v1"
+}
+```
+
+Replace `YOUR_APP_ID` with your application ID. Check that `data.published` is `true` and `data.config_version` matches the requested version. Publishing the current version again returns the same version number.
 
 | Application type | If you omit `config_version` |
 | --- | --- |

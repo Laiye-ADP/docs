@@ -1941,6 +1941,55 @@ paths:
                 - 4
                 - 5
       description: 使用独立分类应用（1426）处理一个 PDF、PNG 或 JPEG 文件，最大 100 MiB，原文件最多 260 页。返回每份文档的类别、原始页码及可用的页内区域，不生成拆分文件。同步调用的 task_id 不用于异步查询。
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/list:
+    post:
+      tags: [应用管理]
+      summary: 查询抽取应用配置版本列表
+      description: 适用于支持版本列表查询的环境。按版本创建时间从新到旧列出可读取的经典版（1406）或高速版（1425）自定义抽取应用的配置版本和发布状态。无版本时 data.list 为空数组。不支持预置应用或分类应用。
+      operationId: listApplicationVersions
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppManageVersionListRequest'
+            example:
+              app_id: YOUR_APP_ID
+      responses:
+        '200':
+          description: 检查 code，成功后读取 data.list 中各版本的 published 状态。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListApplicationVersionsResult'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  app_id: YOUR_APP_ID
+                  list:
+                  - config_version: v2
+                    published: false
+                    description: ''
+                  - config_version: v1
+                    published: true
+                    description: ''
+        '422':
+          description: 请仅提交 app_id。应用 ID 必须是非空字符串，不能含空白字符。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              example:
+                detail:
+                  - type: missing
+                    loc: [body, app_id]
+                    msg: Field required
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
@@ -1977,7 +2026,7 @@ paths:
             example:
               app_id: 8f4b2c506df811f1a3d90242ac120002
               config_version: v1
-      description: 传入 app_id 和 config_version 发布指定版本，例如 v2。重复发布当前版本仍返回 published=true。省略版本时，抽取应用发布最新未发布版本，若没有可发布的版本则返回错误。支持独立分类发布的环境会为 1426 应用发布最新保存的版本。
+      description: 经典版和高速版自定义抽取应用首次发布或切回旧版时，传入 app_id 和目标 config_version。发布改变后续调用使用的版本，不执行抽取。重复发布当前版本仍返回 published=true。省略版本时，抽取应用发布最新未发布版本，若没有可发布的版本则返回错误。支持独立分类发布的环境会为 1426 应用发布最新保存的版本。
   /open/agentic_doc_processor/{tenant_name}/v1/app-catalog:
     get:
       tags: [应用管理]
@@ -2055,6 +2104,105 @@ paths:
                       description: 多语种采购订单智能提取字段
         '422':
           $ref: '#/components/responses/ListValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app-catalog/detail:
+    get:
+      tags: [应用管理]
+      summary: 查询解析应用配置
+      description: 通过应用详情接口读取自定义解析应用（1407）的当前配置。查询解析应用时不支持指定 config_version。读取权限不代表可以更新。
+      operationId: getParsingApplicationConfiguration
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - name: app_id
+        in: query
+        required: true
+        description: 从应用列表获取的自定义解析应用 ID。
+        schema:
+          type: string
+          minLength: 1
+        example: YOUR_APP_ID
+      responses:
+        '200':
+          description: 检查 code，成功后从 data 读取当前的解析配置。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParsingApplicationConfigurationResult'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  app_id: YOUR_APP_ID
+                  app_name: 制度文档解析
+                  source: custom
+                  engine_type: parse
+                  ai_function: 1407
+                  config_version: v1
+                  parse_mode: standard
+                  remove_header_footer: false
+                  enable_highlight: true
+                  enable_pdf_parse: false
+                  enable_stamp_recognition: false
+                  allowed_parse_modes: [standard, fast_vlm, agentic_v2, thai_ocr]
+                  stamp_recognition_available: true
+        '422':
+          description: 缺少查询参数 app_id 或值为空。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app-catalog/parse/update:
+    post:
+      tags: [应用管理]
+      summary: 更新解析应用配置
+      description: 在支持此操作的环境中，修改可写的自定义解析应用（1407）的当前配置。至少指定一个解析选项。不创建版本、不发布，也不提交文档。
+      operationId: updateParsingApplication
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateParsingApplicationRequest'
+            example:
+              app_id: YOUR_APP_ID
+              enable_pdf_parse: true
+      responses:
+        '200':
+          description: 检查 code，成功后从 data 读取保存后的解析配置。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParsingApplicationConfigurationResult'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  app_id: YOUR_APP_ID
+                  app_name: 制度文档解析
+                  source: custom
+                  engine_type: parse
+                  ai_function: 1407
+                  config_version: v1
+                  parse_mode: standard
+                  remove_header_footer: false
+                  enable_highlight: true
+                  enable_pdf_parse: true
+                  enable_stamp_recognition: false
+                  allowed_parse_modes: [standard, fast_vlm, agentic_v2, thai_ocr]
+                  stamp_recognition_available: true
+        '422':
+          description: 检查 app_id、字段名称和参数类型。除 app_id 外至少传一个选项，开关只接受布尔值。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -6418,6 +6566,96 @@ components:
           - $ref: '#/components/schemas/AppTemplate'
           - type: object
             required: [output_schema]
+    UpdateParsingApplicationRequest:
+      type: object
+      required: [app_id]
+      minProperties: 2
+      additionalProperties: false
+      description: 只提交 app_id 和要修改的选项。不能传入 null、config_version 或其他字段。
+      properties:
+        app_id:
+          type: string
+          minLength: 1
+          pattern: '^\S+$'
+          description: 有更新权限的自定义解析应用 ID，不能包含空白字符。
+        parse_mode:
+          type: string
+          enum: [standard, advance, agentic, fast_vlm, agentic_v2, thai_ocr]
+          description: 标准解析 standard、增强解析 2.0 fast_vlm、智能解析 2.0 agentic_v2、泰语优先 thai_ocr。可保留已有的 advance 或 agentic。可切换的模式取决于部署环境。
+        remove_header_footer:
+          type: boolean
+          description: 去除页眉、页脚和页码。仅 standard、agentic、agentic_v2 支持。
+        enable_highlight:
+          type: boolean
+          description: 显示来源位置。泰语优先模式会关闭此选项。此处请使用 true 或 false。
+        enable_pdf_parse:
+          type: boolean
+          description: 优先提取 PDF 中的文字和表格。
+        enable_stamp_recognition:
+          type: boolean
+          description: 识别印章。开启此功能需要相应授权。
+    ParsingApplicationConfigurationResult:
+      allOf:
+      - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
+      - type: object
+        properties:
+          data:
+            anyOf:
+            - $ref: '#/components/schemas/ParsingApplicationConfiguration'
+            - enum: [null]
+    ParsingApplicationConfiguration:
+      type: object
+      description: 自定义解析应用的详情。仅列出与解析配置相关的字段。
+      required: [app_id, app_name, source, engine_type, ai_function]
+      properties:
+        app_id:
+          type: string
+          description: 调用文档解析时使用的应用 ID。
+        app_name:
+          type: string
+          description: 应用名称。
+        source:
+          type: string
+          enum: [custom]
+          description: 自定义应用。
+        engine_type:
+          type: string
+          enum: [parse]
+          description: 文档解析。
+        ai_function:
+          type: integer
+          enum: [1407]
+          description: 文档解析应用的能力编号。
+        config_version:
+          type: [string, 'null']
+          description: 配置版本名。更新当前选项时版本名不变。
+        parse_mode:
+          type: [string, 'null']
+          description: 应用保存的解析模式。
+        remove_header_footer:
+          type: [boolean, 'null']
+          description: 是否去除页眉、页脚和页码。
+        enable_highlight:
+          type: [boolean, 'null']
+          description: 是否显示来源位置。
+        enable_pdf_parse:
+          type: [boolean, 'null']
+          description: 是否开启 PDF 文本优先。
+        enable_stamp_recognition:
+          type: [boolean, 'null']
+          description: 是否开启印章识别。
+        allowed_parse_modes:
+          type: array
+          readOnly: true
+          description: 当前可选的解析模式。已保存的模式请读取 parse_mode。未返回该字段时，无法据此判断有哪些模式可选。
+          items:
+            type: string
+            enum: [standard, advance, agentic, fast_vlm, agentic_v2, thai_ocr]
+        stamp_recognition_available:
+          type: boolean
+          readOnly: true
+          description: 当前是否可用印章识别。已保存的开关请读取 enable_stamp_recognition。字段缺失不代表不可用。
     AppCatalogResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -7460,6 +7698,16 @@ components:
             matched_reason:
               type: string
       description: 字段审核详情。原始抽取结果请读取 extraction_result。
+    ListApplicationVersionsResult:
+      allOf:
+      - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
+      - type: object
+        properties:
+          data:
+            anyOf:
+              - $ref: '#/components/schemas/AppManageVersionListResponse'
+              - enum: [null]
     PublishApplicationResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
@@ -7611,6 +7859,39 @@ components:
           maxLength: 64
           description: 可选业务编码，不限制字符组成；同租户同用户内区分大小写唯一。修改时省略保留，空字符串清空；未设置返回null。不是鉴权凭证。
       description: 1423海外发票高速版，1424东南亚版；不提交extract_fields。
+    AppManageVersionListRequest:
+      type: object
+      additionalProperties: false
+      required: [app_id]
+      properties:
+        app_id:
+          type: string
+          minLength: 1
+          pattern: '^\S+$'
+          description: 有读取权限的经典版（1406）或高速版（1425）自定义抽取应用 ID。
+    AppManageVersionListResponse:
+      type: object
+      required: [app_id, list]
+      properties:
+        app_id:
+          type: string
+          description: 查询的应用 ID。
+        list:
+          type: array
+          description: 按版本创建时间从新到旧排列。无版本时返回空数组。
+          items:
+            type: object
+            required: [config_version, published, description]
+            properties:
+              config_version:
+                type: string
+                description: 用于查询配置或指定发布版本的版本号，例如 v2。
+              published:
+                type: boolean
+                description: 是否为当前发布版本。未发布过时，所有版本均为 false。
+              description:
+                type: string
+                description: 版本说明，可为空字符串。
     AppManagePublishResponse:
       properties:
         app_id:

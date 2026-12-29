@@ -38,6 +38,12 @@ Choose a file that meets the [file requirements](/en/guide/file-limits), then de
 
 After successful processing, read `data.doc_recognize_result`. Before importing content into a knowledge base, compare unclear scans, tables, and the reading order of multicolumn text with the original.
 
+## Reuse settings across documents
+
+For recurring work, [check the saved settings](/en/api-reference/adp-api/application-management/get-parsing-application-configuration) of a custom parsing app. If your deployment supports [saving changes](/en/api-reference/adp-api/application-management/update-parsing-application), an authorized user can adjust the mode or options once for subsequent runs. To compare settings on one file without changing the app, pass the options on the parsing request.
+
+To let users upload a file, change the app settings and parse again in your own system, embed the [parsing workspace](/en/sdk/frontend-components/extraction-parsing). Saving settings does not rerun previously processed documents.
+
 ## PDF Text First
 
 In your document parsing app, open **App Config**, expand **Parsing**, and turn on **PDF Text First**.

@@ -1,24 +1,268 @@
 ---
 title: "Extraction and parsing component"
-description: "Display source documents, parsing results, and extracted fields with linked highlighting."
+description: "Embed a parsing or extraction app, edit settings and run processing, or display existing results."
 icon: "scan-text"
 ---
 
-The `<adp-document-viewer>` component displays a source document alongside parsing or extraction results. Users can select a field, Markdown content, or a source marker to locate the corresponding content, turn pages, zoom, and resize the panels. It is a native custom element that works with plain HTML, React, and Vue.
+Choose an integration based on who handles uploads and processing. To work with an existing app, pass its ID to the corresponding workspace. The two workspaces can appear on separate pages.
 
-GitHub repository: [https://github.com/laiye-ai/adp-web-components](https://github.com/laiye-ai/adp-web-components)
+| Component | Purpose |
+| --- | --- |
+| `<adp-parse-workspace>` | Bind a custom parsing app, save settings automatically, parse on upload and compare the Markdown with the source |
+| `<adp-extract-workspace>` | Bind an existing high-speed custom extraction app, edit fields, tables, and enhancements, run extraction, and export results |
+| `<adp-parse-config>` | Edit parsing options such as the mode, source locations, and PDF text priority |
+| `<adp-extract-config>` | Edit fields, tables, columns, prompts, and enhancements for high-speed custom extraction apps |
+| `<adp-document-viewer>` | View existing results next to the source, navigate pages, zoom, and resize the panels. Select content in either panel to locate it in the other when position data is available. |
+| [`<adp-collaboration-review>`](/en/sdk/frontend-components/human-review) | Load a review task, edit fields and submit the review |
+| Workspace without `app-id` | Use draft settings for a single run with your own backend, without changing a saved app |
 
-## Install
+## Embed a complete page
 
-Install the component in a frontend project that supports npm imports (Node.js 22 or later):
+Use a [Web Components source checkout](https://github.com/laiye-ai/adp-web-components) or build that includes `parse-workspace.js` and `extract-workspace.js`. Version 2.0.0 of the frontend npm package includes only the viewer and human review components.
+
+For plain HTML, serve the top-level scripts, stylesheets, `assets/`, and `vendor/` under `/adp-web-components/` on the same origin. Preserve the directory structure and choose one example below. The component provides the upload, configuration, run, and result controls. Your backend authorizes users, processes files, and returns results.
+
+### Parsing page
+
+```html
+<script type="module" src="/adp-web-components/parse-workspace.js"></script>
+<adp-parse-workspace app-id="YOUR_APP_ID" pdf-base="/assets/pdf/"></adp-parse-workspace>
+```
+
+Replace `YOUR_APP_ID` with the ID of a [custom parsing app](/en/api-reference/adp-api/application-management/get-parsing-application-configuration) (`1407`). The workspace loads the saved settings. Edits in **App configuration** (应用配置) save to the app automatically 200 ms after the last change.
+
+Uploading or replacing a document starts parsing immediately and can consume credits. After changing settings, select **Parse again** (重新解析) to process the current file. The workspace waits for any pending save. A save failure stops the run. The workspace does not load or synchronize document history, sample files or previous results from the ADP web app.
+
+For a single run, omit `app-id` and leave `auto-run` off. Users choose a file, adjust draft settings and select **Parse document** (解析文档). The draft does not change any saved app.
+
+### High-speed extraction page
+
+```html
+<script type="module" src="/adp-web-components/extract-workspace.js"></script>
+<adp-extract-workspace app-id="YOUR_APP_ID" pdf-base="/assets/pdf/"></adp-extract-workspace>
+```
+
+Replace `YOUR_APP_ID` with the ID of an existing high-speed custom extraction app (1425). The component loads the app’s fields and tables. Click or drag to upload one file at a time. Select **Replace document** (更换文档) to switch files. Under **App configuration** (应用配置), open **More actions** (更多操作) to import or export configuration JSON.
+
+For a bound app, you can edit `config.extract_fields`. **Result enhancements** (结果增强) shows switches only for booleans returned in `config`. These include **Show source locations** (显示来源位置, `enable_highlight`), **Enable confidence scores** (启用置信度计算, `enable_confidence`), and **Translate extraction results** (抽取结果翻译, `enable_field_value_translation`). Importing JSON that contains only fields leaves the switches unchanged. The demo preserves the app’s overall extraction instructions and cross-page enhancement settings without exposing controls to edit them.
+
+After enabling confidence scores or translation, hover over a field value in the extraction results or focus it with the keyboard to see the score or translation when available.
+
+- **Save** (保存) writes field and enhancement changes to the ADP app and reloads its settings. It does not publish a version or process a file.
+- **Run extraction** (运行抽取) saves any pending edits first. It runs immediately if the app has no published version or the saved version is already published.
+- If a different version is live, select **Publish and extract** (发布并抽取) to publish the saved version and continue. Canceling keeps the saved version without publishing it or running extraction. A save or publication failure or a stale revision stops the run.
+- Select **Publish** (发布) in the top bar and confirm. If you have unsaved changes, choose **Save and publish** (保存并发布). Publishing on its own does not run extraction.
+- Save pending changes, then open **History** (历史配置) under **More actions** (更多操作). Select a version at the bottom. If your deployment does not yet support version listing, enter a known version name such as `v1` there and select **View** (查看). The configuration opens in read-only mode. Use **More actions** in the lower right to export it or **Back** (返回) to resume editing the latest save.
+- To switch future calls to the selected version, choose **Publish** (发布) and confirm. Publishing an earlier version preserves the latest save. Publish is disabled for the live version.
+
+With a bundler such as Vite, keep the corresponding custom element and import `@laiye-adp/web-components/parse-workspace` or `@laiye-adp/web-components/extract-workspace` in your entry script.
+
+To preview PDFs page by page, serve the `build/`, `cmaps/`, `standard_fonts/`, and `wasm/` directories from the PDF rendering package under `/assets/pdf/` on the same origin. Adjust `pdf-base` if you use another path. Omit it for images only.
+
+### Configure and run
+
+| Attribute, method, or event | Usage |
+| --- | --- |
+| `process-endpoint` | Same-origin processing endpoint. Defaults to `/api/parse` for parsing and `/api/extract` for extraction |
+| `endpoint` | Same-origin viewer endpoint. Defaults to `/adp-sdk` |
+| `pdf-base` | Same-origin PDF asset directory with a trailing `/` |
+| `auto-run` | Bound parsing apps run on upload by default. In other modes, add this attribute to start on file selection. Processing may consume credits. When automatic, do not call `run()` after `setFile(file)` |
+| `widget.config` | Initialize a draft when no app is bound. For parsing, use `{ recognize_mode: "standard", enable_highlight: 1 }` |
+| `widget.getValue()` / `widget.validate()` | Read the current draft or validate it. An empty error array indicates a valid configuration |
+| `widget.setFile(file)` / `widget.run()` / `widget.clear()` | Supply a browser `File`, start processing, or clear the current file and result |
+| `widget.editor` / `widget.viewer` | Access the embedded editor and viewer |
+| `processcomplete` | On success, read `kind`, `config`, `result`, `ref`, and `view` from `event.detail`. A custom handler that returns the complete view can omit `ref` |
+| `processerror` | On failure, read `kind` and `message` from `event.detail` |
+
+Set `app-id` or call `await widget.load(appId)`. The workspace sends `POST` requests to the same-origin `config-endpoint` (default `/adp-sdk`). Alternatively, set `widget.editor.transport` before `load(appId)`. Implement the following actions in your backend. The viewer handlers in backend SDKs 2.0.0 do not implement them.
+
+Send `{ version: 1, action: "config.get", configType: "parse", ref: { kind: "application", id: "YOUR_APP_ID" } }` to load a parsing app. For extraction, use `configType: "extract"`. Reuse `version`, `configType` and `ref` across actions. Both components send `config` and `baseRevision` with `config.save`. Return the saved settings and their new `revision`.
+
+#### Parsing app
+
+For `config.get`, [read the current settings](/en/api-reference/adp-api/application-management/get-parsing-application-configuration). For `config.save`, verify the revision before [updating the app](/en/api-reference/adp-api/application-management/update-parsing-application). The backend maps the editor’s `recognize_mode` to `parse_mode` and converts `enable_highlight` from `0` or `1` to `false` or `true`. The other three switches are booleans in both directions. Send only the app ID and changed settings to the update API.
+
+When the OpenAPI response includes `data.allowed_parse_modes` and `data.stamp_recognition_available`, the example backend maps them to `capabilities.modes` (array) and `capabilities.stampRecognition` (boolean). Keep these read-only values outside `config`. In this example, users can enable stamp recognition, but the app currently has it turned off.
+
+The version name can stay the same after an update. Generate `revision` from the saved state and check it again before running. A conflict between the current and published versions blocks the update. Reload the app and check the settings before retrying. Here is a sample response from the backend.
+
+```json
+{
+  "configType": "parse",
+  "ref": { "kind": "application", "id": "YOUR_APP_ID" },
+  "storage": "adp",
+  "appName": "Policy documents",
+  "revision": "r7",
+  "canEdit": true,
+  "capabilities": {
+    "aiFunction": 1407,
+    "modes": ["standard", "fast_vlm", "agentic_v2", "thai_ocr"],
+    "stampRecognition": true
+  },
+  "config": {
+    "recognize_mode": "standard",
+    "enable_highlight": 1,
+    "remove_header_footer": false,
+    "enable_pdf_parse": true,
+    "enable_stamp_recognition": false
+  }
+}
+```
+
+#### High-speed extraction app
+
+- `config.save` submits the full `config`, including `config.extract_fields` and the enhancement settings returned by the service. Use the editable snapshot’s `revision` as `baseRevision` for saving, publishing, and running.
+- Opening history sends `config.versions`. The response looks like `{ versions: [{ configVersion: "v2", published: false, description: "" }] }`. Add `configVersion` to `config.get` to retrieve a read-only snapshot with `canEdit: false`.
+- After confirmation, `config.publish` sends the target `configVersion`. When publishing from history, also pass the selected read-only snapshot’s `revision` as `targetRevision`. Return the latest saved configuration with `publishedVersion` set to the target. This can differ from `savedVersion`.
+
+If your backend can read and write these settings in full, it can also return `prompt_rule` (string) for overall extraction instructions or `enable_cross_page_enhancement` (boolean) in `config`. The component displays only the options returned and includes them in `config.save`.
+
+Cross-page enhancement requires at least one table with columns. If source locations or confidence scores are on, the component asks for confirmation before turning them off. Overall instructions accept up to 3,000 characters.
+
+If your host already provides an optimization service, pass its panel as a child of `<adp-extract-workspace>` with `slot="optimization"`. The panel appears above the App configuration tab and starts collapsed. With no panel, the entry stays hidden. The example server does not provide optimization APIs.
+
+### Connect your backend
+
+The component sends a JSON `POST` request to the processing endpoint. Send `file_base64` without a data URL prefix.
+
+| Endpoint | Request body |
+| --- | --- |
+| `/api/parse` with `app-id` | `{ file_name, file_base64, app_id, baseRevision }`. Recheck the saved settings and run with those values |
+| `/api/parse` without `app-id` | `{ file_name, file_base64, config }` with the current draft |
+| `/api/extract` | `{ file_name, file_base64, app_id, baseRevision }` with the verified app revision. Omit temporary `config` |
+
+The backend checks user, document, and app permissions, verifies the revision, and keeps the API Key on the server. It returns the raw `result` and a viewer reference, `ref`. The component then sends `{ version: 1, action: "viewer.result", ref }` to the viewer endpoint for a normalized `view`.
+
+Without an app binding, initialize a draft with `widget.config` and set `widget.process` to call your own service. Here, `widget` is the component instance. The same-origin form endpoint `/documents/process` is an example supplied by your backend. It returns `{ ref, result }` or `{ view, result }`. Providing a normalized `view` skips the `viewer.result` request.
+
+`kind` is `parse` or `extract`. If you return a reference, include a matching `kind` and a valid `id` in `ref`. When you supply a view directly, set `view.schemaVersion` to `1` and match `view.kind` to the component. If processing succeeds but the view fails to load, **Reload result** (重新加载结果) retries the display step without resubmitting the file.
+
+```js
+widget.process = async ({ file, config, kind }, { signal }) => {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("kind", kind);
+  body.append("config", JSON.stringify(config));
+  const response = await fetch("/documents/process", { method: "POST", body, signal });
+  if (!response.ok) throw new Error("Document processing failed");
+  return response.json();
+};
+```
+
+## Run the local example
+
+Run these commands from the component source root with Node.js 22+ and Python 3.10+. For a Global account, replace `--region cn` with `--region global`.
+
+```bash
+npm ci
+python -m pip install laiye-adp-sdk==2.0.0
+python examples/python-html/server.py --region cn --port 18767
+```
+
+Append one of the following paths to the address printed in the terminal.
+
+| Example | Steps |
+| --- | --- |
+| `/parse.html` | Select a custom parsing app or go directly to `/parse.html?app_id=YOUR_APP_ID`. Drop a file onto the canvas or replace the current document to start parsing. After changing settings, select **Parse again** (重新解析) |
+| `/parse.html?mode=once` | Use a temporary draft without binding an app. Choose a file and select **Parse document** (解析文档) |
+| `/extract.html` | Choose a high-speed custom extraction app and select **Open app** (打开应用), or open `/extract.html?app_id=YOUR_APP_ID` with your app ID. Upload one document, edit fields and enhancements in **App configuration** (应用配置), then select **Run extraction** (运行抽取). Switch between **Visual** (可视化) and **JSON** or select **Export results** (导出结果) to download JSON |
+
+<Warning>
+  **Editing a bound parsing app saves to the app. Uploading or replacing a file starts a potentially billable parse.** Saving or running extraction can update the extraction app. Publishing changes the version other callers use. Start with test apps.
+</Warning>
+
+The example accepts one PDF, PNG, JPG or JPEG file up to 25 MiB. Set the [API Key for your region](/en/guide/authentication) on the demo home page. In production, keep the key on the server.
+
+Bound parsing requires [`GET /app-catalog/detail`](/en/api-reference/adp-api/application-management/get-parsing-application-configuration) and [`POST /app-catalog/parse/update`](/en/api-reference/adp-api/application-management/update-parsing-application). If saving is unavailable in your deployment, use the single-run example for temporary settings.
+
+The extraction example requires `GET /app-catalog/detail` for configuration, `GET /app-list` with publication details (`with_extra=1`), and `POST /app-manage/version/publish` for publishing. The example stops if it cannot verify the version.
+
+The demo calls the [version list endpoint](/en/api-reference/adp-api/application-management/list-application-versions) (`POST /app-manage/version/list`) only when you open history. The component shows the version name input only if the demo service returns HTTP `501` with `version_list_unavailable`. It never guesses version names. Once the endpoint is enabled, reopen history to see the list automatically.
+
+The service writes field changes with `POST /app-catalog/extraction/update` and enhancement changes with `POST /app-manage/update`. If both change, it saves fields first and uses the returned version to save enhancements. This can create two versions. If either write fails, processing stops. Reload the app to check what was saved.
+
+The earlier `/config.html#parse` link opens the single-run example. `/config.html#extract` still opens the extraction workspace.
+
+### Demo endpoints and limits
+
+The example manages the session through the same-origin `/api/session` route. The following endpoints belong to the demo service. You can implement the same contract on your own backend.
+
+| Demo service | Backend call and result |
+| --- | --- |
+| `POST /api/parse` | Calls [document parsing](/en/api-reference/adp-api/document-parsing/recognize-document). With a bound app, verify `baseRevision` against fresh settings, then pass the app ID and all five options in `model_params.recognize_config`. The single-run path uses draft options and may initialize the general parsing app on first use. Source locations enable navigation from results to the document. |
+| `POST /api/extract` | Calls `documents.extract` with `app_id` for [app-based extraction](/en/api-reference/adp-api/document-extraction/extract-document). Source highlighting requires position data in the result. |
+
+The example below shows the top-level response for an extraction app. Treat `revision` as an opaque value generated by the backend. The demo returns `publishedVersion: ""` when no version has been published.
+
+```json
+{
+  "configType": "extract",
+  "ref": { "kind": "application", "id": "YOUR_APP_ID" },
+  "storage": "adp",
+  "appName": "Orders",
+  "revision": "r9",
+  "savedVersion": "v3",
+  "publishedVersion": "v2",
+  "canEdit": true,
+  "capabilities": { "aiFunction": 1425 },
+  "config": {
+    "enable_highlight": true,
+    "enable_confidence": true,
+    "enable_field_value_translation": false,
+    "extract_fields": [
+      { "field_key": "order_no", "field_name": "Order ID", "field_type": "string" },
+      {
+        "field_key": "items", "field_name": "Items", "field_type": "table",
+        "sub_fields": [
+          { "field_key": "sku", "field_name": "SKU", "field_type": "string" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Embed the configuration editors
+
+Serve the component scripts, stylesheets, and dependencies under `/adp-web-components/` on the same origin, preserving the source directory structure. The example below initializes two local drafts. When the user selects Run, call `validate()`. If the error array is empty, call `getValue()` for a copy of the configuration.
+
+```html
+<adp-parse-config id="parse-settings"></adp-parse-config>
+<adp-extract-config id="extract-settings"></adp-extract-config>
+<script type="module">
+  import "/adp-web-components/parse-config.js";
+  import "/adp-web-components/extract-config.js";
+
+  const parse = document.querySelector("#parse-settings");
+  const extract = document.querySelector("#extract-settings");
+  parse.show({
+    configType: "parse", canEdit: true,
+    config: { recognize_mode: "standard", enable_highlight: 1 }
+  });
+  extract.show({
+    configType: "extract", canEdit: true,
+    config: { extract_fields: [
+      { field_key: "contract_no", field_name: "Contract number", field_type: "string" }
+    ] }
+  });
+</script>
+```
+
+With `show(snapshot)`, the host page manages the draft. Set the `readonly` attribute or omit `canEdit: true` for read-only access. Listen for `configchange` to track edits and call `reset()` to restore the last loaded or saved configuration.
+
+To read and write app settings, use `await editor.load(appId)` and `await editor.save()`. Implement `config.get` and `config.save` on your same-origin service, or set `editor.transport` before loading to use an existing API. On save, your server should check permissions and `baseRevision`, then return the full configuration and a new `revision`. Return HTTP 409 on a version conflict so the user can check their draft before reloading. The viewer handler alone does not implement configuration storage.
+
+## Embed the viewer on its own
+
+Install the viewer in a frontend project that supports npm imports and uses Node.js 22 or later.
 
 ```bash
 npm install @laiye-adp/web-components
 ```
 
-## Recommended: use the unified endpoint
+### Load existing results
 
-Your backend uses the [Python](/en/sdk/python), [Java](/en/sdk/java), or [Node.js](/en/sdk/nodejs) SDK to call ADP, mounts the `/adp-sdk` viewer endpoint, and returns an authorized viewer reference to the frontend. The endpoint path is configurable on your service. The component does not submit parsing or extraction jobs or poll automatically; load the result after an asynchronous job completes.
+Your backend uses the [Python](/en/sdk/python), [Java](/en/sdk/java), or [Node.js](/en/sdk/nodejs) SDK to call ADP, mounts the `/adp-sdk` viewer endpoint, and returns an authorized viewer reference to the frontend. The endpoint path is configurable on your service. The viewer itself does not submit processing jobs or poll automatically. Load the result after an asynchronous job completes.
 
 Add the element to a page built with Vite or a similar tool:
 
@@ -70,7 +314,7 @@ export function DocumentPanel({ resultRef }) {
 }
 ```
 
-In Vue 3, declare both tags as custom elements in `vite.config.js`:
+In Vue 3, declare the component tags as custom elements in `vite.config.js`.
 
 ```js
 import { defineConfig } from 'vite';
@@ -80,7 +324,11 @@ export default defineConfig({
   plugins: [vue({
     template: {
       compilerOptions: {
-        isCustomElement: tag => ['adp-document-viewer', 'adp-collaboration-review'].includes(tag),
+        isCustomElement: tag => [
+          'adp-document-viewer', 'adp-collaboration-review',
+          'adp-parse-workspace', 'adp-extract-workspace',
+          'adp-parse-config', 'adp-extract-config',
+        ].includes(tag),
       },
     },
   })],
@@ -115,7 +363,7 @@ Precise highlighting requires coordinates and dimensions that match the actual p
 
 ## Customize the integration
 
-Your backend can call the SDK's document processing and query methods directly, implement its own business endpoints and data adaptation, and pass a standardized result to `viewer.show(result)`. Do not pass an unmodified OpenAPI response to `show`. Your service remains responsible for identity, document authorization, and resource access; keep the API Key on the server.
+Your backend can call the SDK's document processing and query methods directly and provide its own endpoints. Convert the OpenAPI response to the standard viewer format before calling `viewer.show(result)` with the converted `result`. Your service must verify user identity, authorize document and resource access, and keep the API Key on the server.
 
 | Method or event | Purpose |
 | --- | --- |

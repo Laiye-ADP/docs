@@ -5,7 +5,7 @@ description: "安装 Python、Java、Node.js SDK 和前端组件，选择适合�
 icon: "download"
 ---
 
-ADP 提供 Python、Java 和 Node.js 服务端 SDK，以及用于展示文档和审核结果的前端组件。服务端 SDK 封装文档处理、应用管理、文件上传和人机协同等接口；前端组件用于预览原文、联动结果和处理审核任务。
+ADP 提供 Python、Java 和 Node.js 服务端 SDK，支持文档处理、应用管理、文件上传和人机协同。前端组件可以嵌入完整的应用页面，也可以单独展示已有结果或处理审核任务。
 
 ## 接入准备
 
@@ -39,7 +39,7 @@ npm install @laiye-adp/web-components
 
 Java 安装前，从 [GitHub Releases](https://github.com/laiye-ai/adp-sdk-java/releases/tag/v2.0.0) 下载 `adp-sdk-2.0.0.jar` 和 `adp-sdk-2.0.0.pom` 到同一目录。执行命令将其安装到本地 Maven 仓库，然后在项目中添加依赖；完整步骤见 [Java SDK 安装](/sdk/java)。
 
-前端组件使用浏览器原生 Custom Elements，可用于普通 HTML、React 或 Vue 项目；构建环境要求 Node.js 22+。
+前端组件使用浏览器原生 Custom Elements，可用于普通 HTML、React 或 Vue 项目；构建环境要求 Node.js 22+。 npm 包 2.0.0 提供文档画布和人机协同组件。完整应用页和配置编辑器请使用[包含对应组件的源码或构建包](/sdk/frontend-components/extraction-parsing)。
 
 ## GitHub 仓库
 
@@ -50,16 +50,22 @@ Java 安装前，从 [GitHub Releases](https://github.com/laiye-ai/adp-sdk-java/
 
 ## 选择接入方式
 
-如果需要将组件接入业务系统，推荐由业务服务挂载 SDK 提供的统一查看入口 `/adp-sdk`，再由组件加载文档或审核任务。该路径可以配置，服务端负责用户身份、任务权限和原文资源访问控制。
+| 业务需求 | 接入组件 | 需要准备什么 |
+| --- | --- | --- |
+| 修改解析配置并解析文档 | [文档解析页](/sdk/frontend-components/extraction-parsing) `<adp-parse-workspace>` | 自定义解析应用（`1407`）的 ID。配置自动保存，上传即解析 |
+| 编辑抽取字段并运行 | [高速抽取页](/sdk/frontend-components/extraction-parsing) `<adp-extract-workspace>` | 高速自定义抽取应用（`1425`）的 ID。可保存、发布配置并运行抽取 |
+| 只读展示已有结果 | [文档画布](/sdk/frontend-components/extraction-parsing) `<adp-document-viewer>` | 有权查看的结果引用或标准化查看数据，无需重新处理 |
+| 修改字段并提交审核 | [人机协同组件](/sdk/frontend-components/human-review) `<adp-collaboration-review>` | 协同任务 ID 和审核权限 |
+| 临时指定参数，单次处理 | [不绑定应用的整页组件或独立配置编辑器](/sdk/frontend-components/extraction-parsing) | 省略 `app-id`，由业务服务接收文件和配置草稿 |
 
-也可以直接调用服务端 SDK 的业务方法，自行设计接口、结果转换和审核流程。组件支持接收标准化结果；原始接口响应需要先适配为组件契约。两种方式都不需要把 API Key 交给前端。
+查看结果和处理审核任务可复用 SDK 的统一查看入口 `/adp-sdk`，路径可配置。完整应用页还需要业务服务提供配置和处理接口。业务服务负责权限校验、原文访问控制和密钥管理。自行开发界面时，也可直接调用服务端 SDK，将原始响应转换为标准化结果再交给画布。
 
 <div className="sdk-entry-cards">
 <CardGroup cols={2}>
   <Card title="Python" icon="code" href="/sdk/python">安装并调用 Python SDK。</Card>
   <Card title="Java" icon="code" href="/sdk/java">安装并调用 Java SDK。</Card>
   <Card title="Node.js" icon="code" href="/sdk/nodejs">安装并调用 Node.js SDK。</Card>
-  <Card title="抽取与解析组件" icon="panels-top-left" href="/sdk/frontend-components/extraction-parsing">展示原文与文档处理结果。</Card>
+  <Card title="抽取与解析组件" icon="panels-top-left" href="/sdk/frontend-components/extraction-parsing">接入完整应用页、配置编辑器或文档画布。</Card>
   <Card title="人机协同组件" icon="users" href="/sdk/frontend-components/human-review">查看并处理指定审核任务。</Card>
 </CardGroup>
 </div>

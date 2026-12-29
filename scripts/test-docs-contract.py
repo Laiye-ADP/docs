@@ -1025,7 +1025,7 @@ class DocsContractTests(unittest.TestCase):
     def test_authentication_guard_controls(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
-                self.assertEqual(contract.check_api_key_auth(spec), 56)
+                self.assertEqual(contract.check_api_key_auth(spec), 59)
             for name, mutate in (
                 ("noncanonical_header", lambda candidate:
                  candidate["components"]["securitySchemes"]["ApiKeyAuth"].__setitem__("name", "X-API-Key")),
@@ -1045,7 +1045,7 @@ class DocsContractTests(unittest.TestCase):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
                 self.assertEqual(contract.check_tenant_parameters(spec), {
-                    "parameterized_tenant_operations": 44, "literal_tenant_operations": 12,
+                    "parameterized_tenant_operations": 47, "literal_tenant_operations": 12,
                 })
             for field, value in (("default", "laiye"), ("const", "laiye"), ("minLength", 0)):
                 with self.subTest(language=language, mutation=field):

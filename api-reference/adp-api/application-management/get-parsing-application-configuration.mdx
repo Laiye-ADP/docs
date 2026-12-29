@@ -1,0 +1,48 @@
+---
+title: "查询解析应用配置"
+sidebarTitle: "查询解析应用配置"
+openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app-catalog/detail"
+description: "按应用 ID 读取自定义解析应用的解析模式和已保存的选项。"
+---
+
+[获取应用列表](/api-reference/adp-api/application-management/list-applications)时传入 `engine_type=parse` 和 `source=custom`。将 `YOUR_APP_ID` 替换为目标应用的 `data.list[].app_id`。查询解析应用时不支持指定 `config_version`。
+
+## 请求示例
+
+在环境变量中设置 [API Key](/products/adp-api)。示例使用中国区地址，其他区域请更换为账号对应的[服务地址](/api-reference/request-guide)。
+
+```bash
+curl 'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-catalog/detail?app_id=YOUR_APP_ID' \
+  --header "X-API-KEY: $ADP_API_KEY"
+```
+
+## 核对当前配置
+
+确认 `code` 为 `success`。自定义解析应用的 `data.source` 为 `custom`、`data.engine_type` 为 `parse`、`data.ai_function` 为 `1407`。读取 `data.parse_mode` 和返回的各项开关。以下为响应节选。
+
+```json
+{
+  "code": "success",
+  "message": "",
+  "tips": null,
+  "data": {
+    "app_id": "YOUR_APP_ID",
+    "app_name": "制度文档解析",
+    "source": "custom",
+    "engine_type": "parse",
+    "ai_function": 1407,
+    "config_version": "v1",
+    "parse_mode": "standard",
+    "remove_header_footer": false,
+    "enable_highlight": true,
+    "enable_pdf_parse": false,
+    "enable_stamp_recognition": false,
+    "allowed_parse_modes": ["standard", "fast_vlm", "agentic_v2", "thai_ocr"],
+    "stamp_recognition_available": true
+  }
+}
+```
+
+两个可选的只读字段说明当前可用的能力。`data.allowed_parse_modes` 列出可选模式，`data.stamp_recognition_available` 表示印章识别是否可用。上例中印章识别可用，但已保存的 `enable_stamp_recognition` 开关处于关闭状态。字段缺失时，不能据此判断能力是否可用。
+
+[保存修改](/api-reference/adp-api/application-management/update-parsing-application)还需要应用更新权限。查询失败时，请核对应用 ID、区域和读取权限，并参考[错误码](/api-reference/error-codes)。

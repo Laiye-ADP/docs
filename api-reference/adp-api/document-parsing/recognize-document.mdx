@@ -9,6 +9,8 @@ description: "同步解析文档，并按可用性返回用量详情。"
 
 `model_params.recognize_config.recognize_mode` 省略时优先使用应用保存的解析模式，应用未配置时使用所在环境的默认模式。
 
+`model_params.recognize_config` 只作用于本次请求。如需修改自定义解析应用的默认值，请先[读取配置](/api-reference/adp-api/application-management/get-parsing-application-configuration)再[保存修改](/api-reference/adp-api/application-management/update-parsing-application)。应用配置使用 `parse_mode` 和布尔值 `enable_highlight`，本接口使用 `recognize_mode` 和取值为 `0` 或 `1` 的 `enable_highlight`。
+
 将 `model_params.recognize_config.enable_pdf_parse` 设为 `true` 可开启「PDF 文本优先」。系统优先提取 PDF 文字和表格，无法提取有效文字的页面按所选模式整页解析。
 
 如果只需第 2 页，建议在请求体中加入以下参数，关闭 PDF 文本优先，避免部分环境返回额外页面。

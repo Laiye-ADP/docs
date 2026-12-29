@@ -5,7 +5,7 @@ description: "Install the Python, Java, Node.js SDKs and frontend components, an
 icon: "download"
 ---
 
-ADP provides Python, Java, and Node.js server SDKs and frontend components for document viewing and review. The server SDKs provide methods for document processing, application management, file uploads, and human review. The components display source documents, link results to the source, and support review tasks.
+ADP provides server SDKs for Python, Java and Node.js to process documents, manage apps, upload files and handle reviews. Use the frontend components to embed an app page, display existing results or let users review fields.
 
 ## Before you start
 
@@ -39,7 +39,7 @@ npm install @laiye-adp/web-components
 
 Before installing Java, download `adp-sdk-2.0.0.jar` and `adp-sdk-2.0.0.pom` from [GitHub Releases](https://github.com/laiye-ai/adp-sdk-java/releases/tag/v2.0.0) into the same directory. Run the command to install them into the local Maven repository, then add the dependency to your project. See [Java SDK installation](/en/sdk/java) for the complete steps.
 
-The frontend components use native Custom Elements and work with plain HTML, React, or Vue. Their build environment requires Node.js 22 or later.
+The frontend components use native Custom Elements and work with plain HTML, React, or Vue. Their build environment requires Node.js 22 or later. Version 2.0.0 of the npm package includes the viewer and review components. For full app pages and configuration editors, use the [workspace source or a build that includes them](/en/sdk/frontend-components/extraction-parsing).
 
 ## GitHub repositories
 
@@ -50,16 +50,22 @@ The frontend components use native Custom Elements and work with plain HTML, Rea
 
 ## Choose an integration approach
 
-For a straightforward component integration, mount the SDK's unified `/adp-sdk` viewer endpoint in your business service, then load the document or review task from the component. You can configure this path. The service is responsible for user authentication, task permissions, and source-file access.
+| Goal | What to embed | What to provide |
+| --- | --- | --- |
+| Edit parsing settings and parse documents | [Parsing workspace](/en/sdk/frontend-components/extraction-parsing) · `<adp-parse-workspace>` | A custom parsing app ID (`1407`). Changes save automatically. Uploads start parsing |
+| Edit fields and run extraction | [Extraction workspace](/en/sdk/frontend-components/extraction-parsing) · `<adp-extract-workspace>` | A high-speed custom extraction app ID (`1425`). Users can save or publish changes and run extraction |
+| Display existing results without running a job | [Document viewer](/en/sdk/frontend-components/extraction-parsing) · `<adp-document-viewer>` | An authorized result reference or a normalized view |
+| Edit and submit a review | [Human review](/en/sdk/frontend-components/human-review) · `<adp-collaboration-review>` | A review task ID and permission to submit |
+| Run once with temporary settings | [Unbound workspace or standalone editor](/en/sdk/frontend-components/extraction-parsing) | Omit `app-id`. Have your backend process the file and draft settings |
 
-Alternatively, call server SDK methods directly and design your own endpoints, result conversion, and review workflow. The components accept normalized data; adapt raw API responses to the component contract first. Neither approach requires an API Key in the browser.
+Use the configurable `/adp-sdk` viewer endpoint for existing results and reviews. Full workspaces also need configuration and processing endpoints in your backend. The backend checks permissions, protects the original files and keeps the API Key. If you build your own UI, call the server SDK directly and normalize API responses before passing them to the viewer.
 
 <div className="sdk-entry-cards">
 <CardGroup cols={2}>
   <Card title="Python" icon="code" href="/en/sdk/python">Install and call the Python SDK.</Card>
   <Card title="Java" icon="code" href="/en/sdk/java">Install and call the Java SDK.</Card>
   <Card title="Node.js" icon="code" href="/en/sdk/nodejs">Install and call the Node.js SDK.</Card>
-  <Card title="Extraction and parsing component" icon="panels-top-left" href="/en/sdk/frontend-components/extraction-parsing">Display source documents and processing results.</Card>
+  <Card title="Extraction and parsing components" icon="panels-top-left" href="/en/sdk/frontend-components/extraction-parsing">Embed an app page, settings editor or viewer.</Card>
   <Card title="Human review component" icon="users" href="/en/sdk/frontend-components/human-review">Display and process a review task.</Card>
 </CardGroup>
 </div>

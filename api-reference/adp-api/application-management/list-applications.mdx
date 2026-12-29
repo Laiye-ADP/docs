@@ -27,6 +27,8 @@ curl 'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-catalog?sour
 
 当 `code` 为 `success` 时，在 `data.list` 中核对应用名称和来源。将目标条目的 `app_id` 传给抽取、解析或分类接口。要查看抽取字段，加上 `with_output_schema=true`，读取该条目的 `output_schema`。
 
+查询自定义解析应用时，传入 `engine_type=parse&source=custom`，再用 `app_id` [读取当前解析配置](/api-reference/adp-api/application-management/get-parsing-application-configuration)。能在列表中看到应用不代表有更新权限。
+
 `document_type` 会将结果限定为抽取应用。传入该参数时，请省略 `engine_type` 或将其设为 `extract`、`document`。如果 `code` 不是 `success`，请检查参数组合并查看[常见错误](/api-reference/error-codes)。
 
 ## 查找工作流

@@ -1,24 +1,268 @@
 ---
 title: "抽取与解析组件"
-description: "在业务页面展示原文、解析结果和抽取字段，并支持双向定位。"
+description: "嵌入解析或高速抽取应用，修改配置并处理文档，或单独展示已有结果。"
 icon: "scan-text"
 ---
 
-文档画布组件 `<adp-document-viewer>` 将原文与解析或抽取结果并排展示。用户可以点击字段、Markdown 内容或原文标记进行定位，也可以翻页、缩放和调整左右面板宽度。组件使用浏览器原生自定义元素，可用于普通 HTML、React 和 Vue。
+根据业务系统是否已有上传和处理流程选择接入方式。要操作已有应用，请把应用 ID 传给对应的整页组件。解析页和抽取页可以放在不同的菜单下。
 
-GitHub 仓库：[https://github.com/laiye-ai/adp-web-components](https://github.com/laiye-ai/adp-web-components)
+| 组件 | 用途 |
+| --- | --- |
+| `<adp-parse-workspace>` | 绑定自定义解析应用，自动保存配置，上传即解析，对照原文查看 Markdown |
+| `<adp-extract-workspace>` | 绑定已有高速自定义抽取应用，编辑字段、表格和增强选项，运行抽取并导出结果 |
+| `<adp-parse-config>` | 单独编辑解析模式、来源位置和 PDF 文本优先等选项 |
+| `<adp-extract-config>` | 单独编辑高速自定义抽取应用的字段、表格、列、提示词和增强选项 |
+| `<adp-document-viewer>` | 并排展示原文与已有结果，支持翻页、缩放和调整分栏宽度。有位置数据时可双向定位 |
+| [`<adp-collaboration-review>`](/sdk/frontend-components/human-review) | 加载人机协同任务，修改字段并提交审核 |
+| 省略 `app-id` 的整页组件 | 自行接入处理服务，用草稿参数运行一次，不修改已有应用 |
 
-## 安装
+## 嵌入完整页面
 
-在支持 npm 导入的前端项目中安装组件（Node.js 22 或更高版本）：
+请使用包含 `parse-workspace.js` 和 `extract-workspace.js` 的 [Web 组件源码](https://github.com/laiye-ai/adp-web-components)或对应构建包。前端 npm 包 2.0.0 只提供文档画布和人机协同组件。
+
+普通 HTML 项目可把源码根目录的脚本、样式及 `assets/`、`vendor/` 按原目录结构部署到同源的 `/adp-web-components/`。按需选择一个示例。组件提供上传、配置、运行和结果界面，业务后端负责鉴权、处理文件和返回结果。
+
+### 文档解析页
+
+```html
+<script type="module" src="/adp-web-components/parse-workspace.js"></script>
+<adp-parse-workspace app-id="YOUR_APP_ID" pdf-base="/assets/pdf/"></adp-parse-workspace>
+```
+
+把 `YOUR_APP_ID` 换成已有[自定义解析应用](/api-reference/adp-api/application-management/get-parsing-application-configuration)（`1407`）的 ID。组件加载当前配置。在 **应用配置** 中修改参数后，停止操作 200 毫秒即自动保存到该应用。
+
+**上传或更换文档会立即解析，可能消耗积分。** 修改参数后，点击 **重新解析** 才会用新配置处理当前文件。运行前组件会等待保存完成，保存失败时停止运行。组件不会读取或同步 ADP 网页中的历史样本文档、处理记录和结果。
+
+只做单次解析时，省略 `app-id`，保持 `auto-run` 关闭。选择文档、调整草稿后点击 **解析文档**。草稿不改变已有应用配置。
+
+### 高速抽取页
+
+```html
+<script type="module" src="/adp-web-components/extract-workspace.js"></script>
+<adp-extract-workspace app-id="YOUR_APP_ID" pdf-base="/assets/pdf/"></adp-extract-workspace>
+```
+
+把 `YOUR_APP_ID` 换成已有高速自定义抽取应用（1425）的 ID。组件会加载该应用的字段和表格。每次处理一份文档，点击或拖拽上传，可用 **更换文档** 替换文件。在 **应用配置** 的 **更多操作** 菜单中可导入和导出配置 JSON。
+
+绑定应用后，可编辑 `config.extract_fields`。**结果增强** 区域按 `config` 返回的布尔值显示开关，包括 **显示来源位置**（`enable_highlight`）、**启用置信度计算**（`enable_confidence`）和 **抽取结果翻译**（`enable_field_value_translation`）。导入仅含字段的 JSON 会保留当前开关。示例服务保留应用原有的整体抽取要求和跨页增强设置，不提供这两项的编辑入口。
+
+启用置信度计算或抽取结果翻译后，将鼠标悬停在抽取结果的字段值上，或用键盘聚焦该值，可查看返回的置信度或译文。
+
+- **保存** 将字段和增强选项写入当前 ADP 应用并回读配置，不发布，也不处理文件。
+- **运行抽取** 会先保存本次修改。应用尚未发布过版本，或当前版本已发布时，组件直接运行。
+- 如果应用正在使用其他已发布版本，须确认 **发布并抽取** 才会切换版本并继续。取消后保留已保存的版本，不发布、不抽取。保存、发布失败或版本过期时，流程停止。
+- 点击顶栏 **发布**，确认后发布当前版本。有未保存的修改时，选择 **保存并发布**。单独发布不会运行抽取。
+- 先保存修改，再从 **更多操作** 打开 **历史配置**。在底部选择版本。仅当服务未启用版本列表时，改为输入已知版本名（如 `v1`）并点击 **查看**。历史配置只读。可通过右下角的 **更多操作** 导出所选配置，点击 **返回** 继续编辑最新保存版。
+- 选中历史版本后点击 **发布** 并确认，后续调用将使用该版本。发布旧版会保留最新保存版。选中线上版本时，发布按钮不可用。
+
+使用 Vite 等构建工具时，在页面中保留对应的自定义元素，并在入口脚本中导入 `@laiye-adp/web-components/parse-workspace` 或 `@laiye-adp/web-components/extract-workspace`。
+
+如需在浏览器中逐页预览 PDF，将 PDF 渲染资源目录下的 `build/`、`cmaps/`、`standard_fonts/` 和 `wasm/` 部署到同源 `/assets/pdf/`。使用其他路径时，修改 `pdf-base`。只处理图片时可省略此属性。
+
+### 配置和运行
+
+| 属性、方法或事件 | 用法 |
+| --- | --- |
+| `process-endpoint` | 同源处理地址。解析默认使用 `/api/parse`，抽取默认使用 `/api/extract` |
+| `endpoint` | 同源查看入口，默认为 `/adp-sdk` |
+| `pdf-base` | 同源 PDF 渲染资源目录，保留末尾的 `/` |
+| `auto-run` | 绑定解析应用时，默认上传即解析。其他模式可添加此属性启用选择文件即运行，可能消耗积分。自动运行时，调用 `setFile(file)` 后无需再调用 `run()` |
+| `widget.config` | 未绑定应用时设置初始草稿。解析示例为 `{ recognize_mode: "standard", enable_highlight: 1 }` |
+| `widget.getValue()` / `widget.validate()` | 读取当前草稿或检查配置。错误数组为空表示配置通过校验 |
+| `widget.setFile(file)` / `widget.run()` / `widget.clear()` | 传入浏览器 `File`、运行处理，或清空当前文档及结果 |
+| `widget.editor` / `widget.viewer` | 访问内置配置编辑器和文档画布 |
+| `processcomplete` | 成功后通过 `event.detail` 读取 `kind`、`config`、`result`、`ref` 和 `view`。自定义处理返回完整查看数据时可省略 `ref` |
+| `processerror` | 失败后通过 `event.detail` 读取 `kind` 和 `message` |
+
+设置 `app-id` 或调用 `await widget.load(appId)`。组件向同源 `config-endpoint`（默认 `/adp-sdk`）发送 `POST` 请求。也可以在调用 `load(appId)` 前设置 `widget.editor.transport`。以下配置动作需由业务服务实现，后端 SDK 2.0.0 的查看处理器不包含这些动作。
+
+读取解析配置时发送 `{ version: 1, action: "config.get", configType: "parse", ref: { kind: "application", id: "YOUR_APP_ID" } }`。抽取应用改用 `configType: "extract"`。各动作沿用相同的 `version`、`configType` 和 `ref`。两个组件保存时都通过 `config.save` 提交 `config` 和 `baseRevision`，业务服务返回保存后的配置及新的 `revision`。
+
+#### 解析应用
+
+`config.get` 通过[查询解析应用配置](/api-reference/adp-api/application-management/get-parsing-application-configuration)读取当前值。`config.save` 先核对配置是否已变更，再调用[更新解析应用配置](/api-reference/adp-api/application-management/update-parsing-application)。业务服务要将编辑器的 `recognize_mode` 映射到 `parse_mode`，并将 `enable_highlight` 的 `0` 或 `1` 转成 `false` 或 `true`。其余三个开关均使用布尔值。调用更新接口时，只传应用 ID 和要修改的选项。
+
+当 OpenAPI 返回 `data.allowed_parse_modes` 和 `data.stamp_recognition_available` 时，示例服务分别映射到 `capabilities.modes`（数组）和 `capabilities.stampRecognition`（布尔值）。这两项只读，不写入 `config`。下例允许开启印章识别，应用当前未开启。
+
+应用配置更新后版本名可以保持不变。业务服务应根据已保存的配置生成 `revision`，运行前再次核对。当前版本和已发布版本冲突时会阻止更新，请重新加载并核对配置。以下是业务服务返回的示例。
+
+```json
+{
+  "configType": "parse",
+  "ref": { "kind": "application", "id": "YOUR_APP_ID" },
+  "storage": "adp",
+  "appName": "Policy documents",
+  "revision": "r7",
+  "canEdit": true,
+  "capabilities": {
+    "aiFunction": 1407,
+    "modes": ["standard", "fast_vlm", "agentic_v2", "thai_ocr"],
+    "stampRecognition": true
+  },
+  "config": {
+    "recognize_mode": "standard",
+    "enable_highlight": 1,
+    "remove_header_footer": false,
+    "enable_pdf_parse": true,
+    "enable_stamp_recognition": false
+  }
+}
+```
+
+#### 高速抽取应用
+
+- `config.save` 提交完整的 `config`，包括 `config.extract_fields` 和已返回的增强选项。保存、发布和运行的 `baseRevision` 均取自当前编辑版的 `revision`。
+- 打开历史时发送 `config.versions`，返回 `{ versions: [{ configVersion: "v2", published: false, description: "" }] }`。给 `config.get` 增加 `configVersion` 可读取指定版本，返回 `canEdit: false` 的只读快照。
+- 确认发布后发送 `config.publish`，用 `configVersion` 指定目标版本。从历史配置发布时，另传 `targetRevision`，值为所选只读快照的 `revision`。服务端返回最新保存的配置，`publishedVersion` 为发布目标，可能与 `savedVersion` 不同。
+
+如果业务服务支持完整读写，还可在 `config` 中返回整体抽取要求 `prompt_rule`（字符串）或跨页增强 `enable_cross_page_enhancement`（布尔值）。组件只展示服务返回的选项，并在 `config.save` 中一并提交。
+
+跨页增强需要至少一张含有列的表格。开启时，组件会请用户确认关闭来源位置和置信度计算。整体抽取要求最多 3000 个字符。
+
+如果业务系统已有自主优化服务，可将对应面板作为 `<adp-extract-workspace>` 的子元素传入，设置 `slot="optimization"`。面板显示在「应用配置」上方，默认折叠。未传入面板时，组件隐藏入口。示例服务不提供自主优化接口。
+
+### 对接业务后端
+
+组件向处理地址发送 JSON 格式的 `POST` 请求。`file_base64` 不带数据 URL 前缀。
+
+| 处理地址 | 请求体 |
+| --- | --- |
+| `/api/parse` 绑定应用 | `{ file_name, file_base64, app_id, baseRevision }`，服务端重新核对配置，按已保存的值运行 |
+| `/api/parse` 单次运行 | `{ file_name, file_base64, config }`，使用当前草稿 |
+| `/api/extract` | `{ file_name, file_base64, app_id, baseRevision }`，按已核对的应用版本运行，不传临时 `config` |
+
+业务服务校验用户、文档、应用权限和版本，在服务端保管 API Key，返回原始结果 `result` 和查看引用 `ref`。组件再向查看入口发送 `{ version: 1, action: "viewer.result", ref }`，取得标准化查看数据 `view`。
+
+未绑定应用时，可用 `widget.config` 初始化草稿，并设置 `widget.process` 对接自己的处理服务。`widget` 为组件实例。下面的同源表单接口 `/documents/process` 由业务系统提供，返回 `{ ref, result }` 或 `{ view, result }`。后一种接法直接展示标准化的 `view`，无需再请求 `viewer.result`。
+
+`kind` 为 `parse` 或 `extract`。返回引用时，`ref` 必须包含匹配的 `kind` 和有效的 `id`。直接返回查看数据时，`view.schemaVersion` 必须为 `1`，`view.kind` 须与组件匹配。处理成功但查看数据加载失败时，点击 **重新加载结果** 只会重试展示，不会再次提交文件。
+
+```js
+widget.process = async ({ file, config, kind }, { signal }) => {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("kind", kind);
+  body.append("config", JSON.stringify(config));
+  const response = await fetch("/documents/process", { method: "POST", body, signal });
+  if (!response.ok) throw new Error("文档处理失败");
+  return response.json();
+};
+```
+
+## 本地试跑
+
+在组件源码根目录执行以下命令，需要 Node.js 22+ 和 Python 3.10+。全球区账号请把 `--region cn` 改为 `--region global`。
+
+```bash
+npm ci
+python -m pip install laiye-adp-sdk==2.0.0
+python examples/python-html/server.py --region cn --port 18767
+```
+
+在终端输出的服务地址后追加以下任一路径。
+
+| 示例 | 操作 |
+| --- | --- |
+| `/parse.html` | 选择自定义解析应用，或用 `/parse.html?app_id=YOUR_APP_ID` 直达。将文档拖入画布或更换文件后立即解析。修改配置后点击 **重新解析** |
+| `/parse.html?mode=once` | 不绑定应用，临时调整选项，选择文件后点击 **解析文档** |
+| `/extract.html` | 选择已有的高速自定义抽取应用，点击 **打开应用**，或将 `/extract.html?app_id=YOUR_APP_ID` 中的占位符换成应用 ID 后打开。上传一份文档，在 **应用配置** 中编辑字段和增强选项，点击 **运行抽取**。在 **抽取结果** 中切换 **可视化** 和 **JSON**，点击 **导出结果** 下载 JSON |
+
+<Warning>
+  **绑定解析应用后，改动会自动写入该应用，上传或更换文件即解析，可能消耗积分。** 保存和运行抽取也可能改动真实应用，发布会影响其他调用方。建议先用测试应用。
+</Warning>
+
+示例支持 PDF、PNG、JPG 和 JPEG，每次一份，最大 25 MiB。可在示例首页设置[所属区域的 API Key](/guide/authentication)。业务接入时由服务端保管密钥。
+
+绑定解析应用需要目标环境支持 [`GET /app-catalog/detail`](/api-reference/adp-api/application-management/get-parsing-application-configuration) 和 [`POST /app-catalog/parse/update`](/api-reference/adp-api/application-management/update-parsing-application)。如果环境尚未支持保存，可用单次解析示例临时指定参数。
+
+抽取示例要求目标 ADP 支持 `GET /app-catalog/detail` 读取配置、`GET /app-list` 返回发布信息（`with_extra=1`）和 `POST /app-manage/version/publish` 发布指定版本。示例服务无法确认版本时会停止操作。
+
+打开历史配置时，示例服务才调用[版本列表接口](/api-reference/adp-api/application-management/list-application-versions)（`POST /app-manage/version/list`）。仅当示例服务返回 HTTP `501` 和 `version_list_unavailable` 时，组件才显示版本名输入框。组件不会猜测版本名。接口启用后，再次打开历史配置会自动显示列表。
+
+字段变更通过 `POST /app-catalog/extraction/update` 保存，增强选项变更通过 `POST /app-manage/update` 保存。两者都修改时，示例服务先保存字段，再以返回的版本为基础保存增强选项，可能产生两个版本。任一步写入失败都会停止后续操作，请重新加载应用核对已保存的内容。
+
+旧入口 `/config.html#parse` 保留单次解析，`/config.html#extract` 仍可进入抽取页。
+
+### 试跑使用的接口和限制
+
+示例通过同源的 `/api/session` 管理会话。以下路径属于示例服务。业务系统可以按上面的约定自行实现这些路由。
+
+| 示例服务 | 后端调用和结果 |
+| --- | --- |
+| `POST /api/parse` | 调用[文档解析](/api-reference/adp-api/document-parsing/recognize-document)。绑定应用时，服务端重新读取配置并核对 `baseRevision`，传入 `app_id` 和 `model_params.recognize_config` 中的五项配置。单次运行用草稿参数，首次使用时平台可初始化通用解析应用。有位置数据时可从结果定位原文。 |
+| `POST /api/extract` | 调用 Python SDK 的 `documents.extract`，传入 `app_id` 执行[文档抽取](/api-reference/adp-api/document-extraction/extract-document)。结果带有来源位置时可以定位原文。 |
+
+以下示例是业务服务返回的抽取应用配置顶层对象。`revision` 由服务端生成，客户端原样回传。应用没有已发布版本时，示例服务返回 `publishedVersion: ""`。
+
+```json
+{
+  "configType": "extract",
+  "ref": { "kind": "application", "id": "YOUR_APP_ID" },
+  "storage": "adp",
+  "appName": "Orders",
+  "revision": "r9",
+  "savedVersion": "v3",
+  "publishedVersion": "v2",
+  "canEdit": true,
+  "capabilities": { "aiFunction": 1425 },
+  "config": {
+    "enable_highlight": true,
+    "enable_confidence": true,
+    "enable_field_value_translation": false,
+    "extract_fields": [
+      { "field_key": "order_no", "field_name": "Order ID", "field_type": "string" },
+      {
+        "field_key": "items", "field_name": "Items", "field_type": "table",
+        "sub_fields": [
+          { "field_key": "sku", "field_name": "SKU", "field_type": "string" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## 嵌入配置编辑器
+
+将源码中的组件脚本、样式及依赖按原目录结构部署到同源的 `/adp-web-components/`。下面的示例在本地初始化两份草稿。业务页面可在用户点击运行时调用 `validate()`，错误数组为空时再用 `getValue()` 读取配置副本。
+
+```html
+<adp-parse-config id="parse-settings"></adp-parse-config>
+<adp-extract-config id="extract-settings"></adp-extract-config>
+<script type="module">
+  import "/adp-web-components/parse-config.js";
+  import "/adp-web-components/extract-config.js";
+
+  const parse = document.querySelector("#parse-settings");
+  const extract = document.querySelector("#extract-settings");
+  parse.show({
+    configType: "parse", canEdit: true,
+    config: { recognize_mode: "standard", enable_highlight: 1 }
+  });
+  extract.show({
+    configType: "extract", canEdit: true,
+    config: { extract_fields: [
+      { field_key: "contract_no", field_name: "合同编号", field_type: "string" }
+    ] }
+  });
+</script>
+```
+
+使用 `show(snapshot)` 时，草稿由业务页面管理。添加 `readonly` 属性或省略 `canEdit: true` 即为只读。监听 `configchange` 可获知修改，调用 `reset()` 可恢复上次加载或保存的内容。
+
+需要组件读写应用配置时，改用 `await editor.load(appId)` 和 `await editor.save()`。业务服务需为同源入口实现 `config.get` 和 `config.save`，或在加载前设置 `editor.transport` 对接已有接口。保存时服务端应校验应用权限和 `baseRevision`，成功后返回完整配置和新的 `revision`。版本冲突时返回 HTTP 409，用户可核对草稿后重新加载。仅接入查看结果的处理器不会自动提供配置读写功能。
+
+## 单独接入文档画布
+
+在支持 npm 导入的前端项目中安装文档画布，需要 Node.js 22 或更高版本。
 
 ```bash
 npm install @laiye-adp/web-components
 ```
 
-## 推荐接法：使用统一入口
+### 加载已有结果
 
-业务后端使用 [Python](/sdk/python)、[Java](/sdk/java) 或 [Node.js](/sdk/nodejs) SDK 调用 ADP，挂载统一查看入口 `/adp-sdk`，并将有权限访问的查看引用返回给前端。`/adp-sdk` 是业务服务上的可配置路由。前端组件不会提交解析或抽取任务，也不会自动轮询；异步任务完成后，再加载已有结果。
+业务后端使用 [Python](/sdk/python)、[Java](/sdk/java) 或 [Node.js](/sdk/nodejs) SDK 调用 ADP，挂载统一查看入口 `/adp-sdk`，并将有权限访问的查看引用返回给前端。业务服务可自定义该入口的路径。画布本身不会提交解析或抽取任务，也不会自动轮询。异步任务完成后，再加载已有结果。
 
 在 Vite 等构建项目的页面中添加元素：
 
@@ -80,7 +324,11 @@ export default defineConfig({
   plugins: [vue({
     template: {
       compilerOptions: {
-        isCustomElement: tag => ['adp-document-viewer', 'adp-collaboration-review'].includes(tag),
+        isCustomElement: tag => [
+          'adp-document-viewer', 'adp-collaboration-review',
+          'adp-parse-workspace', 'adp-extract-workspace',
+          'adp-parse-config', 'adp-extract-config',
+        ].includes(tag),
       },
     },
   })],

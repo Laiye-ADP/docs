@@ -4,7 +4,16 @@ description: 指定抽取或独立分类应用运行时优先使用的配置版�
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish
 ---
 
-建议指定 `app_id` 和 `config_version`，例如 `v2`。成功后核对 `data.published` 为 `true`，且 `data.config_version` 与预期一致。重复指定当前已发布版本会返回相同的版本号。
+经典版和高速版自定义抽取应用首次发布或切回旧版时，都可以指定 `config_version`。先[查询版本列表](/api-reference/adp-api/application-management/list-application-versions)核对已发布版本。例如，当前已发布 `v2` 时，以下请求会让后续调用改用 `v1`，发布本身不会执行抽取。
+
+```json
+{
+  "app_id": "YOUR_APP_ID",
+  "config_version": "v1"
+}
+```
+
+请将 `YOUR_APP_ID` 替换为实际应用 ID。发布成功后核对 `data.published` 为 `true`，且 `data.config_version` 与指定版本一致。重复发布当前版本会返回相同的版本号。
 
 | 应用类型 | 省略 `config_version` 时的行为 |
 | --- | --- |

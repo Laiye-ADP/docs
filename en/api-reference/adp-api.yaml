@@ -1952,6 +1952,55 @@ paths:
                 - 4
                 - 5
       description: Use a standalone classification application (1426) to process one PDF, PNG, or JPEG file up to 100 MiB and 260 original pages. The response gives each document's category, original page numbers, and regions where available. The API creates no separate files. The synchronous task_id cannot be used for asynchronous queries.
+  /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/list:
+    post:
+      tags: [Application management]
+      summary: List extraction app versions
+      description: Available in deployments with version listing. List saved versions of a standard (1406) or high-speed (1425) custom extraction app you can read, most recently created version first. An app without saved versions returns an empty data.list. Preset apps and classification apps are excluded.
+      operationId: listApplicationVersions
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppManageVersionListRequest'
+            example:
+              app_id: YOUR_APP_ID
+      responses:
+        '200':
+          description: Check code before reading the published flag on each entry in data.list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListApplicationVersionsResult'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  app_id: YOUR_APP_ID
+                  list:
+                  - config_version: v2
+                    published: false
+                    description: ''
+                  - config_version: v1
+                    published: true
+                    description: ''
+        '422':
+          description: Include only app_id. The ID must be a nonempty string without whitespace.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+              example:
+                detail:
+                  - type: missing
+                    loc: [body, app_id]
+                    msg: Field required
   /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish:
     post:
       tags:
@@ -1988,7 +2037,7 @@ paths:
             example:
               app_id: 8f4b2c506df811f1a3d90242ac120002
               config_version: v1
-      description: Pass app_id and config_version to publish a specific version such as v2. Publishing the current version again returns published=true. If you omit the version, an extraction application publishes the latest unpublished version or returns an error if none exists. Where standalone classification publishing is available, a 1426 application publishes its latest saved version.
+      description: For standard or high-speed custom extraction apps, pass app_id and config_version to publish for the first time or switch to an earlier saved version. Publication changes future calls without running extraction. Publishing the current version again returns published=true. If you omit the version, an extraction application publishes the latest unpublished version or returns an error if none exists. Where standalone classification publishing is available, a 1426 application publishes its latest saved version.
   /open/agentic_doc_processor/{tenant_name}/v1/app-catalog:
     get:
       tags: [Application management]
@@ -2066,6 +2115,105 @@ paths:
                       description: Intelligently extract fields from multilingual purchase orders
         '422':
           $ref: '#/components/responses/ListValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app-catalog/detail:
+    get:
+      tags: [Application management]
+      summary: Get parsing app settings
+      description: Use the app details endpoint to read the current settings of a custom parsing app (1407). Parsing apps do not accept a config_version filter. Read access does not grant permission to update settings.
+      operationId: getParsingApplicationConfiguration
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - name: app_id
+        in: query
+        required: true
+        description: ID of a custom parsing app from the application list.
+        schema:
+          type: string
+          minLength: 1
+        example: YOUR_APP_ID
+      responses:
+        '200':
+          description: Check code. On success, read the current parsing settings from data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParsingApplicationConfigurationResult'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  app_id: YOUR_APP_ID
+                  app_name: Policy documents
+                  source: custom
+                  engine_type: parse
+                  ai_function: 1407
+                  config_version: v1
+                  parse_mode: standard
+                  remove_header_footer: false
+                  enable_highlight: true
+                  enable_pdf_parse: false
+                  enable_stamp_recognition: false
+                  allowed_parse_modes: [standard, fast_vlm, agentic_v2, thai_ocr]
+                  stamp_recognition_available: true
+        '422':
+          description: The app_id query parameter is missing or empty.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app-catalog/parse/update:
+    post:
+      tags: [Application management]
+      summary: Update parsing app settings
+      description: In deployments that support this operation, update one or more settings of a custom parsing app (1407) you can edit. This does not create or publish a version or process a document.
+      operationId: updateParsingApplication
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateParsingApplicationRequest'
+            example:
+              app_id: YOUR_APP_ID
+              enable_pdf_parse: true
+      responses:
+        '200':
+          description: Check code. On success, read the updated parsing settings from data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParsingApplicationConfigurationResult'
+              example:
+                code: success
+                message: ''
+                tips: null
+                data:
+                  app_id: YOUR_APP_ID
+                  app_name: Policy documents
+                  source: custom
+                  engine_type: parse
+                  ai_function: 1407
+                  config_version: v1
+                  parse_mode: standard
+                  remove_header_footer: false
+                  enable_highlight: true
+                  enable_pdf_parse: true
+                  enable_stamp_recognition: false
+                  allowed_parse_modes: [standard, fast_vlm, agentic_v2, thai_ocr]
+                  stamp_recognition_available: true
+        '422':
+          description: Check app_id, field names and types. Include at least one setting in addition to app_id. Switches accept only booleans.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -6519,6 +6667,96 @@ components:
           - $ref: '#/components/schemas/AppTemplate'
           - type: object
             required: [output_schema]
+    UpdateParsingApplicationRequest:
+      type: object
+      required: [app_id]
+      minProperties: 2
+      additionalProperties: false
+      description: Send app_id and only the settings to change. Null values, config_version and extra fields are not accepted.
+      properties:
+        app_id:
+          type: string
+          minLength: 1
+          pattern: '^\S+$'
+          description: ID of a custom parsing app you can edit. Whitespace is not allowed.
+        parse_mode:
+          type: string
+          enum: [standard, advance, agentic, fast_vlm, agentic_v2, thai_ocr]
+          description: Choose standard, fast_vlm (Enhanced 2.0), agentic_v2 (Intelligent 2.0) or thai_ocr (Thai priority). Existing advance and agentic settings can be retained. Available mode changes depend on the deployment.
+        remove_header_footer:
+          type: boolean
+          description: Remove headers, footers and page numbers. Supported only in standard, agentic and agentic_v2.
+        enable_highlight:
+          type: boolean
+          description: Show source locations. Thai priority mode disables this option. Use true or false here.
+        enable_pdf_parse:
+          type: boolean
+          description: Prefer text and tables embedded in the PDF.
+        enable_stamp_recognition:
+          type: boolean
+          description: Recognize stamps. Enabling this feature requires a suitable license.
+    ParsingApplicationConfigurationResult:
+      allOf:
+      - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
+      - type: object
+        properties:
+          data:
+            anyOf:
+            - $ref: '#/components/schemas/ParsingApplicationConfiguration'
+            - enum: [null]
+    ParsingApplicationConfiguration:
+      type: object
+      description: Details of a custom parsing app. Only fields relevant to parsing settings are shown.
+      required: [app_id, app_name, source, engine_type, ai_function]
+      properties:
+        app_id:
+          type: string
+          description: Application ID to use for document parsing.
+        app_name:
+          type: string
+          description: Application name.
+        source:
+          type: string
+          enum: [custom]
+          description: Custom application.
+        engine_type:
+          type: string
+          enum: [parse]
+          description: Document parsing.
+        ai_function:
+          type: integer
+          enum: [1407]
+          description: Capability ID for document parsing.
+        config_version:
+          type: [string, 'null']
+          description: Configuration version name. Updating the current settings keeps this name.
+        parse_mode:
+          type: [string, 'null']
+          description: Saved parsing mode.
+        remove_header_footer:
+          type: [boolean, 'null']
+          description: Whether to remove headers, footers and page numbers.
+        enable_highlight:
+          type: [boolean, 'null']
+          description: Whether to show source locations.
+        enable_pdf_parse:
+          type: [boolean, 'null']
+          description: Whether to prefer embedded PDF text.
+        enable_stamp_recognition:
+          type: [boolean, 'null']
+          description: Whether stamp recognition is enabled.
+        allowed_parse_modes:
+          type: array
+          readOnly: true
+          description: Parsing modes available for selection. Use parse_mode to read the saved mode. Omission means the available modes were not reported.
+          items:
+            type: string
+            enum: [standard, advance, agentic, fast_vlm, agentic_v2, thai_ocr]
+        stamp_recognition_available:
+          type: boolean
+          readOnly: true
+          description: Whether stamp recognition is available. Use enable_stamp_recognition to read the saved switch. Omission does not imply false.
     AppCatalogResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -7593,6 +7831,16 @@ components:
             matched_reason:
               type: string
       description: Field review details. Read extraction_result for the original machine extraction.
+    ListApplicationVersionsResult:
+      allOf:
+      - $ref: '#/components/schemas/SimpleResponse'
+      - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
+      - type: object
+        properties:
+          data:
+            anyOf:
+              - $ref: '#/components/schemas/AppManageVersionListResponse'
+              - enum: [null]
     PublishApplicationResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
@@ -7754,6 +8002,39 @@ components:
           description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique
             per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
       description: 1423 global high-speed invoices; 1424 Southeast Asia. Do not submit extract_fields.
+    AppManageVersionListRequest:
+      type: object
+      additionalProperties: false
+      required: [app_id]
+      properties:
+        app_id:
+          type: string
+          minLength: 1
+          pattern: '^\S+$'
+          description: ID of a standard (1406) or high-speed (1425) custom extraction app you can read.
+    AppManageVersionListResponse:
+      type: object
+      required: [app_id, list]
+      properties:
+        app_id:
+          type: string
+          description: ID of the requested app.
+        list:
+          type: array
+          description: Newest version first, by creation time. Empty if no versions exist.
+          items:
+            type: object
+            required: [config_version, published, description]
+            properties:
+              config_version:
+                type: string
+                description: Version identifier to use when reading or publishing a configuration, such as v2.
+              published:
+                type: boolean
+                description: Whether this version is currently published. False for every version if none has been published.
+              description:
+                type: string
+                description: Version description. May be an empty string.
     AppManagePublishResponse:
       properties:
         app_id:
