@@ -4,13 +4,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Choose the configuration that extraction or standalone classification uses for future runs."
 ---
 
-Specify `app_id` and preferably `config_version`, such as `v2`. Check that `data.published` is `true` and `data.config_version` matches the version you requested. Publishing the current version again returns the same version number.
+Specify the version you want to publish. After you [edit a classification application](/en/api-reference/adp-api/application-management/update-extraction-application), it continues to use its published version until you publish the changes.
 
-| Application type | If you omit `config_version` |
-| --- | --- |
-| Standard, high-speed, and global invoice and receipt extraction | Publishes the latest unpublished version. Returns an error if no version is available to publish. |
-| Standalone classification (`1426`, where supported) | Publishes the latest saved version. |
-
-## If classification still uses the previous configuration
-
-Classification uses the published configuration when available. If you have never published a version, it uses the latest saved configuration. For example, if you publish `v1` and then [change the categories or enable in-page splitting](/en/api-reference/adp-api/application-management/update-extraction-application) in `v2`, new tasks continue to use `v1` until you publish `v2`. After publishing, [classify a document](/en/api-reference/adp-api/document-classification/classify-document) and check `data.config_version` in the result.
+[Classify a document](/en/api-reference/adp-api/document-classification/classify-document) after publishing and check `data.config_version` to confirm which version the run used.

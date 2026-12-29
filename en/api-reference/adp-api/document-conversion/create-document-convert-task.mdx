@@ -2,6 +2,7 @@
 title: "Convert a document to images (async)"
 sidebarTitle: "Convert a document to images (async)"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/doc/convert/create/task"
+description: "Convert a document to page images in the background."
 ---
 
-See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
+After submitting a [supported file](/en/guide/file-limits), check that `data.task_id` has a value before [querying the result](/en/api-reference/adp-api/document-conversion/query-document-convert-task).

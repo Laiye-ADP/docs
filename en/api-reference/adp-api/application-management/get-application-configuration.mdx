@@ -5,9 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Retrieve extraction fields or classification categories for an application ID and optional version."
 ---
 
-Use the actual `app_id` of a standard extraction, high-speed extraction, global invoice and receipt, or standalone classification application. Omit `config_version` to retrieve the latest saved version. To inspect the configuration used in a particular run, specify that version, such as `v1`.
+By default, you get the latest saved configuration, which may differ from the published version. To review a specific run, request the version it used.
 
-- For **extraction**, read `data.extract_fields`. When updating high-speed extraction, preserve each existing `field_key` and the `sub_fields` of each table.
-- For **standalone classification**, read `data.classify_types`. The [in-page splitting setting](/en/guide/classification#split-multiple-documents-on-one-page) in `data.enable_page_segmentation` belongs to this saved version. [Per-request overrides](/en/guide/classification#override-in-page-splitting-for-one-request) leave it unchanged.
-
-To rename an application, send only `app_id` and `app_name` to [Update application configuration](/en/api-reference/adp-api/application-management/update-extraction-application).
+[Per-request overrides for in-page splitting](/en/guide/classification#override-in-page-splitting-for-one-request) leave the saved settings unchanged. To change the defaults, [update the application configuration](/en/api-reference/adp-api/application-management/update-extraction-application).
