@@ -104,7 +104,13 @@ button[data-api-required-blocked="true"] {
   }
 }
 
-.app-id-copy {
+/* Show the full name if the clipboard is unavailable. */
+.api-section [data-component-part="field-name"]:has(+ [data-copy-field-path]:not([data-copy-state="error"])) > span:first-child {
+  display: none;
+}
+
+.app-id-copy,
+[data-copy-field-path] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -122,25 +128,33 @@ button[data-api-required-blocked="true"] {
   line-height: 1;
   transition: color 120ms, background-color 120ms;
 }
-.app-id-copy-icon {
+[data-copy-field-path] {
+  margin: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+[data-copy-field-path]::before {
+  content: "";
+}
+.app-id-copy-icon,
+[data-copy-field-path]::before {
   display: block;
   width: 14px;
   height: 14px;
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.app-id-copy:hover,
-.app-id-copy:active,
-.app-id-copy[data-copy-state="copied"] {
+:is(.app-id-copy, [data-copy-field-path]):is(:hover, :active, [data-copy-state="copied"]) {
   color: #8b5cf6;
   background: #8b5cf614;
 }
-.app-id-copy[data-copy-state="copied"] .app-id-copy-icon {
+.app-id-copy[data-copy-state="copied"] .app-id-copy-icon,
+[data-copy-field-path][data-copy-state="copied"]::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E");
 }
-.app-id-copy[data-copy-state="error"] { color: #dc2626; }
-.app-id-copy:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
-.app-id-copy:disabled { cursor: default; }
+:is(.app-id-copy, [data-copy-field-path])[data-copy-state="error"] { color: #dc2626; }
+:is(.app-id-copy, [data-copy-field-path]):focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+:is(.app-id-copy, [data-copy-field-path]):disabled { cursor: default; }
 td:has(.app-id-copy) { vertical-align: middle; }
 td:has(.app-id-copy) code {
   display: inline-block;

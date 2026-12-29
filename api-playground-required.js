@@ -240,9 +240,36 @@
 
     scheduled = true;
     window.requestAnimationFrame(() => {
+      updateFieldPathButtons();
       updateAppListCapabilityFilter();
       updateSendButtons();
     });
+  }
+
+  function updateFieldPathButtons() {
+    const english = window.location.pathname.startsWith('/en/');
+    const prefixes = document.querySelectorAll(
+      '.mdx-content .api-section [data-component-part="field-name"] > span:first-child'
+    );
+    for (const prefix of prefixes) {
+      if (!prefix.textContent.endsWith('.')) continue;
+
+      // Mintlify renders the parent path in a separate span. Keep it in the DOM
+      // so textContent preserves the original keys, including underscores.
+      const name = prefix.parentElement;
+      const path = name.textContent.trim();
+      let button = name.nextElementSibling;
+      if (!button?.hasAttribute('data-copy-field-path')) {
+        button = document.createElement('button');
+        button.type = 'button';
+        // The field name itself links to the page anchor.
+        name.after(button);
+      }
+      if (button.dataset.copyFieldPath === path) continue;
+      button.dataset.copyFieldPath = path;
+      button.title = english ? `Copy field path ${path}` : `复制字段路径 ${path}`;
+      button.setAttribute('aria-label', button.title);
+    }
   }
 
   function updateAppListCapabilityFilter() {
