@@ -4,6 +4,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Choose the configuration that extraction or standalone classification uses for future runs."
 ---
 
-For custom extraction apps, [list versions](/en/api-reference/adp-api/application-management/list-application-versions) and specify `config_version` to publish or roll back.
-
-If a classifier already has a published version, publish again after editing it. Check `data.config_version` in the [classification result](/en/api-reference/adp-api/document-classification/classify-document).
+For custom extraction, select a version from the [version list](/en/api-reference/adp-api/application-management/list-application-versions). For classifiers, confirm the published version in [classification results](/en/api-reference/adp-api/document-classification/classify-document).

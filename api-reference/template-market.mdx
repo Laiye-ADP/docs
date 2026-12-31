@@ -5,15 +5,15 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 description: "查询可用模板，将适合的模板添加为自己的应用。"
 ---
 
-<span id="查询模板列表">用 `template_type` 筛选抽取或工作流模板。用 `template_key` [查看模板字段](/api-reference/template-detail)或[添加应用](/api-reference/add-template-application)。</span>
+<span id="查询模板列表">选择模板后，可[查看模板字段](/api-reference/template-detail)或[添加到我的应用](/api-reference/add-template-application)。</span>
 
 ## 直接使用预置模板
 
-抽取和解析时将应用 ID 填入 `app_id`，运行工作流时填入 `application_id`。
+使用预置应用 ID 即可直接调用，无需添加到我的应用。
 
 <Accordion title="查看并复制预置应用 ID">
 
-可用应用取决于区域和账号权限。在[应用列表](/api-reference/adp-api/application-management/list-applications)中设置 `source=preset` 查看可用的预置应用。
+可用范围取决于区域和账号权限，详见[应用列表](/api-reference/adp-api/application-management/list-applications)。
 
 | 模板应用名称 | 模板类型 | 应用 ID |
 | --- | --- | --- |

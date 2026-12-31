@@ -5,12 +5,4 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 description: "使用解析任务 ID 查询状态与解析结果。"
 ---
 
-使用[异步解析](/api-reference/adp-api/document-parsing/create-document-recognize-task)返回的任务 ID。`data.status=4` 时，从 `data.doc_recognize_result` 读取解析内容。[查看用量与积分说明](/api-reference/adp-api/account/get-user-payment)
-
-<Accordion title="取消排队中的任务">
-  仅可取消尚未被领取的异步任务。使用相同的 `X-API-KEY` 发送以下请求，无需请求体。
-
-  `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize/cancel/task/{task_id}`
-
-  以 `data.cancelled=true` 确认取消成功。重复取消时 `data.already_cancelled` 也为 `true`。取消后查询结果为 `data.status=6`，退款情况需另行确认。
-</Accordion>
+使用[异步解析](/api-reference/adp-api/document-parsing/create-document-recognize-task)返回的任务 ID 查询。排队中的任务可[取消](/api-reference/adp-api/document-parsing/cancel-document-recognize-task)。[查看用量与积分说明](/api-reference/adp-api/account/get-user-payment)

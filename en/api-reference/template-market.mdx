@@ -5,15 +5,15 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Find available templates and add a template to your applications."
 ---
 
-<span id="list-templates">Filter by `template_type`. Use the `template_key` to [view template fields](/en/api-reference/template-detail) or [add an application](/en/api-reference/add-template-application).</span>
+<span id="list-templates">Select a template to [view its fields](/en/api-reference/template-detail) or [add it to your applications](/en/api-reference/add-template-application).</span>
 
 ## Use preset templates directly
 
-Pass the application ID as `app_id` for extraction and parsing or `application_id` for workflows.
+Use a preset ID to run a template without adding it to your account.
 
 <Accordion title="View and copy preset application IDs">
 
-Availability depends on your region and permissions. [List applications](/en/api-reference/adp-api/application-management/list-applications) with `source=preset` to find available presets.
+Check the [application list](/en/api-reference/adp-api/application-management/list-applications) for presets available in your region and account.
 
 | Template | Type | Application ID |
 | --- | --- | --- |

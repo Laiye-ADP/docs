@@ -150,14 +150,21 @@ td:has(.app-id-copy) code {
   vertical-align: middle;
 }
 
-/* MCP and CLI references need wrapped descriptions and copyable endpoint URLs. */
-body:has(:is(.mcp-docs-page, .cli-docs-page)) [data-table-wrapper] table {
+/* Wrap long descriptions and identifiers on reference pages. */
+body:has(:is(.mcp-docs-page, .cli-docs-page, .api-errors-page)) [data-table-wrapper] table {
   width: 100% !important;
 }
-body:has(:is(.mcp-docs-page, .cli-docs-page)) [data-table-wrapper] :is(th, td, th *, td *) {
+body:has(:is(.mcp-docs-page, .cli-docs-page, .api-errors-page)) [data-table-wrapper] :is(th, td, th *, td *) {
   white-space: normal !important;
   overflow-wrap: anywhere !important;
   word-break: normal !important;
+}
+
+/* Keep error codes together when the table has room for all four columns. */
+@media (min-width: 768px) {
+  body:has(.api-errors-page) [data-table-wrapper] td:first-child code {
+    white-space: nowrap !important;
+  }
 }
 
 /* Align copy icons in one fixed column, independent of ID length. */

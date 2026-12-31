@@ -5,8 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Submit an asynchronous document extraction task to a single application."
 ---
 
-Submit a [supported file](/en/guide/file-limits) and save `data.task_id` to [retrieve the extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task).
+Submit a [supported file](/en/guide/file-limits), then [check the result](/en/api-reference/adp-api/document-extraction/query-document-extract-task) or [cancel the queued task](/en/api-reference/adp-api/document-extraction/cancel-document-extract-task). For human review, [track review progress](/en/api-reference/adp-api/collaboration/get-collaboration-task) separately.
 
-If the task requires human review, use `data.metadata.collaboration_task_id` to [track the review](/en/api-reference/adp-api/collaboration/get-collaboration-task).
-
-<span id="enable-domestic-invoice-verification">For domestic bills, set `enable_invoice_verify=true` at the top level on submission to [verify invoices](/en/api-reference/adp-api/document-extraction/query-document-extract-task#read-domestic-invoice-verification-results). Otherwise verification is skipped.</span>
+<span id="enable-domestic-invoice-verification">For domestic bills, you can request [invoice verification](/en/api-reference/adp-api/document-extraction/query-document-extract-task#read-domestic-invoice-verification-results) when you submit the task.</span>

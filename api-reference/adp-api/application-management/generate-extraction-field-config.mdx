@@ -5,6 +5,4 @@ description: "从一个样例文件生成高速自定义抽取字段配置。"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/field-config/generate"
 ---
 
-请准备符合[文件要求](/guide/file-limits)的样例。生成的配置不会自动保存。
-
-[创建应用](/api-reference/adp-api/application-management/create-extraction-application)或[修改应用](/api-reference/adp-api/application-management/update-extraction-application)前，请确认字段、表格和列的 `field_key` 在应用内唯一。仅大小写不同也算重复。
+生成的配置不会自动保存。[创建应用](/api-reference/adp-api/application-management/create-extraction-application)或[修改应用](/api-reference/adp-api/application-management/update-extraction-application)前，请核对字段、表格和列的标识，忽略大小写后也须唯一。

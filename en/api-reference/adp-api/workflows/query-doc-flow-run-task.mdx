@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/v1/app/r
 description: "Check workflow progress, business output, and error details by run ID."
 ---
 
-Poll with `data.run_id` from an [asynchronous run](/en/api-reference/adp-api/workflows/create-doc-flow-run-task) or [rerun](/en/api-reference/adp-api/workflows/rerun-doc-flow-run-task). If the run pauses, complete any pending actions in the ADP workspace. Stop polling when the run ends. Read `data.output` on success or check `data.error` on failure or timeout.
-
-<span id="check-workflow-charges">Once the run ends and `usage.settlement_status=settled`, use `usage.settled_credits` to check the [final charge](/en/api-reference/adp-api/account/get-user-payment).</span>
+Poll with the run ID from an [asynchronous run](/en/api-reference/adp-api/workflows/create-doc-flow-run-task) or [rerun](/en/api-reference/adp-api/workflows/rerun-doc-flow-run-task). If paused, complete pending actions in the workspace. Stop polling when the run ends. <span id="check-workflow-charges">Check the [final charge](/en/api-reference/adp-api/account/get-user-payment) after settlement.</span>

@@ -5,6 +5,4 @@ openapi: "/en/api-reference/create-classification-application.yaml POST /open/ag
 description: "Define the document categories for a standalone classification application."
 ---
 
-You can [generate categories from a sample file](/en/api-reference/adp-api/application-management/generate-classification-field-config). By default, the application classifies whole pages. To identify multiple documents on a single page, [enable in-page splitting](/en/guide/classification#split-multiple-documents-on-one-page).
-
-Use the returned `data.app_id` to [classify a document synchronously](/en/api-reference/adp-api/document-classification/classify-document) or [submit an asynchronous task](/en/api-reference/adp-api/document-classification/create-classification-task).
+[Generate categories from a sample](/en/api-reference/adp-api/application-management/generate-classification-field-config). For multiple documents on one page, [enable in-page splitting](/en/guide/classification#split-multiple-documents-on-one-page). Then classify [synchronously](/en/api-reference/adp-api/document-classification/classify-document) or [asynchronously](/en/api-reference/adp-api/document-classification/create-classification-task).

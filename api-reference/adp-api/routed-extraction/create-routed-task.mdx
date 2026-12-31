@@ -4,4 +4,4 @@ description: 提交文件和候选抽取应用，后台完成应用匹配与字�
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/create/task
 ---
 
-提交[符合要求的 PDF、PNG 或 JPEG 文件](/guide/file-limits)后，用 `data.task_id` [查询结果](/api-reference/adp-api/routed-extraction/query-routed-task)。任务沿用提交时的[页内拆分设置](/api-reference/adp-api/routed-extraction/extract-routed-document#同页多份材料的抽取)。
+提交前核对[文件限制](/guide/file-limits)和[页内拆分设置](/api-reference/adp-api/routed-extraction/extract-routed-document#同页多份材料的抽取)。提交后用任务 ID [查询结果](/api-reference/adp-api/routed-extraction/query-routed-task)。

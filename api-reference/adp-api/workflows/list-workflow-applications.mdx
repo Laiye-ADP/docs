@@ -5,4 +5,4 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/v1/app/appl
 description: "查找当前 API Key 可以运行的已发布工作流，获取上传和运行所需的应用 ID。"
 ---
 
-[上传文件](/api-reference/adp-api/workflow-files/upload-doc-flow-file)和[运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app)时，请使用同一个应用 ID（`data.list[].id`）。若找不到目标应用，请检查发布状态和当前 API Key 的访问权限。尚无工作流时，可[从模板创建应用](/api-reference/adp-api/application-management/create-workflow-application-from-template)。
+[上传文件](/api-reference/adp-api/workflow-files/upload-doc-flow-file)和[运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app)时请使用同一个应用 ID。找不到应用时请检查发布状态和访问权限，也可[从模板创建应用](/api-reference/adp-api/application-management/create-workflow-application-from-template)。

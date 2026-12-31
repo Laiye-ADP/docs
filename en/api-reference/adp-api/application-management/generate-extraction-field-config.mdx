@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Generate a field configuration for high-speed custom extraction from a single sample file."
 ---
 
-Choose a sample that meets the [file requirements](/en/guide/file-limits). ADP does not automatically save the generated configuration.
-
-Before [creating](/en/api-reference/adp-api/application-management/create-extraction-application) or [updating](/en/api-reference/adp-api/application-management/update-extraction-application) an application, check that each `field_key` is unique across all fields, tables, and columns. Keys are case-insensitive.
+Generated settings are not saved automatically. Before [creating](/en/api-reference/adp-api/application-management/create-extraction-application) or [updating](/en/api-reference/adp-api/application-management/update-extraction-application) an app, check that field, table and column keys are unique regardless of case.

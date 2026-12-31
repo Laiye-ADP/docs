@@ -16,6 +16,16 @@
     zh: '请先填写必填项',
     en: 'Fill required fields first',
   };
+  const CONSTRAINT_LABELS_ZH = new Map([
+    ['Minimum string length', '最小字符串长度'],
+    ['Maximum string length', '最大字符串长度'],
+    ['Required string length', '字符串长度要求'],
+    ['Minimum array length', '最小数组长度'],
+    ['Maximum array length', '最大数组长度'],
+    ['Required array length', '数组长度要求'],
+    ['Allowed value', '允许的值'],
+    ['Pattern', '匹配规则'],
+  ]);
 
   let scheduled = false;
   let requestSchemaScheduled = false;
@@ -231,9 +241,50 @@
 
     scheduled = true;
     window.requestAnimationFrame(() => {
+      if (!window.location.pathname.startsWith('/en/')) {
+        localizeFieldConstraints();
+        localizeChildFieldToggles();
+      }
       updateFieldPathButtons();
       updateSendButtons();
     });
+  }
+
+  function localizeFieldConstraints() {
+    const values = document.querySelectorAll('.api-section :is(div.prose, p) > code:only-child');
+    for (const value of values) {
+      // Mintlify may render the colon in a separate text node. Keep the code value intact.
+      const label = value.parentNode.firstChild;
+      if (label.nodeType !== Node.TEXT_NODE) continue;
+      const key = label.data.replace(/:\s*$/, '');
+      const translated = CONSTRAINT_LABELS_ZH.get(key);
+      if (!translated) continue;
+
+      const separator = value.previousSibling;
+      if (separator !== label && separator?.textContent.trim() === ':') separator.data = '';
+      label.data = translated + '：';
+      const unit = value.nextSibling;
+      if (key === 'Required array length' && /^\s*elements?$/.test(unit?.data)) {
+        unit.data = ' 项';
+      }
+    }
+  }
+
+  function localizeChildFieldToggles() {
+    const toggles = document.querySelectorAll(
+      '.api-section summary[data-component-part="expandable-button"][aria-controls^="child-attributes-"]'
+    );
+    for (const toggle of toggles) {
+      const label = toggle.querySelector('p');
+      const text = toggle.getAttribute('aria-expanded') === 'true' ? '收起子字段' : '展开子字段';
+      if (!label || label.textContent === text) continue;
+
+      // Keep the separate text nodes that Mintlify updates when the field toggles.
+      const nodes = Array.from(label.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE);
+      nodes.forEach((node, index) => {
+        node.data = index === 0 ? text : '';
+      });
+    }
   }
 
   function updateFieldPathButtons() {

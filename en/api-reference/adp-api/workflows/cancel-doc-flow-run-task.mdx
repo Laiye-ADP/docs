@@ -5,4 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/
 description: "Request cancellation of a pending, running, or paused workflow and check whether cancellation succeeded."
 ---
 
-Cancellation succeeds when `data.status` is `cancelled`. For any other status, [check the original run](/en/api-reference/adp-api/workflows/query-doc-flow-run-task). Cancellation leaves completed actions in place. Check records in external systems before rerunning.
+[Check the run status](/en/api-reference/adp-api/workflows/query-doc-flow-run-task) after cancellation. Completed actions remain in effect. Check external records before rerunning.

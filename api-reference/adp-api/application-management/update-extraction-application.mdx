@@ -5,8 +5,6 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 description: 按应用 ID 修改自定义抽取、开箱即用抽取或独立分类应用的配置。
 ---
 
-应用类型由 `app_id` 确定。替换字段或类别前，先[查询配置](/api-reference/adp-api/application-management/get-application-configuration)，再提交要保留的完整列表。
+替换字段或类别前，先[查询配置](/api-reference/adp-api/application-management/get-application-configuration)，再提交要保留的完整列表。恢复默认字段会清空自定义字段和表格。
 
-开箱即用抽取应用可用 `reset_fields=true` 恢复默认字段。重置时请省略字段列表。只修改增强开关时，传入需要更改的开关即可。
-
-已发布的自定义抽取或分类应用生成新版本后，需[重新发布](/api-reference/adp-api/application-management/publish-application-version)才会生效。
+已发布的自定义抽取或分类应用需[发布新版本](/api-reference/adp-api/application-management/publish-application-version)才能应用新配置。

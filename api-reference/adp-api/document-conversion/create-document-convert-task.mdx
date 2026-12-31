@@ -5,4 +5,4 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_n
 description: "在后台将文档转换为页面图片。"
 ---
 
-提交[符合要求的文件](/guide/file-limits)后，确认 `data.task_id` 非空，再用它[查询转换结果](/api-reference/adp-api/document-conversion/query-document-convert-task)。
+提交[符合要求的文件](/guide/file-limits)后，用任务 ID [查询转换结果](/api-reference/adp-api/document-conversion/query-document-convert-task)。

@@ -5,16 +5,4 @@ openapi: /api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_nam
 description: 查询单应用文档抽取异步任务的状态与结果。
 ---
 
-使用[异步抽取](/api-reference/adp-api/document-extraction/create-document-extract-task)返回的任务 ID。`data.status=4` 时读取抽取结果。[人工审核](/guide/collaboration)完成后，从 `output_result` 读取修正值。
-
-多票结果中的 `tickets` 和 `extraction_result` 可能包含同一批发票，请避免重复入账。
-
-<span id="读取国内发票验真结果">开启验真后，逐张检查 `fpVerification`。抽取成功不代表验真通过。</span>
-
-<Accordion title="取消排队中的任务">
-  仅可取消尚未被领取的异步任务。使用相同的 `X-API-KEY` 发送以下请求，无需请求体。
-
-  `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}`
-
-  以 `data.cancelled=true` 确认取消成功。重复取消时 `data.already_cancelled` 也为 `true`。取消后查询结果为 `data.status=6`，退款情况需另行确认。
-</Accordion>
+使用[异步抽取](/api-reference/adp-api/document-extraction/create-document-extract-task)返回的任务 ID 查询。排队中的任务可[取消](/api-reference/adp-api/document-extraction/cancel-document-extract-task)。<span id="读取国内发票验真结果">开启[发票验真](/guide/extraction/domestic-bills#读取验真结果)后，请逐张核对验真结果。</span>

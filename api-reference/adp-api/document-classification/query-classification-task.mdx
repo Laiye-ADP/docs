@@ -4,12 +4,4 @@ description: 查询异步文档分类任务的状态与结果。
 openapi: /api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/query/task/{task_id}
 ---
 
-仅使用[异步分类](/api-reference/adp-api/document-classification/create-classification-task)返回的任务 ID。`data.status=success` 时，按[页码和区域](/guide/classification#读取页码和区域)读取分类结果，并检查未分类页。
-
-<Accordion title="取消排队中的任务">
-  仅可取消尚未被领取的异步任务。使用相同的 `X-API-KEY` 发送以下请求，无需请求体。
-
-  `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/cancel/task/{task_id}`
-
-  以 `data.cancelled=true` 确认取消成功。重复取消时 `data.already_cancelled` 也为 `true`。取消后查询结果为 `data.status=cancelled`，退款情况需另行确认。
-</Accordion>
+使用[异步分类](/api-reference/adp-api/document-classification/create-classification-task)返回的任务 ID 查询。排队中的任务可[取消](/api-reference/adp-api/document-classification/cancel-classification-task)。按[页码和区域](/guide/classification#读取页码和区域)核对分类结果，注意未分类页。

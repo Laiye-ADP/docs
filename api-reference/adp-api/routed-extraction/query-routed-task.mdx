@@ -4,8 +4,6 @@ description: 查询智能匹配抽取任务的状态与结果。
 openapi: /api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed/query/task/{task_id}
 ---
 
-使用[异步提交](/api-reference/adp-api/routed-extraction/create-routed-task)返回的任务 ID。即使任务成功，也请检查 `unclassified_pages`。若状态为 `partial_success`，请逐份检查失败原因。
+使用[异步提交](/api-reference/adp-api/routed-extraction/create-routed-task)返回的任务 ID 查询。请核对未分类页和处理失败的文档。
 
-<span id="读取页内实例">同一页的多份材料可能匹配同一应用。</span>逐项读取 `object_values`，用 `page_regions` 区分原页上的位置，避免按页码去重。
-
-<span id="核对智能匹配抽取积分">仅当 `usage.settlement_status=settled` 时，用 `usage.settled_credits` 核对实扣积分。未匹配到应用时仍可能产生分类费用。</span>
+<span id="读取页内实例">同页多份材料请按区域区分，避免按页码去重。</span><span id="核对智能匹配抽取积分">未匹配到应用时仍可能产生分类费用。</span>

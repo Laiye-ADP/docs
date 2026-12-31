@@ -5,16 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Query the status and result of a single-application extraction task."
 ---
 
-Use the task ID from [asynchronous extraction](/en/api-reference/adp-api/document-extraction/create-document-extract-task). Read the result when `data.status=4`. After [human review](/en/guide/collaboration), read corrected values from `output_result`.
-
-In multi-invoice results, `tickets` and `extraction_result` may represent the same invoices. Avoid counting them twice.
-
-<span id="read-domestic-invoice-verification-results">If you enabled verification, check `fpVerification` for each invoice. Extraction success alone does not confirm authenticity.</span>
-
-<Accordion title="Cancel a queued task">
-  You can cancel an asynchronous task until it is picked up for processing. Use the same `X-API-KEY` and send this request without a body.
-
-  `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}`
-
-  Check for `data.cancelled=true`. A repeated cancellation also returns `data.already_cancelled=true`. Subsequent queries show `data.status=6`. Cancellation does not confirm a refund.
-</Accordion>
+Use the task ID from [asynchronous extraction](/en/api-reference/adp-api/document-extraction/create-document-extract-task). You can [cancel the task](/en/api-reference/adp-api/document-extraction/cancel-document-extract-task) while it is queued. <span id="read-domestic-invoice-verification-results">If you enabled [invoice verification](/en/guide/extraction/domestic-bills#read-verification-results), check each invoice separately.</span>

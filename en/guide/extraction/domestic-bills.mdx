@@ -1351,6 +1351,16 @@ Select a bill type to see its fields. Search by name or type ID.
 | --- | --- | --- |
 | Verify invoices during extraction | `enable_invoice_verify` | For synchronous extraction or asynchronous task creation, set the top-level field to `true` to verify invoices. Omission, `false` and `null` skip verification. |
 
+### Read verification results
+
+For each invoice, find these keys in `object_values[].extraction_result` by `field_key` and read `field_values[].field_value`. Extraction can succeed even if verification fails.
+
+| Field | Meaning |
+| --- | --- |
+| `fpVerification` | Verification result |
+| `fpVerificationMsg` | Verification error message |
+| `fpIsVoided` | Whether the invoice was voided |
+
 ### Invoice types eligible for verification
 
 ADP supports verification for the 11 invoice types below. When uploading a file, you can verify the invoice during extraction. If you already have the invoice details, use [Verify a domestic invoice](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) to check one invoice per request.

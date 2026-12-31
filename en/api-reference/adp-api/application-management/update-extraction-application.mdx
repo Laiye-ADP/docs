@@ -5,8 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Update custom extraction, template-based extraction, or standalone classification settings by application ID."
 ---
 
-The `app_id` determines the app type. Before replacing fields or categories, [check the configuration](/en/api-reference/adp-api/application-management/get-application-configuration) and submit the complete list you want to keep.
+[Check the configuration](/en/api-reference/adp-api/application-management/get-application-configuration) before replacing fields or categories. Submit the full list to keep. Restoring defaults removes custom fields and tables.
 
-For template-based extraction apps, set `reset_fields=true` and omit field lists to restore defaults. To change only result enhancements, send just the switches you want to update.
-
-For published custom extraction or classification apps, [publish the new version](/en/api-reference/adp-api/application-management/publish-application-version) to apply changes.
+For published custom extraction or classification apps, [publish the new version](/en/api-reference/adp-api/application-management/publish-application-version) to apply configuration changes.

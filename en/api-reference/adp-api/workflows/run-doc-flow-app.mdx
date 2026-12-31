@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/
 description: "Run a published workflow and wait for its result in the same request."
 ---
 
-Choose a [published workflow](/en/api-reference/adp-api/workflows/list-workflow-applications), prepare its inputs and [upload files](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) as needed. If you use a [fixed template ID](/en/api-reference/workflows#run-a-workflow-template-directly) and have no matching runnable application, ADP creates and publishes one first.
-
-When `data.status` is `succeeded`, read the result from `data.output`. For longer workflows, [run asynchronously](/en/api-reference/adp-api/workflows/create-doc-flow-run-task).
+Choose a [published workflow](/en/api-reference/adp-api/workflows/list-workflow-applications) or [run a template directly](/en/api-reference/workflows#run-a-workflow-template-directly). [Upload files](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) as needed. For longer workflows, [run asynchronously](/en/api-reference/adp-api/workflows/create-doc-flow-run-task).

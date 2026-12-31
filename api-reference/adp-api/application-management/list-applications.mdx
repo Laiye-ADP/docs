@@ -5,6 +5,4 @@ openapi: /api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_nam
 description: 按类型、来源和名称查找当前账号可见的抽取、解析、分类和工作流应用。
 ---
 
-用 `source=custom` 查找我的应用，或用 `source=preset` 查看预置应用。将目标条目的 `app_id` 用于抽取、解析或分类。
-
-`engine_type=workflow` 的结果可能包含草稿。运行前请[查询可运行的工作流应用](/api-reference/adp-api/workflows/list-workflow-applications)。
+列表可能包含工作流草稿。运行前请[查询可运行的工作流](/api-reference/adp-api/workflows/list-workflow-applications)。

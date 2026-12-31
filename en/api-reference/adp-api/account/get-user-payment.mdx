@@ -5,12 +5,12 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Query account credit totals and understand document usage and recorded credits."
 ---
 
-A successful response returns the account object directly. Read `remaining_credits` for the balance and use `concurrency` to [limit concurrent tasks](/en/guide/rate-limits). Concurrent tasks and adjustments affect the balance, so avoid using balance changes to calculate a single charge.
+Check [concurrency limits](/en/guide/rate-limits) before running tasks in parallel. Balance changes can include other tasks and adjustments.
 
 <Accordion title="Check usage and credits for one task">
-  After successful [extraction](/en/api-reference/adp-api/document-extraction/extract-document) or [parsing](/en/api-reference/adp-api/document-parsing/recognize-document), `usage.credits_consumed` shows the credits recorded so far. Final charges may differ. Treat missing values as unknown. Only an explicit `0` indicates zero recorded credits.
+  [Extraction](/en/api-reference/adp-api/document-extraction/extract-document) and [parsing](/en/api-reference/adp-api/document-parsing/recognize-document) show credits recorded so far. Missing amounts are unknown. Final charges may differ.
 
-  Synchronous extraction may wait briefly for credit records. Parsing returns the records available at response time. Later [extraction queries](/en/api-reference/adp-api/document-extraction/query-document-extract-task) or [parsing queries](/en/api-reference/adp-api/document-parsing/query-document-recognize-task) may update `recorded_credits`. Avoid resubmitting a task to fill in missing usage.
+  For asynchronous tasks, check the original [extraction](/en/api-reference/adp-api/document-extraction/query-document-extract-task) or [parsing](/en/api-reference/adp-api/document-parsing/query-document-recognize-task) result again if records are incomplete. Avoid submitting the task twice.
 
-  `usage.num_pages` counts pages in scope. Excel equivalent pages and billable pages for [invoice verification](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) cannot be converted directly to credits.
+  Excel equivalent pages and billable pages for [invoice verification](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) cannot be converted directly to credits.
 </Accordion>

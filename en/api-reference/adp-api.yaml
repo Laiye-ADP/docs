@@ -279,7 +279,7 @@ paths:
     post:
       tags: [Document Extraction]
       summary: Cancel document extraction task
-      description: Request cancellation of unclaimed pending tasks owned by the current account, for asynchronous extraction only. Claimed, running, or completed tasks are not cancelled. HTTP 200 does not prove cancellation; check data.cancelled and data.status. Repeating cancellation of an already cancelled task returns cancelled=true and already_cancelled=true. Synchronous calls are not supported.
+      description: "Cancel a queued extraction task for the current account."
       operationId: cancelDocumentExtractTask
       security:
         - ApiKeyAuth: []
@@ -289,8 +289,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/DocumentTaskCancelResponse'
-        '404':
-          description: The task does not exist or is not owned by the current tenant and account.
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize:
@@ -350,7 +348,7 @@ paths:
     post:
       tags: [Document Parsing]
       summary: Cancel document parsing task
-      description: Request cancellation of unclaimed pending tasks owned by the current account, for asynchronous parsing only. Claimed, running, or completed tasks are not cancelled. HTTP 200 does not prove cancellation; check data.cancelled and data.status. Repeating cancellation of an already cancelled task returns cancelled=true and already_cancelled=true. Synchronous calls are not supported.
+      description: "Cancel a queued parsing task for the current account."
       operationId: cancelDocumentRecognizeTask
       security:
         - ApiKeyAuth: []
@@ -360,8 +358,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/DocumentTaskCancelResponse'
-        '404':
-          description: The task does not exist or is not owned by the current tenant and account.
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/direct-fast:
@@ -1260,7 +1256,7 @@ paths:
               rule_logic: 1
       responses:
         '200':
-          description: Business response. Check code and read business state back after writes.
+          description: "Result of the rule change."
           content:
             application/json:
               schema:
@@ -1300,7 +1296,7 @@ paths:
             type: string
       responses:
         '200':
-          description: Business response. Check code and read business state back after writes.
+          description: "Current review rule."
           content:
             application/json:
               schema:
@@ -1359,7 +1355,7 @@ paths:
               rule_logic: 1
       responses:
         '200':
-          description: Business response. Check code and read business state back after writes.
+          description: "Result of the rule change."
           content:
             application/json:
               schema:
@@ -1401,7 +1397,7 @@ paths:
               app_id: app_abc123
       responses:
         '200':
-          description: Business response. Check code and read business state back after writes.
+          description: "Result of the rule change."
           content:
             application/json:
               schema:
@@ -1441,7 +1437,7 @@ paths:
             type: string
       responses:
         '200':
-          description: Business response. Check code and read business state back after writes.
+          description: "Review task status and results."
           content:
             application/json:
               schema:
@@ -1512,7 +1508,7 @@ paths:
                         field_key: Quantity
       responses:
         '200':
-          description: Business response. Check code and read business state back after writes.
+          description: "Receipt for the submitted review."
           content:
             application/json:
               schema:
@@ -1547,7 +1543,7 @@ paths:
           type: string
       responses:
         '200':
-          description: After processing ends, top-level usage can include classification and extraction charges. Check settled_credits only when settlement_status is settled.
+          description: "Matched apps and extracted content."
           content:
             application/json:
               schema:
@@ -1673,7 +1669,7 @@ paths:
       - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
-          description: The submission receipt omits usage. Save data.task_id to query the result and charges after processing ends.
+          description: "Asynchronous task receipt."
           content:
             application/json:
               schema:
@@ -1733,7 +1729,7 @@ paths:
       - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
-          description: After processing ends, top-level usage can include classification and extraction charges. Check settled_credits only when settlement_status is settled.
+          description: "Matched apps and extracted content."
           content:
             application/json:
               schema:
@@ -1890,7 +1886,7 @@ paths:
           type: string
       responses:
         '200':
-          description: Operation result; check code and task status.
+          description: "Classification status and results."
           content:
             application/json:
               schema:
@@ -1936,7 +1932,7 @@ paths:
     post:
       tags: [Document Extraction]
       summary: Cancel document classification task
-      description: Request cancellation of unclaimed pending tasks owned by the current account, for asynchronous classification only. Claimed, running, or completed tasks are not cancelled. HTTP 200 does not prove cancellation; check data.cancelled and data.status. Repeating cancellation of an already cancelled task returns cancelled=true and already_cancelled=true. Synchronous calls are not supported.
+      description: "Cancel a queued classification task for the current account."
       operationId: cancelDocumentClassifyTask
       security:
         - ApiKeyAuth: []
@@ -1946,8 +1942,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/DocumentTaskCancelResponse'
-        '404':
-          description: The task does not exist or is not owned by the current tenant and account.
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/create/task:
@@ -1962,7 +1956,7 @@ paths:
       - $ref: '#/components/parameters/TenantName'
       responses:
         '200':
-          description: Operation result; check code and task status.
+          description: "Asynchronous task receipt."
           content:
             application/json:
               schema:
@@ -2012,7 +2006,7 @@ paths:
       - $ref: '#/components/parameters/TenantName'
       responses:
         '200':
-          description: Operation result; check code and task status.
+          description: "Classification status and results."
           content:
             application/json:
               schema:
@@ -2091,7 +2085,7 @@ paths:
               app_id: YOUR_APP_ID
       responses:
         '200':
-          description: Check code before reading the published flag on each entry in data.list.
+          description: "Configuration versions, newest first."
           content:
             application/json:
               schema:
@@ -2132,7 +2126,7 @@ paths:
       - $ref: '#/components/parameters/TenantName'
       responses:
         '200':
-          description: Publication result; check code, data.config_version, and data.published.
+          description: "Publication result."
           content:
             application/json:
               schema:
@@ -2170,13 +2164,13 @@ paths:
         - $ref: '#/components/parameters/AcceptLanguage'
         - name: engine_type
           in: query
-          description: Omit to list all types. Use extract, parse, classify, or workflow for a single type. Use document to include extraction, parsing, and classification together.
+          description: "Omit for all types. Use document for extraction, parsing and classification together."
           schema:
             type: string
             enum: [extract, parse, classify, workflow, document]
         - name: source
           in: query
-          description: Use preset for built-in applications or custom for user-created applications. The default lists presets first, then custom applications. Workflow templates are excluded.
+          description: "By default, presets appear before custom apps. Presets exclude workflow templates."
           schema:
             type: string
             enum: [all, preset, custom]
@@ -2188,7 +2182,7 @@ paths:
             type: string
         - name: document_type
           in: query
-          description: Filter extraction apps by template key, template name, a supported Chinese bill type, or custom app name. For example, use purchase-order. Omit engine_type or set it to extract or document. Only extraction apps are returned.
+          description: "Filter extraction apps by template key, template name, bill type or custom app name. Omit the app type or choose extract or document."
           schema:
             type: string
         - name: with_output_schema
@@ -2214,7 +2208,7 @@ paths:
             maximum: 1000
       responses:
         '200':
-          description: Read data.list when code is success. This example uses source=preset and document_type=purchase-order.
+          description: "Applications visible to the current account."
           content:
             application/json:
               schema:
@@ -2254,7 +2248,7 @@ paths:
         example: YOUR_APP_ID
       responses:
         '200':
-          description: Check code. On success, read the current parsing settings from data.
+          description: "Current parsing settings."
           content:
             application/json:
               schema:
@@ -2304,7 +2298,7 @@ paths:
               enable_pdf_parse: true
       responses:
         '200':
-          description: Check code. On success, read the updated parsing settings from data.
+          description: "Saved parsing settings."
           content:
             application/json:
               schema:
@@ -3153,7 +3147,7 @@ components:
                 format: html
   responses:
     CalibrationImportReceipt:
-      description: Annotation imported. Save data.import_id to retrieve the latest receipt.
+      description: "Import receipt for the final annotation."
       content:
         application/json:
           schema:
@@ -3192,7 +3186,7 @@ components:
             code: success
             message: success
     DocumentTaskCancelResponse:
-      description: Cancellation request outcome. Check data.cancelled instead of relying on HTTP 200 alone.
+      description: "Check `code` first. For `success`, read `data.cancelled` to confirm cancellation. If the task does not exist or belongs to another tenant or account, the response can include `http_server_error` and `error.code=TASK_NOT_AVAILABLE` without `data`."
       content:
         application/json:
           schema:
@@ -3345,7 +3339,7 @@ components:
             $ref: '#/components/schemas/DocumentRecognizeTaskQueryResponse'
           example: *documentRecognizeResponseExample
     ExtractionAppResponse:
-      description: Save data.app_id from the success response for subsequent calls.
+      description: "Details of the new app."
       content:
         application/json:
           schema:
@@ -3661,7 +3655,7 @@ components:
                 tips: null
                 data: null
     DocumentConvertResponse:
-      description: Document conversion result. While processing is in progress or after a failure, the service may return an empty result or `data=null`.
+      description: "Conversion output. It may be empty during processing or after a failure."
       content:
         application/json:
           schema:
@@ -4054,7 +4048,7 @@ components:
               output: null
               started_at: null
     WorkflowCancelResponse:
-      description: Run status after the cancellation request. A status of cancelled confirms cancellation.
+      description: "Workflow status after the cancellation request."
       content:
         application/json:
           schema:
@@ -4112,7 +4106,7 @@ components:
           description: ID of the high-speed custom extraction application used for the original request.
         request_id:
           $ref: '#/components/schemas/CalibrationIdentifier'
-          description: Use data.request_id for synchronous extraction or data.task_id from task creation after asynchronous extraction succeeds.
+          description: "Use data.request_id for synchronous extraction or data.task_id from asynchronous task creation."
         client_document_id:
           $ref: '#/components/schemas/CalibrationIdentifier'
           description: Unique document identifier in your system. Defaults to request_id.
@@ -4128,7 +4122,7 @@ components:
           description: ID of the high-speed custom extraction application used for the original request.
         request_id:
           $ref: '#/components/schemas/CalibrationIdentifier'
-          description: Use data.request_id for synchronous extraction or data.task_id from task creation after asynchronous extraction succeeds.
+          description: "Use data.request_id for synchronous extraction or data.task_id from asynchronous task creation."
         client_document_id:
           $ref: '#/components/schemas/CalibrationIdentifier'
           description: Unique document identifier in your system. Defaults to request_id.
@@ -4196,7 +4190,7 @@ components:
             type: string
         errors:
           type: array
-          description: Document processing details. PROCESSING means work is in progress, DOCUMENT_FAILED indicates a processing failure, and NO_FILE means the source is unavailable.
+          description: "Processing status and errors for the source document."
           items:
             $ref: '#/components/schemas/CalibrationErrorDetail'
     CalibrationErrorDetail:
@@ -4205,7 +4199,7 @@ components:
       properties:
         code:
           type: string
-          description: Error or processing status code.
+          description: "Status or error code. If PROCESSING, check again later."
         message:
           type: string
           description: Description of the error or processing status.
@@ -4239,7 +4233,7 @@ components:
               $ref: '#/components/schemas/WorkflowRunUsage'
     WorkflowRunUsage:
       type: object
-      description: Available after a run ends if billing records exist. Treat missing amounts as unavailable.
+      description: "Usage after the run ends. Missing amounts are unknown."
       required: [credits_consumed]
       if:
         required: [settlement_status]
@@ -4262,15 +4256,15 @@ components:
         settlement_status:
           type: string
           enum: [pending, settled, unknown]
-          description: pending means at least one record awaits settlement. settled means all records have settled. unknown means settlement cannot be confirmed. Earlier versions may omit this field.
+          description: "Credit settlement status. Check again later if pending."
         settled_credits:
           type: number
           minimum: 0
-          description: Total credits deducted for this run in the ADP credit history once all records have settled. An explicit zero means no credits were deducted.
+          description: "Credits actually charged after settlement."
         nodes:
           type: array
           minItems: 1
-          description: Charged nodes, included when the full breakdown is available after settlement. A type may appear more than once. Amounts add up to settled_credits.
+          description: "Settled charges by node. A node type may appear more than once."
           items:
             type: object
             additionalProperties: false
@@ -4285,7 +4279,7 @@ components:
         billing_breakdown:
           type: object
           minProperties: 1
-          description: Recorded credits by billing category. Categories without records are omitted. Recorded zero amounts are included.
+          description: "Recorded credits by billing category."
           propertyNames:
             enum: [recognition, extraction, split_classification, invoice_verification, model_usage]
           additionalProperties:
@@ -4320,7 +4314,7 @@ components:
               type: number
               minimum: 0
               readOnly: true
-              description: Supporting deployments return this only for a successful task (data.status=4) when records are available. It is the sum of credits recorded directly for the task in the current tenant and account, excluding charges recorded separately from the task. It can increase on later queries and is not the final deduction. An omitted field does not mean zero; 0 means the available records sum to zero.
+              description: "Credits recorded for a successful task. The total can change. An omitted value means unknown."
             usage:
               $ref: '#/components/schemas/DocumentTaskUsage'
     DocumentRecognizeTaskQueryResponse:
@@ -4332,7 +4326,7 @@ components:
               type: number
               minimum: 0
               readOnly: true
-              description: Supporting deployments return this only for a successful task (data.status=4) when records are available. It is the sum of credits recorded directly for the task in the current tenant and account, excluding charges recorded separately from the task. It can increase on later queries and is not the final deduction. An omitted field does not mean zero; 0 means the available records sum to zero.
+              description: "Credits recorded for a successful task. The total can change. An omitted value means unknown."
             usage:
               $ref: '#/components/schemas/DocumentTaskUsage'
     DocumentTaskUsage:
@@ -4340,16 +4334,16 @@ components:
       minProperties: 1
       readOnly: true
       additionalProperties: false
-      description: Optional usage details for a successful task (data.status=4) on supporting deployments. Each member is optional and omitted when unavailable. The response omits usage if no members are available.
+      description: "Usage details available after the task succeeds."
       properties:
         credits_consumed:
           type: number
           minimum: 0
-          description: Sum of currently available recorded credits for this result in the current tenant and account. It may be partial or appear on a later async query. It can be returned without a billing breakdown and is neither an estimate nor the final deduction. If the async response also returns recorded_credits, the two totals agree. An omitted field does not mean zero.
+          description: "Total credits recorded so far. The final charge may differ."
         num_pages:
           type: integer
           minimum: 0
-          description: Number of pages in the task's processing range when reliable page coverage is available. This is not the number of pages successfully parsed, the full document page count, or a billing unit count. Omitted when a reliable page count is unavailable, for example for native Excel results without a physical page count.
+          description: "Number of pages in the processing range."
         billing_breakdown:
           type: object
           minProperties: 1
@@ -4358,10 +4352,10 @@ components:
           additionalProperties:
             type: number
             minimum: 0
-          description: Credits by category from available records directly associated with this result in the current tenant and account. Excludes separately recorded child charges. The subtotal sum agrees with usage.credits_consumed or recorded_credits when those totals are present. Missing categories are not zero; an explicit 0 is valid. Records may be partial, and later async task queries may show more. These are not rates, estimates, or final deductions.
+          description: "Recorded credits by category. Missing amounts are unknown."
     AdpOpenError:
       type: object
-      description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.
+      description: "Request error details. Correct the issue before retrying."
       properties:
         code:
           type: string
@@ -4370,16 +4364,16 @@ components:
           type: boolean
           const: false
           enum: [false]
-          description: Correct the request or resource condition before a new attempt; never automatically replay the unchanged request.
+          description: "Whether the same request can be retried unchanged."
         fix:
           type: string
           minLength: 1
           pattern: '\S'
-          description: Localized remediation guidance, not a stable enum or permission to resubmit a chargeable operation.
+          description: "Suggested fix."
       required: [code, retryable, fix]
     AdpOpenErrorEnvelope:
       type: object
-      description: Optional details for selected document Open API failures. Supporting service versions preserve the existing HTTP status and outer code/message/tips. Older deployments and unsupported errors may omit error; absence is not success.
+      description: "Additional error details may be available on failure."
       properties:
         error:
           $ref: '#/components/schemas/AdpOpenError'
@@ -4530,7 +4524,7 @@ components:
                 - $ref: '#/components/schemas/DocumentConvertData'
                 - enum: [null]
     DocumentConvertData:
-      description: Conversion result with img_detail_list for pages and file_type/view_type for spreadsheet structure. It has no extraction/classification status or response_type.
+      description: "Converted page images or spreadsheet data."
       type: object
       properties:
         task_id:
@@ -4542,7 +4536,7 @@ components:
         total_num:
           type: integer
           minimum: 0
-          description: Number of page images produced by conversion. Native Excel structure results can return 0; this is not a universal document page count or charge count.
+          description: "Number of page images. This can be zero for spreadsheets."
         metadata:
           type: object
           additionalProperties: true
@@ -4563,7 +4557,7 @@ components:
         page_count:
           type: integer
           minimum: 0
-          description: Compatibility page-count field that can remain 0 after successful conversion. Do not use it as a physical page count or credits consumed. Excel equivalent-page processing units are in billing and are not credits.
+          description: "Reported page count. It can be zero even after a successful conversion."
         sheet_count:
           type: integer
           minimum: 0
@@ -4584,7 +4578,7 @@ components:
             additionalProperties: true
         billing:
           $ref: '#/components/schemas/SpreadsheetBilling'
-          description: Excel equivalent-page processing metrics, not credits consumed. A missing field or empty object does not mean zero cost.
+          description: "Equivalent Excel pages processed, measured separately from credits."
       required: [task_id, img_detail_list, total_num, metadata, file_type, source_file_type, spreadsheet_manifest_file_id, spreadsheet_manifest_url, view_type, page_count, sheet_count, logical_unit_count, document_contents, document_details, warnings, billing]
     DocumentConvertImage:
       type: object
@@ -4706,7 +4700,7 @@ components:
         app_id:
           type: [array, 'null']
           uniqueItems: true
-          description: Passing `null` or an empty array explicitly clears the application scope; omitting it leaves the scope unchanged.
+          description: Omit to keep the current scope. Passing null or an empty array subscribes to all apps in the account.
           items:
             type: string
             minLength: 1
@@ -4865,7 +4859,7 @@ components:
           description: Current template version. This value can change when the template is updated.
         application_id:
           type: string
-          description: Fixed template ID accepted as application_id by the synchronous and asynchronous run endpoints. ADP reuses the corresponding runnable application, or creates and publishes one before running it. The recommended flow is to create an application first, then use the returned data.application_id for file uploads and runs.
+          description: "Fixed template ID for running a workflow. If no runnable app exists, ADP creates and publishes one."
         is_added:
           type: boolean
           description: Whether the account associated with the current API key has added this template.
@@ -4877,7 +4871,7 @@ components:
           description: Status of the corresponding application in the current account. It is null when the template has not been added.
         can_run:
           type: boolean
-          description: Whether the current account already has a corresponding runnable application. A false value does not block creation or running with the fixed template ID; either flow can create and publish an application automatically.
+          description: "Whether this account already has a runnable app for the template."
       required: [template_key, name, template_version, application_id, is_added, can_run]
     BusinessWorkflowTemplateListResponse:
       allOf:
@@ -5186,11 +5180,18 @@ components:
     DocumentTaskCancelResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
+          required: [code]
           properties:
             data:
               $ref: '#/components/schemas/DocumentTaskCancelData'
-          required: [data]
+          if:
+            properties:
+              code:
+                enum: [success, 200]
+          then:
+            required: [data]
     DocumentTaskCancelData:
       type: object
       examples:
@@ -5205,13 +5206,13 @@ components:
         status:
           type: string
           enum: [cancelled, running, succeeded, failed]
-          description: Task state after handling the request. running, succeeded, or failed means this request did not cancel the task.
+          description: "Task status after the cancellation request."
         cancelled:
           type: boolean
-          description: True when the task is cancelled, including an earlier cancellation.
+          description: "Whether the task is now cancelled, including prior cancellations."
         already_cancelled:
           type: boolean
-          description: True when the task was already cancelled before this request.
+          description: "Whether the task was already cancelled before this request."
       required: [task_id, status, cancelled, already_cancelled]
     SimpleResponse:
       type: object
@@ -5308,12 +5309,11 @@ components:
     DocumentRecognizeModelParams:
       type: object
       additionalProperties: true
-      description: |
-        Model parameters for this document recognition call. If omitted, the saved application parsing configuration is used. To temporarily override parsing options for this call, pass them in recognize_config.
+      description: "Options for this request only. Omit to use the app settings."
       properties:
         pages:
           type: array
-          description: Original page numbers to parse, starting at 1. Omit this field or pass an empty array to parse all pages. For PDF page selection, set recognize_config.enable_pdf_parse to false because PDF text-first mode can return additional pages.
+          description: "Original page numbers, starting at 1. Omit or send an empty array for all pages. Disable text-first parsing to filter PDF pages."
           items:
             type: integer
             minimum: 1
@@ -5383,10 +5383,7 @@ components:
           - string
           - 'null'
           format: uri
-          description: |
-            Document URL. Send one file source. For legacy single-app requests with both a valid file URL and Base64, Base64 takes precedence.
-
-            On supporting deployments, standard custom extraction accepts `jobid://<parse_task_id>` to reuse a successful asynchronous parsing result. For this use, send `file_url` and omit `file_id` and `file_base64`. See [Reuse a document parsing result](/en/api-reference/adp-api/document-extraction/extract-document#reuse-a-document-parsing-result) for eligibility and billing.
+          description: "Document URL. For standard custom extraction, use `jobid://<parse_task_id>` as the only source to [reuse a parsing result](/en/guide/extraction/custom-applications#reuse-a-document-parsing-result)."
           examples:
           - https://files.example.com/materials.pdf
         file_name:
@@ -5421,12 +5418,11 @@ components:
                 enum:
                 - 0
                 - 1
-              description: High-speed and standard custom extraction both support human review. Set 1 or true to skip review (synchronous default). Set 0 or false to apply the app’s enabled review rules (asynchronous default).
+              description: "For custom extraction, true or 1 skips review (sync default). False or 0 applies the app rules (async default)."
             keep_content:
               type: boolean
               default: false
-              description: Retain inline content when large recognition results are returned by URL on classic extraction; does
-                not make 1425 return recognition output.
+              description: "Include inline content with the parsing result link for standard extraction."
             page_task_timeout_seconds:
               type: number
               exclusiveMinimum: 0
@@ -5439,39 +5435,36 @@ components:
               type: boolean
               default: true
               description: Only for multi-ticket-capable apps; an explicit top-level value wins.
-          description: Known options apply by capability. Acceptance of extra keys does not guarantee effect; current 1425/1423/1424
-            do not use temperature/top_p/max_tokens to override their saved call configuration. The enable_highlight, enable_field_value_translation, enable_confidence, enable_field_post_processing, and enable_cross_page_enhancement switches must remain top-level.
+          description: "Options for this request. Set result enhancement switches at the top level."
         enable_cross_page_enhancement:
           type:
           - boolean
           - 'null'
-          description: Cross-page enhancement for high-speed custom extraction, intended for tables in multi-page PDFs. Applies to this call only. Omitted or null inherits application settings; disabled when not configured. When enabled, enable_highlight and enable_confidence must both be false, otherwise the request fails. Ineligible inputs use regular extraction.
+          description: "Enhance multi-page PDF tables in high-speed custom extraction. Disable highlighting and confidence scoring first. Omit or pass null to use app settings."
         enable_highlight:
           type:
           - boolean
           - 'null'
-          description: Source locations; must be false when cross-page enhancement is enabled. High-speed override for this request only. Omitted/null inherits the app; config is not
-            saved.
+          description: "Source highlighting. Omit or pass null to use high-speed app settings. Disable for cross-page enhancement."
         enable_field_value_translation:
           type:
           - boolean
           - 'null'
-          description: Translate field values for supported applications, including high-speed custom extraction, purchase orders, cards, and certificates. Set this top-level parameter to true or false for this request only. Omit it or pass null to use the saved application setting.
+          description: "Translate field values for this request. Supported apps include high-speed custom extraction, purchase orders and ID cards. Omit or pass null to use app settings."
         enable_invoice_verify:
           type: [boolean, 'null']
           default: false
-          description: For domestic general bills only. Set this top-level field to true to verify invoices. Omit it or send false or null to skip verification, even when enabled in the application.
+          description: "Domestic bills only. Verification runs only when this top-level field is true."
         enable_field_post_processing:
           type:
           - boolean
           - 'null'
-          description: Only for invoices and receipts in Global and Southeast Asia modes. Set to true to normalize dates, amounts, quantities, and tax rates, or false to disable field post-processing for this request. Omit or pass null to use the application setting. The saved setting stays unchanged.
+          description: "Normalize dates, amounts, quantities and tax rates for global invoices and receipts. Omit or pass null to use app settings."
         enable_confidence:
           type:
           - boolean
           - 'null'
-          description: Field confidence evaluation; must be false when cross-page enhancement is enabled. High-speed override for this request only. Omitted/null inherits the app;
-            config is not saved.
+          description: "Field confidence scoring. Omit or pass null to use high-speed app settings. Disable for cross-page enhancement."
         file_base64:
           type:
           - string
@@ -5540,8 +5533,7 @@ components:
             type: string
             minLength: 1
             pattern: \S
-      description: 'Single-app compatibility: at least one app identity and file source. Unknown top-level fields may be ignored,
-        not interpreted as new options. Classification/routing still enforce exactly one file source.'
+      description: "Specify the extraction app and file source."
     TaskCreateResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
@@ -5558,7 +5550,7 @@ components:
                   description: Document processing task metadata.
     DocumentExtractTaskCreateData:
       type: object
-      description: Task acceptance acknowledgement. response_type identifies the capability, not completion. Older deployments may omit the field.
+      description: "Asynchronous task receipt."
       properties:
         task_id:
           type: string
@@ -5568,7 +5560,7 @@ components:
           const: extract
           enum: [extract]
           readOnly: true
-          description: Fixed capability tag returned by upgraded services. Optional for compatibility with older responses; null is not a valid tag.
+          description: "Task type."
         metadata:
           type: object
           additionalProperties: true
@@ -5576,10 +5568,10 @@ components:
           properties:
             collaboration_task_id:
               type: [string, 'null']
-              description: Collaboration task ID when enabled; distinct from the extraction task_id.
+              description: "Review task ID for tracking human review."
     DocumentRecognizeTaskCreateData:
       type: object
-      description: Task acceptance acknowledgement. response_type identifies the capability, not completion. Older deployments may omit the field.
+      description: "Asynchronous task receipt."
       properties:
         task_id:
           type: string
@@ -5588,7 +5580,7 @@ components:
           const: recognize
           enum: [recognize]
           readOnly: true
-          description: Fixed capability tag returned by upgraded services. Optional for compatibility with older responses; null is not a valid tag.
+          description: "Task type."
         metadata:
           type: object
           additionalProperties: true
@@ -5604,7 +5596,7 @@ components:
                 - $ref: '#/components/schemas/DocumentExtractData'
                 - enum: [null]
     DocumentExtractData:
-      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. Upgraded services return response_type=extract; older responses may omit it. Select the model by the called endpoint when absent.
+      description: "Extraction results for the selected app configuration."
       type: object
       additionalProperties: true
       properties:
@@ -5613,13 +5605,13 @@ components:
           const: extract
           enum: [extract]
           readOnly: true
-          description: Fixed capability tag from upgraded services. Optional for older responses; null is not valid.
+          description: "Result type."
         task_id:
           type: string
         request_id:
           type: string
           readOnly: true
-          description: Request ID for a successful synchronous high-speed custom extraction. Use it to submit a final annotation. For asynchronous extraction, use task_id from task creation.
+          description: "Request ID for submitting a final annotation after synchronous high-speed custom extraction."
         file_url:
           type: string
         message:
@@ -5640,10 +5632,7 @@ components:
           items:
             $ref: '#/components/schemas/RecognizePage'
         extraction_result:
-          description: High-speed custom extraction (1425), delivery notes (1427), and goods receipt notes (1428) return fields and tables.
-            For goods receipt notes, find the table with field_key received_items and read received_quantity and unit from each row of table_values.
-            Legacy high-speed multi-ticket calls group results by invoice/receipt. The tickets array and grouped results represent the same data; consume one.
-            For each invoice, look up fpVerification (result), fpVerificationMsg (error message) and fpIsVoided (voided flag) by field_key in object_values[].extraction_result. Read each value from field_values[].field_value.
+          description: "Extracted fields and tables, grouped by type for multiple invoices or receipts."
           type: array
           items:
             anyOf:
@@ -5654,14 +5643,13 @@ components:
           type: string
           description: Configuration version used for this extraction.
         collaboration_result:
-          description: Collaboration review details. Query the collaboration task_state to confirm completion of human review.
+          description: "Human review details."
           type: array
           items:
             type: object
             additionalProperties: true
         output_result:
-          description: Final result, including corrected values after human review. Confirm that the collaboration task has passed
-            or completed.
+          description: "Final results, including corrections once human review is complete."
           type: array
           items:
             type: object
@@ -5677,7 +5665,7 @@ components:
               type:
               - string
               - 'null'
-              description: Collaboration task primary ID; present only when human collaboration is enabled.
+              description: "Review task ID for tracking human review."
         aigc:
           oneOf:
           - $ref: '#/components/schemas/AigcLabel'
@@ -5693,12 +5681,13 @@ components:
           anyOf:
           - $ref: '#/components/schemas/SpreadsheetBilling'
           - enum: [null]
-          description: Excel equivalent-page processing metrics, not credits consumed. A missing or null field does not mean zero cost.
+          description: "Equivalent Excel pages processed, measured separately from credits."
         ticket_count:
           type:
           - integer
           - 'null'
         tickets:
+          description: "May repeat invoices in the grouped results. Count each invoice once."
           type:
           - array
           - 'null'
@@ -5743,7 +5732,7 @@ components:
                 - $ref: '#/components/schemas/DocumentRecognizeData'
                 - enum: [null]
     DocumentRecognizeData:
-      description: Recognition result with numeric status and doc_recognize_result. Separate from extraction, standalone classification, routed extraction and conversion. Upgraded services return response_type=recognize; older responses may omit it. Select the model by the called endpoint when absent.
+      description: "Document parsing results."
       type: object
       properties:
         response_type:
@@ -5751,7 +5740,7 @@ components:
           const: recognize
           enum: [recognize]
           readOnly: true
-          description: Fixed capability tag from upgraded services. Optional for older responses; null is not valid.
+          description: "Result type."
         task_id:
           type: string
         file_url:
@@ -6016,7 +6005,7 @@ components:
             properties:
               extraction_result:
                 type: array
-                description: For each invoice, look up fpVerification (result), fpVerificationMsg (error message) and fpIsVoided (voided flag) by field_key in object_values[].extraction_result. Read each value from field_values[].field_value.
+                description: "Fields for one bill. Verification can add the result, error message and void status."
                 items:
                   $ref: '#/components/schemas/ExtractionField'
     ExtractionField:
@@ -6038,7 +6027,7 @@ components:
                 description: 1425/1423/1424 return string values, including an empty string when missing.
               field_value_translation:
                 type: string
-                description: Translated text. The original stays in field_value. Use the original if the translation is missing or empty.
+                description: "Translated value. Use the original if the translation is missing or empty."
               field_confidence:
                 type: number
                 minimum: 0
@@ -6061,9 +6050,7 @@ components:
             items:
               type: object
               additionalProperties: true
-      description: For goods receipt notes (1428), a header field or line-item cell with no extracted value has an empty field_values array.
-        For high-speed custom extraction (1425), missing scalar values or cells in existing rows return field_value="";
-        absent tables return table_values=[] without fabricated rows. Zero and valid multiple values are preserved.
+      description: "Field or table cell. Missing values use an empty array for goods receipt notes and an empty string for high-speed custom extraction."
     ExtractionFieldConfig:
       type: object
       additionalProperties: false
@@ -6455,10 +6442,10 @@ components:
         document_type:
           type: string
           enum: [invoice, receipt]
-          description: Only for global invoices and receipts. Select invoice (default) or receipt when changing predefined fields or resetting fields. Result options apply to the entire app.
+          description: "Select global invoice or receipt fields to edit or reset. Defaults to invoices. Enhancement settings apply to the entire app."
         reset_fields:
           type: boolean
-          description: Set to true to restore all fields from the current template and clear custom fields and tables for the selected document type. Omit enabled_field_keys, custom_fields, and custom_table_fields when resetting. Set to false or omit to skip the reset.
+          description: "Restore default fields for the selected document type and clear custom fields and tables. Omit all field lists when enabled."
         enabled_field_keys:
           type: array
           uniqueItems: true
@@ -6707,7 +6694,7 @@ components:
           description: Field confidence evaluation; off on create. On update, omitted/null inherits the reference version; false disables.
       required:
       - app_id
-      description: Supports metadata only, switches only, or full field replacement. Metadata keeps the version; field/switch changes create a version and inherit omitted switches. Always returns config_version.
+      description: "Changing fields or switches creates a version. Editing only basic information keeps the current version."
     AppIdRequest:
       type: object
       additionalProperties: false
@@ -6826,8 +6813,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique
-            per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
+          description: "App business code, or null if unset."
       required:
       - app_id
       - app_name
@@ -6867,7 +6853,7 @@ components:
           type:
           - string
           - 'null'
-          description: Custom extraction and classification changes return the new version. Template-based changes keep the current version. Metadata changes return the latest saved version, or null when none exists. Updates do not publish a version.
+          description: "Saved configuration version. Metadata changes return the latest version, or null if none exists."
         description:
           type:
           - string
@@ -6879,8 +6865,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique
-            per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
+          description: "App business code, or null if unset."
         app_id:
           type: string
           description: ID of the updated application.
@@ -6950,7 +6935,7 @@ components:
           description: Application function code. Business workflows use 1501.
         output_schema:
           type: [object, 'null']
-          description: JSON Schema of predefined extraction fields. Details include it by default. For lists, set with_output_schema=true. Overseas invoices and receipts use anyOf. Domestic bills group fields by bill type. Workflow templates return null.
+          description: "Predefined fields and table columns. Null for workflow templates."
     AppTemplateDetailResponse:
       type: object
       required: [code, message, data]
@@ -7236,7 +7221,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: Optional business code, up to 64 characters without a character-pattern restriction. Case-sensitive unique per tenant/owner. Omit on update to retain; empty clears; unset returns null. Not an authentication credential.
+          description: "App business code, or null if unset."
         enable_confidence:
           type:
           - boolean
@@ -7472,7 +7457,7 @@ components:
       required: [field_key, field_name, field_type, format]
     UserPaymentResponse:
       type: object
-      description: Credit totals for the current account, without actual charges attributed to a task_id or request. Concurrent processing, feature packages, and credit adjustments affect account totals; the difference between two queries is not the cost of one call.
+      description: "Credit summary for the current account."
       properties:
         user_id:
           type: string
@@ -7503,7 +7488,7 @@ components:
       properties:
         application_id:
           type: string
-          description: Use `data.list[].id` from the runnable workflow list or `data.application_id` from the template creation response. If you pass a fixed template ID, ADP reuses a runnable application under your account or creates and publishes one before running it.
+          description: "Runnable workflow app ID. A fixed template ID reuses an available app or creates and publishes one."
         release_version_id:
           type: string
           description: Published version ID of the application. Omit this field when running with a fixed template ID so ADP selects the published version of the corresponding account application.
@@ -7575,7 +7560,7 @@ components:
                   - cancelled
                   - paused
                   - timeout
-                  description: pending and running mean the run is incomplete. paused means execution is suspended. succeeded, failed, cancelled, and timeout indicate that the run succeeded, failed, was cancelled, or timed out.
+                  description: "Run status. Complete pending actions in the workspace if paused."
                 output:
                   description: Output on success. Fields depend on the workflow configuration. Empty when an asynchronous run is created.
                   type:
@@ -7851,8 +7836,7 @@ components:
       properties:
         file_task_id:
           type: string
-          description: 'Collaboration task primary ID: data.metadata.collaboration_task_id from asynchronous extraction or data.id from task details. This is not task_number, the extraction
-            task_id, or data_id.'
+          description: "Review task ID from collaboration_task_id in the extraction response or id in the review details."
         collaboration_result:
           type: array
           items:
@@ -7974,7 +7958,7 @@ components:
       properties:
         code:
           type: string
-          description: Business result code. Success is success; failures may use server_error, http_server_error, or other strings. Always check this field, including for HTTP 200.
+          description: "Result code. A value of success indicates success."
         message:
           type: string
         tips:
@@ -7990,7 +7974,7 @@ components:
       properties:
         code:
           type: string
-          description: Business result code. Success is success; failures may use server_error, http_server_error, or other strings. Always check this field, including for HTTP 200.
+          description: "Result code. A value of success indicates success."
         message:
           type: string
         tips:
@@ -8006,7 +7990,7 @@ components:
       properties:
         code:
           type: string
-          description: Business result code. Success is success; failures may use server_error, http_server_error, or other strings. Always check this field, including for HTTP 200.
+          description: "Result code. A value of success indicates success."
         message:
           type: string
         tips:
@@ -8022,7 +8006,7 @@ components:
       properties:
         code:
           type: string
-          description: Business result code. Success is success; failures may use server_error, http_server_error, or other strings. Always check this field, including for HTTP 200.
+          description: "Result code. A value of success indicates success."
         message:
           type: string
         tips:
@@ -8172,7 +8156,7 @@ components:
       type: object
       readOnly: true
       additionalProperties: false
-      description: Available on synchronous results and final asynchronous queries. Submitting a task returns no usage. Partial or failed tasks can incur charges. A missing amount does not imply zero.
+      description: "Usage after completion. Partial or failed tasks can incur charges."
       required: [settlement_status]
       dependentRequired:
         credits_consumed: [billing_breakdown]
@@ -8190,16 +8174,16 @@ components:
         num_pages:
           type: integer
           minimum: 0
-          description: Number of original pages processed. A page counts once even when split into multiple documents.
+          description: "Original pages processed, counting each page once."
         credits_consumed:
           type: number
           minimum: 0
-          description: Total recorded credits for classification and all matching extractions. The actual debit can differ.
+          description: "Recorded credits for classification and extraction combined."
         billing_breakdown:
           type: object
           minProperties: 1
           additionalProperties: false
-          description: Recorded charges by category. split_classification covers matching and classification. extraction covers extraction across matched documents. Classification may incur a charge even if nothing matches.
+          description: "Recorded credits for classification and extraction separately."
           properties:
             split_classification:
               type: number
@@ -8210,11 +8194,11 @@ components:
         settlement_status:
           type: string
           enum: [pending, settled, unknown]
-          description: pending means settlement is in progress, settled means it is complete, and unknown means it cannot be confirmed. For a pending asynchronous charge, query the same task ID later.
+          description: "Credit settlement status. Check again later if pending."
         settled_credits:
           type: number
           minimum: 0
-          description: Total credits actually deducted across all related credit history entries. Available only after settlement. An explicit 0 means no credits were deducted.
+          description: "Credits actually charged after settlement."
     RoutedExtractionResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
@@ -8374,16 +8358,16 @@ components:
       title: AppManagePublishRequest
       type: object
     AppDocRoutedResponse:
-      description: Routed-extraction result with string status and extraction_result grouped by application. Read each application object_values and then its document instances, rather than treating it as an ordinary field array. Upgraded services return response_type=routed_extract; older responses may omit it. Select the model by the called endpoint when absent.
+      description: "Extraction results grouped by matched app."
       properties:
         response_type:
           type: string
           const: routed_extract
           enum: [routed_extract]
           readOnly: true
-          description: Fixed capability tag from upgraded services. Optional for older responses; null is not valid.
+          description: "Result type."
         task_id:
-          description: Task ID. The asynchronous create endpoint returns a queryable task ID; the synchronous endpoint returns an execution ID.
+          description: "Use asynchronous IDs to query tasks. Synchronous IDs are for tracing only."
           title: Task Id
           type: string
         status:
@@ -8397,7 +8381,7 @@ components:
           title: Status
           type: string
         granularity:
-          description: Returns mixed if at least one document has page_regions, otherwise page. Enabling in-page splitting alone does not guarantee mixed.
+          description: "page for whole pages or mixed if any result includes a page region."
           enum: [page, mixed]
           default: page
           title: Granularity
@@ -8624,7 +8608,7 @@ components:
       title: RoutedExtractionModelParams
       type: object
     AppDocClassifyResponse:
-      description: Standalone classification result with string status, segments and unclassified_pages. It does not use extraction numeric status or classify_result. Cancelled asynchronous tasks return status=cancelled. Upgraded services return response_type=classify; older responses may omit it. Select the model by the called endpoint when absent.
+      description: "Classification results by document."
       properties:
         response_type:
           type: string
@@ -8632,9 +8616,9 @@ components:
           enum:
           - classify
           readOnly: true
-          description: Fixed capability tag from upgraded services. Optional for older responses; null is not valid.
+          description: "Result type."
         task_id:
-          description: Task ID. The asynchronous create endpoint returns a queryable task ID; the synchronous endpoint returns an execution ID.
+          description: "Use asynchronous IDs to query tasks. Synchronous IDs are for tracing only."
           title: Task Id
           type: string
         status:
@@ -8656,7 +8640,7 @@ components:
           title: Config Version
           type: string
         granularity:
-          description: page means all results use whole pages. Where in-page splitting is supported, mixed means at least one document has region coordinates.
+          description: "page for whole pages or mixed if any result includes a page region."
           enum:
           - page
           - mixed
@@ -8835,7 +8819,7 @@ components:
       type: object
     ClassificationAppUpdateRequest:
       additionalProperties: false
-      description: Change at least one of app_name, description, classify_types, or enable_page_segmentation. Omit unchanged fields and avoid sending null.
+      description: "Change at least one setting. Omit unchanged fields."
       title: Update standalone classification application
       properties:
         app_id:
@@ -8871,11 +8855,10 @@ components:
           title: Classify Types
       required:
       - app_id
-      anyOf:
-        - required: [app_name]
-        - required: [description]
-        - required: [classify_types]
-        - required: [enable_page_segmentation]
+      minProperties: 2
+      dependentSchemas:
+        config_version:
+          minProperties: 3
       type: object
     ClassificationAppCreateRequest:
       additionalProperties: false
@@ -9091,7 +9074,7 @@ components:
           type: string
     SpreadsheetBilling:
       type: object
-      description: Available Excel equivalent-page metrics. These processing units are not recorded credits or the final deduction. Non-spreadsheet results can return an empty object; extraction can return null. A missing field, null, or an empty object does not establish zero cost.
+      description: "Equivalent Excel pages processed, measured separately from credits."
       additionalProperties: true
       properties:
         unit_type:

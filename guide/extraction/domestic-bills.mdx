@@ -1421,6 +1421,16 @@ description: "识别国内财务票据，并按需执行发票验真。"
 | --- | --- | --- |
 | 本次抽取开启发票验真 | `enable_invoice_verify` | OpenAPI 同步抽取或创建异步任务时，在请求体顶层传 `true` 开启验真。省略、`false` 或 `null` 均不验真。 |
 
+### 读取验真结果
+
+抽取成功后仍需逐张核对发票。在每张发票的 `object_values[].extraction_result` 中按 `field_key` 查找以下字段，读取对应的 `field_values[].field_value`。
+
+| 字段 | 含义 |
+| --- | --- |
+| `fpVerification` | 查验结果 |
+| `fpVerificationMsg` | 查验报错信息 |
+| `fpIsVoided` | 作废标志 |
+
 ### 支持验真的发票类型
 
 以下 11 种发票支持验真。上传票据文件时，可以在抽取票面信息的同时开启验真。已有票面信息时，可直接调用[国内发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice)，每次查验一张发票。

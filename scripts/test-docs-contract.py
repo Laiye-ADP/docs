@@ -162,9 +162,17 @@ class DocsContractTests(unittest.TestCase):
                     form = contract.resolve(spec, branch)
                     self.assertIn("app_id", form["required"])
                     self.assertNotIn("ai_function", form["properties"])
+                    # Nested alternatives create duplicate request tabs in the playground.
+                    self.assertNotIn("anyOf", form)
                     # The playground needs a blank initial ID to retain the selected request tab.
                     self.assertEqual(form["properties"]["app_id"]["x-default"], "")
                 self.assertIn("ai_function", schemas["ClassificationAppCreateRequest"]["properties"])
+                classifier = instance_validator(spec, schemas["ClassificationAppUpdateRequest"])
+                for base in ({"app_id": "a"}, {"app_id": "a", "config_version": "v1"}):
+                    self.assertFalse(classifier.is_valid(base))
+                    classifier.validate({**base, "app_name": "New name"})
+                    classifier.validate({**base, "description": ""})
+                    classifier.validate({**base, "enable_page_segmentation": False})
                 validator = instance_validator(spec, media["schema"])
                 for example in media["examples"].values():
                     self.assertNotIn("ai_function", example["value"])
@@ -387,6 +395,7 @@ class DocsContractTests(unittest.TestCase):
                 base = prefix + "api-reference/adp-api/document-classification/"
                 pages = [base + name for name in (
                     "classify-document", "create-classification-task", "query-classification-task",
+                    "cancel-classification-task",
                 )]
                 group, = (g for g in groups(docs["navigation"]) if pages[0] in g.get("pages", []))
                 self.assertNotIn("root", group)
@@ -439,6 +448,71 @@ class DocsContractTests(unittest.TestCase):
             with self.subTest(language=language):
                 self.assertEqual(contract.document_response_bindings(spec), EXPECTED)
                 self.assertEqual(contract.check_document_response_routing(spec), 15)
+
+    def test_document_cancellation_pages(self):
+        docs = json.loads((ROOT / "docs.json").read_text(encoding="utf-8"))
+        pages = list(contract.nav_paths(docs["navigation"]))
+        for language, spec in self.specs.items():
+            prefix = "en/" if language == "en" else ""
+            for group, slug, action in (
+                ("extraction", "document-extract", "extract"),
+                ("parsing", "document-recognize", "recognize"),
+                ("classification", "classification", "classify"),
+            ):
+                with self.subTest(language=language, group=group):
+                    base = f"{prefix}api-reference/adp-api/document-{group}/"
+                    query = base + f"query-{slug}-task"
+                    cancel = base + f"cancel-{slug}-task"
+                    self.assertEqual(pages[pages.index(query) + 1], cancel)
+                    route = "/open/agentic_doc_processor/{tenant_name}/v1/app/doc/" + action + "/cancel/task/{task_id}"
+                    self.assertNotIn("requestBody", spec["paths"][route]["post"])
+                    page = (ROOT / (cancel + ".mdx")).read_text(encoding="utf-8")
+                    meta = yaml.safe_load(page.split("---", 2)[1])
+                    self.assertEqual(meta["openapi"], f"/{prefix}api-reference/adp-api.yaml POST {route}")
+                    for source in (query, base + f"create-{slug}-task"):
+                        body = (ROOT / (source + ".mdx")).read_text(encoding="utf-8").split("---", 2)[2]
+                        self.assertIn(f"](/{cancel})", body)
+                        self.assertNotIn("/cancel/task/", body)
+
+    def test_credit_failure_examples(self):
+        for language, spec in self.specs.items():
+            with self.subTest(language=language):
+                directory = ROOT / ("en" if language == "en" else "") / "api-reference"
+                page = (directory / "error-codes.mdx").read_text(encoding="utf-8")
+                heading = "Insufficient credits" if language == "en" else "积分不足"
+                section = page.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+                request, task = [json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", section, re.S)]
+                self.assertEqual(request["code"], "http_server_error")
+                self.assertTrue(request["message"])
+                self.assertEqual(task["code"], "success")
+                self.assertEqual(task["data"]["status"], 5)
+                self.assertEqual(task["data"]["message"], request["message"])
+                instance_validator(spec, response_schema(spec, "recognizeDocument")).validate(request)
+                for operation in ("extractDocument", "queryDocumentExtractTask", "queryDocumentRecognizeTask"):
+                    instance_validator(spec, response_schema(spec, operation)).validate(task)
+
+    def test_document_cancellation_responses(self):
+        for language, spec in self.specs.items():
+            failure = {
+                "code": "http_server_error", "tips": None,
+                "message": "任务结果不存在" if language == "cn" else "task result is not found",
+            }
+            detail = {
+                "code": "TASK_NOT_AVAILABLE", "retryable": False,
+                "fix": "请核对任务 ID 和账号。" if language == "cn" else "Check the task ID and account.",
+            }
+            for operation_id in ("cancelDocumentExtractTask", "cancelDocumentRecognizeTask", "cancelDocumentClassifyTask"):
+                with self.subTest(language=language, operation=operation_id):
+                    responses = operations(spec)[operation_id]["responses"]
+                    media = contract.resolve(spec, responses["200"])["content"]["application/json"]
+                    validator = instance_validator(spec, media["schema"])
+                    validator.validate(media["example"])
+                    validator.validate(failure)
+                    validator.validate({**failure, "error": detail})
+                    self.assertFalse(validator.is_valid({"code": "success", "message": ""}))
+                    self.assertFalse(validator.is_valid({"code": "success", "data": {}}))
+                    for bad in ({"retryable": True}, {"fix": " "}, {"code": "unknown"}):
+                        self.assertFalse(validator.is_valid({**failure, "error": {**detail, **bad}}))
 
     def test_workflow_run_file_requires_only_url(self):
         run = "/open/agentic_engine/laiye/v1/app/run"

@@ -5,6 +5,4 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 description: "根据导入 ID 查询终审标注的确认状态、文档处理情况和当前版本的兼容性。"
 ---
 
-使用[提交终审标注](/api-reference/adp-api/document-extraction/submit-calibration-document)返回的 `data.import_id`，用同一账号查询。
-
-若 `data.errors` 中出现 `PROCESSING`，请稍后重查。标注确认后，用 `data.compatibility` 核对当前版本，按 `data.issues` 排查字段差异。
+请使用[提交标注](/api-reference/adp-api/document-extraction/submit-calibration-document)时的账号查询。文档仍在处理时，请稍后重查。

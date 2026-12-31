@@ -5,8 +5,6 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 description: 使用一个指定应用创建文档抽取异步任务。
 ---
 
-提交[符合要求的文件](/guide/file-limits)后，保存 `data.task_id`，用它[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)。
+提交[符合要求的文件](/guide/file-limits)后，可[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)或[取消排队任务](/api-reference/adp-api/document-extraction/cancel-document-extract-task)。如需人工审核，请另行[查询协同进度](/api-reference/adp-api/collaboration/get-collaboration-task)。
 
-如果任务转入人工审核，请另用 `data.metadata.collaboration_task_id` [查询协同进度](/api-reference/adp-api/collaboration/get-collaboration-task)。
-
-<span id="创建任务时开启国内发票验真">国内通用票据仅在提交时传入顶层 `enable_invoice_verify=true` 才会[验真](/api-reference/adp-api/document-extraction/query-document-extract-task#读取国内发票验真结果)。</span>
+<span id="创建任务时开启国内发票验真">国内通用票据可在提交时选择[发票验真](/api-reference/adp-api/document-extraction/query-document-extract-task#读取国内发票验真结果)。</span>

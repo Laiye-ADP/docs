@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Check annotation confirmation, document processing and compatibility with the current published configuration."
 ---
 
-Use the same account and the `data.import_id` returned when you [submit the final annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document).
-
-If `data.errors` includes `PROCESSING`, check again later. After confirmation, check `data.compatibility` against the current version and review `data.issues` for field differences.
+Use the account that [submitted the annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document). If the document is still processing, check again later.

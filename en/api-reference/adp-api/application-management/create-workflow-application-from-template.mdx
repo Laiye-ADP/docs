@@ -5,6 +5,4 @@ description: "Create and publish an accounts payable, expense reimbursement, or 
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/applications/create-from-template"
 ---
 
-If your account already has a runnable application for this template, ADP reuses it and preserves its template version.
-
-Use the returned `data.application_id` to upload files and run the workflow. See [Integrate business workflow templates](/en/api-reference/workflows#run-a-workflow-template-directly) for a complete example.
+ADP reuses any runnable app for this template and keeps its template version. [See a workflow example](/en/api-reference/workflows#run-a-workflow-template-directly).

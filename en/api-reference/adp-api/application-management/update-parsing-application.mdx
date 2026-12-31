@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Save the parsing mode or options in an existing custom parsing app."
 ---
 
-[Check the current settings](/en/api-reference/adp-api/application-management/get-parsing-application-configuration) and send only the options you want to change. Saved settings apply to future calls without publishing.
-
-For a single request, use `model_params.recognize_config` in [document parsing](/en/api-reference/adp-api/document-parsing/recognize-document).
+[Check the current settings](/en/api-reference/adp-api/application-management/get-parsing-application-configuration). Changes apply to future requests immediately. For a one-time change, set options in the [parsing request](/en/api-reference/adp-api/document-parsing/recognize-document).

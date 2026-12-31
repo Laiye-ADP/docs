@@ -279,7 +279,7 @@ paths:
     post:
       tags: [文档抽取]
       summary: 取消文档抽取任务
-      description: 请求取消当前账号下尚未被领取的待执行任务，仅适用于异步抽取。任务已被领取、运行中或已完成时不取消，HTTP 200 不代表取消成功，必须检查 data.cancelled 和 data.status。重复取消已取消的任务返回 cancelled=true、already_cancelled=true。同步调用不适用。
+      description: "取消当前账号下仍在排队的异步抽取任务。"
       operationId: cancelDocumentExtractTask
       security:
         - ApiKeyAuth: []
@@ -289,8 +289,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/DocumentTaskCancelResponse'
-        '404':
-          description: 任务不存在，或不属于当前租户和账号。
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/recognize:
@@ -350,7 +348,7 @@ paths:
     post:
       tags: [文档解析]
       summary: 取消文档解析任务
-      description: 请求取消当前账号下尚未被领取的待执行任务，仅适用于异步解析。任务已被领取、运行中或已完成时不取消，HTTP 200 不代表取消成功，必须检查 data.cancelled 和 data.status。重复取消已取消的任务返回 cancelled=true、already_cancelled=true。同步调用不适用。
+      description: "取消当前账号下仍在排队的异步解析任务。"
       operationId: cancelDocumentRecognizeTask
       security:
         - ApiKeyAuth: []
@@ -360,8 +358,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/DocumentTaskCancelResponse'
-        '404':
-          description: 任务不存在，或不属于当前租户和账号。
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/direct-fast:
@@ -1249,7 +1245,7 @@ paths:
               rule_logic: 1
       responses:
         '200':
-          description: 业务响应。请检查 code，并在写入后回查业务结果。
+          description: "规则变更结果。"
           content:
             application/json:
               schema:
@@ -1289,7 +1285,7 @@ paths:
             type: string
       responses:
         '200':
-          description: 业务响应。请检查 code，并在写入后回查业务结果。
+          description: "当前审核规则。"
           content:
             application/json:
               schema:
@@ -1348,7 +1344,7 @@ paths:
               rule_logic: 1
       responses:
         '200':
-          description: 业务响应。请检查 code，并在写入后回查业务结果。
+          description: "规则变更结果。"
           content:
             application/json:
               schema:
@@ -1390,7 +1386,7 @@ paths:
               app_id: app_abc123
       responses:
         '200':
-          description: 业务响应。请检查 code，并在写入后回查业务结果。
+          description: "规则变更结果。"
           content:
             application/json:
               schema:
@@ -1430,7 +1426,7 @@ paths:
             type: string
       responses:
         '200':
-          description: 业务响应。请检查 code，并在写入后回查业务结果。
+          description: "审核任务状态和结果。"
           content:
             application/json:
               schema:
@@ -1501,7 +1497,7 @@ paths:
                         field_key: 数量
       responses:
         '200':
-          description: 业务响应。请检查 code，并在写入后回查业务结果。
+          description: "提交审核结果的回执。"
           content:
             application/json:
               schema:
@@ -1536,7 +1532,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 任务结束后可返回顶层 usage，汇总匹配分类和命中材料的抽取费用。仅当 settlement_status=settled 时，才用 settled_credits 核对实扣积分。
+          description: "匹配结果和抽取内容。"
           content:
             application/json:
               schema:
@@ -1662,7 +1658,7 @@ paths:
       - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
-          description: 提交回执不含 usage。请保存 data.task_id，在任务结束后查询结果和积分。
+          description: "异步任务受理回执。"
           content:
             application/json:
               schema:
@@ -1722,7 +1718,7 @@ paths:
       - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
-          description: 任务结束后可返回顶层 usage，汇总匹配分类和命中材料的抽取费用。仅当 settlement_status=settled 时，才用 settled_credits 核对实扣积分。
+          description: "匹配结果和抽取内容。"
           content:
             application/json:
               schema:
@@ -1879,7 +1875,7 @@ paths:
           type: string
       responses:
         '200':
-          description: 操作结果；同时检查code与任务status。
+          description: "分类状态和结果。"
           content:
             application/json:
               schema:
@@ -1925,7 +1921,7 @@ paths:
     post:
       tags: [文档抽取]
       summary: 取消文档分类任务
-      description: 请求取消当前账号下尚未被领取的待执行任务，仅适用于异步分类。任务已被领取、运行中或已完成时不取消，HTTP 200 不代表取消成功，必须检查 data.cancelled 和 data.status。重复取消已取消的任务返回 cancelled=true、already_cancelled=true。同步调用不适用。
+      description: "取消当前账号下仍在排队的异步分类任务。"
       operationId: cancelDocumentClassifyTask
       security:
         - ApiKeyAuth: []
@@ -1935,8 +1931,6 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/DocumentTaskCancelResponse'
-        '404':
-          description: 任务不存在，或不属于当前租户和账号。
         '422':
           $ref: '#/components/responses/ValidationError'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/create/task:
@@ -1951,7 +1945,7 @@ paths:
       - $ref: '#/components/parameters/TenantName'
       responses:
         '200':
-          description: 操作结果；同时检查code与任务status。
+          description: "异步任务受理回执。"
           content:
             application/json:
               schema:
@@ -2001,7 +1995,7 @@ paths:
       - $ref: '#/components/parameters/TenantName'
       responses:
         '200':
-          description: 操作结果；同时检查code与任务status。
+          description: "分类状态和结果。"
           content:
             application/json:
               schema:
@@ -2080,7 +2074,7 @@ paths:
               app_id: YOUR_APP_ID
       responses:
         '200':
-          description: 检查 code，成功后读取 data.list 中各版本的 published 状态。
+          description: "配置版本列表，按创建时间从新到旧排列。"
           content:
             application/json:
               schema:
@@ -2121,7 +2115,7 @@ paths:
       - $ref: '#/components/parameters/TenantName'
       responses:
         '200':
-          description: 发布结果；请检查 code、data.config_version 与 data.published。
+          description: "版本发布结果。"
           content:
             application/json:
               schema:
@@ -2159,13 +2153,13 @@ paths:
         - $ref: '#/components/parameters/AcceptLanguage'
         - name: engine_type
           in: query
-          description: 省略时查询全部类型。extract 为抽取，parse 为解析，classify 为分类，workflow 为工作流。document 合并查询抽取、解析和分类。
+          description: "省略时查询全部类型。document 包括抽取、解析和分类。"
           schema:
             type: string
             enum: [extract, parse, classify, workflow, document]
         - name: source
           in: query
-          description: all 包含全部来源，先列预置应用（preset），再列自定义应用（custom）。工作流模板不属于预置应用。
+          description: "默认先列预置应用，再列自定义应用。预置应用不含工作流模板。"
           schema:
             type: string
             enum: [all, preset, custom]
@@ -2177,7 +2171,7 @@ paths:
             type: string
         - name: document_type
           in: query
-          description: 按单据类型筛选抽取应用，例如 purchase-order。可匹配模板标识、模板名称、国内通用多票据的票种或自定义应用名称。仅可省略 engine_type 或将其设为 extract、document，结果均限于抽取应用。
+          description: "按模板标识、模板名称、票种或自定义应用名称筛选抽取应用。应用类型须省略或选 extract、document。"
           schema:
             type: string
         - name: with_output_schema
@@ -2203,7 +2197,7 @@ paths:
             maximum: 1000
       responses:
         '200':
-          description: code 为 success 时读取 data.list。示例为 source=preset 且 document_type=purchase-order 的查询结果。
+          description: "当前账号可见的应用列表。"
           content:
             application/json:
               schema:
@@ -2243,7 +2237,7 @@ paths:
         example: YOUR_APP_ID
       responses:
         '200':
-          description: 检查 code，成功后从 data 读取当前的解析配置。
+          description: "当前解析配置。"
           content:
             application/json:
               schema:
@@ -2293,7 +2287,7 @@ paths:
               enable_pdf_parse: true
       responses:
         '200':
-          description: 检查 code，成功后从 data 读取保存后的解析配置。
+          description: "保存后的解析配置。"
           content:
             application/json:
               schema:
@@ -3130,7 +3124,7 @@ components:
                 format: html
   responses:
     CalibrationImportReceipt:
-      description: 标注已导入。保存 data.import_id，后续可查询最新回执。
+      description: "终审标注导入回执。"
       content:
         application/json:
           schema:
@@ -3169,7 +3163,7 @@ components:
             code: success
             message: success
     DocumentTaskCancelResponse:
-      description: 取消请求的处理结果；检查 data.cancelled 判断是否取消，不能仅凭 HTTP 200 判断。
+      description: "先检查 `code`。为 `success` 时，读取 `data.cancelled` 确认任务是否已取消。任务不存在或不属于当前租户和账号时，接口可返回 `http_server_error` 和 `error.code=TASK_NOT_AVAILABLE`，此时可能没有 `data`。"
       content:
         application/json:
           schema:
@@ -3468,7 +3462,7 @@ components:
             $ref: '#/components/schemas/DocumentRecognizeTaskQueryResponse'
           example: *documentRecognizeResponseExample
     ExtractionAppResponse:
-      description: 创建成功后保存 data.app_id 用于后续调用。
+      description: "新建应用的信息。"
       content:
         application/json:
           schema:
@@ -3761,7 +3755,7 @@ components:
               output: null
               started_at: null
     DocFlowCancelResponse:
-      description: 返回请求取消后的运行状态。状态为 cancelled 时表示已取消。
+      description: "请求取消后的工作流状态。"
       content:
         application/json:
           schema:
@@ -3828,7 +3822,7 @@ components:
                 tips: null
                 data: null
     DocumentConvertResponse:
-      description: 文档转换结果。处理中或失败时可能返回空结果或 data=null。
+      description: "转换结果。处理期间或失败时可能为空。"
       content:
         application/json:
           schema:
@@ -4060,7 +4054,7 @@ components:
           description: 原高速版自定义抽取应用的 ID。
         request_id:
           $ref: '#/components/schemas/CalibrationIdentifier'
-          description: 同步抽取使用 data.request_id，异步抽取成功后使用创建任务返回的 data.task_id。
+          description: "同步抽取填 data.request_id，异步抽取填创建任务时返回的 data.task_id。"
         client_document_id:
           $ref: '#/components/schemas/CalibrationIdentifier'
           description: 业务系统中的文档唯一标识。省略时使用 request_id。
@@ -4076,7 +4070,7 @@ components:
           description: 原高速版自定义抽取应用的 ID。
         request_id:
           $ref: '#/components/schemas/CalibrationIdentifier'
-          description: 同步抽取使用 data.request_id，异步抽取成功后使用创建任务返回的 data.task_id。
+          description: "同步抽取填 data.request_id，异步抽取填创建任务时返回的 data.task_id。"
         client_document_id:
           $ref: '#/components/schemas/CalibrationIdentifier'
           description: 业务系统中的文档唯一标识。省略时使用 request_id。
@@ -4144,7 +4138,7 @@ components:
             type: string
         errors:
           type: array
-          description: 文档处理提示。PROCESSING 表示仍在处理，DOCUMENT_FAILED 表示处理失败，NO_FILE 表示原文不可用。
+          description: "原文档处理状态和错误信息。"
           items:
             $ref: '#/components/schemas/CalibrationErrorDetail'
     CalibrationErrorDetail:
@@ -4153,7 +4147,7 @@ components:
       properties:
         code:
           type: string
-          description: 错误或处理状态的标识。
+          description: "处理状态或错误码。PROCESSING 表示仍在处理，请稍后重查。"
         message:
           type: string
           description: 错误或处理状态说明。
@@ -4187,7 +4181,7 @@ components:
               $ref: '#/components/schemas/WorkflowRunUsage'
     WorkflowRunUsage:
       type: object
-      description: 工作流结束且有可用记录时返回。缺失的金额不能按 0 计算。
+      description: "运行结束后的用量。缺失的金额表示未知。"
       required: [credits_consumed]
       if:
         required: [settlement_status]
@@ -4210,15 +4204,15 @@ components:
         settlement_status:
           type: string
           enum: [pending, settled, unknown]
-          description: pending 表示仍有记录待结算，settled 表示全部记录已结算，unknown 表示无法确认结算状态。旧版本可能省略此字段。
+          description: "积分结算状态。待结算时可稍后再查。"
         settled_credits:
           type: number
           minimum: 0
-          description: 全部结算后，本次运行在 ADP 积分流水中的实际扣款合计。明确返回 0 表示未扣积分。
+          description: "结算完成后的实扣积分。"
         nodes:
           type: array
           minItems: 1
-          description: 已结算且能完整核对的收费节点明细。相同节点类型可出现多次，金额之和等于 settled_credits。
+          description: "已结算的收费节点明细，同类节点可出现多次。"
           items:
             type: object
             additionalProperties: false
@@ -4233,7 +4227,7 @@ components:
         billing_breakdown:
           type: object
           minProperties: 1
-          description: 按计费类别汇总的积分。没有记录的类别省略，已记录的零积分保留。
+          description: "按计费类别汇总的已记录积分。"
           propertyNames:
             enum: [recognition, extraction, split_classification, invoice_verification, model_usage]
           additionalProperties:
@@ -4268,7 +4262,7 @@ components:
               type: number
               minimum: 0
               readOnly: true
-              description: 支持该字段的服务版本仅在成功任务（data.status=4）且记录可用时返回。数值是当前租户和账号下与任务直接关联的已记录积分合计，不含另行记录在该任务之外的费用。后续查询可能增加，不是最终扣除积分。字段省略不等于 0；0 仅表示当前关联记录合计为 0。
+              description: "任务成功后已记录的积分，后续可能更新。缺失表示未知。"
             usage:
               $ref: '#/components/schemas/DocumentTaskUsage'
     DocumentRecognizeTaskQueryResponse:
@@ -4280,7 +4274,7 @@ components:
               type: number
               minimum: 0
               readOnly: true
-              description: 支持该字段的服务版本仅在成功任务（data.status=4）且记录可用时返回。数值是当前租户和账号下与任务直接关联的已记录积分合计，不含另行记录在该任务之外的费用。后续查询可能增加，不是最终扣除积分。字段省略不等于 0；0 仅表示当前关联记录合计为 0。
+              description: "任务成功后已记录的积分，后续可能更新。缺失表示未知。"
             usage:
               $ref: '#/components/schemas/DocumentTaskUsage'
     DocumentTaskUsage:
@@ -4288,16 +4282,16 @@ components:
       minProperties: 1
       readOnly: true
       additionalProperties: false
-      description: 支持该字段的服务版本仅在成功任务（data.status=4）中可能返回的用量详情。各成员均为可选，不可用时省略；无可用成员时省略 usage。
+      description: "任务成功后可用的用量明细。"
       properties:
         credits_consumed:
           type: number
           minimum: 0
-          description: 当前租户和账号下，与本结果直接关联且可用的已记录积分合计。记录可能不完整，也可能在后续异步查询中出现。分项不可用时仍可返回合计；这不是预估费用或最终扣费。异步响应同时返回 recorded_credits 时，两个合计一致。缺失不等于 0。
+          description: "当前已记录的积分合计，实际扣费以结算为准。"
         num_pages:
           type: integer
           minimum: 0
-          description: 任务处理范围内有可靠记录的页数，不是成功解析页数、整份文档页数或计费单位数。无可靠页数时省略，例如没有物理页数的原生 Excel 结果。
+          description: "本次处理范围内的页数。"
         billing_breakdown:
           type: object
           minProperties: 1
@@ -4306,10 +4300,10 @@ components:
           additionalProperties:
             type: number
             minimum: 0
-          description: 当前租户和账号下，与本结果直接关联且可用的已记录积分分项，不包含单独记录的子调用费用。响应返回 usage.credits_consumed 或 recorded_credits 时，分项之和与返回的合计一致。缺失分项不等于 0，明确记录的 0 有效。记录可能不完整，异步任务的后续查询可能补充。分项不是费率、预估费用或最终扣费。
+          description: "按处理类型统计的积分。缺失的分项不代表零。"
     AdpOpenError:
       type: object
-      description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。
+      description: "请求错误详情。请修正后再试。"
       properties:
         code:
           type: string
@@ -4318,16 +4312,16 @@ components:
           type: boolean
           const: false
           enum: [false]
-          description: 须先修正请求或资源条件，再决定是否发起新请求；不要原样自动重试。
+          description: "是否可以原样重试。"
         fix:
           type: string
           minLength: 1
           pattern: '\S'
-          description: 本地化修复建议，不是稳定枚举，也不是重新提交收费操作的授权。
+          description: "建议的修正方法。"
       required: [code, retryable, fix]
     AdpOpenErrorEnvelope:
       type: object
-      description: 部分文档 Open API 失败的可选明细。支持该字段的服务版本保留既有 HTTP 状态和外层 code/message/tips；旧版本及未覆盖错误可能没有 error，缺失不代表成功。
+      description: "失败时可返回错误详情。"
       properties:
         error:
           $ref: '#/components/schemas/AdpOpenError'
@@ -4479,7 +4473,7 @@ components:
                 - $ref: '#/components/schemas/DocumentConvertData'
                 - enum: [null]
     DocumentConvertData:
-      description: 转换接口结果，通过 img_detail_list 读取页面或通过 file_type/view_type 读取电子表格结构；没有抽取/分类任务的 status 或 response_type。
+      description: "转换后的页面图片或电子表格。"
       type: object
       properties:
         task_id:
@@ -4491,7 +4485,7 @@ components:
         total_num:
           type: integer
           minimum: 0
-          description: 转换输出的页面图片数量；原生 Excel 结构结果可为 0，不是统一文档页数或扣费数。
+          description: "输出的页面图片数量。电子表格可为 0。"
         metadata:
           type: object
           additionalProperties: true
@@ -4512,7 +4506,7 @@ components:
         page_count:
           type: integer
           minimum: 0
-          description: 兼容页数字段，成功转换时仍可能为 0；不要据此判断物理页数或积分消耗。Excel 等价处理单位见 billing，单位数不等于积分。
+          description: "转换返回的页数，成功时也可能为 0。"
         sheet_count:
           type: integer
           minimum: 0
@@ -4533,7 +4527,7 @@ components:
             additionalProperties: true
         billing:
           $ref: '#/components/schemas/SpreadsheetBilling'
-          description: Excel 等价页处理指标，不是实际扣除积分；缺失或空对象不代表费用为 0。
+          description: "Excel 等价页数，仅反映处理量。"
       required: [task_id, img_detail_list, total_num, metadata, file_type, source_file_type, spreadsheet_manifest_file_id, spreadsheet_manifest_url, view_type, page_count, sheet_count, logical_unit_count, document_contents, document_details, warnings, billing]
     DocumentConvertImage:
       type: object
@@ -4655,7 +4649,7 @@ components:
         app_id:
           type: [array, 'null']
           uniqueItems: true
-          description: 显式 null 或空数组会清空应用范围；省略时保持不变。
+          description: 省略时保留原范围，传 null 或空数组会订阅当前账号下的全部应用。
           items:
             type: string
             minLength: 1
@@ -4814,7 +4808,7 @@ components:
           description: 当前模板版本。版本可能随模板更新而变化。
         application_id:
           type: string
-          description: 模板固定 ID，可作为同步或异步运行接口的 application_id。已有对应的可运行应用时复用，否则自动创建并发布应用后运行。推荐先调用“从工作流模板创建应用”，再使用其返回的 data.application_id 上传文件和运行。
+          description: "可直接运行的模板固定 ID。若无对应的可运行应用，系统会自动创建并发布。"
         is_added:
           type: boolean
           description: 当前 API Key 所属账号是否已添加该模板。
@@ -4826,7 +4820,7 @@ components:
           description: 当前账号中对应应用的状态；未添加时为 null。
         can_run:
           type: boolean
-          description: 当前账号是否已有对应的可运行应用。false 不阻止调用创建接口或直接传模板固定 ID 运行；这两种方式均可自动创建并发布应用。
+          description: "当前账号是否已有可直接运行的应用。"
       required: [template_key, name, template_version, application_id, is_added, can_run]
     BusinessWorkflowTemplateListResponse:
       allOf:
@@ -5130,11 +5124,18 @@ components:
     DocumentTaskCancelResponse:
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
+        - $ref: '#/components/schemas/AdpOpenErrorEnvelope'
         - type: object
+          required: [code]
           properties:
             data:
               $ref: '#/components/schemas/DocumentTaskCancelData'
-          required: [data]
+          if:
+            properties:
+              code:
+                enum: [success, 200]
+          then:
+            required: [data]
     DocumentTaskCancelData:
       type: object
       examples:
@@ -5149,13 +5150,13 @@ components:
         status:
           type: string
           enum: [cancelled, running, succeeded, failed]
-          description: 取消请求处理后的任务状态。running、succeeded 或 failed 表示本次没有取消任务。
+          description: "处理取消请求后的任务状态。"
         cancelled:
           type: boolean
-          description: 任务已取消时为 true，包括此前已经取消的任务。
+          description: "任务是否已取消，包括此前已取消的任务。"
         already_cancelled:
           type: boolean
-          description: 本次请求之前任务已经取消时为 true。
+          description: "本次请求前是否已取消。"
       required: [task_id, status, cancelled, already_cancelled]
     SimpleResponse:
       type: object
@@ -5252,12 +5253,11 @@ components:
     DocumentRecognizeModelParams:
       type: object
       additionalProperties: true
-      description: |
-        本次文档解析的模型调用参数。未传时使用应用已保存的解析配置；如需临时覆盖解析配置，在 recognize_config 中传入对应字段。
+      description: "仅本次解析生效，省略时沿用应用配置。"
       properties:
         pages:
           type: array
-          description: 要解析的原始页码，从 1 开始。省略或传空数组时解析全部页面。需要按页码筛选 PDF 时，将 recognize_config.enable_pdf_parse 设为 false，避免 PDF 文本优先模式返回额外页面。
+          description: "原始页码，从 1 开始。省略或传空数组解析全部页面。筛选 PDF 页码时请关闭文本优先模式。"
           items:
             type: integer
             minimum: 1
@@ -5320,10 +5320,7 @@ components:
           - string
           - 'null'
           format: uri
-          description: |
-            文档 URL。推荐只传一个文件来源，历史单应用接口同时传有效文件 URL 与 Base64 时优先使用 Base64。
-
-            支持此功能的服务版本可通过 `jobid://<parse_task_id>` 为标准版自定义抽取复用成功的异步解析结果。此用法只传 `file_url`，请省略 `file_id` 和 `file_base64`。适用条件和计费见[复用文档解析结果](/api-reference/adp-api/document-extraction/extract-document#复用文档解析结果)。
+          description: "文档地址。标准版自定义抽取可单独传 `jobid://<parse_task_id>` [复用解析结果](/guide/extraction/custom-applications#复用文档解析结果)。"
           examples:
           - https://files.example.com/materials.pdf
         file_name:
@@ -5358,11 +5355,11 @@ components:
                 enum:
                 - 0
                 - 1
-              description: 高速版和经典版自定义抽取均支持人机协同。1 或 true 跳过本次协同（同步默认值）。0 或 false 按应用已启用的规则判断是否转人工（异步默认行为）。
+              description: "自定义抽取传 true 或 1 跳过审核（同步默认），false 或 0 按应用规则审核（异步默认）。"
             keep_content:
               type: boolean
               default: false
-              description: 经典抽取的大文档解析结果返回链接时，是否同时保留内联内容；不使1425返回解析结果。
+              description: "标准版返回解析结果链接时，是否同时返回正文。"
             page_task_timeout_seconds:
               type: number
               exclusiveMinimum: 0
@@ -5374,36 +5371,36 @@ components:
               type: boolean
               default: true
               description: 仅支持多票的应用；显式顶层同名值优先。
-          description: 已知参数按应用能力生效。额外键被接收不代表生效；当前1425/1423/1424不会用temperature、top_p、max_tokens覆盖保存的调用配置。临时开关 enable_highlight、enable_field_value_translation、enable_confidence、enable_field_post_processing、enable_cross_page_enhancement 必须放顶层。
+          description: "本次抽取的处理选项。结果增强开关请放在请求体顶层。"
         enable_cross_page_enhancement:
           type:
           - boolean
           - 'null'
-          description: 高速自定义抽取的跨页增强开关，适用于多页 PDF 表格。仅本次调用生效；省略或 null 沿用应用配置，未配置时默认关闭。开启时必须关闭 enable_highlight 和 enable_confidence，否则报错。不符合增强条件时使用常规抽取。
+          description: "高速版自定义抽取的跨页表格增强。开启时须关闭原文定位和置信度评估。省略或传 null 沿用应用配置。"
         enable_highlight:
           type:
           - boolean
           - 'null'
-          description: 原文定位；高速版仅本次调用覆盖，省略/null沿用应用，不保存配置。开启跨页增强时必须为 false。
+          description: "原文定位。高速版省略或传 null 时沿用应用配置。开启跨页增强时须关闭。"
         enable_field_value_translation:
           type:
           - boolean
           - 'null'
-          description: 字段值翻译，适用于高速版自定义抽取、采购订单和卡证等支持翻译的应用。在请求体顶层传 true 开启或传 false 关闭，仅本次生效。省略或传 null 时沿用应用配置。
+          description: "本次是否翻译字段值。支持高速版自定义抽取、采购订单和卡证等。省略或传 null 沿用应用配置。"
         enable_invoice_verify:
           type: [boolean, 'null']
           default: false
-          description: 仅国内通用票据支持。请求体顶层传 true 时验真。省略、传 false 或 null 时均不验真，即使应用已开启验真。
+          description: "仅国内通用票据支持。仅在请求体顶层传 true 时验真，默认不验真。"
         enable_field_post_processing:
           type:
           - boolean
           - 'null'
-          description: 仅适用于海外发票及收据（国际通用、东南亚）。true 统一日期、金额、数量和税率等字段的格式，false 关闭本次字段后处理。省略或传 null 时沿用应用配置，不修改已保存的设置。
+          description: "仅海外发票和收据支持，统一日期、金额、数量和税率等格式。省略或传 null 沿用应用配置。"
         enable_confidence:
           type:
           - boolean
           - 'null'
-          description: 字段置信度评估；高速版仅本次调用覆盖，省略/null沿用应用，不保存配置。开启跨页增强时必须为 false。
+          description: "字段置信度评估。高速版省略或传 null 时沿用应用配置。开启跨页增强时须关闭。"
         file_base64:
           type:
           - string
@@ -5471,10 +5468,10 @@ components:
             type: string
             minLength: 1
             pattern: \S
-      description: 单应用兼容协议：至少一种应用身份及至少一种文件来源。未知顶层字段可能被忽略，不代表启用了新能力。分类/路由仍严格二选一。
+      description: "指定抽取应用和文件来源。"
     DocumentExtractTaskCreateData:
       type: object
-      description: 任务受理回执。response_type 只标识能力，不代表任务已完成；旧版本服务可能不返回该字段。
+      description: "异步任务受理回执。"
       properties:
         task_id:
           type: string
@@ -5484,7 +5481,7 @@ components:
           const: extract
           enum: [extract]
           readOnly: true
-          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
+          description: "任务类型。"
         metadata:
           type: object
           additionalProperties: true
@@ -5492,10 +5489,10 @@ components:
           properties:
             collaboration_task_id:
               type: [string, 'null']
-              description: 启用协同时返回的协同任务 ID，与抽取任务 task_id 不同。
+              description: "用于查询人工审核进度的协同任务 ID。"
     DocumentRecognizeTaskCreateData:
       type: object
-      description: 任务受理回执。response_type 只标识能力，不代表任务已完成；旧版本服务可能不返回该字段。
+      description: "异步任务受理回执。"
       properties:
         task_id:
           type: string
@@ -5504,7 +5501,7 @@ components:
           const: recognize
           enum: [recognize]
           readOnly: true
-          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
+          description: "任务类型。"
         metadata:
           type: object
           additionalProperties: true
@@ -5520,7 +5517,7 @@ components:
                 - $ref: '#/components/schemas/DocumentExtractData'
                 - enum: [null]
     DocumentExtractData:
-      description: 抽取接口按所调用应用配置返回的结果，status 为抽取/解析专用的数字状态。票据与分类摘要等可选字段取决于应用，不是独立分类或智能匹配抽取接口的响应。调用方应根据所调用接口选择模型，不应以某个可选字段是否非空判定能力。已升级服务返回 response_type=extract；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
+      description: "按应用配置返回的抽取结果。"
       type: object
       additionalProperties: true
       properties:
@@ -5529,13 +5526,13 @@ components:
           const: extract
           enum: [extract]
           readOnly: true
-          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
+          description: "结果类型。"
         task_id:
           type: string
         request_id:
           type: string
           readOnly: true
-          description: 高速版自定义抽取同步成功时返回的请求 ID，可用于提交终审标注。异步抽取请使用创建任务时返回的 task_id。
+          description: "高速版自定义抽取同步请求的 ID，可用于提交终审标注。"
         file_url:
           type: string
         message:
@@ -5556,8 +5553,7 @@ components:
           items:
             $ref: '#/components/schemas/RecognizePage'
         extraction_result:
-          description: 高速版自定义抽取（1425）、送货单（1427）和收货单（1428）返回普通字段和表格。收货单明细表的 field_key 为 received_items，逐行读取 table_values 中的实收数量 received_quantity 和单位 unit。海外高速多票时按 invoice/receipt 分组。旧 tickets 与分组结果是同批数据的兼容投影，消费其中一份即可。
-            在每张发票的 object_values[].extraction_result 中按 field_key 查找 fpVerification（查验结果）、fpVerificationMsg（查验报错信息）和 fpIsVoided（作废标志），读取各自的 field_values[].field_value。
+          description: "抽取的字段和表格。多票结果按票种分组。"
           type: array
           items:
             anyOf:
@@ -5568,13 +5564,13 @@ components:
           type: string
           description: 本次抽取使用的配置版本。
         collaboration_result:
-          description: 人机协同审核详情。人工是否完成请查询协同任务 task_state。
+          description: "人工审核详情。"
           type: array
           items:
             type: object
             additionalProperties: true
         output_result:
-          description: 最终结果；人工完成后包含修正值，请确认协同任务已通过或完成。
+          description: "最终抽取结果，审核完成后包含人工修正值。"
           type: array
           items:
             type: object
@@ -5590,7 +5586,7 @@ components:
               type:
               - string
               - 'null'
-              description: 协同任务主键 ID；仅在启用人机协同时存在。
+              description: "用于查询人工审核进度的协同任务 ID。"
         aigc:
           oneOf:
           - $ref: '#/components/schemas/AigcLabel'
@@ -5606,12 +5602,13 @@ components:
           anyOf:
           - $ref: '#/components/schemas/SpreadsheetBilling'
           - enum: [null]
-          description: Excel 等价页处理指标，不是实际扣除积分；缺失或 null 不代表费用为 0。
+          description: "Excel 等价页数，仅反映处理量。"
         ticket_count:
           type:
           - integer
           - 'null'
         tickets:
+          description: "可能与分组结果包含同一批发票，请勿重复入账。"
           type:
           - array
           - 'null'
@@ -5656,7 +5653,7 @@ components:
                 - $ref: '#/components/schemas/DocumentRecognizeData'
                 - enum: [null]
     DocumentRecognizeData:
-      description: 解析接口结果，使用数字 status 与 doc_recognize_result。与抽取、独立分类、智能匹配抽取、文档转换分别建模；已升级服务返回 response_type=recognize；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
+      description: "文档解析结果。"
       type: object
       properties:
         response_type:
@@ -5664,7 +5661,7 @@ components:
           const: recognize
           enum: [recognize]
           readOnly: true
-          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
+          description: "结果类型。"
         task_id:
           type: string
         file_url:
@@ -5929,7 +5926,7 @@ components:
             properties:
               extraction_result:
                 type: array
-                description: 在每张发票的 object_values[].extraction_result 中按 field_key 查找 fpVerification（查验结果）、fpVerificationMsg（查验报错信息）和 fpIsVoided（作废标志），读取各自的 field_values[].field_value。
+                description: "单张票据的字段。开启验真后可包含查验结果、错误信息和作废标志。"
                 items:
                   $ref: '#/components/schemas/ExtractionField'
     ExtractionField:
@@ -5951,7 +5948,7 @@ components:
                 description: 1425/1423/1424返回字符串，缺失值为空字符串。
               field_value_translation:
                 type: string
-                description: 字段译文。原文保留在 field_value 中。译文缺失或为空时，建议展示原文。
+                description: "字段译文。缺失或为空时可展示原文。"
               field_confidence:
                 type: number
                 minimum: 0
@@ -5974,7 +5971,7 @@ components:
             items:
               type: object
               additionalProperties: true
-      description: 收货单（1428）的普通字段或明细单元格未抽取到值时，field_values 为空数组。高速版自定义抽取（1425）缺失普通字段或已有行的空单元格返回 field_value=""；空表返回 table_values=[]，不制造空行；保留数值 0 和有效多值。
+      description: "普通字段或表格单元格。收货单缺值时返回空数组，高速版自定义抽取返回空字符串。"
     ExtractionFieldConfig:
       type: object
       additionalProperties: false
@@ -6357,10 +6354,10 @@ components:
         document_type:
           type: string
           enum: [invoice, receipt]
-          description: 仅海外发票和收据可传。修改预定义字段或重置字段时，invoice（默认）表示发票，receipt 表示收据。增强开关作用于整个应用。
+          description: "选择要修改或重置的海外发票或收据字段，默认发票。增强开关对整个应用生效。"
         reset_fields:
           type: boolean
-          description: 传 true 恢复当前模板的全部默认字段，清空所选单据类型的自定义字段和表格。不能同时传入 enabled_field_keys、custom_fields 或 custom_table_fields。传 false 或省略时不重置。
+          description: "恢复所选单据的默认字段，清空自定义字段和表格。开启时请省略所有字段列表。"
         enabled_field_keys:
           type: array
           uniqueItems: true
@@ -6608,7 +6605,7 @@ components:
           description: 字段置信度评估；创建默认关闭，修改时省略/null继承参考版本；false关闭。
       required:
       - app_id
-      description: 支持仅基础信息、仅开关或完整字段更新。基础信息不生成版本，字段或开关修改生成新版本并继承未传开关；成功时始终返回config_version。
+      description: "修改字段或开关会生成新版本。仅修改基本信息时版本不变。"
     AppIdRequest:
       type: object
       additionalProperties: false
@@ -6727,7 +6724,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: 可选业务编码，不限制字符组成；同租户同用户内区分大小写唯一。修改时省略保留，空字符串清空；未设置返回null。不是鉴权凭证。
+          description: "应用的业务编码，未设置时为 null。"
       required:
       - app_id
       - app_name
@@ -6767,7 +6764,7 @@ components:
           type:
           - string
           - 'null'
-          description: 自定义抽取和独立分类修改配置时返回新版本。开箱即用应用返回当前版本。仅改基础信息返回最新保存版本，无配置时为 null。更新不会自动发布。
+          description: "保存后的配置版本。仅修改基本信息时返回最新版本，无配置时为 null。"
         description:
           type:
           - string
@@ -6779,7 +6776,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: 可选业务编码，不限制字符组成；同租户同用户内区分大小写唯一。修改时省略保留，空字符串清空；未设置返回null。不是鉴权凭证。
+          description: "应用的业务编码，未设置时为 null。"
         app_id:
           type: string
           description: 已修改应用的 ID。
@@ -6849,7 +6846,7 @@ components:
           description: 应用功能编号。业务工作流为 1501。
         output_schema:
           type: [object, 'null']
-          description: 抽取模板的预定义字段 JSON Schema。详情默认返回，列表需传 with_output_schema=true。海外发票和收据使用 anyOf，国内通用多票据按票种分组。工作流模板为 null。
+          description: "抽取模板的预定义字段和表格列。工作流模板为 null。"
     AppTemplateDetailResponse:
       type: object
       required: [code, message, data]
@@ -7134,7 +7131,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: 可选业务编码，不限制字符组成；同租户同用户内区分大小写唯一。修改时省略保留，空字符串清空；未设置返回null。不是鉴权凭证。
+          description: "应用的业务编码，未设置时为 null。"
         enable_confidence:
           type:
           - boolean
@@ -7362,7 +7359,7 @@ components:
       required: [field_key, field_name, field_type, format]
     UserPaymentResponse:
       type: object
-      description: 当前账号的积分汇总。没有按 task_id 或请求归因的实际扣费明细；并发处理、功能包和积分变动会影响汇总，不能将两次查询的差额视为单次调用费用。
+      description: "当前账号的积分汇总。"
       properties:
         user_id:
           type: string
@@ -7393,7 +7390,7 @@ components:
       properties:
         application_id:
           type: string
-          description: 可运行的工作流列表中的 `data.list[].id`，或模板创建响应中的 `data.application_id`。直接传入模板固定 ID 时，系统会复用当前账号的可运行应用，或自动创建并发布应用后运行。
+          description: "可运行的工作流应用 ID。传模板固定 ID 时优先复用已有应用，否则自动创建并发布。"
         release_version_id:
           type: string
           description: 指定应用的发布版本 ID。使用固定模板 ID 运行时请省略，由系统选择对应账号应用的发布版本。
@@ -7457,7 +7454,7 @@ components:
                     status:
                       type: string
                       enum: [pending, running, succeeded, failed, cancelled, paused, timeout]
-                      description: pending 和 running 表示尚未完成，paused 表示已暂停。succeeded 表示执行成功，failed、cancelled 和 timeout 分别表示失败、已取消和超时。
+                      description: "运行状态。暂停时需在工作台处理待办。"
                     output:
                       description: 执行成功时的业务输出，字段取决于工作流配置。异步创建时为空。
                       type:
@@ -7719,7 +7716,7 @@ components:
       properties:
         file_task_id:
           type: string
-          description: 协同任务主键 ID，即异步抽取响应 data.metadata.collaboration_task_id 或任务详情 data.id；不是展示编号 task_number、异步抽取 task_id 或 data_id。
+          description: "协同任务 ID，取自异步抽取返回的 collaboration_task_id 或协同详情的 id。"
         collaboration_result:
           type: array
           items:
@@ -7841,7 +7838,7 @@ components:
       properties:
         code:
           type: string
-          description: 业务结果码。成功为 success；失败可能为 server_error、http_server_error 等字符串，必须检查，不能只看 HTTP 200。
+          description: "业务结果码，success 表示成功。"
         message:
           type: string
         tips:
@@ -7857,7 +7854,7 @@ components:
       properties:
         code:
           type: string
-          description: 业务结果码。成功为 success；失败可能为 server_error、http_server_error 等字符串，必须检查，不能只看 HTTP 200。
+          description: "业务结果码，success 表示成功。"
         message:
           type: string
         tips:
@@ -7873,7 +7870,7 @@ components:
       properties:
         code:
           type: string
-          description: 业务结果码。成功为 success；失败可能为 server_error、http_server_error 等字符串，必须检查，不能只看 HTTP 200。
+          description: "业务结果码，success 表示成功。"
         message:
           type: string
         tips:
@@ -7889,7 +7886,7 @@ components:
       properties:
         code:
           type: string
-          description: 业务结果码。成功为 success；失败可能为 server_error、http_server_error 等字符串，必须检查，不能只看 HTTP 200。
+          description: "业务结果码，success 表示成功。"
         message:
           type: string
         tips:
@@ -8039,7 +8036,7 @@ components:
       type: object
       readOnly: true
       additionalProperties: false
-      description: 同步结果和异步任务的终态查询可返回此字段。创建回执不含用量。部分成功或失败时也可能产生费用。缺失的金额不能按 0 计算。
+      description: "任务结束后的用量。部分成功或失败也可能产生费用。"
       required: [settlement_status]
       dependentRequired:
         credits_consumed: [billing_breakdown]
@@ -8057,16 +8054,16 @@ components:
         num_pages:
           type: integer
           minimum: 0
-          description: 本次实际处理的原始页数。同一页拆出多份材料仍计为一页。
+          description: "处理的原始页数，同一页只计一次。"
         credits_consumed:
           type: number
           minimum: 0
-          description: 本次匹配分类与各份材料抽取的已记录积分合计。实际扣费可能不同。
+          description: "匹配分类和抽取已记录的积分合计。"
         billing_breakdown:
           type: object
           minProperties: 1
           additionalProperties: false
-          description: 已记录积分分项。split_classification 表示匹配分类，extraction 表示各份材料的抽取合计。全部未匹配也可能产生分类费用。
+          description: "匹配分类与抽取各自的已记录积分。"
           properties:
             split_classification:
               type: number
@@ -8077,11 +8074,11 @@ components:
         settlement_status:
           type: string
           enum: [pending, settled, unknown]
-          description: pending 表示仍在结算，settled 表示已结算，unknown 表示无法确认。异步任务待结算时可用原任务 ID 稍后再查。
+          description: "积分结算状态。待结算时可稍后再查。"
         settled_credits:
           type: number
           minimum: 0
-          description: 仅结算完成时返回。与本次处理相关的账户积分流水实扣合计。明确返回 0 表示未扣积分。
+          description: "结算完成后的实扣积分。"
     RoutedExtractionResult:
       allOf:
       - $ref: '#/components/schemas/SimpleResponse'
@@ -8230,16 +8227,16 @@ components:
       title: AppManagePublishRequest
       type: object
     AppDocRoutedResponse:
-      description: 智能匹配抽取接口结果，使用字符串 status 与按应用分组的 extraction_result。与普通字段数组不同，先按应用读取 object_values，再读取文档实例。已升级服务返回 response_type=routed_extract；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
+      description: "按匹配应用分组的抽取结果。"
       properties:
         response_type:
           type: string
           const: routed_extract
           enum: [routed_extract]
           readOnly: true
-          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
+          description: "结果类型。"
         task_id:
-          description: 任务 ID。异步创建接口返回的值可用于查询任务；同步接口返回本次执行 ID。
+          description: "异步任务 ID 可用于查询，同步 ID 仅供追踪。"
           title: Task Id
           type: string
         status:
@@ -8253,7 +8250,7 @@ components:
           title: Status
           type: string
         granularity:
-          description: 结果中至少有一份文档含 page_regions 时为 mixed，否则为 page。仅开启页内拆分并不保证返回 mixed。
+          description: "按页返回时为 page，含页内区域时为 mixed。"
           enum: [page, mixed]
           default: page
           title: Granularity
@@ -8472,16 +8469,16 @@ components:
       title: RoutedExtractionModelParams
       type: object
     AppDocClassifyResponse:
-      description: 独立分类接口结果，使用字符串 status、segments 和 unclassified_pages；不使用抽取接口的数字状态或 classify_result。异步任务取消后返回 status=cancelled。已升级服务返回 response_type=classify；旧响应可能缺少此字段，缺失时仍按所调用接口选择模型。
+      description: "按文档返回的分类结果。"
       properties:
         response_type:
           type: string
           const: classify
           enum: [classify]
           readOnly: true
-          description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
+          description: "结果类型。"
         task_id:
-          description: 任务 ID。异步创建接口返回的值可用于查询任务；同步接口返回本次执行 ID。
+          description: "异步任务 ID 可用于查询，同步 ID 仅供追踪。"
           title: Task Id
           type: string
         status:
@@ -8503,7 +8500,7 @@ components:
           title: Config Version
           type: string
         granularity:
-          description: page 表示所有结果按页返回。支持页内拆分的环境中，至少有一份文档带有区域坐标时返回 mixed。
+          description: "按页返回时为 page，含页内区域时为 mixed。"
           enum: [page, mixed]
           default: page
           title: Granularity
@@ -8688,7 +8685,7 @@ components:
       type: object
     ClassificationAppUpdateRequest:
       additionalProperties: false
-      description: 至少修改 app_name、description、classify_types 或 enable_page_segmentation 中的一项。未修改的字段请省略，不要传 null。
+      description: "至少修改一项设置。未修改的字段请省略。"
       title: 修改独立分类应用
       properties:
         app_id:
@@ -8724,11 +8721,10 @@ components:
           title: Classify Types
       required:
       - app_id
-      anyOf:
-        - required: [app_name]
-        - required: [description]
-        - required: [classify_types]
-        - required: [enable_page_segmentation]
+      minProperties: 2
+      dependentSchemas:
+        config_version:
+          minProperties: 3
       type: object
     ClassificationAppCreateRequest:
       additionalProperties: false
@@ -8944,7 +8940,7 @@ components:
           type: string
     SpreadsheetBilling:
       type: object
-      description: 当前可返回的 Excel 等价页指标。处理单位不同于已记录积分，也不是最终扣费。非电子表格转换可返回空对象，抽取可返回 null；缺失、null 或空对象均不能认定消耗为 0。
+      description: "Excel 等价页数，仅反映处理量。"
       additionalProperties: true
       properties:
         unit_type:

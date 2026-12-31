@@ -5,7 +5,7 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/run
 description: "使用历史运行的应用、版本和输入，新建一次异步运行。"
 ---
 
-用新的 `data.run_id` [查询结果](/api-reference/adp-api/workflows/query-doc-flow-run-task)。如需更改输入或使用新版本，请[重新提交工作流](/api-reference/adp-api/workflows/create-doc-flow-run-task)。
+用新的运行 ID [查询结果](/api-reference/adp-api/workflows/query-doc-flow-run-task)。如需更改输入或使用新版本，请[重新提交工作流](/api-reference/adp-api/workflows/create-doc-flow-run-task)。
 
 <Warning>
   重跑前请核对原运行已完成的操作，避免重复写入数据或发送通知。

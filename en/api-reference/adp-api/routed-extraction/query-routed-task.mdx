@@ -4,8 +4,6 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Query task status and grouped extraction results."
 ---
 
-Use the task ID from [asynchronous extraction](/en/api-reference/adp-api/routed-extraction/create-routed-task). Check `unclassified_pages` even on success. For `partial_success`, inspect each failed document.
+Use the task ID from [asynchronous extraction](/en/api-reference/adp-api/routed-extraction/create-routed-task). Check for unclassified pages and failed documents.
 
-<span id="read-in-page-results">Multiple documents on one page can match the same app.</span> Read each entry in `object_values` and use `page_regions` to locate it. Deduplicating by page number can discard valid results.
-
-<span id="check-routed-extraction-charges">Use `usage.settled_credits` to check the charge only when `usage.settlement_status=settled`. Classification can incur a charge even when no app matches.</span>
+<span id="read-in-page-results">Use regions to distinguish documents on the same page.</span> <span id="check-routed-extraction-charges">Classification may incur charges even if no app matches.</span>

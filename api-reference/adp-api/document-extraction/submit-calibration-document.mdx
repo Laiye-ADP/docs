@@ -5,6 +5,4 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_n
 description: "将人工核对后的整份文档标注导入高速版自定义抽取应用，保留原文、抽取结果和对应的配置版本。"
 ---
 
-高速版自定义抽取成功后，`request_id` 填[同步响应](/api-reference/adp-api/document-extraction/extract-document)的 `data.request_id` 或[异步任务](/api-reference/adp-api/document-extraction/create-document-extract-task)的 `data.task_id`。
-
-请按[标注要求](/guide/extraction/custom-applications#回传终审标注)提交全部字段和表格。已提交的标注不能覆盖。成功后用 `data.import_id` [查询导入回执](/api-reference/adp-api/document-extraction/get-calibration-import)。
+按[标注要求](/guide/extraction/custom-applications#回传终审标注)提交全部字段和表格。标注提交后无法覆盖，可[查询导入回执](/api-reference/adp-api/document-extraction/get-calibration-import)。

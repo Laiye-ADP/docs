@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Import the reviewed values for one document into a high-speed custom extraction application, together with the original file, extraction result and configuration version."
 ---
 
-After successful high-speed custom extraction, set `request_id` to the [synchronous response](/en/api-reference/adp-api/document-extraction/extract-document) `data.request_id` or the [asynchronous task](/en/api-reference/adp-api/document-extraction/create-document-extract-task) `data.task_id`.
-
-Follow the [annotation requirements](/en/guide/extraction/custom-applications#submit-a-final-annotation) and include every field and table. Final annotations cannot be overwritten. Use `data.import_id` to [check the import receipt](/en/api-reference/adp-api/document-extraction/get-calibration-import).
+Include every field and table as described in the [annotation requirements](/en/guide/extraction/custom-applications#submit-a-final-annotation). You cannot overwrite a submission. [Check the import receipt](/en/api-reference/adp-api/document-extraction/get-calibration-import).

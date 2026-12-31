@@ -5,4 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/files/{f
 description: "Check a file’s name, size, type, and status using the ID returned at upload."
 ---
 
-This endpoint omits the download URL. Save `data.download_url` when you [upload the file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file). If you kept only the file ID, upload the original file again or provide another accessible URL.
+Save the download URL when you [upload a file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file). The file ID alone cannot recover it. If lost, upload the file again or provide another accessible URL.

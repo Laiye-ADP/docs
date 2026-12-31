@@ -43,4 +43,3 @@ scripts/requirements-readable.txt
 scripts/data/
 scripts/download-index-images.js
 scripts/generate-error-codes.py
-scripts/error_code_examples.py

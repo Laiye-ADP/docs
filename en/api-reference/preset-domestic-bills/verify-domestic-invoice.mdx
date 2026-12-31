@@ -5,6 +5,4 @@ openapi: "/en/api-reference/preset-domestic-bills.yaml POST /open/agentic_doc_pr
 description: "Verify one domestic invoice using the details printed on it."
 ---
 
-Choose the request format for the invoice type below. If you omit `type_key`, ADP uses the “Fully digitalized electronic common invoice” format.
-
-`code=success` confirms the request was processed. Check `data.result.fpVerification` for the verification result.
+Choose the format for the [invoice type](/en/guide/extraction/domestic-bills#invoice-types-eligible-for-verification). The default is a fully digitalized electronic common invoice. Check the verification result even when the request succeeds.

@@ -5,6 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/files/u
 description: "Upload a local file and save its download URL for a workflow or another API that accepts a file URL."
 ---
 
-Check the [file limits](/en/guide/file-limits). For a specific workflow, use a [runnable application ID](/en/api-reference/adp-api/workflows/list-workflow-applications). A fixed template ID may prevent the workflow from reading the file.
+Check the [file limits](/en/guide/file-limits). For workflow uploads, use a [runnable app ID](/en/api-reference/adp-api/workflows/list-workflow-applications). A fixed template ID may prevent file access.
 
-Save `data.download_url` to [run the workflow](/en/api-reference/adp-api/workflows/run-doc-flow-app) or process the document. [File information](/en/api-reference/adp-api/workflow-files/get-doc-flow-file) omits this URL. Redact download URLs and API keys before sharing logs.
+Save the download URL to [run the workflow](/en/api-reference/adp-api/workflows/run-doc-flow-app). [File information](/en/api-reference/adp-api/workflow-files/get-doc-flow-file) cannot recover it. Redact download URLs and API keys before sharing logs.

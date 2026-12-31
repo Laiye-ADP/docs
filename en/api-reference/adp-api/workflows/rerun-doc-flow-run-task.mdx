@@ -5,7 +5,7 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/
 description: "Start a new asynchronous run with the application, version, and inputs from a previous run."
 ---
 
-Use the new `data.run_id` to [check the result](/en/api-reference/adp-api/workflows/query-doc-flow-run-task). To change inputs or use a newer version, [submit a new run](/en/api-reference/adp-api/workflows/create-doc-flow-run-task).
+Use the new run ID to [check the result](/en/api-reference/adp-api/workflows/query-doc-flow-run-task). To change inputs or use a newer version, [submit a new run](/en/api-reference/adp-api/workflows/create-doc-flow-run-task).
 
 <Warning>
   Check which actions the original run completed before rerunning to avoid duplicate writes or notifications.

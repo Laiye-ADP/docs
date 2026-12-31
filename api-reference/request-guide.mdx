@@ -22,7 +22,7 @@ curl --silent --show-error --include --max-time 30 \
   'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
 ```
 
-成功返回 HTTP 200 和 `code=success`。未发送 Key 时可返回 HTTP 401、`detail="Access key is required"`；无法识别的 Key 可返回 HTTP 404、`detail="Accessor not found"`，不能把所有鉴权失败都当作 401。当前没有统一的鉴权机器错误码，不应将 `detail` 文本当作稳定枚举；处理方式见[错误与重试](/api-reference/error-codes)。
+成功返回 HTTP 200 和 `code=success`。未发送 Key 时可返回 HTTP 401、`detail="Access key is required"`；无法识别的 Key 可返回 HTTP 404、`detail="Accessor not found"`，不能把所有鉴权失败都当作 401。当前没有统一的鉴权机器错误码，不应将 `detail` 文本当作稳定枚举；处理方式见[常见错误](/api-reference/error-codes)。
 
 ## 服务地址（Base URL）
 
@@ -49,7 +49,7 @@ https://adp.laiye.com/open/agentic_doc_processor/laiye/v1
 
 HTTP 2xx 只表示请求已到达服务端，不一定表示业务执行成功。调用方应先检查 HTTP 状态，再解析 JSON 并检查顶层 `code`；当 `code` 不是接口成功值时，应使用 `message` 和 `tips` 处理错误。文档抽取和文档解析还应检查 `data.status`，确认任务确实执行成功后再消费结果。
 
-HTTP 422 时，读取 `detail[].loc` 确定需要修改的字段，再看同一项的 `msg`。例如 `["body", "files", 0, "url"]` 指向第一个文件的地址。[积分查询](/api-reference/adp-api/account/get-user-payment)成功时直接返回账号对象，读取根字段 `remaining_credits`，无需检查 `code`。完整处理规则见[错误与重试](/api-reference/error-codes)；批量集成前请阅读[速率、并发与超时](/guide/rate-limits)。
+HTTP 422 时，读取 `detail[].loc` 确定需要修改的字段，再看同一项的 `msg`。例如 `["body", "files", 0, "url"]` 指向第一个文件的地址。[积分查询](/api-reference/adp-api/account/get-user-payment)成功时直接返回账号对象，读取根字段 `remaining_credits`，无需检查 `code`。完整处理规则见[常见错误](/api-reference/error-codes)；批量集成前请阅读[速率、并发与超时](/guide/rate-limits)。
 
 ### 按调用接口选择结果类型
 
@@ -88,8 +88,4 @@ HTTP 422 时，读取 `detail[].loc` 确定需要修改的字段，再看同一�
 
 ## 相关说明
 
-- [按任务选择 API](/api-reference/choose-api)提供从本地文件抽取一个字段的完整示例。
-
-<Warning>
-  [查询工作流应用详情](/api-reference/adp-api/workflows/get-workflow-application)和[导出工作流运行记录](/api-reference/adp-api/workflows/export-workflow-runs)目前处于预览阶段，适合验证接入。
-</Warning>
+- [按任务选择 API](/api-reference/choose-api)，查看各接口需要的文件、字段和应用 ID。

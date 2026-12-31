@@ -26,7 +26,7 @@ python scripts/generate-agent-guide.py --check
 
 ## 错误码参考页
 
-使用与 CI 一致的 Python 3.13 维护。`generate-error-codes.py` 从已审核的 `data/error-code-catalog.json` 分别生成中英文 HTTP 参考表、外层业务码表和嵌套 `error.code` 表，并核对公开规范的嵌套枚举；从 `error_code_examples.py` 同步三语言示例。两层码不混为一个枚举。HTTP 标准名称来自标准库 `HTTPStatus`，不是服务端业务 `name` 字段。
+使用与 CI 一致的 Python 3.13 维护。`generate-error-codes.py` 从已审核的 `data/error-code-catalog.json` 分别生成中英文 HTTP 参考表、外层业务码表和文档处理的嵌套 `error.code` 表，并核对公开规范的嵌套枚举。HTTP 标准名称来自标准库 `HTTPStatus`。积分不足等跨层级场景、特定接口的错误格式和脱敏响应示例直接维护在中英文 `error-codes.mdx` 的生成标记之外。
 
 ```bash
 python scripts/generate-error-codes.py

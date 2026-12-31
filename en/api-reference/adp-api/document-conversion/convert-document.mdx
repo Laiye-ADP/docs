@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Convert a document to page images. XLSX files may return spreadsheet data."
 ---
 
-Check the [file limits](/en/guide/file-limits). For large files, use [asynchronous conversion](/en/api-reference/adp-api/document-conversion/create-document-convert-task) to avoid timeouts.
-
-Even when `code=success`, check for page images or spreadsheet data. Download links typically expire in about an hour.
+Check the [file limits](/en/guide/file-limits) and use [asynchronous conversion](/en/api-reference/adp-api/document-conversion/create-document-convert-task) for large files. Confirm that images or spreadsheet data are available. Download links typically expire in about an hour.

@@ -4,6 +4,4 @@ description: 指定抽取或独立分类应用运行时优先使用的配置版�
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/version/publish
 ---
 
-自定义抽取应用可先核对[配置版本](/api-reference/adp-api/application-management/list-application-versions)，再指定 `config_version` 发布或切回旧版。
-
-独立分类应用已有发布版本时，修改配置后需要重新发布。可在[分类结果](/api-reference/adp-api/document-classification/classify-document)中核对 `data.config_version`。
+自定义抽取应用可从[版本列表](/api-reference/adp-api/application-management/list-application-versions)选择要发布的版本。独立分类应用发布后，可在[分类结果](/api-reference/adp-api/document-classification/classify-document)中核对版本。

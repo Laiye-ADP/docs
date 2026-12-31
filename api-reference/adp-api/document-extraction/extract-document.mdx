@@ -5,11 +5,9 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 description: 使用一个指定应用同步抽取文档字段。
 ---
 
-请先[获取应用 ID](/guide/get-application-id)，并核对[文件限制](/guide/file-limits)。`data.status=4` 时按 `field_key` 读取抽取结果。
+先[获取应用 ID](/guide/get-application-id)并核对[文件限制](/guide/file-limits)。大文件或需要[人工审核](/guide/collaboration)时，建议[异步抽取](/api-reference/adp-api/document-extraction/create-document-extract-task)，再[查询结果](/api-reference/adp-api/document-extraction/query-document-extract-task)。
 
-大文件或需要[人工审核](/guide/collaboration)时，建议[异步提交](/api-reference/adp-api/document-extraction/create-document-extract-task)，再用任务 ID [查询结果](/api-reference/adp-api/document-extraction/query-document-extract-task)。
-
-<span id="复用文档解析结果">标准版可用 `file_url=jobid://<parse_task_id>` [复用解析结果](/guide/extraction/custom-applications#复用文档解析结果)。</span> 高速版请保存 `data.request_id`，用于[提交终审标注](/api-reference/adp-api/document-extraction/submit-calibration-document)。
+<span id="复用文档解析结果">标准版可[复用解析结果](/guide/extraction/custom-applications#复用文档解析结果)。</span>高速版可[提交终审标注](/api-reference/adp-api/document-extraction/submit-calibration-document)。
 
 <Accordion title="各类应用的字段与配置">
   [海外发票](/guide/extraction/overseas-invoices) · [国内通用票据](/guide/extraction/domestic-bills) · [收货单](/guide/extraction/receiving-notes) · [采购订单](/guide/extraction/purchase-orders) · [送货单](/guide/extraction/delivery-notes) · [卡证](/guide/extraction/cards) · [自定义抽取](/guide/extraction/custom-applications)

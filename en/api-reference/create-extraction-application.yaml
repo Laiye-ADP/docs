@@ -135,7 +135,7 @@ paths:
                   enable_long_doc: false
       responses:
         '200':
-          description: Save data.app_id from the success response for subsequent calls.
+          description: Details of the new app.
           content:
             application/json:
               schema:
@@ -731,9 +731,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: Optional business code, up to 64 characters without a character-pattern
-            restriction. Case-sensitive unique per tenant/owner. Omit on update to
-            retain; empty clears; unset returns null. Not an authentication credential.
+          description: App business code, or null if unset.
       required:
       - app_id
       - app_name
@@ -782,8 +780,7 @@ components:
       - msg
     AdpOpenError:
       type: object
-      description: Selected non-retryable request failures. These nested codes are
-        separate from the outer business code; no name or message field is added.
+      description: Request error details. Correct the issue before retrying.
       properties:
         code:
           type: string
@@ -796,14 +793,12 @@ components:
           const: false
           enum:
           - false
-          description: Correct the request or resource condition before a new attempt;
-            never automatically replay the unchanged request.
+          description: Whether the same request can be retried unchanged.
         fix:
           type: string
           minLength: 1
           pattern: \S
-          description: Localized remediation guidance, not a stable enum or permission
-            to resubmit a chargeable operation.
+          description: Suggested fix.
       required:
       - code
       - retryable

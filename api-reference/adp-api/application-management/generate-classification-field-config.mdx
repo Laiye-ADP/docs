@@ -5,6 +5,4 @@ description: "根据一份样例文件生成文档类别和分类判定标准。
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/classify-config/generate"
 ---
 
-提交一份[样例文件](/guide/file-limits)，用 `prompt` 说明容易混淆的类别。生成结果不会自动保存。
-
-核对 `data.classify_types` 后，用它[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)或[更新已有应用](/api-reference/adp-api/application-management/update-extraction-application)。
+请核对生成的分类建议，再[创建分类应用](/api-reference/adp-api/application-management/create-classification-application)或[更新已有应用](/api-reference/adp-api/application-management/update-extraction-application)。建议不会自动保存。

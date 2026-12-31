@@ -43,7 +43,7 @@ paths:
                     type_name: 发票
       responses:
         '200':
-          description: 创建成功后保存 data.app_id 用于后续调用。
+          description: 新建应用的信息。
           content:
             application/json:
               schema:
@@ -250,7 +250,7 @@ components:
       - msg
     AdpOpenError:
       type: object
-      description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。
+      description: 请求错误详情。请修正后再试。
       properties:
         code:
           type: string
@@ -263,12 +263,12 @@ components:
           const: false
           enum:
           - false
-          description: 须先修正请求或资源条件，再决定是否发起新请求；不要原样自动重试。
+          description: 是否可以原样重试。
         fix:
           type: string
           minLength: 1
           pattern: \S
-          description: 本地化修复建议，不是稳定枚举，也不是重新提交收费操作的授权。
+          description: 建议的修正方法。
       required:
       - code
       - retryable

@@ -5,12 +5,12 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 description: "查询账号积分汇总，了解文档处理用量与已记录积分。"
 ---
 
-成功时直接返回账号对象。读取 `remaining_credits` 查看余额，按 `concurrency` 控制[并发任务数](/guide/rate-limits)。并行任务和积分调整都会影响余额，请勿用余额差额计算单次费用。
+请按账号的[并发限制](/guide/rate-limits)安排任务。余额会受其他任务和积分调整影响，请勿用余额差额计算单次费用。
 
 <Accordion title="如何查看单次处理用量和积分">
-  [文档抽取](/api-reference/adp-api/document-extraction/extract-document)和[文档解析](/api-reference/adp-api/document-parsing/recognize-document)成功后，`usage.credits_consumed` 表示当前已记录的积分，最终扣费可能有变化。未返回的值按未知处理，只有明确返回 `0` 才表示已记录为零。
+  [文档抽取](/api-reference/adp-api/document-extraction/extract-document)和[文档解析](/api-reference/adp-api/document-parsing/recognize-document)返回当前已记录的积分。缺失的金额按未知处理，最终扣费以结算为准。
 
-  同步抽取可能短暂等待积分记录，解析只返回响应时已有的数据。[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)或[查询解析结果](/api-reference/adp-api/document-parsing/query-document-recognize-task)时，`recorded_credits` 可能随记录补齐而变化。不要为补齐用量重新提交任务。
+  异步任务的积分记录可能稍后补齐。请重新查询原任务的[抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)或[解析结果](/api-reference/adp-api/document-parsing/query-document-recognize-task)，无需重新提交。
 
-  `usage.num_pages` 表示处理范围内的页数。Excel 等价页和[发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice)的计费页数均不能直接换算为扣除的积分。
+  Excel 等价页和[发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice)的计费页数均不能直接换算为积分。
 </Accordion>

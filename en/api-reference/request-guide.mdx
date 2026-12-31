@@ -22,7 +22,7 @@ curl --silent --show-error --include --max-time 30 \
   'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/webhook/events'
 ```
 
-A successful check returns HTTP 200 with `code=success`. Omitting the key can return HTTP 401 with `detail="Access key is required"`. An unrecognized key can return HTTP 404 with `detail="Accessor not found"`. Handle both cases. Authentication errors have no standard machine-readable code, and the `detail` text can change. See [Errors and retries](/en/api-reference/error-codes).
+A successful check returns HTTP 200 with `code=success`. Omitting the key can return HTTP 401 with `detail="Access key is required"`. An unrecognized key can return HTTP 404 with `detail="Accessor not found"`. Handle both cases. Authentication errors have no standard machine-readable code, and the `detail` text can change. See [Common errors](/en/api-reference/error-codes).
 
 ## Base URL
 
@@ -55,7 +55,7 @@ HTTP 2xx confirms that the service received the request. To verify that the oper
 
 For HTTP 422, use `detail[].loc` to find the field to correct, then read `msg` in the same entry. For example, `["body", "files", 0, "url"]` points to the first file's URL.
 
-A successful [credit query](/en/api-reference/adp-api/account/get-user-payment) returns the account object directly. Read the root field `remaining_credits` without checking `code`. See [Errors and retries](/en/api-reference/error-codes) for details. Before processing batches, review [Rate limits, concurrency, and timeouts](/en/guide/rate-limits).
+A successful [credit query](/en/api-reference/adp-api/account/get-user-payment) returns the account object directly. Read the root field `remaining_credits` without checking `code`. See [Common errors](/en/api-reference/error-codes) for details. Before processing batches, review [Rate limits, concurrency, and timeouts](/en/guide/rate-limits).
 
 ### Choose the result model by endpoint
 
@@ -94,8 +94,4 @@ Standard custom extraction can also [reuse a document parsing result](/en/api-re
 
 ## Related guides
 
-- [Choose an API by task](/en/api-reference/choose-api) includes a complete example that extracts one field from a local file.
-
-<Warning>
-  [Get workflow application details](/en/api-reference/adp-api/workflows/get-workflow-application) and [Export workflow runs](/en/api-reference/adp-api/workflows/export-workflow-runs) are in preview and intended for integration testing.
-</Warning>
+- [Choose an API by task](/en/api-reference/choose-api) to see which files, fields, and application IDs each endpoint needs.

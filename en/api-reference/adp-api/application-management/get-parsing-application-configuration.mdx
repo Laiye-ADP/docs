@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Read the saved mode and options for a custom parsing app by ID."
 ---
 
-[List applications](/en/api-reference/adp-api/application-management/list-applications) with `engine_type=parse` and `source=custom` to find a custom parsing app.
-
-The response shows the current settings. Check `data.allowed_parse_modes` before you [update the app](/en/api-reference/adp-api/application-management/update-parsing-application).
+Select a custom parsing app from the [application list](/en/api-reference/adp-api/application-management/list-applications) and check its available modes before [updating settings](/en/api-reference/adp-api/application-management/update-parsing-application).

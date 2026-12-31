@@ -5,6 +5,4 @@ openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_na
 description: 按应用 ID 和可选版本号读取抽取字段或分类类别。
 ---
 
-默认返回最新保存的配置。核对某次运行时，请指定该次使用的 `config_version`。自定义抽取应用可先[查询版本列表](/api-reference/adp-api/application-management/list-application-versions)。
-
-[修改配置](/api-reference/adp-api/application-management/update-extraction-application)前，请核对要保留的字段或分类类别。查询海外收据时传 `document_type=receipt`。
+自定义抽取应用可先[查询版本列表](/api-reference/adp-api/application-management/list-application-versions)。[修改配置](/api-reference/adp-api/application-management/update-extraction-application)前，请核对要保留的字段或类别。

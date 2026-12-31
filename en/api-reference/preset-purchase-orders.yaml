@@ -173,7 +173,7 @@ components:
               type: number
               minimum: 0
               readOnly: true
-              description: Supporting deployments return this only for a successful task (data.status=4) when records are available. It is the sum of credits recorded directly for the task in the current tenant and account, excluding charges recorded separately from the task. It can increase on later queries and is not the final deduction. An omitted field does not mean zero; 0 means the available records sum to zero.
+              description: "Credits recorded for a successful task. The total can change. An omitted value means unknown."
             usage:
               $ref: '#/components/schemas/DocumentTaskUsage'
     DocumentTaskUsage:
@@ -181,16 +181,16 @@ components:
       minProperties: 1
       readOnly: true
       additionalProperties: false
-      description: Optional usage details for a successful task (data.status=4) on supporting deployments. Each member is optional and omitted when unavailable. The response omits usage if no members are available.
+      description: "Usage details available after the task succeeds."
       properties:
         credits_consumed:
           type: number
           minimum: 0
-          description: Sum of currently available recorded credits for this result in the current tenant and account. It may be partial or appear on a later async query. It can be returned without a billing breakdown and is neither an estimate nor the final deduction. If the async response also returns recorded_credits, the two totals agree. An omitted field does not mean zero.
+          description: "Total credits recorded so far. The final charge may differ."
         num_pages:
           type: integer
           minimum: 0
-          description: Number of pages in the task's processing range when reliable page coverage is available. This is not the number of pages successfully parsed, the full document page count, or a billing unit count. Omitted when a reliable page count is unavailable, for example for native Excel results without a physical page count.
+          description: "Number of pages in the processing range."
         billing_breakdown:
           type: object
           minProperties: 1
@@ -199,10 +199,10 @@ components:
           additionalProperties:
             type: number
             minimum: 0
-          description: Credits by category from available records directly associated with this result in the current tenant and account. Excludes separately recorded child charges. The subtotal sum agrees with usage.credits_consumed or recorded_credits when those totals are present. Missing categories are not zero; an explicit 0 is valid. Records may be partial, and later async task queries may show more. These are not rates, estimates, or final deductions.
+          description: "Recorded credits by category. Missing amounts are unknown."
     AdpOpenError:
       type: object
-      description: Selected non-retryable request failures. These nested codes are separate from the outer business code; no name or message field is added.
+      description: "Request error details. Correct the issue before retrying."
       properties:
         code:
           type: string
@@ -211,16 +211,16 @@ components:
           type: boolean
           const: false
           enum: [false]
-          description: Correct the request or resource condition before a new attempt; never automatically replay the unchanged request.
+          description: "Whether the same request can be retried unchanged."
         fix:
           type: string
           minLength: 1
           pattern: '\S'
-          description: Localized remediation guidance, not a stable enum or permission to resubmit a chargeable operation.
+          description: "Suggested fix."
       required: [code, retryable, fix]
     AdpOpenErrorEnvelope:
       type: object
-      description: Optional details for selected document Open API failures. Supporting service versions preserve the existing HTTP status and outer code/message/tips. Older deployments and unsupported errors may omit error; absence is not success.
+      description: "Additional error details may be available on failure."
       properties:
         error:
           $ref: '#/components/schemas/AdpOpenError'
@@ -235,7 +235,7 @@ components:
               example: *purchaseOrderFileUrl
               type: string
               format: uri
-              description: File URL. Use either file_url or file_base64.
+              description: "Document URL. For standard custom extraction, use `jobid://<parse_task_id>` as the only source to [reuse a parsing result](/en/guide/extraction/custom-applications#reuse-a-document-parsing-result)."
             file_name:
               type: string
               description: File name. Provide it for Base64 input or when the name cannot be determined from the URL.
@@ -332,7 +332,7 @@ components:
                       description: Document processing task metadata.
                 - enum: [null]
     DocumentExtractResponse:
-      description: Extraction result selected by the extract endpoint and application configuration. Numeric status is specific to extraction/recognition. Optional invoice and classification summaries are application-specific; they are not the dedicated classification or routed-extraction response. Select the model by the called endpoint, not by which optional field is nonempty. Upgraded services return response_type=extract; older responses may omit it. Select the model by the called endpoint when absent.
+      description: "Extraction results for the selected app configuration."
       allOf:
         - $ref: '#/components/schemas/SimpleResponse'
         - $ref: '#/components/schemas/AdpOpenErrorEnvelope'

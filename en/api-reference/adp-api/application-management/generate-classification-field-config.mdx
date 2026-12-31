@@ -5,6 +5,4 @@ description: "Generate document categories and classification criteria from a sa
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app-manage/classify-config/generate"
 ---
 
-Submit a [sample file](/en/guide/file-limits). Use `prompt` to explain how to distinguish similar categories. The result is not saved automatically.
-
-Review `data.classify_types` before you [create a classifier](/en/api-reference/adp-api/application-management/create-classification-application) or [update an existing app](/en/api-reference/adp-api/application-management/update-extraction-application).
+Review the suggested categories before you [create a classifier](/en/api-reference/adp-api/application-management/create-classification-application) or [update an app](/en/api-reference/adp-api/application-management/update-extraction-application). Suggestions are not saved automatically.

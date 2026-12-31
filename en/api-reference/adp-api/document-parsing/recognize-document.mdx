@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Parse a document in the current request and get usage details when available."
 ---
 
-Check the [file limits](/en/guide/file-limits). For long documents or batches, use [asynchronous parsing](/en/api-reference/adp-api/document-parsing/create-document-recognize-task).
-
-`model_params.recognize_config` applies to this request only. To change defaults, [update the parsing app](/en/api-reference/adp-api/application-management/update-parsing-application).
+Check the [file limits](/en/guide/file-limits). Use [asynchronous parsing](/en/api-reference/adp-api/document-parsing/create-document-recognize-task) for long documents or batches. To change defaults, [update the parsing app](/en/api-reference/adp-api/application-management/update-parsing-application).

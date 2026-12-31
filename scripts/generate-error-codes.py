@@ -19,16 +19,14 @@ import sys
 
 import yaml
 
-from error_code_examples import examples
-
-
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "scripts/data/error-code-catalog.json"
 PAGES = {"zh": ROOT / "api-reference/error-codes.mdx",
          "en": ROOT / "en/api-reference/error-codes.mdx"}
-BLOCKS = ("error-business", "error-detail", "error-http-client", "error-http-server", "error-examples")
+BLOCKS = ("error-business", "error-detail", "error-http-client", "error-http-server")
 FIELDS = ("scope", "meaning", "action")
 CODE_GROUPS = ("business", "detail_errors")
+WIRE_SELECTORS = {"class_attribute", "call_keyword", "raised_code"}
 
 
 class CatalogError(ValueError):
@@ -63,7 +61,7 @@ def validate_selector(source: dict) -> None:
         for name in (selector["callee"], selector["keyword"]):
             if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_]\w*(\.[A-Za-z_]\w*)*", name):
                 raise CatalogError(f"Invalid call selector identifier: {name!r}")
-    elif kind in {"symbol", "module_assignment"}:
+    elif kind in {"symbol", "module_assignment", "raised_code"}:
         if set(selector) != {"kind", "symbol"}:
             raise CatalogError(f"Invalid symbol selector: {selector!r}")
         if kind == "module_assignment" and not re.fullmatch(r"[A-Za-z_]\w*", selector.get("symbol", "")):
@@ -92,8 +90,8 @@ def validate_catalog(catalog: dict, *, source_refresh: bool = False) -> None:
         seen_ids.add(identity)
         seen_codes.add(code)
         validate_selector(entry.get("source"))
-        if entry["source"]["selector"]["kind"] not in {"class_attribute", "call_keyword"}:
-            raise CatalogError(f"Wire code {code!r} must select a class attribute or a literal keyword on a raised exception")
+        if entry["source"]["selector"]["kind"] not in WIRE_SELECTORS:
+            raise CatalogError(f"Wire code {code!r} must select a literal public code")
         for language in PAGES:
             for field in FIELDS:
                 value = entry.get(language, {}).get(field)
@@ -219,7 +217,26 @@ def extract_source(backend_root: Path, source: dict, cache: dict) -> dict:
         if len(matches) != 1:
             raise CatalogError(f"Expected one raised exception matching {selector!r}; found {len(matches)}")
         selected, value_node = matches[0]
-    if selector["kind"] in {"class_attribute", "call_keyword"}:
+    elif selector["kind"] == "raised_code":
+        # Only accept an explicit error.code assignment immediately followed by raise error.
+        matches = []
+        for block in ast.walk(symbol):
+            body = getattr(block, "body", None)
+            if not isinstance(body, list):
+                continue
+            for assignment, raised in zip(body, body[1:]):
+                if not (isinstance(assignment, ast.Assign) and len(assignment.targets) == 1
+                        and isinstance(raised, ast.Raise) and isinstance(raised.exc, ast.Name)):
+                    continue
+                target = assignment.targets[0]
+                if (isinstance(target, ast.Attribute) and target.attr == "code"
+                        and isinstance(target.value, ast.Name) and target.value.id == raised.exc.id):
+                    matches.append(assignment)
+        if len(matches) != 1:
+            raise CatalogError(f"Expected one assigned code on a raised exception in {selector!r}")
+        selected = matches[0]
+        value_node = selected.value
+    if selector["kind"] in WIRE_SELECTORS:
         try:
             value = ast.literal_eval(value_node)
         except (ValueError, TypeError) as exc:
@@ -279,10 +296,6 @@ def render_tables(catalog: dict, language: str) -> dict[str, str]:
             text, status = entry[language], entry["status"]
             rows.append(f"| {status} | `{HTTPStatus(status).name}` | {cell(text['meaning'])} | {cell(text['action'])} |")
         result[f"error-http-{group}"] = "\n".join(rows)
-    example_lines = examples(en)
-    if not isinstance(example_lines, list) or not all(isinstance(line, str) for line in example_lines):
-        raise CatalogError("error_code_examples.examples must return a list of Markdown lines")
-    result["error-examples"] = "\n".join(example_lines)
     return result
 
 

@@ -114,6 +114,7 @@ def response_required_fields(spec: dict, schema: dict) -> set[str]:
 def check_document_open_errors(spec: dict, source: object = "spec", *, preset: bool = False) -> int:
     """Selected Open envelopes gain optional details; no global error rewrite."""
     expected = DOCUMENT_ERROR_OPERATIONS | {
+        "cancelDocumentExtractTask", "cancelDocumentRecognizeTask", "cancelDocumentClassifyTask",
         "listApplicationVersions", "getParsingApplicationConfiguration", "updateParsingApplication"
     } if not preset else {
         operation["operationId"]

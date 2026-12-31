@@ -5,11 +5,9 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Extract document fields synchronously with one specified application."
 ---
 
-[Get an application ID](/en/guide/get-application-id) and check the [file limits](/en/guide/file-limits). When `data.status=4`, match extracted values by `field_key`.
+[Get an application ID](/en/guide/get-application-id) and check the [file limits](/en/guide/file-limits). Use [asynchronous extraction](/en/api-reference/adp-api/document-extraction/create-document-extract-task) for large files or [human review](/en/guide/collaboration), then [check the result](/en/api-reference/adp-api/document-extraction/query-document-extract-task).
 
-For large files or [human review](/en/guide/collaboration), [submit an asynchronous task](/en/api-reference/adp-api/document-extraction/create-document-extract-task) and use its ID to [retrieve the results](/en/api-reference/adp-api/document-extraction/query-document-extract-task).
-
-<span id="reuse-a-document-parsing-result">Standard custom extraction can [reuse a parsing result](/en/guide/extraction/custom-applications#reuse-a-document-parsing-result) with `file_url=jobid://<parse_task_id>`.</span> For high-speed custom extraction, save `data.request_id` to [submit a final annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document).
+<span id="reuse-a-document-parsing-result">Standard custom extraction can [reuse a parsing result](/en/guide/extraction/custom-applications#reuse-a-document-parsing-result).</span> High-speed custom extraction supports [final annotations](/en/api-reference/adp-api/document-extraction/submit-calibration-document).
 
 <Accordion title="Fields and settings by application">
   [Global invoices and receipts](/en/guide/extraction/overseas-invoices) · [Domestic bills](/en/guide/extraction/domestic-bills) · [Goods receipt notes](/en/guide/extraction/receiving-notes) · [Purchase orders](/en/guide/extraction/purchase-orders) · [Delivery notes](/en/guide/extraction/delivery-notes) · [Cards and certificates](/en/guide/extraction/cards) · [Custom extraction](/en/guide/extraction/custom-applications)

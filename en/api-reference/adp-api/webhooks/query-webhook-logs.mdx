@@ -5,4 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Check webhook delivery status and responses from the receiver."
 ---
 
-Query up to 30 days at a time. Logs can contain sensitive data and deliveries for other accounts in the tenant. Restrict access to trusted tenant administrators, filter by `webhook_id` when possible, and keep raw logs private.
+Restrict access to trusted tenant administrators. Query up to 30 days, preferably for one webhook. Logs can include sensitive data from other accounts. Keep raw logs private.

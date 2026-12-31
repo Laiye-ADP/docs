@@ -5,6 +5,4 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 description: "按应用 ID 读取自定义解析应用的解析模式和已保存的选项。"
 ---
 
-在[应用列表](/api-reference/adp-api/application-management/list-applications)中用 `engine_type=parse` 和 `source=custom` 找到自定义解析应用。
-
-查询返回当前配置。请先核对 `data.allowed_parse_modes`，再[更新解析设置](/api-reference/adp-api/application-management/update-parsing-application)。
+从[应用列表](/api-reference/adp-api/application-management/list-applications)选择自定义解析应用，核对可用模式后再[更新设置](/api-reference/adp-api/application-management/update-parsing-application)。

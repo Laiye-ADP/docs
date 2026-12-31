@@ -179,6 +179,17 @@
                     "icon": "files"
                   },
                   {
+                    "group": "解析",
+                    "pages": [
+                      "api-reference/adp-api/document-parsing/recognize-document",
+                      "api-reference/adp-api/document-parsing/create-document-recognize-task",
+                      "api-reference/adp-api/document-parsing/query-document-recognize-task",
+                      "api-reference/adp-api/document-parsing/cancel-document-recognize-task"
+                    ],
+                    "expanded": false,
+                    "icon": "file-text"
+                  },
+                  {
                     "group": "文档抽取",
                     "icon": "scan-text",
                     "expanded": false,
@@ -187,6 +198,7 @@
                       "api-reference/adp-api/document-extraction/extract-document",
                       "api-reference/adp-api/document-extraction/create-document-extract-task",
                       "api-reference/adp-api/document-extraction/query-document-extract-task",
+                      "api-reference/adp-api/document-extraction/cancel-document-extract-task",
                       "api-reference/adp-api/document-extraction/submit-calibration-document",
                       "api-reference/adp-api/document-extraction/get-calibration-import"
                     ]
@@ -223,20 +235,11 @@
                     "pages": [
                       "api-reference/adp-api/document-classification/classify-document",
                       "api-reference/adp-api/document-classification/create-classification-task",
-                      "api-reference/adp-api/document-classification/query-classification-task"
+                      "api-reference/adp-api/document-classification/query-classification-task",
+                      "api-reference/adp-api/document-classification/cancel-classification-task"
                     ],
                     "expanded": false,
                     "icon": "tags"
-                  },
-                  {
-                    "group": "解析",
-                    "pages": [
-                      "api-reference/adp-api/document-parsing/recognize-document",
-                      "api-reference/adp-api/document-parsing/create-document-recognize-task",
-                      "api-reference/adp-api/document-parsing/query-document-recognize-task"
-                    ],
-                    "expanded": false,
-                    "icon": "file-text"
                   },
                   {
                     "group": "发票验真",
@@ -589,6 +592,17 @@
                     "icon": "files"
                   },
                   {
+                    "group": "Document parsing",
+                    "pages": [
+                      "en/api-reference/adp-api/document-parsing/recognize-document",
+                      "en/api-reference/adp-api/document-parsing/create-document-recognize-task",
+                      "en/api-reference/adp-api/document-parsing/query-document-recognize-task",
+                      "en/api-reference/adp-api/document-parsing/cancel-document-recognize-task"
+                    ],
+                    "expanded": false,
+                    "icon": "file-text"
+                  },
+                  {
                     "group": "Document extraction",
                     "icon": "scan-text",
                     "expanded": false,
@@ -597,6 +611,7 @@
                       "en/api-reference/adp-api/document-extraction/extract-document",
                       "en/api-reference/adp-api/document-extraction/create-document-extract-task",
                       "en/api-reference/adp-api/document-extraction/query-document-extract-task",
+                      "en/api-reference/adp-api/document-extraction/cancel-document-extract-task",
                       "en/api-reference/adp-api/document-extraction/submit-calibration-document",
                       "en/api-reference/adp-api/document-extraction/get-calibration-import"
                     ]
@@ -633,20 +648,11 @@
                     "pages": [
                       "en/api-reference/adp-api/document-classification/classify-document",
                       "en/api-reference/adp-api/document-classification/create-classification-task",
-                      "en/api-reference/adp-api/document-classification/query-classification-task"
+                      "en/api-reference/adp-api/document-classification/query-classification-task",
+                      "en/api-reference/adp-api/document-classification/cancel-classification-task"
                     ],
                     "expanded": false,
                     "icon": "tags"
-                  },
-                  {
-                    "group": "Document parsing",
-                    "pages": [
-                      "en/api-reference/adp-api/document-parsing/recognize-document",
-                      "en/api-reference/adp-api/document-parsing/create-document-recognize-task",
-                      "en/api-reference/adp-api/document-parsing/query-document-recognize-task"
-                    ],
-                    "expanded": false,
-                    "icon": "file-text"
                   },
                   {
                     "group": "Invoice verification",

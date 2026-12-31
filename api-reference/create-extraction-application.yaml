@@ -133,7 +133,7 @@ paths:
                   enable_long_doc: false
       responses:
         '200':
-          description: 创建成功后保存 data.app_id 用于后续调用。
+          description: 新建应用的信息。
           content:
             application/json:
               schema:
@@ -664,7 +664,7 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: 可选业务编码，不限制字符组成；同租户同用户内区分大小写唯一。修改时省略保留，空字符串清空；未设置返回null。不是鉴权凭证。
+          description: 应用的业务编码，未设置时为 null。
       required:
       - app_id
       - app_name
@@ -713,7 +713,7 @@ components:
       - msg
     AdpOpenError:
       type: object
-      description: 已审核的不可原样重试请求错误。此处为嵌套细码，与外层业务 code 分开；不新增 name 或 message 字段。
+      description: 请求错误详情。请修正后再试。
       properties:
         code:
           type: string
@@ -726,12 +726,12 @@ components:
           const: false
           enum:
           - false
-          description: 须先修正请求或资源条件，再决定是否发起新请求；不要原样自动重试。
+          description: 是否可以原样重试。
         fix:
           type: string
           minLength: 1
           pattern: \S
-          description: 本地化修复建议，不是稳定枚举，也不是重新提交收费操作的授权。
+          description: 建议的修正方法。
       required:
       - code
       - retryable

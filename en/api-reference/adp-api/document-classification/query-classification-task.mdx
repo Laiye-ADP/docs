@@ -4,12 +4,4 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Query the status and result of an asynchronous classification task."
 ---
 
-Use only the task ID from [asynchronous classification](/en/api-reference/adp-api/document-classification/create-classification-task). When `data.status=success`, read the [page numbers and regions](/en/guide/classification#read-page-numbers-and-regions) and check for unclassified pages.
-
-<Accordion title="Cancel a queued task">
-  You can cancel an asynchronous task until it is picked up for processing. Use the same `X-API-KEY` and send this request without a body.
-
-  `POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/classify/cancel/task/{task_id}`
-
-  Check for `data.cancelled=true`. A repeated cancellation also returns `data.already_cancelled=true`. Subsequent queries show `data.status=cancelled`. Cancellation does not confirm a refund.
-</Accordion>
+Use the task ID from [asynchronous classification](/en/api-reference/adp-api/document-classification/create-classification-task). You can [cancel the task](/en/api-reference/adp-api/document-classification/cancel-classification-task) while it is queued. Check [page numbers and regions](/en/guide/classification#read-page-numbers-and-regions) and review any unclassified pages.

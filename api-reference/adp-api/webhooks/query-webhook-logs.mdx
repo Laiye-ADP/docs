@@ -5,4 +5,4 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_n
 description: "查询 Webhook 的投递状态和接收端响应。"
 ---
 
-每次最多查询 30 天。日志可能包含同一租户下其他账号的投递记录和敏感信息。仅限受信任的租户管理员使用，建议按 `webhook_id` 缩小查询范围。请勿向终端用户展示原始日志。
+仅限受信任的租户管理员使用。每次最多查询 30 天，建议限定到单个 Webhook。日志可能含其他账号的敏感信息，请勿展示给终端用户。

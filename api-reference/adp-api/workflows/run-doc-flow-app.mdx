@@ -5,6 +5,4 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/run
 description: "运行已发布的工作流，等待执行完成并获取结果。"
 ---
 
-选择[已发布的工作流](/api-reference/adp-api/workflows/list-workflow-applications)，按配置准备输入，按需[上传文件](/api-reference/adp-api/workflow-files/upload-doc-flow-file)。直接使用[模板固定 ID](/api-reference/workflows#直接运行工作流模板) 时，若没有对应的可运行应用，系统会先创建并发布应用。
-
-`data.status` 为 `succeeded` 时，从 `data.output` 读取结果。耗时较长的工作流建议[异步运行](/api-reference/adp-api/workflows/create-doc-flow-run-task)。
+选择[已发布的工作流](/api-reference/adp-api/workflows/list-workflow-applications)或[直接运行模板](/api-reference/workflows#直接运行工作流模板)，按需[上传文件](/api-reference/adp-api/workflow-files/upload-doc-flow-file)。耗时较长的工作流建议[异步运行](/api-reference/adp-api/workflows/create-doc-flow-run-task)。

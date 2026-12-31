@@ -5,7 +5,4 @@ description: "使用模板标识将抽取模板或工作流模板添加到当前
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/applications/create-from-template"
 ---
 
-从[模板列表](/api-reference/template-market)获取 `template_key`。如需直接运行预置配置，可使用[预置应用 ID](/api-reference/template-market#直接使用预置模板)。
-
-- 添加抽取模板后，在[应用列表](/api-reference/adp-api/application-management/list-applications)中按 `source=custom` 找到应用，使用 `app_id` [抽取文档](/api-reference/adp-api/document-extraction/extract-document)。
-- 添加工作流模板后，使用返回的 `data.application_id` [同步运行](/api-reference/adp-api/workflows/run-doc-flow-app)或[异步运行](/api-reference/adp-api/workflows/create-doc-flow-run-task)。已有该模板的可运行应用时，系统会复用它。
+从[模板列表](/api-reference/template-market)选择模板。添加后可在[应用列表](/api-reference/adp-api/application-management/list-applications)中查看，或直接[运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app)。

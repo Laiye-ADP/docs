@@ -5,6 +5,4 @@ openapi: "/api-reference/preset-domestic-bills.yaml POST /open/agentic_doc_proce
 description: "使用票面信息查验单张国内发票。"
 ---
 
-按票种选择下方的请求格式。省略 `type_key` 时，默认使用「电子发票普通发票」。
-
-`code=success` 仅表示请求已处理。请查看 `data.result.fpVerification` 判断验真结果。
+按[发票类型](/guide/extraction/domestic-bills#支持验真的发票类型)选择请求格式，默认使用电子发票普通发票。请求成功后仍需核对查验结果。

@@ -5,6 +5,4 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_n
 description: "将文档转换为页面图片，XLSX 文件也可能返回电子表格结构。"
 ---
 
-先核对[文件限制](/guide/file-limits)。大文件建议用[异步转换](/api-reference/adp-api/document-conversion/create-document-convert-task)，以免同步请求超时。
-
-即使 `code=success`，也请确认已返回页面图片或电子表格结构。临时下载链接通常约 1 小时有效。
+先核对[文件限制](/guide/file-limits)，大文件建议[异步转换](/api-reference/adp-api/document-conversion/create-document-convert-task)。请确认已收到页面图片或电子表格，临时下载链接通常约 1 小时有效。

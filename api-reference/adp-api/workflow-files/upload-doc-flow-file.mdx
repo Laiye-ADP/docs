@@ -5,6 +5,6 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/files/uplo
 description: "上传本地文件并保存下载地址，供工作流或其他支持文件 URL 的接口使用。"
 ---
 
-请先核对[文件限制](/guide/file-limits)。为指定工作流上传文件时，请使用[可运行的应用 ID](/api-reference/adp-api/workflows/list-workflow-applications)。使用模板固定 ID 可能导致工作流无法读取文件。
+先核对[文件限制](/guide/file-limits)。为工作流上传时请使用[可运行的应用 ID](/api-reference/adp-api/workflows/list-workflow-applications)，使用模板固定 ID 可能导致文件无法读取。
 
-请保存 `data.download_url` 供[运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app)或文档处理使用。[查询文件信息](/api-reference/adp-api/workflow-files/get-doc-flow-file)无法取回该地址。分享日志前请遮盖下载地址和 API Key。
+请保存下载地址供[运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app)时使用，[查询文件信息](/api-reference/adp-api/workflow-files/get-doc-flow-file)无法找回该地址。分享日志前请遮盖下载地址和 API Key。

@@ -5,6 +5,4 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/v1/app/run/
 description: "根据运行 ID 查询工作流进度、业务输出和错误信息。"
 ---
 
-使用[异步运行](/api-reference/adp-api/workflows/create-doc-flow-run-task)或[重跑](/api-reference/adp-api/workflows/rerun-doc-flow-run-task)返回的 `data.run_id` 轮询。运行暂停时，先到工作台处理待办。运行结束后停止轮询，成功时读取 `data.output`，失败或超时时检查 `data.error`。
-
-<span id="核对工作流积分">运行结束且 `usage.settlement_status=settled` 时，用 `usage.settled_credits` 核对[实扣积分](/api-reference/adp-api/account/get-user-payment)。</span>
+用[异步运行](/api-reference/adp-api/workflows/create-doc-flow-run-task)或[重跑](/api-reference/adp-api/workflows/rerun-doc-flow-run-task)返回的运行 ID 轮询。暂停时到工作台处理待办，运行结束后停止轮询。<span id="核对工作流积分">结算后可核对[实扣积分](/api-reference/adp-api/account/get-user-payment)。</span>

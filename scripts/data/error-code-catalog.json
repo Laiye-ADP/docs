@@ -20,16 +20,16 @@
         "workflow_upload_failure"
       ],
       "zh": {
-        "scope": "文档处理、应用操作及工作流文件上传等通用失败",
-        "meaning": "请求未完成；也可能由输入、应用配置或资源状态引起，不能仅凭该值认定是服务端故障。",
-        "action": "结合 message、HTTP 状态与任务状态定位；先修正输入或配置，未知原因时保留请求信息联系支持，不盲目重提收费任务。"
+        "scope": "文档处理、应用、工作流、协同与回调",
+        "meaning": "输入、权限、配置、计费或处理过程出现问题。",
+        "action": "先看 error.code 和 message。仅凭此码无法判断是否缺少积分。"
       },
       "en": {
-        "scope": "General failures in document processing, application operations, and workflow file upload",
-        "meaning": "The request did not complete. Input, application configuration, or resource state can also cause this value; it does not by itself prove a server fault.",
-        "action": "Inspect message, HTTP status, and task status. Correct input or configuration first; retain request details for support when uncertain and do not blindly resubmit chargeable tasks."
+        "scope": "Documents, applications, workflows, collaboration, and webhooks",
+        "meaning": "The request failed during input, access, configuration, billing, or processing checks.",
+        "action": "Check error.code and message. This code alone cannot confirm insufficient credits."
       },
-      "source_line": 20
+      "source_line": 21
     },
     {
       "id": "request_or_processing_failure",
@@ -46,17 +46,22 @@
       "evidence": [
         "general_error_response",
         "document_error_normalization",
-        "document_upload_failure"
+        "document_upload_failure",
+        "insufficient_credits",
+        "credit_availability",
+        "recognition_failure_response",
+        "cancellation_task_unavailable",
+        "reused_parse_task_unavailable"
       ],
       "zh": {
-        "scope": "文档处理、上传、查验等请求或执行失败",
-        "meaning": "请求被拒绝或处理失败；可能是参数、积分、资源或执行问题，不等价于 HTTP 5xx，也不是积分不足专用码。",
-        "action": "按 message 定位原因；提示积分不足时到同一区域平台补充积分后再发起，不需每次调用前查询积分，也不要自动重复提交。"
+        "scope": "文档处理、任务查询与取消、发票验真",
+        "meaning": "可能缺少可用积分，或任务不可用、处理失败。",
+        "action": "检查 message 和可选的 error.code。明确提示积分不足时，补充积分后再提交。"
       },
       "en": {
-        "scope": "Request or execution failures in document processing, upload, verification, and related operations",
-        "meaning": "The request was rejected or processing failed. Causes include input, credits, resources, or execution; this is neither an HTTP 5xx status nor a dedicated insufficient-credit code.",
-        "action": "Inspect message for the cause. If it reports insufficient credits, add credits on the same regional platform before another request; do not preflight the balance on every call or automatically resubmit."
+        "scope": "Document processing, task queries and cancellation, invoice verification",
+        "meaning": "Possible causes include insufficient credits, an unavailable task, or a processing failure.",
+        "action": "Read message and error.code if present. If the response confirms insufficient credits, add credits before resubmitting."
       },
       "source_line": 24
     },
@@ -88,7 +93,7 @@
         "meaning": "The operation does not meet resource permission requirements, or exceeds a file size, file count, or storage limit.",
         "action": "Use message to check credentials, the owning application, sharing scope, and file/storage allowances. Obtain access or adjust files or allowances before retrying; repeating the unchanged request will not fix the issue."
       },
-      "source_line": 119
+      "source_line": 120
     },
     {
       "id": "workflow_input_invalid",
@@ -182,14 +187,14 @@
         "workflow_input_code_projection"
       ],
       "zh": {
-        "scope": "创建工作流运行时的文件必填校验",
-        "meaning": "当前应用需要文件，但本次请求没有提供所需文件；该码并非仅用于测试调用。",
-        "action": "先上传文件，把返回的文件 URL、名称和类型传入运行请求的 files 后再提交。"
+        "scope": "工作流文件校验",
+        "meaning": "运行此应用需要文件。",
+        "action": "先上传文件，再传入 files[].url。按需补充 name 和 mime_type。"
       },
       "en": {
-        "scope": "Required-file validation when creating a workflow run",
-        "meaning": "The application requires files that were not supplied. Despite its name, this code is not limited to test calls.",
-        "action": "Upload the files first, then include the returned file URL, name, and media type in the run request's files before submitting again."
+        "scope": "Workflow file validation",
+        "meaning": "The application requires a file to run.",
+        "action": "Upload a file and pass files[].url. Include name and mime_type as needed."
       },
       "source_line": 52
     },
@@ -254,6 +259,64 @@
       "source_line": 15
     },
     {
+      "id": "workflow_access_denied",
+      "code": "WORKFLOW_AUTHORITY_REVOKED",
+      "source": {
+        "file": "server/agentic_engine/platform/runtime/public_workflow_access.py",
+        "selector": {
+          "kind": "raised_code",
+          "symbol": "check_public_open_application"
+        }
+      },
+      "evidence": [
+        "general_error_response",
+        "workflow_public_run_create",
+        "workflow_authorization"
+      ],
+      "zh": {
+        "scope": "工作流访问",
+        "meaning": "当前凭证无权访问指定工作流。",
+        "action": "核对应用 ID、账号和凭证的授权范围。"
+      },
+      "en": {
+        "scope": "Workflow access",
+        "meaning": "The credential cannot access this workflow.",
+        "action": "Check the application ID, account, and credential permissions."
+      },
+      "source_line": 83,
+      "source_digest": "06890bbdac7ffa04bece16df6dcf2faa06e33ddf85d8f21dcc89ff48b2f23c76"
+    },
+    {
+      "id": "workflow_connector_unavailable",
+      "code": "CONNECTOR_PREFLIGHT_FAILED",
+      "source": {
+        "file": "server/agentic_engine/modules/connectors/errors.py",
+        "selector": {
+          "kind": "class_attribute",
+          "symbol": "ConnectorErrorCode",
+          "attribute": "CONNECTOR_PREFLIGHT_FAILED"
+        }
+      },
+      "evidence": [
+        "general_error_response",
+        "workflow_public_run_create",
+        "workflow_connector_failure",
+        "workflow_run_preparation"
+      ],
+      "zh": {
+        "scope": "工作流运行准备",
+        "meaning": "工作流所需的连接未就绪或配置有误。",
+        "action": "请应用维护者检查连接和授权。重新运行前先检查已有记录。"
+      },
+      "en": {
+        "scope": "Workflow runs",
+        "meaning": "A required connection is unavailable or misconfigured.",
+        "action": "Ask the owner to check connections and permissions. Check existing runs before starting another."
+      },
+      "source_line": 35,
+      "source_digest": "8a9ecdc1383307dc848a579d0e94056d606c5135480338d4422d7581c46abd54"
+    },
+    {
       "id": "operation_timeout",
       "code": "timeout",
       "source": {
@@ -282,7 +345,7 @@
         "meaning": "The operation could not complete within its waiting limit. This code alone does not establish whether a resource or task already exists.",
         "action": "Check existing resources or any returned task ID first, and allow time before checking again if necessary. Do not treat timeout as proof that a chargeable operation can be safely resubmitted."
       },
-      "source_line": 43
+      "source_line": 44
     }
   ],
   "detail_errors": [
@@ -303,16 +366,16 @@
         "document_open_error_registration"
       ],
       "zh": {
-        "scope": "单应用抽取、解析的同步及异步创建接口中，已通过请求校验的缺少文件来源分支",
-        "meaning": "未提供可用的文件来源；不涵盖全部下载、格式或文件内容错误。",
-        "action": "按接口要求提供 file_url 或 file_base64；有本地文件时可上传获取 URL。修正后再发起，不原样自动重试。"
+        "scope": "单应用抽取、解析的同步请求或异步提交",
+        "meaning": "缺少文件来源。",
+        "action": "提供 file_url 或 file_base64，二选一。"
       },
       "en": {
-        "scope": "Reviewed missing-source branches after request validation in single-app extraction/recognition sync and task-creation endpoints",
-        "meaning": "No usable file source was provided; this does not cover every download, format, or content failure.",
-        "action": "Supply file_url or file_base64 as required by the endpoint; upload a local file for a URL if needed. Correct the input before a new attempt; never replay it unchanged."
+        "scope": "Synchronous extraction or parsing and their async submissions",
+        "meaning": "The file source is missing.",
+        "action": "Provide either file_url or file_base64."
       },
-      "source_line": 10,
+      "source_line": 16,
       "source_digest": "187b2a39c5d48905a814dcc4a24cf6415059ad1421f1c1e217ea979bc61c15b5"
     },
     {
@@ -329,19 +392,20 @@
       "evidence": [
         "document_open_error_projection",
         "document_open_error_response",
-        "document_open_error_registration"
+        "document_open_error_registration",
+        "parsing_app_detail"
       ],
       "zh": {
-        "scope": "四类文档 Open 接口中，已审核的应用不存在或不可用分支",
-        "meaning": "请求所指定的应用当前不可用；不证明其他账号存在该应用，也不是 API Key 错误码。",
-        "action": "核对 app_id、应用类型、区域和当前账号可访问范围；取得正确应用信息后再试，不枚举其他账号资源。"
+        "scope": "抽取、解析、独立分类、智能匹配和解析应用配置查询等",
+        "meaning": "当前账号无法使用指定应用。",
+        "action": "核对应用 ID、应用类型、账号权限和区域。智能匹配还需检查候选应用是否支持匹配。"
       },
       "en": {
-        "scope": "Reviewed unavailable-application branches of the four document Open API families",
-        "meaning": "The requested application is unavailable. This does not establish its existence for another account and is not an API key error code.",
-        "action": "Check app_id, application type, region, and the current account's access. Obtain the correct application details before trying again; do not enumerate another account's resources."
+        "scope": "Extraction, parsing, classification, automatic matching, and parsing configuration queries",
+        "meaning": "The application is unavailable to this account.",
+        "action": "Check the application ID, type, account, and region. For automatic matching, check candidate eligibility."
       },
-      "source_line": 11,
+      "source_line": 17,
       "source_digest": "1b80bd6c9e38ff257ac440f75591c66406f4711a115323cdd0c7fd1546373a04"
     },
     {
@@ -358,19 +422,21 @@
       "evidence": [
         "document_open_error_projection",
         "document_open_error_response",
-        "document_open_error_registration"
+        "document_open_error_registration",
+        "cancellation_task_unavailable",
+        "reused_parse_task_unavailable"
       ],
       "zh": {
-        "scope": "抽取、解析、独立分类和智能匹配抽取的任务查询中，已审核的任务不可用分支",
-        "meaning": "当前请求无法取得该任务；不暴露任务是否属于其他账号或其他能力。",
-        "action": "使用原创建接口返回的 task_id，核对同一区域、账号及对应查询接口；保留原 ID，不因此自动重建收费任务。"
+        "scope": "查询或取消文档任务、复用解析结果",
+        "meaning": "当前请求无法获取指定任务。",
+        "action": "核对任务 ID、任务类型、账号和区域。复用解析结果时检查原解析任务是否成功。"
       },
       "en": {
-        "scope": "Reviewed unavailable-task branches in extraction, recognition, classification, and classify-and-extract queries",
-        "meaning": "The current request cannot access this task; it does not reveal whether a task belongs to another account or capability.",
-        "action": "Use the task_id from the original creation response with the matching query endpoint, account, and region. Keep the original ID; never automatically create another chargeable task."
+        "scope": "Task queries, cancellation, and reuse of parsing results",
+        "meaning": "The requested task is unavailable.",
+        "action": "Check the task ID, task type, account, and region. When reusing a parsing result, check that the original task succeeded."
       },
-      "source_line": 12,
+      "source_line": 18,
       "source_digest": "6ecce9e0734f4a50c4095e344555b561f5b980dcaba7209a6994aa2f81b6302f"
     }
   ],
@@ -445,7 +511,7 @@
         }
       },
       "source_digest": "ea95319d445b37529aba07ee74963d1166a478386eee381ed13b6931be09911d",
-      "source_line": 600
+      "source_line": 661
     },
     {
       "id": "document_error_normalization",
@@ -456,8 +522,8 @@
           "symbol": "api_record.decorator.async_wrapper"
         }
       },
-      "source_digest": "490b2399b9f52965d9160ae1a8e889cc9f488079b6417cc7de59630bc2d5a295",
-      "source_line": 70
+      "source_digest": "73987d22de8b1e817f229707ff5004ef92bcde2894e21a65bd36579d43342b4a",
+      "source_line": 69
     },
     {
       "id": "workflow_upload_failure",
@@ -468,8 +534,8 @@
           "symbol": "_upload_bytes_with_retry"
         }
       },
-      "source_digest": "e9fdc3b3c077eb87810adf4f9bdcc74df4132c248a12d5c4017c6d71991ce033",
-      "source_line": 36
+      "source_digest": "ce89527efde04f9e20eb58e8da531966e9b2a9ded58352a794ae8cfd0ca0f95c",
+      "source_line": 64
     },
     {
       "id": "document_upload_failure",
@@ -493,7 +559,7 @@
         }
       },
       "source_digest": "ad5d232ea3aee8b8319deb79351f3ae66d3e6b3c4c1aa1dc0a2ca935839bff22",
-      "source_line": 167
+      "source_line": 204
     },
     {
       "id": "workflow_file_quota",
@@ -504,8 +570,8 @@
           "symbol": "FileService._check_quota_before_upload"
         }
       },
-      "source_digest": "d44bcd1f270457f5e0b96fc26206e3605eabe13e6ca1f9494afb0a9c6248ecd6",
-      "source_line": 589
+      "source_digest": "1c4927adef5c24b1e564e0579a1d8d3ef01d13f9c38af0bc1ca87d92d0596f0d",
+      "source_line": 645
     },
     {
       "id": "workflow_public_run_create",
@@ -516,8 +582,8 @@
           "symbol": "open_run_create_task"
         }
       },
-      "source_digest": "cfbb30c049feab15a1421275f0a0ccdcbd361c0ab05ab0ec19cdc35a6356bf64",
-      "source_line": 196
+      "source_digest": "5ed65088f0434de0ab3e44047e46260d20b6fad34187b774cf8e474e356215fb",
+      "source_line": 227
     },
     {
       "id": "workflow_run_preparation",
@@ -528,8 +594,8 @@
           "symbol": "ExecutionService._prepare_run"
         }
       },
-      "source_digest": "9c33076dbbc911d73125578ad77e0bdc7f6be5c69f0633c16de41d06d3907ce6",
-      "source_line": 2682
+      "source_digest": "80b07347b6cab7aa8a8df9c569e3fea7ed92824be2c579ab840db607bfcaeeed",
+      "source_line": 2738
     },
     {
       "id": "workflow_input_validation",
@@ -565,7 +631,7 @@
         }
       },
       "source_digest": "d6a9a13691acaf291c2134ea786a0dd8869fd616539432aa6b1758038cf7d0a6",
-      "source_line": 1108
+      "source_line": 1155
     },
     {
       "id": "workflow_runtime_input_validation",
@@ -614,6 +680,150 @@
       },
       "source_digest": "b482ee6d2be2540f36111bf1fa4f032fa2dec27986198541b781f6e081f03bcb",
       "source_line": 155
+    },
+    {
+      "id": "insufficient_credits",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/credit/services/base.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "LYCreditInsufficientBalanceError"
+        }
+      },
+      "source_line": 34,
+      "source_digest": "095d5783a51ee8aa593f6c5934b635581df24fdc981f8c48ba6c1d0acf915348"
+    },
+    {
+      "id": "credit_availability",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/credit/services/credit.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "LYAgenticDocUserCreditService.check_and_lock_user_credit"
+        }
+      },
+      "source_line": 427,
+      "source_digest": "d465e0b30e2ae0a151724a9369ba239879ab063616d4401327a6933ba1530ebb"
+    },
+    {
+      "id": "extraction_failure_response",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open/app_doc_extract_router.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "app_doc_extract"
+        }
+      },
+      "source_line": 162,
+      "source_digest": "37a90b34e219699c66036bb376bfd6009122924eac1db34c20c9c2bd22e440a7"
+    },
+    {
+      "id": "recognition_failure_response",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open/app_doc_recognize_router.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "app_doc_recognize"
+        }
+      },
+      "source_line": 110,
+      "source_digest": "79cc7b3ee909c9d1c8ad0cbe873402f014d8ef8262014fe948a6c86b97f89796"
+    },
+    {
+      "id": "cancellation_task_unavailable",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/services/document_task.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "_task_unavailable"
+        }
+      },
+      "source_line": 38,
+      "source_digest": "d433dc712ce9bb0a627756b3cc6fa1aa471256776034ec02d06074a3df73e067"
+    },
+    {
+      "id": "reused_parse_task_unavailable",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/services/parse_task_reuse.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "_task_unavailable"
+        }
+      },
+      "source_line": 43,
+      "source_digest": "6e07d4d5f536dcecbc77d124a1b0a4dacc6c20097e08896161b7f1b8ada71f50"
+    },
+    {
+      "id": "parsing_app_detail",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/services/app_catalog.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "AppCatalogService.detail"
+        }
+      },
+      "source_line": 175,
+      "source_digest": "e92d220e34bf364f5ba4a0b15eb4c7e664a16924bb1cb06cad9fc33178159979"
+    },
+    {
+      "id": "template_detail_response",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open/system_app_router.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "get_app_template"
+        }
+      },
+      "source_line": 67,
+      "source_digest": "7e6e9e66238751af4ef30340eed9f7761936f9f3f1ae0fd3c9f8c522edca2a12"
+    },
+    {
+      "id": "calibration_error_response",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open/external_optimization_router.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "_ExternalOptimizationRoute.get_route_handler"
+        }
+      },
+      "source_line": 62,
+      "source_digest": "c964f5bf61022a88748ff3ba327f062e0be9544f4db485d2c2f58b3b1ba341d0"
+    },
+    {
+      "id": "calibration_error_detail",
+      "source": {
+        "file": "server/agentic_doc_processor/modules/app/api/open/external_optimization_router.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "_ExternalOptimizationHttpError"
+        }
+      },
+      "source_line": 32,
+      "source_digest": "541b5e91038eaab50cf9508a1ea6ebca27dfe25eeac51c9395040e3e7dc1e029"
+    },
+    {
+      "id": "workflow_authorization",
+      "source": {
+        "file": "server/agentic_engine/platform/runtime/execution_dispatch.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "v2_request_target"
+        }
+      },
+      "source_line": 103,
+      "source_digest": "8be9bbff5555a9f678a41cd124a6c80e31e88036e54b2d1c1f490674be1e1201"
+    },
+    {
+      "id": "workflow_connector_failure",
+      "source": {
+        "file": "server/agentic_engine/modules/connectors/errors.py",
+        "selector": {
+          "kind": "symbol",
+          "symbol": "ConnectorFailure"
+        }
+      },
+      "source_line": 122,
+      "source_digest": "8b86afa4eb3b74c337c42cc18a5aabf80431b27e6d2ee735413545221b9e8a0f"
     }
   ],
   "http": {
@@ -654,23 +864,45 @@
       {
         "status": 404,
         "zh": {
-          "meaning": "路由、资源或认证主体未找到；不一定是文件或任务不存在。",
-          "action": "若 detail 为 Accessor not found，先核对 API Key 与区域；否则检查路径、资源 ID 及访问范围。"
+          "meaning": "凭证、资源或接口路径不可用。",
+          "action": "若 detail 为 Accessor not found，检查 Key 是否有效、是否启用及所属区域。若为 Not Found，核对接口路径和服务版本。"
         },
         "en": {
-          "meaning": "A route, resource, or authentication subject was not found; this does not necessarily mean a file or task is missing.",
-          "action": "If detail is Accessor not found, check the API key and region first. Otherwise verify the path, resource ID, and access scope."
+          "meaning": "A credential, resource, or endpoint is unavailable.",
+          "action": "For Accessor not found, check the key, activation status, and region. For Not Found, check the path and service version."
+        }
+      },
+      {
+        "status": 409,
+        "zh": {
+          "meaning": "终审标注与现有记录冲突，或原文、版本、容量不满足导入要求。",
+          "action": "按 code 核对原请求、标注内容、版本和应用容量。"
+        },
+        "en": {
+          "meaning": "An annotation conflicts with existing data, or the source, version, or capacity prevents import.",
+          "action": "Use code to check the original request, annotation, version, and application capacity."
+        }
+      },
+      {
+        "status": 413,
+        "zh": {
+          "meaning": "请求或文件超出大小限制。",
+          "action": "按当前接口检查文件和请求大小。终审标注需分别核对标注与原文大小。"
+        },
+        "en": {
+          "meaning": "The request or file exceeds a size limit.",
+          "action": "Check the endpoint limits. For annotation imports, check both the annotation and original document sizes."
         }
       },
       {
         "status": 422,
         "zh": {
-          "meaning": "请求未通过字段或结构校验。",
-          "action": "按 detail 中的 loc、msg、type 修正字段类型、必填项或组合约束。"
+          "meaning": "请求字段、结构或字段组合不符合要求。",
+          "action": "按 detail 中的 loc、msg、type 修正请求。终审标注另看 error.path 和 error.message。"
         },
         "en": {
-          "meaning": "Request fields or structure failed validation.",
-          "action": "Use loc, msg, and type in detail to correct field types, required fields, or combination constraints."
+          "meaning": "The request failed field or structure validation.",
+          "action": "Use loc, msg, and type in detail. For annotation imports, also inspect error.path and error.message."
         }
       },
       {

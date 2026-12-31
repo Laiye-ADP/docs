@@ -5,4 +5,4 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/files/{file
 description: "凭上传时返回的文件 ID 核对文件名、大小、类型和状态。"
 ---
 
-此接口不返回下载地址。请在[上传文件](/api-reference/adp-api/workflow-files/upload-doc-flow-file)时保存 `data.download_url`。若只保留了文件 ID，请重新上传原文件或提供其他可访问的文件地址。
+请在[上传文件](/api-reference/adp-api/workflow-files/upload-doc-flow-file)时保存下载地址。仅凭文件 ID 无法找回地址，遗失时需重新上传或提供其他可访问的地址。

@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Find extraction, parsing, classification, and workflow applications by type, source, and name."
 ---
 
-Use `source=custom` for your applications or `source=preset` for presets. Pass the selected `app_id` to extraction, parsing, or classification requests.
-
-Results for `engine_type=workflow` can include drafts. [List runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) before starting a run.
+The list may include drafts. [Find a runnable workflow](/en/api-reference/adp-api/workflows/list-workflow-applications) before starting a run.

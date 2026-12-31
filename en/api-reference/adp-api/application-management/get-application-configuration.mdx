@@ -5,6 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Retrieve extraction fields or classification categories for an application ID and optional version."
 ---
 
-By default you get the latest saved configuration. To check a run, specify the `config_version` it used. For custom extraction apps you can [list versions](/en/api-reference/adp-api/application-management/list-application-versions).
-
-Check which fields or categories to keep before you [update the app](/en/api-reference/adp-api/application-management/update-extraction-application). For global receipts, set `document_type=receipt`.
+For custom extraction, [list the versions](/en/api-reference/adp-api/application-management/list-application-versions) first. Check which fields or categories to keep before [updating the configuration](/en/api-reference/adp-api/application-management/update-extraction-application).
