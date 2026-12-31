@@ -4,26 +4,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Choose the configuration that extraction or standalone classification uses for future runs."
 ---
 
-Specify the version you want to publish. After you [edit a classification application](/en/api-reference/adp-api/application-management/update-extraction-application), it continues to use its published version until you publish the changes.
+For custom extraction apps, [list versions](/en/api-reference/adp-api/application-management/list-application-versions) and specify `config_version` to publish or roll back.
 
-[Classify a document](/en/api-reference/adp-api/document-classification/classify-document) after publishing and check `data.config_version` to confirm which version the run used.
-
-<Accordion title="Publish a specific version or roll back">
-
-For standard and high-speed custom extraction apps, specify `config_version` to publish for the first time or to switch back to an earlier saved version. Use the [version list](/en/api-reference/adp-api/application-management/list-application-versions) to check which version is live. For example, if `v2` is published, the following request makes new calls use `v1` without running extraction.
-
-```json
-{
-  "app_id": "YOUR_APP_ID",
-  "config_version": "v1"
-}
-```
-
-Replace `YOUR_APP_ID` with your application ID. Check that `data.published` is `true` and `data.config_version` matches the requested version. Publishing the current version again returns the same version number.
-
-| Application type | If you omit `config_version` |
-| --- | --- |
-| Standard, high-speed, and global invoice and receipt extraction | Publishes the latest unpublished version. Returns an error if no version is available to publish. |
-| Standalone classification (`1426`, where supported) | Publishes the latest saved version. |
-
-</Accordion>
+If a classifier already has a published version, publish again after editing it. Check `data.config_version` in the [classification result](/en/api-reference/adp-api/document-classification/classify-document).

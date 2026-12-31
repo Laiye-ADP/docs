@@ -5,12 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/
 description: "Run a published workflow and wait for its result in the same request."
 ---
 
-1. Select an application from the [list of runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) and pass its `id` as `application_id`.
-2. If the workflow accepts files, [upload a file](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) and set `files[].url` to `data.download_url`. Only `url` is required for each file. You can also specify the file name and type.
-3. Set `inputs` according to the published workflow configuration. For example, include `inputs.query` from the sample only if the workflow defines a `query` input.
-
-You can also pass a [fixed workflow template ID](/en/api-reference/workflows#run-a-workflow-template-directly) as `application_id` and omit `release_version_id`. The service reuses a matching runnable application in the current account. If none exists, it creates and publishes one before starting the run.
+Choose a [published workflow](/en/api-reference/adp-api/workflows/list-workflow-applications), prepare its inputs and [upload files](/en/api-reference/adp-api/workflow-files/upload-doc-flow-file) as needed. If you use a [fixed template ID](/en/api-reference/workflows#run-a-workflow-template-directly) and have no matching runnable application, ADP creates and publishes one first.
 
 When `data.status` is `succeeded`, read the result from `data.output`. For longer workflows, [run asynchronously](/en/api-reference/adp-api/workflows/create-doc-flow-run-task).
-
-After the run ends, check the top-level `usage` object. `credits_consumed` gives the recorded amount. When `settlement_status=settled`, use `settled_credits` to verify the deduction. If settlement is pending, [check the charges](/en/api-reference/adp-api/workflows/query-doc-flow-run-task#check-workflow-charges) with the original `data.run_id` to avoid running the workflow twice.

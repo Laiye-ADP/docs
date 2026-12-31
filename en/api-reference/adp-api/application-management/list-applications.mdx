@@ -5,41 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Find extraction, parsing, classification, and workflow applications by type, source, and name."
 ---
 
-Set `source=custom` to search **My Apps** or `source=preset` to list built-in applications. The default, `source=all`, lists presets first, followed by custom applications. Use `app_name` to search by name.
+Use `source=custom` for your applications or `source=preset` for presets. Pass the selected `app_id` to extraction, parsing, or classification requests.
 
-| Applications to find | Query parameter |
-| --- | --- |
-| All types you can access | Omit `engine_type`. Passing `all` returns HTTP 422. |
-| Extraction, parsing, and classification | `engine_type=document` |
-| Extraction | `engine_type=extract` |
-| Parsing | `engine_type=parse` |
-| Classification | `engine_type=classify` |
-| Workflows | `engine_type=workflow` |
-
-## Find document applications
-
-This example finds the purchase order preset. Use the service URL for the region of your [API key](/en/products/adp-api).
-
-```bash
-curl 'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-catalog?source=preset&document_type=purchase-order' \
-  --header "X-API-KEY: $ADP_API_KEY"
-```
-
-When `code` is `success`, check the name and source of each entry in `data.list`. Pass the selected entry's `app_id` to the extraction, parsing, or classification endpoint. To inspect extraction fields, add `with_output_schema=true` and read the entry's `output_schema`.
-
-For a custom parsing app, use `engine_type=parse&source=custom` and [read its settings](/en/api-reference/adp-api/application-management/get-parsing-application-configuration) by `app_id`. Listing an app does not grant edit permission.
-
-The `document_type` filter limits results to extraction apps. Omit `engine_type` or set it to `extract` or `document` when using this filter. If `code` differs from `success`, check the filter combination and see [Common errors](/en/api-reference/error-codes).
-
-## Find workflows
-
-```bash
-curl 'https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-catalog?engine_type=workflow&source=custom' \
-  --header "X-API-KEY: $ADP_API_KEY"
-```
-
-The catalog lists workflows you can access and may include drafts. To upload files or run a workflow, [list runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) and use the published workflow's `data.list[].id` as `application_id`.
-
-## Pagination
-
-The default page size is 20. For the next page, increase `offset` by `data.range.size`. Stop when the new offset reaches or exceeds `data.range.total`.
+Results for `engine_type=workflow` can include drafts. [List runnable workflows](/en/api-reference/adp-api/workflows/list-workflow-applications) before starting a run.

@@ -4,16 +4,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Classify documents using candidate applications and extract fields with the matching applications in one request."
 ---
 
-<span id="before-you-start">ADP matches documents by app name and description.</span> [Get your app IDs](/en/guide/get-application-id) and check the [file limits](/en/guide/file-limits).
-
-Provide exactly one of `file_url` or `file_base64`. This endpoint accepts PDF, PNG, and JPEG files up to 100 MiB and 260 original pages.
+<span id="before-you-start">ADP matches documents by app name and description.</span> [Get your app IDs](/en/guide/get-application-id) and prepare a [supported PDF, PNG, or JPEG file](/en/guide/file-limits).
 
 <span id="extract-multiple-documents-on-one-page">Enable in-page splitting when documents share a page.</span> [Read each result](/en/api-reference/adp-api/routed-extraction/query-routed-task#read-in-page-results) and check for unmatched pages.
-
-Set `model_params.enable_page_segmentation` to `true` to match each distinct document on a page to an application and extract its fields separately. Pages of a single multi-page document stay together.
-
-## Check charges
-
-On supported deployments, top-level `usage` can report recorded credits for classification and extraction. Check the actual debit in `usage.settled_credits` only when `usage.settlement_status` is `settled`. See [usage fields and an example](/en/api-reference/adp-api/routed-extraction/query-routed-task#check-routed-extraction-charges).
-
-The synchronous `data.task_id` identifies this execution only. You cannot use it for asynchronous queries. If settlement is pending, check your credit history later without resubmitting the file.

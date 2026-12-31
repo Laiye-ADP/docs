@@ -4,8 +4,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Submit a file and candidate extraction applications for background classification and extraction."
 ---
 
-Submit one PDF, PNG, or JPEG up to 100 MiB and 260 pages. These [limits](/en/guide/file-limits) apply to the original file, even when you select only some pages.
-
-Use `data.task_id` to [retrieve the result](/en/api-reference/adp-api/routed-extraction/query-routed-task). The task keeps the [in-page splitting setting](/en/api-reference/adp-api/routed-extraction/extract-routed-document#extract-multiple-documents-on-one-page) used at submission.
-
-The submission receipt confirms acceptance and omits `usage`. When processing ends, use the original `task_id` to [check charges](/en/api-reference/adp-api/routed-extraction/query-routed-task#check-routed-extraction-charges).
+Submit a [supported PDF, PNG, or JPEG file](/en/guide/file-limits), then use `data.task_id` to [retrieve the result](/en/api-reference/adp-api/routed-extraction/query-routed-task). The task keeps the [in-page splitting setting](/en/api-reference/adp-api/routed-extraction/extract-routed-document#extract-multiple-documents-on-one-page) used at submission.

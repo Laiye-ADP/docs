@@ -7,6 +7,4 @@ description: "Parse a document in the current request and get usage details when
 
 Check the [file limits](/en/guide/file-limits). For long documents or batches, use [asynchronous parsing](/en/api-reference/adp-api/document-parsing/create-document-recognize-task).
 
-If you omit `model_params.recognize_config.recognize_mode`, the service uses the parsing mode saved in the application. If the application has no saved mode, the default for your environment applies.
-
-Options in `model_params.recognize_config` apply to this request. To change defaults for a custom parsing app, [read its settings](/en/api-reference/adp-api/application-management/get-parsing-application-configuration) and [save changes](/en/api-reference/adp-api/application-management/update-parsing-application). The app uses `parse_mode` and a boolean `enable_highlight`. This request uses `recognize_mode` and `0` or `1` for `enable_highlight`.
+`model_params.recognize_config` applies to this request only. To change defaults, [update the parsing app](/en/api-reference/adp-api/application-management/update-parsing-application).

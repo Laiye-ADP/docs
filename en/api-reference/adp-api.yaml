@@ -381,13 +381,31 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DirectDocumentExtractRequest'
-            example:
-              file:
-                url: https://files.example.com/contract.pdf
-              fields:
-              - name: Contract number
-                field_type: string
-                prompt: Read the contract number on the first page.
+            examples:
+              singleField:
+                summary: Single field
+                value:
+                  file:
+                    url: https://files.example.com/contract.pdf
+                  fields:
+                  - name: Contract number
+                    field_type: string
+                    prompt: Read the contract number on the first page.
+              lineItems:
+                summary: Order fields and line items
+                value:
+                  file:
+                    url: https://files.example.com/purchase-order.pdf
+                  fields:
+                  - name: Order number
+                    field_type: string
+                  - name: Order date
+                    field_type: date
+                  - name: Line items
+                    sub_fields:
+                    - name: Item name
+                    - name: Quantity ordered
+                      field_type: number
       responses:
         '200':
           description: Extraction result.
@@ -1637,6 +1655,8 @@ paths:
                       - 5
                 mixed:
                   $ref: '#/components/examples/RoutedWithRegions'
+                unmatched:
+                  $ref: '#/components/examples/RoutedUnmatched'
         '422':
           $ref: '#/components/responses/ValidationError'
       description: Query with the task_id returned at submission. The original model_params.enable_page_segmentation setting applies throughout the task. Read object_values for each application in extraction_result. When granularity is mixed, check each document for page_regions. Multiple documents can share a page number. Check unclassified_pages even on success because all pages may be unmatched.
@@ -1821,6 +1841,8 @@ paths:
                       - 5
                 mixed:
                   $ref: '#/components/examples/RoutedWithRegions'
+                unmatched:
+                  $ref: '#/components/examples/RoutedUnmatched'
         '422':
           $ref: '#/components/responses/FileSourceValidationError'
       requestBody:
@@ -2396,6 +2418,25 @@ components:
         model_params:
           pages: [2]
           enable_page_segmentation: true
+    RoutedUnmatched:
+      summary: No matching app, classification charge only
+      value:
+        code: success
+        data:
+          response_type: routed_extract
+          task_id: b2140f5fc6434e428caf35df0abf7862
+          status: success
+          extraction_result: []
+          unclassified_pages:
+          - 1
+        usage:
+          num_pages: 1
+          credits_consumed: 0.5
+          billing_breakdown:
+            split_classification: 0.5
+          settlement_status: settled
+          settled_credits: 0.5
+        message: ''
     RoutedWithRegions:
       summary: Two separate invoices on page 2
       value:
@@ -2919,6 +2960,21 @@ components:
                 enabled_field_keys: [country_code, invoice_number, invoice_date]
                 enable_field_post_processing: true
                 enable_multi_ticket: false
+            presetCustomFields:
+              summary: Custom fields and table for a purchase order
+              value:
+                app_id: example_purchase_order
+                custom_fields:
+                - field_key: project_ref
+                  field_name: Project reference
+                custom_table_fields:
+                - field_key: batches
+                  field_name: Delivery schedule
+                  field_type: table
+                - field_key: batch_qty
+                  field_name: Batch quantity
+                  field_type: number
+                  field_parent_id: batches
     AppConfigQueryRequest:
       required: true
       content:

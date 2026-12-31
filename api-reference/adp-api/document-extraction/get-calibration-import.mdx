@@ -5,24 +5,6 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 description: "根据导入 ID 查询终审标注的确认状态、文档处理情况和当前版本的兼容性。"
 ---
 
-使用[提交终审标注](/api-reference/adp-api/document-extraction/submit-calibration-document)返回的 `data.import_id` 作为路径参数。用提交标注的账号查询，并确保仍有应用修改权限。无需请求体。
+使用[提交终审标注](/api-reference/adp-api/document-extraction/submit-calibration-document)返回的 `data.import_id`，用同一账号查询。
 
-```http
-GET /open/agentic_doc_processor/laiye/v1/app/calibration/imports/imp_order_031
-X-API-KEY: YOUR_API_KEY
-```
-
-## 判断是否可用
-
-HTTP `200` 且 `code` 为 `success` 表示查询成功。`data.import_status` 为 `IMPORTED` 表示已导入。回执只返回状态和标识，不返回字段值。
-
-| 检查项 | 如何处理 |
-| --- | --- |
-| `data.errors` | 空数组表示没有文档处理错误。遇到 `PROCESSING` 时稍后用同一 `import_id` 再查。遇到 `DOCUMENT_FAILED` 或 `NO_FILE` 时，到应用中检查文档或原文。 |
-| `data.truth_status` | `CONFIRMED` 表示标注已确认，`PENDING` 表示仍需确认。 |
-| `data.compatibility` | `COMPATIBLE` 表示与当前已发布配置兼容。`INCOMPATIBLE` 时按 `data.issues` 中的字段或列标识核对配置。`UNCONFIRMED` 表示标注尚未确认，`NO_VERSION` 表示没有可比对的版本。 |
-| `data.prediction_status` | `READY` 表示可以复用原抽取结果。`MISSING` 表示当前没有可复用的结果，无需因此重复提交标注。 |
-
-例如，应用在标注导入后发布了新版本，`reference_version_id` 仍指向原抽取版本，`published_version_id` 则指向当前已发布版本。两个 ID 不同时，先看 `compatibility` 和 `issues` 再判断哪些字段需要复核。
-
-如果返回 `404 NOT_FOUND`，请确认使用了正确的 `import_id`，并检查账号权限和文档是否仍然存在。`request_id`、`task_id` 和 `data_id` 都不能替代 `import_id`。
+若 `data.errors` 中出现 `PROCESSING`，请稍后重查。标注确认后，用 `data.compatibility` 核对当前版本，按 `data.issues` 排查字段差异。

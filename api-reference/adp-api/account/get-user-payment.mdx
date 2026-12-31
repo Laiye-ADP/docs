@@ -14,11 +14,3 @@ description: "查询账号积分汇总，了解文档处理用量与已记录积
 
   `usage.num_pages` 表示处理范围内的页数。Excel 等价页和[发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice)的计费页数均不能直接换算为扣除的积分。
 </Accordion>
-
-## 智能匹配抽取实扣积分
-
-[同步结果](/api-reference/adp-api/routed-extraction/extract-routed-document)和[异步终态查询](/api-reference/adp-api/routed-extraction/query-routed-task#核对智能匹配抽取积分)可在 `usage` 中汇总分类和各份材料的抽取费用。只有 `usage.settlement_status=settled` 时，才用 `usage.settled_credits` 核对相关流水的实扣合计。异步任务待结算时用原 `task_id` 稍后查询。
-
-## 工作流实扣积分
-
-[同步运行](/api-reference/adp-api/workflows/run-doc-flow-app)和[查询工作流结果](/api-reference/adp-api/workflows/query-doc-flow-run-task#核对工作流积分)可返回单次运行的 `usage`。用 `usage.credits_consumed` 查看已记录积分。只有 `usage.settlement_status=settled` 时，才用 `usage.settled_credits` 与账户积分流水核对。待结算时请用原 `run_id` 稍后查询。

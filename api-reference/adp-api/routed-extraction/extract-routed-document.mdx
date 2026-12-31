@@ -4,16 +4,6 @@ description: 在一次请求中按候选应用分类，再使用匹配的应用�
 openapi: /api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/routed
 ---
 
-<span id="调用准备">系统根据候选应用的名称和描述匹配文档。</span>请[获取应用 ID](/guide/get-application-id)，并核对[文件限制](/guide/file-limits)。
-
-提供 `file_url` 或 `file_base64`，两者必须且只能填写一个。本接口支持 PDF、PNG、JPEG，单文件最大 100 MiB，原文件最多 260 页。
+<span id="调用准备">系统根据候选应用的名称和描述匹配文档。</span>请[获取应用 ID](/guide/get-application-id)，并准备[符合要求的 PDF、PNG 或 JPEG 文件](/guide/file-limits)。
 
 <span id="同页多份材料的抽取">同一页有多份材料时，可开启页内拆分。</span>请[逐份读取结果](/api-reference/adp-api/routed-extraction/query-routed-task#读取页内实例)，并检查未匹配的页面。
-
-将 `model_params.enable_page_segmentation` 设为 `true`，系统会为同一页上的每份独立材料匹配应用，分别抽取字段。连续多页的同一份文档仍一起抽取。
-
-## 核对积分
-
-支持此功能的服务版本可在顶层 `usage` 返回匹配分类和材料抽取的已记录积分。仅当 `usage.settlement_status` 为 `settled` 时，用 `usage.settled_credits` 核对实扣金额。参见[积分字段和示例](/api-reference/adp-api/routed-extraction/query-routed-task#核对智能匹配抽取积分)。
-
-同步返回的 `data.task_id` 仅标识本次执行，不能用于异步查询。若积分仍在结算，请稍后查看账户积分流水，避免重复提交文件。

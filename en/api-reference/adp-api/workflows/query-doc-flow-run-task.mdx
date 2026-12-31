@@ -5,24 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_engine/laiye/v1/app/r
 description: "Check workflow progress, business output, and error details by run ID."
 ---
 
-Set the `run_id` path parameter to the `data.run_id` from a [synchronous run](/en/api-reference/adp-api/workflows/run-doc-flow-app), an [asynchronous run](/en/api-reference/adp-api/workflows/create-doc-flow-run-task) or a [rerun](/en/api-reference/adp-api/workflows/rerun-doc-flow-run-task). Check that `code` indicates a successful request, then follow the instructions for `data.status`.
+Poll with `data.run_id` from an [asynchronous run](/en/api-reference/adp-api/workflows/create-doc-flow-run-task) or [rerun](/en/api-reference/adp-api/workflows/rerun-doc-flow-run-task). If the run pauses, complete any pending actions in the ADP workspace. Stop polling when the run ends. Read `data.output` on success or check `data.error` on failure or timeout.
 
-If the run pauses, address pending tasks in the workspace. Stop polling when the run ends. Read `data.output` on success and check `data.error` on failure or timeout.
-
-Treat missing [credit usage](/en/api-reference/adp-api/account/get-user-payment) as unknown. Remove file URLs and business data before sharing diagnostic information.
-
-## Check workflow charges
-
-On supported versions, synchronous runs and result queries can return a top-level `usage` object after execution ends. Nodes that ran before a failure, timeout, or cancellation may still incur charges.
-
-| Field | Meaning |
-| --- | --- |
-| `usage.credits_consumed` | Total recorded credits for this run. The final deduction may differ. |
-| `usage.billing_breakdown` | Recorded credits by category, which can include parsing, extraction, splitting and classification, invoice verification, and model usage. |
-| `usage.settlement_status` | `pending` means some records still await settlement. `settled` means all records have settled. `unknown` means settlement cannot be confirmed. |
-| `usage.settled_credits` | Actual credits deducted, available only when the status is `settled`. Compare this amount with your ADP credit history. |
-| `usage.nodes` | Available when the complete node breakdown adds up to the deduction. Each entry gives the node type (`node_type`) and the credits deducted (`credits`). Separate nodes of the same type have separate entries. |
-
-If settlement is pending, query the same `run_id` later. Earlier versions may return only recorded credits. Treat a missing `usage` or deduction as unavailable. Only an explicit `settled_credits: 0` confirms a zero deduction. Avoid resubmitting the workflow or inferring its cost from changes in your [account balance](/en/api-reference/adp-api/account/get-user-payment).
-
-For MCP v2, call `get_task` with the original `task_ref`. See [Check workflow charges](/en/mcp/tools#check-workflow-charges).
+<span id="check-workflow-charges">Once the run ends and `usage.settlement_status=settled`, use `usage.settled_credits` to check the [final charge](/en/api-reference/adp-api/account/get-user-payment).</span>

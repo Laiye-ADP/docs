@@ -14,11 +14,3 @@ A successful response returns the account object directly. Read `remaining_credi
 
   `usage.num_pages` counts pages in scope. Excel equivalent pages and billable pages for [invoice verification](/en/api-reference/preset-domestic-bills/verify-domestic-invoice) cannot be converted directly to credits.
 </Accordion>
-
-## Routed extraction deductions
-
-[Synchronous results](/en/api-reference/adp-api/routed-extraction/extract-routed-document) and [final asynchronous queries](/en/api-reference/adp-api/routed-extraction/query-routed-task#check-routed-extraction-charges) can include `usage` for classification and extraction across all matched documents. Compare `usage.settled_credits` with the total of the related credit history entries only when `usage.settlement_status=settled`. For pending charges on an asynchronous task, query the same `task_id` later.
-
-## Workflow deductions
-
-[Synchronous runs](/en/api-reference/adp-api/workflows/run-doc-flow-app) and [workflow result queries](/en/api-reference/adp-api/workflows/query-doc-flow-run-task#check-workflow-charges) can return per-run `usage`. Read `usage.credits_consumed` for recorded credits. Compare `usage.settled_credits` with your credit history only when `usage.settlement_status=settled`. For pending charges, query the original `run_id` later.

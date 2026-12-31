@@ -381,13 +381,31 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DirectDocumentExtractRequest'
-            example:
-              file:
-                url: https://files.example.com/contract.pdf
-              fields:
-              - name: 合同编号
-                field_type: string
-                prompt: 提取合同首页标注的编号。
+            examples:
+              singleField:
+                summary: 单个字段
+                value:
+                  file:
+                    url: https://files.example.com/contract.pdf
+                  fields:
+                  - name: 合同编号
+                    field_type: string
+                    prompt: 提取合同首页标注的编号。
+              lineItems:
+                summary: 订单字段和商品明细表
+                value:
+                  file:
+                    url: https://files.example.com/purchase-order.pdf
+                  fields:
+                  - name: 订单号
+                    field_type: string
+                  - name: 下单日期
+                    field_type: date
+                  - name: 商品明细
+                    sub_fields:
+                    - name: 商品名称
+                    - name: 订购数量
+                      field_type: number
       responses:
         '200':
           description: 文档抽取结果。
@@ -1626,6 +1644,8 @@ paths:
                       - 5
                 mixed:
                   $ref: '#/components/examples/RoutedWithRegions'
+                unmatched:
+                  $ref: '#/components/examples/RoutedUnmatched'
         '422':
           $ref: '#/components/responses/ValidationError'
       description: 使用创建任务时返回的 task_id 查询。页内拆分由提交时的 model_params.enable_page_segmentation 决定。按应用遍历 extraction_result 中的 object_values。若 granularity 为 mixed，逐份读取 page_regions。同页多份材料保留相同页码。全部页面未匹配时状态仍为 success，请检查 unclassified_pages。
@@ -1810,6 +1830,8 @@ paths:
                       - 5
                 mixed:
                   $ref: '#/components/examples/RoutedWithRegions'
+                unmatched:
+                  $ref: '#/components/examples/RoutedUnmatched'
         '422':
           $ref: '#/components/responses/FileSourceValidationError'
       requestBody:
@@ -2357,6 +2379,25 @@ components:
         model_params:
           pages: [2]
           enable_page_segmentation: true
+    RoutedUnmatched:
+      summary: 未匹配到应用，仅产生分类费用
+      value:
+        code: success
+        data:
+          response_type: routed_extract
+          task_id: b2140f5fc6434e428caf35df0abf7862
+          status: success
+          extraction_result: []
+          unclassified_pages:
+          - 1
+        usage:
+          num_pages: 1
+          credits_consumed: 0.5
+          billing_breakdown:
+            split_classification: 0.5
+          settlement_status: settled
+          settled_credits: 0.5
+        message: ''
     RoutedWithRegions:
       summary: 第 2 页的两张发票分别返回
       value:
@@ -2896,6 +2937,21 @@ components:
                 enabled_field_keys: [country_code, invoice_number, invoice_date]
                 enable_field_post_processing: true
                 enable_multi_ticket: false
+            presetCustomFields:
+              summary: 采购订单的自定义字段和表格
+              value:
+                app_id: example_purchase_order
+                custom_fields:
+                - field_key: project_ref
+                  field_name: 项目编号
+                custom_table_fields:
+                - field_key: batches
+                  field_name: 交付批次
+                  field_type: table
+                - field_key: batch_qty
+                  field_name: 批次数量
+                  field_type: number
+                  field_parent_id: batches
     AppConfigQueryRequest:
       required: true
       content:

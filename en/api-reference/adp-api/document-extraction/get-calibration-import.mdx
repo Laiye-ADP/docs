@@ -5,24 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Check annotation confirmation, document processing and compatibility with the current published configuration."
 ---
 
-Use `data.import_id` from [Submit a final annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document) as the path parameter. Use the account that submitted the annotation. It must still have permission to edit the application. No request body is required.
+Use the same account and the `data.import_id` returned when you [submit the final annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document).
 
-```http
-GET /open/agentic_doc_processor/laiye/v1/app/calibration/imports/imp_order_031
-X-API-KEY: YOUR_API_KEY
-```
-
-## Interpret the receipt
-
-HTTP `200` with `code` set to `success` confirms that the lookup succeeded. An `import_status` of `IMPORTED` confirms the import. The receipt includes identifiers and statuses and omits the submitted field values.
-
-| Field | How to interpret it |
-| --- | --- |
-| `data.errors` | An empty array means there are no document processing errors. For `PROCESSING`, query the same `import_id` again later. For `DOCUMENT_FAILED` or `NO_FILE`, check the document or source in the application. |
-| `data.truth_status` | `CONFIRMED` means the annotation is confirmed. `PENDING` means confirmation is still needed. |
-| `data.compatibility` | `COMPATIBLE` means the annotation matches the current published configuration. For `INCOMPATIBLE`, check the field or column keys in `data.issues`. `UNCONFIRMED` means confirmation is pending. `NO_VERSION` means no version is available for comparison. |
-| `data.prediction_status` | `READY` means the original result is reusable. `MISSING` means no reusable result is available. This alone does not require resubmission. |
-
-If you publish a new configuration after importing the annotation, `reference_version_id` still identifies the original extraction version. `published_version_id` identifies the current published version. When they differ, check `compatibility` and `issues` to see which fields need review.
-
-For `404 NOT_FOUND`, verify the `import_id`, account permissions and document availability. An extraction `request_id`, `task_id` or `data_id` cannot replace `import_id`.
+If `data.errors` includes `PROCESSING`, check again later. After confirmation, check `data.compatibility` against the current version and review `data.issues` for field differences.

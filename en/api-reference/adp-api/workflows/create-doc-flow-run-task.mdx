@@ -5,10 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/v1/app/
 description: "Submit a workflow and save its run ID to check progress and retrieve the result later."
 ---
 
-Use the same request body as for a [synchronous run](/en/api-reference/adp-api/workflows/run-doc-flow-app). Set `application_id` to the application `id` from [List runnable workflow applications](/en/api-reference/adp-api/workflows/list-workflow-applications).
-
-You can also use a [fixed workflow template ID](/en/api-reference/workflows#run-a-workflow-template-directly) and omit `release_version_id`. If the current account has no matching runnable application, the service creates and publishes one before submitting the task.
+Use the same request body as for a [synchronous run](/en/api-reference/adp-api/workflows/run-doc-flow-app). If you use a [fixed template ID](/en/api-reference/workflows#run-a-workflow-template-directly) and have no matching runnable application, ADP creates and publishes one first.
 
 After submission, use `data.run_id` to [check the result](/en/api-reference/adp-api/workflows/query-doc-flow-run-task). Each submission starts a separate run.
-
-The submission receipt omits credit usage. After the run ends, use the original `data.run_id` to [check workflow charges](/en/api-reference/adp-api/workflows/query-doc-flow-run-task#check-workflow-charges).

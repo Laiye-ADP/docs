@@ -9,9 +9,7 @@ description: 查询单应用文档抽取异步任务的状态与结果。
 
 多票结果中的 `tickets` 和 `extraction_result` 可能包含同一批发票，请避免重复入账。
 
-高速版自定义抽取任务成功（`data.status=4`）后，可用创建任务时的 `task_id` 作为 `request_id` [提交终审标注](/api-reference/adp-api/document-extraction/submit-calibration-document)。
-
-采购订单和卡证抽取成功后（`data.status=4`），从 `data.extraction_result` 读取结果。普通字段和表格单元格的 `field_values` 中，`field_value` 保留原文，`field_value_translation` 返回译文。译文缺失或为空时，建议展示原文。
+<span id="读取国内发票验真结果">开启验真后，逐张检查 `fpVerification`。抽取成功不代表验真通过。</span>
 
 <Accordion title="取消排队中的任务">
   仅可取消尚未被领取的异步任务。使用相同的 `X-API-KEY` 发送以下请求，无需请求体。
@@ -20,17 +18,3 @@ description: 查询单应用文档抽取异步任务的状态与结果。
 
   以 `data.cancelled=true` 确认取消成功。重复取消时 `data.already_cancelled` 也为 `true`。取消后查询结果为 `data.status=6`，退款情况需另行确认。
 </Accordion>
-
-## 读取国内发票验真结果
-
-若[创建任务](/api-reference/adp-api/document-extraction/create-document-extract-task#创建任务时开启国内发票验真)时在请求体顶层传了 `enable_invoice_verify: true`，可从同一任务读取验真结果。查询时无法补开验真。
-
-当 `data.status=4` 时，抽取已完成。按票种遍历 `data.extraction_result[]`，再逐张读取 `object_values[].extraction_result[]`。按 `field_key` 查找以下字段，取各自的 `field_values[].field_value`。
-
-| 字段标识 | 含义 |
-| --- | --- |
-| `fpVerification` | 查验结果，例如 `查验成功发票一致`、`查验成功发票不一致` 或 `未能查验` |
-| `fpVerificationMsg` | 查验报错信息，例如缺少查验所需的票面字段 |
-| `fpIsVoided` | 作废标志。无返回值时，作废状态未知 |
-
-请逐张核对 `fpVerification`。字段缺失、值为空或仅有抽取成功状态时，均不能判定验真通过。

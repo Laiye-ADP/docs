@@ -170,12 +170,10 @@ class DocsContractTests(unittest.TestCase):
                     self.assertNotIn("ai_function", example["value"])
                     validator.validate(example["value"])
                 validator.validate({"app_id": "test", "enable_page_segmentation": False})
-                folder = ROOT / ("en" if lang == "en" else "") / "api-reference/adp-api/application-management"
-                page = (folder / "update-extraction-application.mdx").read_text(encoding="utf-8")
-                for snippet in re.findall(r"```json\n(.*?)\n```", page, re.S):
-                    body = json.loads(snippet)
-                    self.assertNotIn("ai_function", body)
-                    validator.validate(body)
+                custom = media["examples"]["presetCustomFields"]["value"]
+                table, column = custom["custom_table_fields"]
+                self.assertEqual(column["field_parent_id"], table["field_key"])
+                self.assertTrue(media["examples"]["resetPresetFields"]["value"]["reset_fields"])
                 preset = schemas["PresetAppUpdateRequest"]
                 fields = set(preset["properties"]) - {"app_id", "reset_fields"}
                 self.assertTrue(fields <= set(schemas["AppConfigData"]["properties"]))
@@ -649,26 +647,29 @@ class DocsContractTests(unittest.TestCase):
             with self.subTest(language=language):
                 folder = ROOT / ("en" if language == "en" else "")
                 validator = instance_validator(spec, spec["components"]["schemas"]["RoutedExtractionUsage"])
-                for path in ("mcp/tools.mdx", "api-reference/adp-api/routed-extraction/query-routed-task.mdx"):
-                    text = (folder / path).read_text(encoding="utf-8")
-                    blocks = (json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", text, re.S))
-                    examples = [item for item in blocks if isinstance(item, dict)
-                                and "split_classification" in item.get("usage", {}).get("billing_breakdown", {})]
-                    for example in examples:
-                        usage = example["usage"]
-                        validator.validate(usage)
-                        self.assertEqual(usage["num_pages"], 1)
-                        self.assertEqual(sum(usage["billing_breakdown"].values()), usage["credits_consumed"])
-                        self.assertEqual(usage["settlement_status"], "settled")
-                    if path.startswith("mcp/"):
-                        self.assertEqual(examples[0]["usage_status"], "available")
-                    else:
-                        self.assertEqual(examples[0]["usage"],
-                                         spec["components"]["examples"]["RoutedWithRegions"]["value"]["usage"])
-                        unmatched = next(item for item in examples if item.get("data", {}).get("unclassified_pages"))
-                        self.assertEqual(unmatched["data"]["extraction_result"], [])
-                        self.assertEqual(set(unmatched["usage"]["billing_breakdown"]), {"split_classification"})
-                        self.assertGreater(unmatched["usage"]["settled_credits"], 0)
+                text = (folder / "mcp/tools.mdx").read_text(encoding="utf-8")
+                blocks = (json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", text, re.S))
+                examples = [item for item in blocks if isinstance(item, dict)
+                            and "split_classification" in item.get("usage", {}).get("billing_breakdown", {})]
+                self.assertEqual(examples[0]["usage_status"], "available")
+
+                for name in ("extractRoutedDocument", "queryRoutedExtractionTask"):
+                    media = operations(spec)[name]["responses"]["200"]["content"]["application/json"]
+                    matched = contract.resolve(spec, media["examples"]["mixed"])["value"]
+                    self.assertEqual(matched["usage"], spec["components"]["examples"]["RoutedWithRegions"]["value"]["usage"])
+                    unmatched = contract.resolve(spec, media["examples"]["unmatched"])["value"]
+                    self.assertEqual(unmatched["data"]["unclassified_pages"], [1])
+                    self.assertEqual(unmatched["data"]["extraction_result"], [])
+                    self.assertEqual(set(unmatched["usage"]["billing_breakdown"]), {"split_classification"})
+                    self.assertGreater(unmatched["usage"]["settled_credits"], 0)
+                    examples.extend([matched, unmatched])
+
+                for example in examples:
+                    usage = example["usage"]
+                    validator.validate(usage)
+                    self.assertEqual(usage["num_pages"], 1)
+                    self.assertEqual(sum(usage["billing_breakdown"].values()), usage["credits_consumed"])
+                    self.assertEqual(usage["settlement_status"], "settled")
 
     def test_workflow_examples_distinguish_acceptance_and_result(self):
         for language, spec in self.specs.items():
@@ -727,8 +728,11 @@ class DocsContractTests(unittest.TestCase):
                 operation = operations(spec)["extractDocumentDirectFast"]
                 media = operation["requestBody"]["content"]["application/json"]
                 validator = instance_validator(spec, media["schema"])
-                validator.validate(media["example"])
-                source = media["example"]["file"]
+                samples = [item["value"] for item in media["examples"].values()]
+                for sample in samples:
+                    validator.validate(sample)
+                self.assertTrue(any("sub_fields" in field for sample in samples for field in sample["fields"]))
+                source = media["examples"]["singleField"]["value"]["file"]
                 validator.validate({"file": source, "fields": [
                     {"name": "Supplier"},
                     {"name": "Total", "prompt": "Include tax"},
@@ -741,17 +745,20 @@ class DocsContractTests(unittest.TestCase):
                 ]}))
 
                 folder = ROOT / ("en" if language == "en" else "")
-                for path in ("api-reference/adp-api/document-extraction/extract-document-direct-fast.mdx",
-                             "mcp/examples.mdx"):
-                    text = (folder / path).read_text(encoding="utf-8")
-                    examples = (json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", text, re.S))
-                    calls = [item for item in examples if isinstance(item, dict) and "fields" in item]
-                    self.assertTrue(any("sub_fields" in field for call in calls for field in call["fields"]), path)
-                    for call in calls:
-                        if path.startswith("mcp/"):
-                            self.assertEqual(set(call), {"file_url", "fields"})
-                            call = {"file": {"url": call["file_url"]}, "fields": call["fields"]}
-                        validator.validate(call)
+                text = (folder / "mcp/examples.mdx").read_text(encoding="utf-8")
+                examples = (json.loads(block) for block in re.findall(r"```json\n(.*?)\n```", text, re.S))
+                calls = [item for item in examples if isinstance(item, dict) and "fields" in item]
+                self.assertTrue(any("sub_fields" in field for call in calls for field in call["fields"]))
+                for call in calls:
+                    self.assertEqual(set(call), {"file_url", "fields"})
+                    validator.validate({"file": {"url": call["file_url"]}, "fields": call["fields"]})
+
+    def test_endpoint_examples_stay_in_the_playground(self):
+        for prefix in ("", "en/"):
+            for path in (ROOT / prefix / "api-reference").rglob("*.mdx"):
+                frontmatter, _, body = path.read_text(encoding="utf-8").partition("\n---")
+                if re.search(r"^openapi:", frontmatter, re.M):
+                    self.assertNotRegex(body, r"(?m)^\s*```(?:json|bash|http)\b", str(path))
 
     def test_document_extract_input_compatibility(self):
         identities = [

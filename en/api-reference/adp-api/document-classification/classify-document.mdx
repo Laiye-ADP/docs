@@ -4,8 +4,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Classify document pages synchronously with a standalone classification application."
 ---
 
-Submit one PDF, PNG, or JPEG up to 100 MiB and 260 pages. These [limits](/en/guide/file-limits) apply to the original file, even when you select only some pages.
-
-Use a [standalone classification app](/en/api-reference/adp-api/application-management/create-classification-application). When documents share a page, use [page numbers and regions](/en/guide/classification#read-page-numbers-and-regions) to distinguish them.
+Use a [standalone classification app](/en/api-reference/adp-api/application-management/create-classification-application) with a [supported PDF, PNG, or JPEG file](/en/guide/file-limits). When documents share a page, use [page numbers and regions](/en/guide/classification#read-page-numbers-and-regions) to distinguish them.
 
 The synchronous task ID is for tracing only. To retrieve results later, use [asynchronous classification](/en/api-reference/adp-api/document-classification/create-classification-task).

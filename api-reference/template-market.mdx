@@ -5,47 +5,15 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 description: "查询可用模板，将适合的模板添加为自己的应用。"
 ---
 
-用查询参数 `template_type` 选择模板类型。接口不分页，`data.list` 一次返回所有匹配项，`data.range` 为 `null`。
-
-| `template_type` | 返回范围 |
-| --- | --- |
-| `all`（默认） | 先返回可用的文档抽取模板，再返回可用的业务工作流模板 |
-| `extract` | 仅文档抽取模板 |
-| `workflow` | 仅业务工作流模板 |
-
-<span id="查询模板列表">选择模板后，</span>用 `template_key` [将模板添加到我的应用](/api-reference/add-template-application)。如需确认工作流能否运行，请[查询业务工作流模板](/api-reference/adp-api/workflows/list-business-workflow-templates)。
-
-<Accordion title="查看模板类型和抽取字段">
-
-如果原有程序只处理抽取模板，请显式传 `template_type=extract`。需要同时查看抽取模板的输出字段时，可加上 `with_output_schema=true`。
-
-```http
-GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates?template_type=extract&with_output_schema=true
-```
-
-每项包含模板标识 `template_key`、名称 `title`、说明 `description`、功能编号 `ai_function` 和类型 `template_type`。用每项的 `template_type` 区分 `extract` 和 `workflow`。工作流模板的 `ai_function` 为 `1501`，即使请求输出字段，`output_schema` 也为 `null`。
-
-只需查看一个模板时，用列表返回的 `template_key` [查询模板详情](/api-reference/template-detail)。详情接口默认返回该抽取模板的全部预定义字段。
-
-`with_output_schema` 默认为 `false`。传入 `true` 后，`output_schema` 描述模板的预定义字段，不包含某个应用的自定义字段或模板市场的模拟抽取值。请用 `field_key` 匹配字段，用 `description` 显示名称。
-
-- 普通字段位于 `properties`，属性名就是 `field_key`。表格的列位于该表格的 `items.properties`。
-- 海外发票和收据分别在 `anyOf` 中提供字段定义。可通过 `properties.invoice_number` 或 `properties.receipt_number` 区分两种单据。
-- [国内通用多票据](/guide/extraction/domestic-bills)按票种分组。例如，在 `properties.vat_electronic_invoice_new.items.properties` 中读取电子发票普通发票的字段，再从 `goods.items.properties` 读取项目明细列。支持运输服务的票种还提供旅客运输明细 `transport_details` 和货物运输明细 `cargo_details`。
-
-</Accordion>
-
-- **直接运行预置配置**。使用下方表格中的预置应用 ID 调用对应能力。
-- **添加文档抽取应用**。将 `extract` 项的 `template_key` 传给 `POST /open/agentic_doc_processor/laiye/v1/app-manage/create-from-template`。
-- **添加工作流应用**。将 `workflow` 项的 `template_key` 传给[从工作流模板创建应用](/api-reference/adp-api/application-management/create-workflow-application-from-template)。
+<span id="查询模板列表">用 `template_type` 筛选抽取或工作流模板。用 `template_key` [查看模板字段](/api-reference/template-detail)或[添加应用](/api-reference/add-template-application)。</span>
 
 ## 直接使用预置模板
 
 抽取和解析时将应用 ID 填入 `app_id`，运行工作流时填入 `application_id`。
 
-查询可直接使用的预置应用时，在[查询应用列表](/api-reference/adp-api/application-management/list-applications)中设置 `source=preset`。模板查询返回的 `template_key` 用于创建应用，不能替代运行时的应用 ID。
-
 <Accordion title="查看并复制预置应用 ID">
+
+可用应用取决于区域和账号权限。在[应用列表](/api-reference/adp-api/application-management/list-applications)中设置 `source=preset` 查看可用的预置应用。
 
 | 模板应用名称 | 模板类型 | 应用 ID |
 | --- | --- | --- |

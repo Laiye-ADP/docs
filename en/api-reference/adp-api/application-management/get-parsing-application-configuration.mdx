@@ -5,44 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Read the saved mode and options for a custom parsing app by ID."
 ---
 
-Use [List applications](/en/api-reference/adp-api/application-management/list-applications) with `engine_type=parse` and `source=custom`. Replace `YOUR_APP_ID` with the selected `data.list[].app_id`. Parsing apps do not support a `config_version` filter.
+[List applications](/en/api-reference/adp-api/application-management/list-applications) with `engine_type=parse` and `source=custom` to find a custom parsing app.
 
-## Request example
-
-Set the [API key](/en/products/adp-api) in the environment. This example uses the China region. Use the [service URL](/en/api-reference/request-guide) for your account.
-
-```bash
-curl 'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-catalog/detail?app_id=YOUR_APP_ID' \
-  --header "X-API-KEY: $ADP_API_KEY"
-```
-
-## Check the saved settings
-
-Check that `code` is `success`. For a custom parsing app, `data.source` is `custom`, `data.engine_type` is `parse`, and `data.ai_function` is `1407`. Read `data.parse_mode` and the switches present in the response. This example shows only the relevant fields.
-
-```json
-{
-  "code": "success",
-  "message": "",
-  "tips": null,
-  "data": {
-    "app_id": "YOUR_APP_ID",
-    "app_name": "Policy documents",
-    "source": "custom",
-    "engine_type": "parse",
-    "ai_function": 1407,
-    "config_version": "v1",
-    "parse_mode": "standard",
-    "remove_header_footer": false,
-    "enable_highlight": true,
-    "enable_pdf_parse": false,
-    "enable_stamp_recognition": false,
-    "allowed_parse_modes": ["standard", "fast_vlm", "agentic_v2", "thai_ocr"],
-    "stamp_recognition_available": true
-  }
-}
-```
-
-Two optional, read-only fields describe what users can select. `data.allowed_parse_modes` lists the available modes. `data.stamp_recognition_available` indicates whether stamp recognition is available. In this example, the feature is available but the saved switch `enable_stamp_recognition` is off. If a field is missing, its availability is unknown.
-
-Read access alone does not allow updates. To [save changes](/en/api-reference/adp-api/application-management/update-parsing-application), use an account with edit permission. If the request fails, check the ID, region and permissions, then see [Error codes](/en/api-reference/error-codes).
+The response shows the current settings. Check `data.allowed_parse_modes` before you [update the app](/en/api-reference/adp-api/application-management/update-parsing-application).

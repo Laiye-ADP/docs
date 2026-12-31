@@ -4,6 +4,4 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Create an asynchronous standalone document classification task."
 ---
 
-Submit one PDF, PNG, or JPEG up to 100 MiB and 260 pages. These [limits](/en/guide/file-limits) apply to the original file, even when you select only some pages.
-
-The task uses the [in-page splitting setting](/en/guide/classification#override-in-page-splitting-for-one-request) in effect at submission. Save `data.task_id` to [retrieve the results](/en/api-reference/adp-api/document-classification/query-classification-task).
+The task uses the [in-page splitting setting](/en/guide/classification#override-in-page-splitting-for-one-request) in effect at submission. Submit a [supported PDF, PNG, or JPEG file](/en/guide/file-limits) and save `data.task_id` to [retrieve the results](/en/api-reference/adp-api/document-classification/query-classification-task).

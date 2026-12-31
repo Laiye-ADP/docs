@@ -5,41 +5,6 @@ openapi: /api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_nam
 description: 按类型、来源和名称查找当前账号可见的抽取、解析、分类和工作流应用。
 ---
 
-只查看「我的应用」时，设置 `source=custom`。只查看预置应用时，设置 `source=preset`。默认的 `source=all` 先返回预置应用，再返回自定义应用。可用 `app_name` 按名称搜索。
+用 `source=custom` 查找我的应用，或用 `source=preset` 查看预置应用。将目标条目的 `app_id` 用于抽取、解析或分类。
 
-| 想查找的应用 | 查询参数 |
-| --- | --- |
-| 所有可见类型 | 省略 `engine_type`，传入 `all` 会返回 422 |
-| 文档抽取、解析和分类 | `engine_type=document` |
-| 文档抽取 | `engine_type=extract` |
-| 文档解析 | `engine_type=parse` |
-| 文档分类 | `engine_type=classify` |
-| 工作流 | `engine_type=workflow` |
-
-## 查找文档应用
-
-例如，查询采购订单预置应用。请使用与 [API Key](/products/adp-api) 所属区域一致的服务地址。
-
-```bash
-curl 'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-catalog?source=preset&document_type=purchase-order' \
-  --header "X-API-KEY: $ADP_API_KEY"
-```
-
-当 `code` 为 `success` 时，在 `data.list` 中核对应用名称和来源。将目标条目的 `app_id` 传给抽取、解析或分类接口。要查看抽取字段，加上 `with_output_schema=true`，读取该条目的 `output_schema`。
-
-查询自定义解析应用时，传入 `engine_type=parse&source=custom`，再用 `app_id` [读取当前解析配置](/api-reference/adp-api/application-management/get-parsing-application-configuration)。能在列表中看到应用不代表有更新权限。
-
-`document_type` 会将结果限定为抽取应用。传入该参数时，请省略 `engine_type` 或将其设为 `extract`、`document`。如果 `code` 不是 `success`，请检查参数组合并查看[常见错误](/api-reference/error-codes)。
-
-## 查找工作流
-
-```bash
-curl 'https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-catalog?engine_type=workflow&source=custom' \
-  --header "X-API-KEY: $ADP_API_KEY"
-```
-
-这里列出当前账号可见的工作流应用，可能包含草稿。要上传文件或运行工作流，请[查询可运行的工作流应用](/api-reference/adp-api/workflows/list-workflow-applications)，将已发布应用的 `data.list[].id` 作为 `application_id`。
-
-## 翻页
-
-默认每页 20 条。查看下一页时，将 `offset` 增加 `data.range.size`。当新偏移量达到或超过 `data.range.total` 时，已查完所有匹配项。
+`engine_type=workflow` 的结果可能包含草稿。运行前请[查询可运行的工作流应用](/api-reference/adp-api/workflows/list-workflow-applications)。

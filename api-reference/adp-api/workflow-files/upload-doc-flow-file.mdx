@@ -5,10 +5,6 @@ openapi: "/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/files/uplo
 description: "上传本地文件并保存下载地址，供工作流或其他支持文件 URL 的接口使用。"
 ---
 
-每次上传一个完整文件，最大 **200 MiB**（209,715,200 字节）。使用 `multipart/form-data` 提交，将原文件放入 `chunk` 字段。部分旧版服务可能限制为 64 MiB，遇到超限提示时请先压缩或拆分文件。
-
-上传前请查看[文件格式与处理限制](/guide/file-limits)。例如，文档分类和智能匹配抽取要求原文件不超过 100 MiB、260 页。
-
-为指定工作流上传文件时，请使用[可运行的应用 ID](/api-reference/adp-api/workflows/list-workflow-applications)。使用模板固定 ID 可能导致工作流无法读取文件。
+请先核对[文件限制](/guide/file-limits)。为指定工作流上传文件时，请使用[可运行的应用 ID](/api-reference/adp-api/workflows/list-workflow-applications)。使用模板固定 ID 可能导致工作流无法读取文件。
 
 请保存 `data.download_url` 供[运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app)或文档处理使用。[查询文件信息](/api-reference/adp-api/workflow-files/get-doc-flow-file)无法取回该地址。分享日志前请遮盖下载地址和 API Key。

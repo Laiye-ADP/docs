@@ -9,70 +9,8 @@ description: "Extract document fields synchronously with one specified applicati
 
 For large files or [human review](/en/guide/collaboration), [submit an asynchronous task](/en/api-reference/adp-api/document-extraction/create-document-extract-task) and use its ID to [retrieve the results](/en/api-reference/adp-api/document-extraction/query-document-extract-task).
 
-For high-speed custom extraction, save `data.request_id` from the successful response to [submit a final annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document) after review.
+<span id="reuse-a-document-parsing-result">Standard custom extraction can [reuse a parsing result](/en/guide/extraction/custom-applications#reuse-a-document-parsing-result) with `file_url=jobid://<parse_task_id>`.</span> For high-speed custom extraction, save `data.request_id` to [submit a final annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document).
 
 <Accordion title="Fields and settings by application">
   [Global invoices and receipts](/en/guide/extraction/overseas-invoices) · [Domestic bills](/en/guide/extraction/domestic-bills) · [Goods receipt notes](/en/guide/extraction/receiving-notes) · [Purchase orders](/en/guide/extraction/purchase-orders) · [Delivery notes](/en/guide/extraction/delivery-notes) · [Cards and certificates](/en/guide/extraction/cards) · [Custom extraction](/en/guide/extraction/custom-applications)
 </Accordion>
-
-<Accordion title="Translate field values">
-
-For purchase orders, cards, and certificates, set `enable_field_value_translation` at the top level of the request body. Set it to `true` to enable translation or `false` to disable it for this request only. Omit it or pass `null` to use the saved application setting.
-
-When `data.status` is `4`, find the field by `field_key` in `data.extraction_result`. Each entry in `field_values` keeps the original in `field_value`. Use `field_value_translation` when available. If it is missing or empty, display the original.
-
-For example, an ID card address can appear as follows in the response.
-
-```json
-{
-  "field_key": "address",
-  "field_values": [
-    {
-      "field_value": "18 Maple Street, Lakeview, USA",
-      "field_value_translation": "美国湖景市枫树街18号"
-    }
-  ]
-}
-```
-
-For purchase order item descriptions, find `line_items` and look for the cell with `field_key` set to `line_items_description` in each row of `table_values`. Read the original and translation from that cell’s `field_values`.
-
-</Accordion>
-
-<Accordion title="Post-process global invoice fields">
-
-For global invoices and receipts in either mode, set `"enable_field_post_processing": true` at the top level of the request body to normalize dates, amounts, quantities, and tax rates. Set it to `false` to disable post-processing for this request. Omit it or pass `null` to use the application setting.
-
-This switch leaves the saved setting unchanged. Values inside `model_params` have no effect.
-
-</Accordion>
-
-## Verify domestic invoices
-
-For domestic general bills, set `enable_invoice_verify` to `true` at the top level of the request body to verify [eligible invoices](/en/guide/extraction/domestic-bills#invoice-types-eligible-for-verification) during extraction. Omitting the field or sending `false` or `null` skips verification even if the application enables it. A value inside `model_params` has no effect.
-
-```json
-{
-  "app_id": "YOUR_DOMESTIC_BILL_APP_ID",
-  "file_url": "https://files.example.com/invoice-cn.pdf",
-  "enable_invoice_verify": true
-}
-```
-
-When `data.status=4`, extraction has finished. Iterate over bill types in `data.extraction_result[]`, then read `object_values[].extraction_result[]` for each invoice. Match the following `field_key` values and read `field_values[].field_value` for each one.
-
-| Field key | Meaning |
-| --- | --- |
-| `fpVerification` | Verification result, such as `查验成功发票一致` (match), `查验成功发票不一致` (mismatch) or `未能查验` (unable to verify) |
-| `fpVerificationMsg` | Verification error details, such as a missing invoice field |
-| `fpIsVoided` | Voided flag. An empty value means the status is unknown. |
-
-Check `fpVerification` for each invoice. A missing or empty result or a successful extraction alone cannot confirm a match.
-
-## Reuse a document parsing result
-
-On supported versions, standard custom extraction can reuse a document parsing result in both synchronous and asynchronous requests. Query the asynchronous parsing task and confirm `data.status=4`. Then set `file_url` to `jobid://<parse_task_id>` using that task's `task_id`. Provide the target extraction application's `app_id` and omit `file_id` and `file_base64`. [Query a document parsing task](/en/api-reference/adp-api/document-parsing/query-document-recognize-task)
-
-Parsing and extraction must use the same region, tenant, and API account. The source task result must contain complete, readable page-by-page content. Markdown, Excel, partial parsing results, and page content stored only outside the task result are currently ineligible. The initial release does not support human collaboration, seal re-recognition, or long-document classification and splitting.
-
-Extraction uses the parsing mode and page range from the original task, skipping upload and parsing. Standard extraction charges apply. For an invalid reference, check the `file_url` format. If the source task is missing, inaccessible, or ineligible for reuse, `error.code` is `TASK_NOT_AVAILABLE`. The service does not reparse the original file when reuse fails.

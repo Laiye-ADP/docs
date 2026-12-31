@@ -5,10 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_engine/laiye/files/u
 description: "Upload a local file and save its download URL for a workflow or another API that accepts a file URL."
 ---
 
-Upload one complete file per request, up to **200 MiB** (209,715,200 bytes). Use `multipart/form-data` and put the file in the `chunk` field. Older deployments may enforce a 64 MiB limit. If you exceed the limit, compress or split the file before retrying.
-
-Check the [file formats and processing limits](/en/guide/file-limits) before uploading. For example, classification and routed extraction each accept up to 100 MiB and 260 pages per original file.
-
-For a specific workflow, use a [runnable application ID](/en/api-reference/adp-api/workflows/list-workflow-applications). A fixed template ID may prevent the workflow from reading the file.
+Check the [file limits](/en/guide/file-limits). For a specific workflow, use a [runnable application ID](/en/api-reference/adp-api/workflows/list-workflow-applications). A fixed template ID may prevent the workflow from reading the file.
 
 Save `data.download_url` to [run the workflow](/en/api-reference/adp-api/workflows/run-doc-flow-app) or process the document. [File information](/en/api-reference/adp-api/workflow-files/get-doc-flow-file) omits this URL. Redact download URLs and API keys before sharing logs.
