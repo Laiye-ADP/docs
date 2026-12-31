@@ -6,10 +6,6 @@ description: "Classify document pages synchronously with a standalone classifica
 
 Submit one PDF, PNG, or JPEG up to 100 MiB and 260 pages. These [limits](/en/guide/file-limits) apply to the original file, even when you select only some pages.
 
-Submit the `app_id` of a [standalone classification app](/en/api-reference/adp-api/application-management/create-classification-application) and one file source. The response lists the pages in each category and any unclassified pages. Use this endpoint when you need the result in the same request.
+Use a [standalone classification app](/en/api-reference/adp-api/application-management/create-classification-application). When documents share a page, use [page numbers and regions](/en/guide/classification#read-page-numbers-and-regions) to distinguish them.
 
-Set [`enable_page_segmentation`](/en/guide/classification#override-in-page-splitting-for-one-request) at the top level to enable (`true`) or disable (`false`) in-page splitting for this request only. Omit it to inherit the [app configuration](/en/api-reference/adp-api/application-management/get-application-configuration). To change the default, [update the app](/en/api-reference/adp-api/application-management/update-extraction-application).
-
-On success, check `data.config_version` and `data.granularity`. A page can contain several documents. See the [classification examples](/en/guide/classification#read-page-numbers-and-regions) and [pixel conversion](/en/guide/classification#convert-region-coordinates-to-pixels).
-
-Use the `task_id` from [asynchronous submission](/en/api-reference/adp-api/document-classification/create-classification-task) when querying a task. The synchronous result ID is for tracking only.
+The synchronous task ID is for tracing only. To retrieve results later, use [asynchronous classification](/en/api-reference/adp-api/document-classification/create-classification-task).

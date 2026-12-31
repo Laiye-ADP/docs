@@ -2,6 +2,7 @@
 title: "文档转图片（异步）"
 sidebarTitle: "文档转图片（异步）"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/doc/convert/create/task"
+description: "在后台将文档转换为页面图片。"
 ---
 
-文件格式、大小和页数限制见[文件格式与处理限制](/guide/file-limits)。
+提交[符合要求的文件](/guide/file-limits)后，确认 `data.task_id` 非空，再用它[查询转换结果](/api-reference/adp-api/document-conversion/query-document-convert-task)。

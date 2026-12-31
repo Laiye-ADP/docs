@@ -2,4 +2,11 @@
 title: "创建 Webhook"
 sidebarTitle: "创建 Webhook"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/webhook/create"
+description: "订阅应用事件，将通知发送到你控制的公网 HTTPS 地址。"
 ---
+
+每个账号最多创建 5 个 Webhook。请选择[订阅事件](/api-reference/adp-api/webhooks/list-webhook-events)，并确保接收端能快速返回 HTTP 200。
+
+<Accordion title="接收回调与验签限制">
+  回调以 POST 发送 JSON，包含 `event_type`、`timestamp` 和 `data`。正式环境还会发送 `X-Webhook-Signature` 和 `X-Webhook-Timestamp`。当前接口不提供签名密钥，调用方无法仅凭接口返回值独立验签。失败后的重试时间和次数没有保证。
+</Accordion>

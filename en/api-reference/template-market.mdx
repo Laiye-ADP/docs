@@ -5,16 +5,6 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Find available templates and add a template to your applications."
 ---
 
-The ADP template marketplace offers extraction templates for global invoices and receipts, domestic bills, purchase orders, delivery notes, goods receipt notes, and cards and certificates. It also includes workflows for accounts payable, expense reimbursement, and financial reporting. Add a template to **My Applications** to reuse its preset fields or workflow.
-
-## List templates
-
-List extraction and workflow templates available to your account. The following URL is for the Global region.
-
-```http
-GET https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates
-```
-
 Use `template_type` to select the templates to return. The API returns all matching templates in `data.list` without pagination. `data.range` is `null`.
 
 | `template_type` | Results |
@@ -22,6 +12,10 @@ Use `template_type` to select the templates to return. The API returns all match
 | `all` (default) | Available document extraction templates followed by business workflow templates |
 | `extract` | Document extraction templates only |
 | `workflow` | Business workflow templates only |
+
+<span id="list-templates">Choose a template</span> and use its `template_key` to [add it to My Applications](/en/api-reference/add-template-application). To check whether a workflow is ready to run, [list business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates).
+
+<Accordion title="Check template types and extraction fields">
 
 If your integration expects only extraction templates, pass `template_type=extract` explicitly. To include available output fields, add `with_output_schema=true`.
 
@@ -31,8 +25,6 @@ GET https://adp-global.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/
 
 Each item includes `template_key`, `title`, `description`, `ai_function`, and `template_type`. Use the item's `template_type` (`extract` or `workflow`) to distinguish the two types. Workflow items have `ai_function=1501` and `output_schema=null`, even when you request output fields.
 
-### Read extraction fields
-
 To inspect a single template, pass its `template_key` to [Get template details](/en/api-reference/template-detail). The detail endpoint includes all predefined extraction fields by default.
 
 `with_output_schema` defaults to `false`. Set it to `true` to get the template's predefined fields in `output_schema`. This excludes custom fields in individual applications and sample values in the template market preview. Match fields by `field_key` and use `description` as the display name.
@@ -41,15 +33,7 @@ To inspect a single template, pass its `template_key` to [Get template details](
 - Overseas invoices and receipts have separate entries in `anyOf`. Look for `properties.invoice_number` or `properties.receipt_number` to identify each document type.
 - [Domestic multi-bill templates](/en/guide/extraction/domestic-bills) group fields by bill type. For example, read the fields of a standard electronic invoice from `properties.vat_electronic_invoice_new.items.properties`, then read the line item columns from `goods.items.properties`. Applicable bill types also include passenger transport details (`transport_details`) and freight details (`cargo_details`).
 
-### Choose how to call the template
-
-A `template_key` identifies a template. Running an application requires its application ID.
-
-For example, to add the [goods receipt note template](/en/guide/extraction/receiving-notes), use `receiving-note` as the `template_key`. To run the public cloud preset directly, set `app_id` to <span className="app-id-value"><code>ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5" aria-label="Copy application ID for Goods receipt notes" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span>.
-
-To check whether a workflow is ready to run, see [List business workflow templates](/en/api-reference/adp-api/workflows/list-business-workflow-templates).
-
-Choose how to use your template.
+</Accordion>
 
 - **Run the preset configuration directly.** Call the corresponding API with a preset application ID from the table below.
 - **Add a document extraction application.** Pass the `template_key` of an `extract` item to `POST /open/agentic_doc_processor/laiye/v1/app-manage/create-from-template`.
@@ -57,15 +41,18 @@ Choose how to use your template.
 
 ## Use preset templates directly
 
+Pass the application ID as `app_id` for extraction and parsing or `application_id` for workflows.
+
 To find preset applications you can run, call [List applications](/en/api-reference/adp-api/application-management/list-applications) with `source=preset`. Use `template_key` to create an application and its application ID to run it.
 
-If the preset fields meet your needs, use the IDs below. Select the copy icon next to an ID to copy the full value. Check the list returned for your region and account permissions to confirm availability.
+<Accordion title="View and copy preset application IDs">
 
-| Template | Type | APP_ID |
+| Template | Type | Application ID |
 | --- | --- | --- |
 | [Domestic general bills](/en/guide/extraction/domestic-bills) | Extraction | <span className="app-id-value"><code>ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7" aria-label="Copy application ID for Domestic general bills" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [Purchase orders](/en/guide/extraction/purchase-orders) | Extraction | <span className="app-id-value"><code>ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5" aria-label="Copy application ID for Purchase orders" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [Delivery notes](/en/guide/extraction/delivery-notes) | Extraction | <span className="app-id-value"><code>ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4" aria-label="Copy application ID for Delivery notes" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| [Goods receipt notes](/en/guide/extraction/receiving-notes) | Extraction | <span className="app-id-value"><code>ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5" aria-label="Copy application ID for Goods receipt notes" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [Document parsing](/en/guide/parsing) | Parsing | <span className="app-id-value"><code>ootb_k7m2x9p4v1n8w3q6r5t0y2b4</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_k7m2x9p4v1n8w3q6r5t0y2b4" aria-label="Copy application ID for Document parsing" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [Global invoices and receipts (international)](/en/guide/extraction/overseas-invoices#global) | Extraction | <span className="app-id-value"><code>ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2" aria-label="Copy application ID for Global invoices and receipts (international)" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [Global invoices and receipts (Southeast Asia)](/en/guide/extraction/overseas-invoices#southeast-asia) | Extraction | <span className="app-id-value"><code>ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8" aria-label="Copy application ID for Global invoices and receipts (Southeast Asia)" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
@@ -84,4 +71,4 @@ If the preset fields meet your needs, use the IDs below. Select the copy icon ne
 | [Expense reimbursement](/en/guide/workflows/expense-reimbursement) | Workflow | <span className="app-id-value"><code>wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1</code><button type="button" className="app-id-copy" data-copy-app-id="wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1" aria-label="Copy application ID for Expense reimbursement" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [Financial reporting](/en/guide/workflows/financial-statements) | Workflow | <span className="app-id-value"><code>wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6</code><button type="button" className="app-id-copy" data-copy-app-id="wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6" aria-label="Copy application ID for Financial reporting" title="Copy application ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 
-Extraction and parsing requests use `app_id`. Workflow runs use `application_id`. See the corresponding endpoint for details. To customize a template, add it to your account first and use the resulting application ID.
+</Accordion>

@@ -5,17 +5,21 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Submit an asynchronous document extraction task to a single application."
 ---
 
-See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
-
-Submit an application ID (`app_id`) and one file source. The endpoint immediately returns a `task_id`. Use it to [query the status and extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task).
+Submit a [supported file](/en/guide/file-limits) and save `data.task_id` to [retrieve the extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task).
 
 For high-speed custom extraction, keep `data.task_id`. Once extraction succeeds, use it as `request_id` to [submit a final annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document).
 
-[Supported parameters and native file examples](/en/api-reference/adp-api/document-extraction/extract-document)
+High-speed and standard custom extraction both support [human review](/en/guide/collaboration). Omit `model_params.disable_collaboration` or set it to `0` to apply the app’s enabled review rules. Set it to `1` to skip review for this request only.
+
+If the task requires human review, use `data.metadata.collaboration_task_id` to [track the review](/en/api-reference/adp-api/collaboration/get-collaboration-task).
+
+<Accordion title="Field value translation and global invoice post-processing">
 
 For purchase orders, cards, and certificates, set `enable_field_value_translation` at the top level of the task creation request. Use `true` to enable translation or `false` to disable it for this task only. Omit it or pass `null` to use the saved application setting. Query the result with the task ID alone.
 
 For global invoices and receipts in either mode, set `enable_field_post_processing` at the top level when creating the task. Use `true` to enable field post-processing or `false` to disable it. Omit it or pass `null` to use the application setting. The override applies only to this task. You can query the result with the task ID alone.
+
+</Accordion>
 
 ## Enable domestic invoice verification
 
@@ -30,24 +34,3 @@ For domestic general bills, set `enable_invoice_verify` to `true` at the top lev
 ```
 
 Use the returned `data.task_id` to [query the extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task#read-domestic-invoice-verification-results). Verification results appear with the fields of each invoice. Omit the switch when querying.
-
-## Human review
-
-High-speed and standard custom extraction both support [human review](/en/guide/collaboration). Omit `model_params.disable_collaboration` or set it to `0` to apply the app’s enabled review rules. Set it to `1` to skip review for this request only.
-
-If the response includes `data.metadata.collaboration_task_id`, use it to [check the review task](/en/api-reference/adp-api/collaboration/get-collaboration-task). Use `data.task_id` to retrieve the extraction result.
-
-## Check task status
-
-A successful submission only confirms that the service accepted the request. Use the returned `task_id` to [query the result](/en/api-reference/adp-api/document-extraction/query-document-extract-task) and check `data.status`.
-
-| Status | Meaning |
-| --- | --- |
-| `0` | Unknown |
-| `1` | Ready |
-| `2` | Running |
-| `4` | Succeeded. Read the extracted fields. |
-| `5` | Failed |
-| `6` | Cancelled or rejected |
-
-For multiple global invoices or receipts, the response can include both `tickets` and `extraction_result` grouped by type. These represent the same batch of results. Record each invoice only once.

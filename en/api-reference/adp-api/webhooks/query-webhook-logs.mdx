@@ -2,4 +2,7 @@
 title: "Query Webhook delivery logs"
 sidebarTitle: "Query Webhook delivery logs"
 openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/webhook/logs"
+description: "Check webhook delivery status and responses from the receiver."
 ---
+
+Query up to 30 days at a time. Logs can contain sensitive data and deliveries for other accounts in the tenant. Restrict access to trusted tenant administrators, filter by `webhook_id` when possible, and keep raw logs private.

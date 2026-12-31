@@ -4,7 +4,6 @@
   const REQUIRED_PILL_SELECTOR = '[data-component-part="field-required-pill"]';
   const BLOCKED_ATTR = 'data-api-required-blocked';
   const FILE_SOURCE_ENDPOINT = /\/v1\/app\/doc\/(?:classify|extract\/routed)(?:\/create\/task)?$/;
-  const SHOW_CHILD_ATTRIBUTES_PATTERN = /^(Show child attributes|显示子属性)$/i;
   const REQUEST_SCHEMA_PARAM = 'request-schema';
   const REQUEST_SCHEMA_MAX_RETRIES = 80;
   const REQUEST_SCHEMA_TABS = {
@@ -19,13 +18,11 @@
   };
 
   let scheduled = false;
-  let childAttributesScheduled = false;
   let requestSchemaScheduled = false;
   let requestSchemaRetryCount = 0;
   let requestSchemaRetryTimer;
   let requestSchemaLocationKey = '';
   let appliedSchemaTabs = new WeakSet();
-  const expandedChildAttributeButtons = new WeakSet();
 
   function isVisible(element) {
     if (!(element instanceof HTMLElement)) {
@@ -233,55 +230,36 @@
     }
 
     scheduled = true;
-    window.requestAnimationFrame(updateSendButtons);
-  }
-
-  function isShowChildAttributesButton(element) {
-    if (!(element instanceof HTMLElement)) {
-      return false;
-    }
-
-    const label = (element.getAttribute('aria-label') || element.textContent || '')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    return SHOW_CHILD_ATTRIBUTES_PATTERN.test(label);
-  }
-
-  function childAttributesControls() {
-    const controls = new Set();
-
-    Array.from(document.querySelectorAll('*'))
-      .filter(isShowChildAttributesButton)
-      .forEach((element) => {
-        controls.add(
-          element.closest('button, [role="button"], [tabindex], summary') || element
-        );
-      });
-
-    return Array.from(controls);
-  }
-
-  function expandChildAttributes() {
-    childAttributesScheduled = false;
-
-    childAttributesControls().forEach((control) => {
-      if (expandedChildAttributeButtons.has(control)) {
-        return;
-      }
-
-      expandedChildAttributeButtons.add(control);
-      control.click();
+    window.requestAnimationFrame(() => {
+      updateFieldPathButtons();
+      updateSendButtons();
     });
   }
 
-  function scheduleChildAttributesExpansion() {
-    if (childAttributesScheduled) {
-      return;
-    }
+  function updateFieldPathButtons() {
+    const english = window.location.pathname.startsWith('/en/');
+    const prefixes = document.querySelectorAll(
+      '.mdx-content .api-section [data-component-part="field-name"] > span:first-child'
+    );
+    for (const prefix of prefixes) {
+      if (!prefix.textContent.endsWith('.')) continue;
 
-    childAttributesScheduled = true;
-    window.requestAnimationFrame(expandChildAttributes);
+      // Mintlify renders the parent path in a separate span. Keep it in the DOM
+      // so textContent preserves the original keys, including underscores.
+      const name = prefix.parentElement;
+      const path = name.textContent.trim();
+      let button = name.nextElementSibling;
+      if (!button?.hasAttribute('data-copy-field-path')) {
+        button = document.createElement('button');
+        button.type = 'button';
+        // The field name itself links to the page anchor.
+        name.after(button);
+      }
+      if (button.dataset.copyFieldPath === path) continue;
+      button.dataset.copyFieldPath = path;
+      button.title = english ? `Copy field path ${path}` : `复制字段路径 ${path}`;
+      button.setAttribute('aria-label', button.title);
+    }
   }
 
   function retryRequestSchemaSelection() {
@@ -362,7 +340,6 @@
 
   new MutationObserver(() => {
     scheduleUpdate();
-    scheduleChildAttributesExpansion();
     scheduleRequestSchemaSelection();
   }).observe(document.documentElement, {
     attributes: true,
@@ -371,10 +348,8 @@
   });
 
   window.addEventListener('pageshow', scheduleUpdate);
-  window.addEventListener('pageshow', scheduleChildAttributesExpansion);
   window.addEventListener('pageshow', scheduleRequestSchemaSelection);
   window.addEventListener('popstate', scheduleRequestSchemaSelection);
   scheduleUpdate();
-  scheduleChildAttributesExpansion();
   scheduleRequestSchemaSelection();
 })();

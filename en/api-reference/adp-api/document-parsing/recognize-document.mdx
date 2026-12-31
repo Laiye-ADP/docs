@@ -5,27 +5,8 @@ openapi: "/en/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenan
 description: "Parse a document in the current request and get usage details when available."
 ---
 
-See [File formats and processing limits](/en/guide/file-limits) for supported formats, file sizes, and page limits.
+Check the [file limits](/en/guide/file-limits). For long documents or batches, use [asynchronous parsing](/en/api-reference/adp-api/document-parsing/create-document-recognize-task).
 
 If you omit `model_params.recognize_config.recognize_mode`, the service uses the parsing mode saved in the application. If the application has no saved mode, the default for your environment applies.
 
 Options in `model_params.recognize_config` apply to this request. To change defaults for a custom parsing app, [read its settings](/en/api-reference/adp-api/application-management/get-parsing-application-configuration) and [save changes](/en/api-reference/adp-api/application-management/update-parsing-application). The app uses `parse_mode` and a boolean `enable_highlight`. This request uses `recognize_mode` and `0` or `1` for `enable_highlight`.
-
-Set `model_params.recognize_config.enable_pdf_parse` to `true` to enable **PDF Text First**. ADP first extracts text and tables directly from the PDF. For pages without usable text, it parses the entire page in the selected mode.
-
-To parse only page 2, add the following parameters to the request body. Turning off PDF text priority helps prevent some environments from returning extra pages.
-
-```json
-{
-  "model_params": {
-    "pages": [2],
-    "recognize_config": { "enable_pdf_parse": false }
-  }
-}
-```
-
-After a successful request, check `data.doc_recognize_result[].page_num` for the original page numbers returned. The service accepts `pdf_pic_second_parsing` for compatibility with older requests. Newer versions no longer use it to control image parsing separately.
-
-For Excel files, `data.convert_result.billing` can report processing volume in equivalent pages. It does not report credits charged. A missing field, `null`, or an empty object does not imply zero cost.
-
-On supported versions, a successful response (`data.status=4`) can include an optional top-level `usage` field. It may contain the number of pages in scope, credits recorded at response time (`usage.credits_consumed`), or a breakdown. The service returns the available data without waiting for missing records or estimating costs. Missing usage does not imply zero consumption. Final charges may differ from recorded credits. See [Document usage and recorded credits](/en/api-reference/adp-api/account/get-user-payment).

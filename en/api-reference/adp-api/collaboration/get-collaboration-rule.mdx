@@ -5,10 +5,4 @@ openapi: "/en/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant
 description: "Retrieve human review rules by application ID."
 ---
 
-See [Human collaboration](/en/guide/collaboration) for how to verify whether a rule is active.
-
-## If the rule cannot be found
-
-Check the response `code`. If you receive HTTP 200 with `code=server_error` and the `message` says the application has no rule, verify your region and the application's actual ID, then check whether someone has [created a collaboration rule](/en/api-reference/adp-api/collaboration/create-collaboration-rule) for that application. The code `server_error` alone does not establish whether the rule exists.
-
-When sharing diagnostic information, include the request time, endpoint path, HTTP status, and sanitized error message. Remove request headers, application lists, and the original documents.
+If the response says the rule is missing, check the region and actual app ID, then confirm you have [created the rule](/en/api-reference/adp-api/collaboration/create-collaboration-rule). Follow the [human review guide](/en/guide/collaboration) to verify whether the rule is active.

@@ -7,6 +7,8 @@ description: 按应用 ID 修改自定义抽取、开箱即用抽取或独立分
 
 接口根据 `app_id` 自动识别应用类型。使用[我的应用](/api-reference/adp-api/application-management/list-applications)中的实际应用 ID。只改名称或说明时，提交 `app_id` 和 `app_name` 或 `description` 即可，配置版本保持不变。
 
+修改高速版抽取字段或独立分类类别时，请先[查询应用配置](/api-reference/adp-api/application-management/get-application-configuration)，再提交完整列表，避免遗漏要保留的字段或类别。
+
 ## 自定义抽取和独立分类
 
 | 修改内容 | 如何提交 |

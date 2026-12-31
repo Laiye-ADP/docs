@@ -5,16 +5,6 @@ openapi: "/api-reference/adp-api.yaml GET /open/agentic_doc_processor/{tenant_na
 description: "查询可用模板，将适合的模板添加为自己的应用。"
 ---
 
-ADP 模板市场提供海外发票与收据、国内通用票据、采购订单、送货单、收货单、卡证等抽取模板，以及财务应付、费用报销、财务报表等工作流模板。您可以复用预设字段和处理流程，将合适的模板添加到“我的应用”。
-
-## 查询模板列表
-
-通过本页 GET 接口查询当前账号可用的抽取模板和工作流模板。中国区请求地址为：
-
-```http
-GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templates
-```
-
 用查询参数 `template_type` 选择模板类型。接口不分页，`data.list` 一次返回所有匹配项，`data.range` 为 `null`。
 
 | `template_type` | 返回范围 |
@@ -22,6 +12,10 @@ GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templat
 | `all`（默认） | 先返回可用的文档抽取模板，再返回可用的业务工作流模板 |
 | `extract` | 仅文档抽取模板 |
 | `workflow` | 仅业务工作流模板 |
+
+<span id="查询模板列表">选择模板后，</span>用 `template_key` [将模板添加到我的应用](/api-reference/add-template-application)。如需确认工作流能否运行，请[查询业务工作流模板](/api-reference/adp-api/workflows/list-business-workflow-templates)。
+
+<Accordion title="查看模板类型和抽取字段">
 
 如果原有程序只处理抽取模板，请显式传 `template_type=extract`。需要同时查看抽取模板的输出字段时，可加上 `with_output_schema=true`。
 
@@ -31,8 +25,6 @@ GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templat
 
 每项包含模板标识 `template_key`、名称 `title`、说明 `description`、功能编号 `ai_function` 和类型 `template_type`。用每项的 `template_type` 区分 `extract` 和 `workflow`。工作流模板的 `ai_function` 为 `1501`，即使请求输出字段，`output_schema` 也为 `null`。
 
-### 读取抽取字段
-
 只需查看一个模板时，用列表返回的 `template_key` [查询模板详情](/api-reference/template-detail)。详情接口默认返回该抽取模板的全部预定义字段。
 
 `with_output_schema` 默认为 `false`。传入 `true` 后，`output_schema` 描述模板的预定义字段，不包含某个应用的自定义字段或模板市场的模拟抽取值。请用 `field_key` 匹配字段，用 `description` 显示名称。
@@ -41,15 +33,7 @@ GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templat
 - 海外发票和收据分别在 `anyOf` 中提供字段定义。可通过 `properties.invoice_number` 或 `properties.receipt_number` 区分两种单据。
 - [国内通用多票据](/guide/extraction/domestic-bills)按票种分组。例如，在 `properties.vat_electronic_invoice_new.items.properties` 中读取电子发票普通发票的字段，再从 `goods.items.properties` 读取项目明细列。支持运输服务的票种还提供旅客运输明细 `transport_details` 和货物运输明细 `cargo_details`。
 
-### 选择调用方式
-
-`template_key` 是模板标识，不是运行应用时使用的应用 ID。
-
-例如，添加[收货单](/guide/extraction/receiving-notes)模板时，`template_key` 为 `receiving-note`。直接调用公有云预置应用时，`app_id` 为 <span className="app-id-value"><code>ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5" aria-label="复制收货单应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span>。
-
-如需查看工作流模板是否已添加、能否直接运行，可另行[查询业务工作流模板](/api-reference/adp-api/workflows/list-business-workflow-templates)。
-
-查询后，可按模板类型选择调用方式。
+</Accordion>
 
 - **直接运行预置配置**。使用下方表格中的预置应用 ID 调用对应能力。
 - **添加文档抽取应用**。将 `extract` 项的 `template_key` 传给 `POST /open/agentic_doc_processor/laiye/v1/app-manage/create-from-template`。
@@ -57,16 +41,18 @@ GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templat
 
 ## 直接使用预置模板
 
+抽取和解析时将应用 ID 填入 `app_id`，运行工作流时填入 `application_id`。
+
 查询可直接使用的预置应用时，在[查询应用列表](/api-reference/adp-api/application-management/list-applications)中设置 `source=preset`。模板查询返回的 `template_key` 用于创建应用，不能替代运行时的应用 ID。
 
+<Accordion title="查看并复制预置应用 ID">
 
-如果预置字段已满足需求，可以直接使用下列应用 ID。点击 ID 旁的复制图标即可复制完整内容。可用应用以所在区域和账号权限下的查询结果为准。
-
-| 模板应用名称 | 模板类型 | APP_ID |
+| 模板应用名称 | 模板类型 | 应用 ID |
 | --- | --- | --- |
 | [国内通用票据](/guide/extraction/domestic-bills) | 抽取 | <span className="app-id-value"><code>ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_v9x2y5z8a1b4c7d0e3f6h9j1k4m7" aria-label="复制国内通用票据应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [采购订单](/guide/extraction/purchase-orders) | 抽取 | <span className="app-id-value"><code>ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5" aria-label="复制采购订单应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [送货单](/guide/extraction/delivery-notes) | 抽取 | <span className="app-id-value"><code>ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4" aria-label="复制送货单应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
+| [收货单](/guide/extraction/receiving-notes) | 抽取 | <span className="app-id-value"><code>ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5" aria-label="复制收货单应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [文档解析](/guide/parsing) | 解析 | <span className="app-id-value"><code>ootb_k7m2x9p4v1n8w3q6r5t0y2b4</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_k7m2x9p4v1n8w3q6r5t0y2b4" aria-label="复制文档解析应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [海外发票（国际通用）](/guide/extraction/overseas-invoices#国际通用模式) | 抽取 | <span className="app-id-value"><code>ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2" aria-label="复制海外发票（国际通用）应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [海外发票（东南亚）](/guide/extraction/overseas-invoices#东南亚模式) | 抽取 | <span className="app-id-value"><code>ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8</code><button type="button" className="app-id-copy" data-copy-app-id="ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8" aria-label="复制海外发票（东南亚）应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
@@ -85,4 +71,4 @@ GET https://adp.laiye.com/open/agentic_doc_processor/laiye/v1/app-manage/templat
 | [费用报销](/guide/workflows/expense-reimbursement) | 工作流 | <span className="app-id-value"><code>wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1</code><button type="button" className="app-id-copy" data-copy-app-id="wftp_app_h3k9s1v6p4x8q2m7c5t0a9r1" aria-label="复制费用报销应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 | [财务报表](/guide/workflows/financial-statements) | 工作流 | <span className="app-id-value"><code>wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6</code><button type="button" className="app-id-copy" data-copy-app-id="wftp_app_y6p2m8q4v1c9t3x7n5r0h2k6" aria-label="复制财务报表应用 ID" title="复制应用 ID"><span className="app-id-copy-icon" aria-hidden="true" /></button></span> |
 
-抽取和解析接口使用 `app_id`；工作流运行使用 `application_id`，填写方式见对应接口。需要调整模板配置时，请先添加为自己的应用，再使用该应用的 ID。
+</Accordion>

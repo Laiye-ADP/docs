@@ -9,17 +9,6 @@ description: "上传本地文件并保存下载地址，供工作流或其他支
 
 上传前请查看[文件格式与处理限制](/guide/file-limits)。例如，文档分类和智能匹配抽取要求原文件不超过 100 MiB、260 页。
 
-## 选择共享范围
+为指定工作流上传文件时，请使用[可运行的应用 ID](/api-reference/adp-api/workflows/list-workflow-applications)。使用模板固定 ID 可能导致工作流无法读取文件。
 
-- **用于指定工作流**。保留默认的 `sharing_scope=application`，同时传入[可运行的工作流列表](/api-reference/adp-api/workflows/list-workflow-applications)中的 `id` 作为 `application_id`。从模板创建的应用也可以使用创建响应中的 `data.application_id`。如果省略应用 ID 或填入模板固定 ID，需要校验文件归属的工作流可能无法读取文件。
-- **供当前账号使用**。需要在当前账号下使用文件且不绑定某个应用时，选择 `sharing_scope=user`，可省略 `application_id`。
-
-## 上传后保存哪些字段
-
-| 上传响应 | 后续用途 |
-| --- | --- |
-| `data.download_url` | 填入工作流的 `files[].url`，或文档处理接口的 `file_url` |
-| `data.id` | 作为 `file_id` [查询文件信息](/api-reference/adp-api/workflow-files/get-doc-flow-file) |
-| `data.file_name`、`data.content_type` | 如需明确指定工作流文件名或类型，可分别填入 `files[].name`、`files[].mime_type` |
-
-确认 `data.download_url` 非空后再[运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app)。文件信息查询不会返回下载地址，若已遗失地址且没有其他可用链接，请重新上传原文件。分享日志或截图前，请遮盖下载地址和 API Key。
+请保存 `data.download_url` 供[运行工作流](/api-reference/adp-api/workflows/run-doc-flow-app)或文档处理使用。[查询文件信息](/api-reference/adp-api/workflow-files/get-doc-flow-file)无法取回该地址。分享日志前请遮盖下载地址和 API Key。

@@ -17,6 +17,7 @@ en/api-reference/preset-cards.yaml
 en/api-reference/preset-purchase-orders.yaml
 
 # Local tooling, generated validation artifacts, and non-public review notes
+AGENTS.md
 temp/
 tmp/
 output/

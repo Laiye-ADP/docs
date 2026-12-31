@@ -2,4 +2,7 @@
 title: "修改 Webhook"
 sidebarTitle: "修改 Webhook"
 openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/webhook/update"
+description: "修改 Webhook 的回调地址、订阅事件或应用范围。"
 ---
+
+如需保留原有应用范围，请省略 `app_id`。传入 `null` 或空数组会将订阅范围扩大到账号下的全部应用。

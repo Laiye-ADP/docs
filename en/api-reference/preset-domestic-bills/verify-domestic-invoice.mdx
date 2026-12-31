@@ -2,4 +2,9 @@
 title: "Verify a domestic invoice"
 sidebarTitle: "Verify a domestic invoice"
 openapi: "/en/api-reference/preset-domestic-bills.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/invoice/verify"
+description: "Verify one domestic invoice using the details printed on it."
 ---
+
+Choose the request format for the invoice type below. If you omit `type_key`, ADP uses the “Fully digitalized electronic common invoice” format.
+
+`code=success` confirms the request was processed. Check `data.result.fpVerification` for the verification result.

@@ -7,6 +7,8 @@ description: "Update custom extraction, template-based extraction, or standalone
 
 The API identifies the application type from `app_id`. Use the actual ID from [My Apps](/en/api-reference/adp-api/application-management/list-applications). To rename the app or edit its description, send `app_id` with `app_name` or `description`. This keeps the current version.
 
+Before changing high-speed extraction fields or standalone classification categories, [get the current configuration](/en/api-reference/adp-api/application-management/get-application-configuration). Submit the complete list, including every field or category you want to keep.
+
 ## Custom extraction and standalone classification
 
 | Change | What to send |
