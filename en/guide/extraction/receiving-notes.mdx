@@ -11,14 +11,14 @@ Add the **Receiving Note** template from the [template marketplace](/en/api-refe
 
 Use the standard document extraction endpoints. Send the request to the service in your account's region and include the `X-API-KEY` header. See the [API request guide](/en/api-reference/request-guide).
 
-- **Use the public cloud preset**: Set `app_id` to `ootb_receiving_note`. The template key `receiving-note` is not an application ID.
+- **Use the public cloud preset**: Set `app_id` to `ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5`. The template key `receiving-note` is not an application ID.
 - **Select a specific application**: To use its published fields and settings, [list applications](/en/api-reference/adp-api/application-management/list-applications) with `document_type=receiving-note`. Find the app in `data.list` and copy its `app_id`. Add `source=preset` only to limit the list to system presets.
 
 Synchronous extraction and asynchronous task creation accept the same request body. Replace `file_url` with a direct download URL that the service can access.
 
 ```json
 {
-  "app_id": "ootb_receiving_note",
+  "app_id": "ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5",
   "file_url": "https://files.example.com/receiving-note.pdf"
 }
 ```

@@ -2606,7 +2606,7 @@ components:
             receivingNote:
               summary: Goods receipt note (replace the file URL)
               value:
-                app_id: ootb_receiving_note
+                app_id: ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5
                 file_url: https://files.example.com/receiving-note.pdf
             highSpeedCrossPage:
               summary: Cross-page PDF table enhancement (high-speed)

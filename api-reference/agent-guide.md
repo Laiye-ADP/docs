@@ -169,7 +169,7 @@ console.log(result.data);
 | 采购订单 | `ootb_m9n2p5q8r1t4v7w0x3y6z9a2b5` | 内置 |
 | [送货单](/guide/extraction/delivery-notes) | `ootb_q6v8k2m4t7p9r3w5x1n0z8c2h6j4` | 内置 |
 | 文档解析 | `ootb_k7m2x9p4v1n8w3q6r5t0y2b4` | 内置 |
-| [收货单](/guide/extraction/receiving-notes) | `ootb_receiving_note` | 内置 |
+| [收货单](/guide/extraction/receiving-notes) | `ootb_s4y7b1f9n2d5k8w3m6p0t7r2v9x5` | 内置 |
 | [海外发票（国际通用）](/guide/extraction/overseas-invoices) | `ootb_r3s6t9u2v5w8x1y4z7a0b3c6d9e2` | 内置 |
 | [海外发票（东南亚）](/guide/extraction/overseas-invoices) | `ootb_u2v5w8x1y4z7a0b3c6d9e2f5g8` | 内置 |
 | 银行卡 | `ootb_c2h5k8n1p4q7r0t3v6w9x2y5z8` | 内置 |
