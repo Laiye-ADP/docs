@@ -1,0 +1,67 @@
+---
+title: "提交终审标注"
+sidebarTitle: "提交终审标注"
+openapi: "/api-reference/adp-api.yaml POST /open/agentic_doc_processor/{tenant_name}/v1/app/calibration/documents"
+description: "将人工核对后的整份文档标注导入高速版自定义抽取应用，保留原文、抽取结果和对应的配置版本。"
+---
+
+每次提交一份已成功抽取的文档。导入后可在应用中查看标注，系统不会自动启动优化。
+
+## 找到原抽取请求
+
+使用发起抽取的账号，确保该账号仍有应用修改权限。`app_id` 填原应用 ID。`request_id` 的取值取决于抽取方式。
+
+| 抽取方式 | 提交时使用的 `request_id` |
+| --- | --- |
+| [同步抽取](/api-reference/adp-api/document-extraction/extract-document) | 使用成功响应中的 `data.request_id`。 |
+| [异步抽取](/api-reference/adp-api/document-extraction/create-document-extract-task) | 先[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)。`data.status` 为 `4` 后，使用创建任务返回的 `data.task_id`。 |
+
+原文和抽取结果必须仍可访问。原文仅支持 PNG、JPEG 和无需密码即可打开的 PDF，文件不超过 20 MiB，PDF 不超过 500 页。提交时无需上传原文或指定版本。
+
+## 填写完整标注
+
+按**抽取时的配置**填写全部字段，使用字段标识 `field_key`，不要使用显示名称。`annotation` 必须同时包含 `fields` 和 `tables`，序列化为 UTF-8 后不超过 1 MiB。
+
+下面的订单包含订单号、备注和一行商品明细。审核人确认备注为空，并将数量核对为 12。
+
+```json
+{
+  "app_id": "app_orders_01",
+  "request_id": "req_order_031",
+  "client_document_id": "order_031",
+  "annotation": {
+    "fields": {
+      "order_no": ["PO-031"],
+      "note": []
+    },
+    "tables": {
+      "items": [
+        { "sku": ["A-17"], "quantity": ["12"] }
+      ]
+    }
+  }
+}
+```
+
+- 普通字段和单元格都用字符串数组，数字也要加引号。确认无值时传 `[]`，不要省略字段。
+- 每张表按行提交，每行包含全部列。表格没有数据行时传 `"items": []`。未配置表格时传 `"tables": {}`，未配置普通字段时传 `"fields": {}`。
+- 使用 `application/json` 时，`annotation` 是对象。使用 `multipart/form-data` 时，将整个 `annotation` 序列化为一个 JSON 字符串放入同名表单字段。
+
+## 保存回执与重试
+
+HTTP `201` 且 `code` 为 `success` 时，保存 `data.import_id`，用于[查询标注导入回执](/api-reference/adp-api/document-extraction/get-calibration-import)。`data.data_id` 是导入后的应用文档 ID。
+
+`client_document_id` 可填写业务系统中的文档唯一标识，默认使用 `request_id`。请求超时时，请使用相同参数重试。如果使用了 `Idempotency-Key` 请求头，重试时保持该值不变。
+
+<Warning>
+同一抽取请求或业务文档只能提交一份最终标注。重复提交相同内容会复用已导入的文档。提交不同内容会返回 HTTP `409`，更换幂等键也无法覆盖原标注。
+</Warning>
+
+| 返回结果 | 建议处理 |
+| --- | --- |
+| `404 NOT_FOUND` | 核对账号、应用 ID、抽取请求 ID 和应用修改权限。 |
+| `409 IDEMPOTENCY_CONFLICT` 或 `DOCUMENT_CONFLICT` | 检查是否重复使用了幂等键、抽取请求或业务文档标识。 |
+| `409 SOURCE_UNAVAILABLE` 或 `EXTRACTION_FAILED` | 重新抽取原文，成功后使用新的请求 ID 提交。 |
+| `409 CAPACITY_EXCEEDED` | 应用已达到 1,000 份文档的上限，请先清理不再需要的文档。 |
+| `413` 或 `422` | 检查文件和标注大小、原文格式及字段完整性。`error.path` 可定位出错的字段。 |
+| `429` 或 `503` | `error.retryable` 为 `true` 时稍后重试。收到 `Retry-After` 时，按指定的秒数等待。 |

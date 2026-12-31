@@ -9,6 +9,7 @@ import re
 import yaml
 
 from agent_guide_reference import _fields, _resolve
+from openapi_utils import success_status
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -194,7 +195,7 @@ def api_markdown(openapi: str, en: bool) -> str:
     sections.append("### Responses" if en else "### 响应说明")
     sections.append(_table(("HTTP", "Description" if en else "说明"),
                            [(code, response.get("description", "")) for code, response in responses.items()]))
-    for media in responses["200"].get("content", {}).values():
+    for media in responses[success_status(operation)].get("content", {}).values():
         sections.append("### Main response fields" if en else "### 主要响应字段")
         sections.extend(_field_tables(spec, media["schema"], en, request=False))
         sections.extend(_example(spec, media, "Response example" if en else "响应示例"))

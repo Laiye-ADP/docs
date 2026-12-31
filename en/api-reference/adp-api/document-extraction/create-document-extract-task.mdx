@@ -9,6 +9,8 @@ See [File formats and processing limits](/en/guide/file-limits) for supported fo
 
 Submit an application ID (`app_id`) and one file source. The endpoint immediately returns a `task_id`. Use it to [query the status and extraction result](/en/api-reference/adp-api/document-extraction/query-document-extract-task).
 
+For high-speed custom extraction, keep `data.task_id`. Once extraction succeeds, use it as `request_id` to [submit a final annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document).
+
 [Supported parameters and native file examples](/en/api-reference/adp-api/document-extraction/extract-document)
 
 For purchase orders, cards, and certificates, set `enable_field_value_translation` at the top level of the task creation request. Use `true` to enable translation or `false` to disable it for this task only. Omit it or pass `null` to use the saved application setting. Query the result with the task ID alone.

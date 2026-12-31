@@ -9,6 +9,8 @@ description: 使用一个指定应用创建文档抽取异步任务。
 
 传入应用 ID（`app_id`）和一个文件来源，接口立即返回 `task_id`；随后调用[查询抽取结果](/api-reference/adp-api/document-extraction/query-document-extract-task)获取状态和抽取结果。
 
+使用高速版自定义抽取时，请保存 `data.task_id`。抽取成功后，可将其作为 `request_id` [提交终审标注](/api-reference/adp-api/document-extraction/submit-calibration-document)。
+
 [完整参数适用范围与原生文件示例](/api-reference/adp-api/document-extraction/extract-document)
 
 抽取采购订单或卡证时，在创建任务的请求体顶层设置 `enable_field_value_translation`。传 `true` 开启翻译，传 `false` 关闭翻译，仅对本次任务生效。省略或传 `null` 时沿用应用配置，查询结果时无需再传。

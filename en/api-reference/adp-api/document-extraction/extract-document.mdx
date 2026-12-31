@@ -80,6 +80,8 @@ Check `fpVerification` for each invoice. A missing or empty result or a successf
 
 For background processing, submit an [asynchronous extraction task](/en/api-reference/adp-api/document-extraction/create-document-extract-task) and save the task ID to query the result. For troubleshooting, see [Common errors](/en/api-reference/error-codes).
 
+For high-speed custom extraction, save `data.request_id` from the successful response to [submit a final annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document) after review.
+
 ## Application guides
 
 Set `app_id` to choose the application. The request and response structures on this page apply across applications. See the corresponding guide for use cases, fields, and supported settings.

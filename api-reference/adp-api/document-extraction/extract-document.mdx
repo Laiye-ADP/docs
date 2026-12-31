@@ -80,6 +80,8 @@ description: 使用一个指定应用同步抽取文档字段。
 
 需要后台处理时，使用[文档抽取（异步）](/api-reference/adp-api/document-extraction/create-document-extract-task)，保存任务 ID 后查询结果。错误处理见[常见错误](/api-reference/error-codes)。
 
+高速版自定义抽取成功后，请保存 `data.request_id`，以便在人工核对后[提交终审标注](/api-reference/adp-api/document-extraction/submit-calibration-document)。
+
 ## 功能与配置指南
 
 通过 `app_id` 选择目标应用。各功能的场景、字段和可用配置请先查看对应指南；本页说明统一请求结构与响应。

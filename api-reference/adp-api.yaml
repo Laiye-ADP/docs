@@ -140,6 +140,141 @@ paths:
           $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/calibration/documents:
+    post:
+      tags:
+      - 文档抽取
+      summary: 提交终审标注
+      description: 为一次成功的高速版自定义抽取提交一份完整标注。系统按抽取请求关联原文、结果和版本，不会自动启动优化。同一请求重复提交相同内容会复用已导入的文档，更改内容会返回 409。
+      operationId: submitCalibrationDocument
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - name: Idempotency-Key
+        in: header
+        required: false
+        description: 可选的幂等键。重试时使用同一键和相同内容。省略时按抽取请求去重。
+        schema:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+      requestBody:
+        required: true
+        description: 仅提交标注，不上传文件或指定版本。annotation 最大为 1 MiB。
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalibrationSubmission'
+            example:
+              app_id: app_orders_01
+              request_id: req_order_031
+              client_document_id: order_031
+              annotation:
+                fields:
+                  order_no: ["PO-031"]
+                  note: []
+                tables:
+                  items:
+                  - sku: ["A-17"]
+                    quantity: ["12"]
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalibrationForm'
+            example:
+              app_id: app_orders_01
+              request_id: req_order_031
+              client_document_id: order_031
+              annotation: '{"fields":{"order_no":["PO-031"],"note":[]},"tables":{"items":[{"sku":["A-17"],"quantity":["12"]}]}}'
+      responses:
+        '201':
+          $ref: '#/components/responses/CalibrationImportReceipt'
+        '400':
+          description: 请求格式或标识不合法、有重复字段、上传了文件，或原文无效。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+        '404':
+          $ref: '#/components/responses/CalibrationNotFound'
+        '409':
+          description: 重复提交的标注冲突、抽取失败、原文或版本不可用，或应用文档数已达上限。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+              example:
+                code: DOCUMENT_CONFLICT
+                message: 该抽取请求或业务文档已提交过不同的标注。
+                tips: null
+                error:
+                  code: DOCUMENT_CONFLICT
+                  message: 该抽取请求或业务文档已提交过不同的标注。
+                  client_document_id: order_031
+                  path: null
+                  retryable: false
+        '413':
+          description: 标注超过 1 MiB 或原文超过 20 MiB。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+        '422':
+          description: 标注不完整、字段不匹配或原文格式不支持。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+              example:
+                code: INVALID_ANNOTATION
+                message: 缺少已核对的字段标注，无值时传空数组。
+                tips: null
+                error:
+                  code: INVALID_ANNOTATION
+                  message: 缺少已核对的字段标注，无值时传空数组。
+                  client_document_id: order_031
+                  path: tables.items[0].quantity
+                  retryable: false
+        '429':
+          description: 导入繁忙，请按 Retry-After 指定的秒数等待后重试。
+          headers:
+            Retry-After:
+              description: 建议等待的秒数。
+              schema:
+                type: integer
+                example: 10
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+        '503':
+          description: 原文或结果尚未就绪，或暂时无法读取、保存文件。请稍后用相同参数重试。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/calibration/imports/{import_id}:
+    get:
+      tags:
+      - 文档抽取
+      summary: 查询标注导入回执
+      description: 查询当前账号提交的标注，查看文档处理状态、标注确认状态、原抽取结果能否复用以及与当前已发布版本的兼容性。回执不包含标注原文。
+      operationId: getCalibrationImport
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - name: import_id
+        in: path
+        required: true
+        description: 提交终审标注返回的 data.import_id。
+        schema:
+          type: string
+          minLength: 1
+        example: imp_order_031
+      responses:
+        '200':
+          $ref: '#/components/responses/CalibrationImportReceipt'
+        '404':
+          $ref: '#/components/responses/CalibrationNotFound'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}:
     post:
       tags: [文档抽取]
@@ -2938,6 +3073,36 @@ components:
                 report_mode: task_package
                 format: html
   responses:
+    CalibrationImportReceipt:
+      description: 标注已导入。保存 data.import_id，后续可查询最新回执。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CalibrationReceiptResponse'
+          example:
+            code: success
+            message: ''
+            tips: null
+            data:
+              import_id: imp_order_031
+              request_id: req_order_031
+              client_document_id: order_031
+              data_id: doc_order_031
+              app_id: app_orders_01
+              import_status: IMPORTED
+              reference_version_id: ver_01
+              published_version_id: ver_01
+              truth_status: CONFIRMED
+              prediction_status: READY
+              compatibility: COMPATIBLE
+              issues: []
+              errors: []
+    CalibrationNotFound:
+      description: 应用、抽取记录或导入文档不存在，或当前账号无权访问。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CalibrationErrorResponse'
     SimpleResponse:
       description: 通用响应。
       content:
@@ -3797,6 +3962,166 @@ components:
           schema:
             $ref: '#/components/schemas/WorkflowRunExportResponse'
   schemas:
+    CalibrationIdentifier:
+      type: string
+      minLength: 1
+      maxLength: 255
+      pattern: '\S'
+    CalibrationFields:
+      type: object
+      description: 用字段标识作为键，每个值都是字符串数组。确认无值时传空数组。
+      propertyNames:
+        pattern: '\S'
+      additionalProperties:
+        type: array
+        items:
+          type: string
+    CalibrationAnnotation:
+      type: object
+      additionalProperties: false
+      required: [fields, tables]
+      description: 按原抽取版本的字段配置提交完整标注。普通字段、表格和每行的列均须齐全。
+      properties:
+        fields:
+          $ref: '#/components/schemas/CalibrationFields'
+          description: 普通字段按 field_key 填写。没有普通字段时传空对象。
+        tables:
+          type: object
+          description: 按表格标识填写行数组，每行按列标识填写。表格没有行时传空数组，未配置表格时传空对象。
+          propertyNames:
+            pattern: '\S'
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/CalibrationFields'
+    CalibrationSubmission:
+      type: object
+      additionalProperties: false
+      required: [app_id, request_id, annotation]
+      properties:
+        app_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: 原高速版自定义抽取应用的 ID。
+        request_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: 同步抽取使用 data.request_id，异步抽取成功后使用创建任务返回的 data.task_id。
+        client_document_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: 业务系统中的文档唯一标识。省略时使用 request_id。
+        annotation:
+          $ref: '#/components/schemas/CalibrationAnnotation'
+    CalibrationForm:
+      type: object
+      additionalProperties: false
+      required: [app_id, request_id, annotation]
+      properties:
+        app_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: 原高速版自定义抽取应用的 ID。
+        request_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: 同步抽取使用 data.request_id，异步抽取成功后使用创建任务返回的 data.task_id。
+        client_document_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: 业务系统中的文档唯一标识。省略时使用 request_id。
+        annotation:
+          type: string
+          description: 将完整的 fields 和 tables 对象一起序列化为一个 UTF-8 JSON 字符串，最大为 1 MiB。
+    CalibrationReceiptResponse:
+      type: object
+      required: [code, data]
+      properties:
+        code:
+          type: string
+          enum: [success]
+        message:
+          type: string
+        tips:
+          type: [string, 'null']
+        data:
+          $ref: '#/components/schemas/CalibrationReceipt'
+    CalibrationReceipt:
+      type: object
+      required: [import_id, client_document_id, data_id, app_id, import_status, reference_version_id, published_version_id, truth_status, prediction_status, compatibility, issues]
+      properties:
+        import_id:
+          type: string
+          description: 本次导入的回执 ID，用于查询最新状态。
+        request_id:
+          type: [string, 'null']
+          description: 原同步抽取的请求 ID 或异步任务 ID。
+        client_document_id:
+          type: string
+          description: 业务系统中的文档标识。
+        data_id:
+          type: string
+          description: 导入后在应用内生成的文档 ID。
+        app_id:
+          type: string
+          description: 所属高速版自定义抽取应用 ID。
+        import_status:
+          type: string
+          enum: [IMPORTED]
+          description: 标注已导入。文档处理状态见 errors。
+        reference_version_id:
+          type: string
+          description: 原抽取请求使用的配置版本 ID。
+        published_version_id:
+          type: string
+          description: 查询时应用已发布的配置版本 ID。
+        truth_status:
+          type: string
+          enum: [CONFIRMED, PENDING]
+          description: CONFIRMED 表示标注已确认，PENDING 表示仍需确认。
+        prediction_status:
+          type: string
+          enum: [READY, MISSING]
+          description: READY 表示可以复用原抽取结果，MISSING 表示当前没有可复用的结果。
+        compatibility:
+          type: string
+          enum: [COMPATIBLE, INCOMPATIBLE, UNCONFIRMED, NO_VERSION]
+          description: 标注与当前已发布配置的兼容状态，依次为兼容、不兼容、未确认、无可比对版本。
+        issues:
+          type: array
+          description: 与当前版本不匹配的字段或列标识。
+          items:
+            type: string
+        errors:
+          type: array
+          description: 文档处理提示。PROCESSING 表示仍在处理，DOCUMENT_FAILED 表示处理失败，NO_FILE 表示原文不可用。
+          items:
+            $ref: '#/components/schemas/CalibrationErrorDetail'
+    CalibrationErrorDetail:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: 错误或处理状态的标识。
+        message:
+          type: string
+          description: 错误或处理状态说明。
+        client_document_id:
+          type: [string, 'null']
+          description: 关联的业务文档标识。
+        path:
+          type: [string, 'null']
+          description: 出错的标注字段路径，例如 tables.items[0].quantity。
+        retryable:
+          type: boolean
+          description: 是否可稍后重试当前操作。
+    CalibrationErrorResponse:
+      type: object
+      required: [code, message, error]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        tips:
+          type: [string, 'null']
+        error:
+          $ref: '#/components/schemas/CalibrationErrorDetail'
     WorkflowRunResultResponse:
       allOf:
         - $ref: '#/components/schemas/DocFlowRunResponse'
@@ -5097,6 +5422,7 @@ components:
       properties:
         task_id:
           type: string
+          description: 异步任务 ID。高速版自定义抽取成功后，可用作提交终审标注的 request_id。
         response_type:
           type: string
           const: extract
@@ -5150,6 +5476,10 @@ components:
           description: 已升级服务返回的固定能力标识。为兼容旧响应保留可选；null 不是合法标识。
         task_id:
           type: string
+        request_id:
+          type: string
+          readOnly: true
+          description: 高速版自定义抽取同步成功时返回的请求 ID，可用于提交终审标注。异步抽取请使用创建任务时返回的 task_id。
         file_url:
           type: string
         message:

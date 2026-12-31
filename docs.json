@@ -186,7 +186,9 @@
                       "api-reference/adp-api/document-extraction/extract-document-direct-fast",
                       "api-reference/adp-api/document-extraction/extract-document",
                       "api-reference/adp-api/document-extraction/create-document-extract-task",
-                      "api-reference/adp-api/document-extraction/query-document-extract-task"
+                      "api-reference/adp-api/document-extraction/query-document-extract-task",
+                      "api-reference/adp-api/document-extraction/submit-calibration-document",
+                      "api-reference/adp-api/document-extraction/get-calibration-import"
                     ]
                   },
                   {
@@ -594,7 +596,9 @@
                       "en/api-reference/adp-api/document-extraction/extract-document-direct-fast",
                       "en/api-reference/adp-api/document-extraction/extract-document",
                       "en/api-reference/adp-api/document-extraction/create-document-extract-task",
-                      "en/api-reference/adp-api/document-extraction/query-document-extract-task"
+                      "en/api-reference/adp-api/document-extraction/query-document-extract-task",
+                      "en/api-reference/adp-api/document-extraction/submit-calibration-document",
+                      "en/api-reference/adp-api/document-extraction/get-calibration-import"
                     ]
                   },
                   {

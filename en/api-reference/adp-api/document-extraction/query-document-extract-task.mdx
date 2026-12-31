@@ -7,6 +7,8 @@ description: "Query the status and result of a single-application extraction tas
 
 Use the `task_id` returned by [asynchronous extraction](/en/api-reference/adp-api/document-extraction/create-document-extract-task). Once processing finishes, the response includes the configuration version used and the fields configured for the application.
 
+After a high-speed custom extraction task reaches `data.status=4`, you can [submit a final annotation](/en/api-reference/adp-api/document-extraction/submit-calibration-document) with the original task ID as `request_id`.
+
 [Supported parameters and native file examples](/en/api-reference/adp-api/document-extraction/extract-document)
 
 The numeric `status` values are `0` (unknown), `1` (ready), `2` (running), `4` (succeeded), `5` (failed), and `6` (cancelled or rejected). For multiple global invoices or receipts, `tickets` and `extraction_result` grouped by type can both describe the same results. Record each invoice only once.

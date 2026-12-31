@@ -140,6 +140,141 @@ paths:
           $ref: '#/components/responses/DocumentExtractTaskQueryResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/calibration/documents:
+    post:
+      tags:
+      - Document extraction
+      summary: Submit a final annotation
+      description: Submit a complete annotation for one successful high-speed custom extraction. ADP links the original file, result and version without starting optimization. An identical retry reuses the imported document. Changing the submission for the same extraction returns 409.
+      operationId: submitCalibrationDocument
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - name: Idempotency-Key
+        in: header
+        required: false
+        description: Optional idempotency key. Retry with the same key and content. If omitted, ADP deduplicates by extraction request.
+        schema:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+      requestBody:
+        required: true
+        description: Send only the annotation and identifiers. Do not upload a file or specify a version. The maximum annotation size is 1 MiB.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalibrationSubmission'
+            example:
+              app_id: app_orders_01
+              request_id: req_order_031
+              client_document_id: order_031
+              annotation:
+                fields:
+                  order_no: ["PO-031"]
+                  note: []
+                tables:
+                  items:
+                  - sku: ["A-17"]
+                    quantity: ["12"]
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalibrationForm'
+            example:
+              app_id: app_orders_01
+              request_id: req_order_031
+              client_document_id: order_031
+              annotation: '{"fields":{"order_no":["PO-031"],"note":[]},"tables":{"items":[{"sku":["A-17"],"quantity":["12"]}]}}'
+      responses:
+        '201':
+          $ref: '#/components/responses/CalibrationImportReceipt'
+        '400':
+          description: Invalid request format, identifier or source file, duplicate fields, or an unexpected file upload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+        '404':
+          $ref: '#/components/responses/CalibrationNotFound'
+        '409':
+          description: The submission conflicts with an earlier one, extraction failed, the source or version is unavailable, or the application has reached its document limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+              example:
+                code: DOCUMENT_CONFLICT
+                message: The extraction request or business document already has a different annotation.
+                tips: null
+                error:
+                  code: DOCUMENT_CONFLICT
+                  message: The extraction request or business document already has a different annotation.
+                  client_document_id: order_031
+                  path: null
+                  retryable: false
+        '413':
+          description: The annotation exceeds 1 MiB or the original file exceeds 20 MiB.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+        '422':
+          description: The annotation is incomplete, its fields do not match, or the source format is unsupported.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+              example:
+                code: INVALID_ANNOTATION
+                message: Missing field annotation. Use an empty array for a confirmed empty value.
+                tips: null
+                error:
+                  code: INVALID_ANNOTATION
+                  message: Missing field annotation. Use an empty array for a confirmed empty value.
+                  client_document_id: order_031
+                  path: tables.items[0].quantity
+                  retryable: false
+        '429':
+          description: Import is busy. Wait the number of seconds in Retry-After before retrying.
+          headers:
+            Retry-After:
+              description: Suggested delay in seconds.
+              schema:
+                type: integer
+                example: 10
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+        '503':
+          description: The source or result is not ready, or the file is temporarily unavailable. Retry later with the same parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalibrationErrorResponse'
+  /open/agentic_doc_processor/{tenant_name}/v1/app/calibration/imports/{import_id}:
+    get:
+      tags:
+      - Document extraction
+      summary: Get an annotation import receipt
+      description: Check document processing, annotation confirmation, prediction reuse and compatibility with the current published version for an import made by your account. The receipt does not contain the submitted values.
+      operationId: getCalibrationImport
+      security:
+      - ApiKeyAuth: []
+      parameters:
+      - $ref: '#/components/parameters/TenantName'
+      - name: import_id
+        in: path
+        required: true
+        description: The data.import_id returned when submitting the final annotation.
+        schema:
+          type: string
+          minLength: 1
+        example: imp_order_031
+      responses:
+        '200':
+          $ref: '#/components/responses/CalibrationImportReceipt'
+        '404':
+          $ref: '#/components/responses/CalibrationNotFound'
   /open/agentic_doc_processor/{tenant_name}/v1/app/doc/extract/cancel/task/{task_id}:
     post:
       tags: [Document Extraction]
@@ -2961,6 +3096,36 @@ components:
                 report_mode: task_package
                 format: html
   responses:
+    CalibrationImportReceipt:
+      description: Annotation imported. Save data.import_id to retrieve the latest receipt.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CalibrationReceiptResponse'
+          example:
+            code: success
+            message: ''
+            tips: null
+            data:
+              import_id: imp_order_031
+              request_id: req_order_031
+              client_document_id: order_031
+              data_id: doc_order_031
+              app_id: app_orders_01
+              import_status: IMPORTED
+              reference_version_id: ver_01
+              published_version_id: ver_01
+              truth_status: CONFIRMED
+              prediction_status: READY
+              compatibility: COMPATIBLE
+              issues: []
+              errors: []
+    CalibrationNotFound:
+      description: The application, extraction record or imported document is missing or inaccessible to this account.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CalibrationErrorResponse'
     SimpleResponse:
       description: Common response.
       content:
@@ -3849,6 +4014,166 @@ components:
               started_at: '2026-04-30T10:00:00Z'
               ended_at: '2026-04-30T10:00:05Z'
   schemas:
+    CalibrationIdentifier:
+      type: string
+      minLength: 1
+      maxLength: 255
+      pattern: '\S'
+    CalibrationFields:
+      type: object
+      description: Map each field key to an array of strings. Send an empty array for a confirmed empty value.
+      propertyNames:
+        pattern: '\S'
+      additionalProperties:
+        type: array
+        items:
+          type: string
+    CalibrationAnnotation:
+      type: object
+      additionalProperties: false
+      required: [fields, tables]
+      description: Submit all fields, tables and columns in each row as defined by the original extraction version.
+      properties:
+        fields:
+          $ref: '#/components/schemas/CalibrationFields'
+          description: Use field_key for each non-table field. Send an empty object if none are configured.
+        tables:
+          type: object
+          description: Map each table key to an ordered array of rows keyed by column. Use an empty array for a table with no rows and an empty object if no tables are configured.
+          propertyNames:
+            pattern: '\S'
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/CalibrationFields'
+    CalibrationSubmission:
+      type: object
+      additionalProperties: false
+      required: [app_id, request_id, annotation]
+      properties:
+        app_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: ID of the high-speed custom extraction application used for the original request.
+        request_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: Use data.request_id for synchronous extraction or data.task_id from task creation after asynchronous extraction succeeds.
+        client_document_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: Unique document identifier in your system. Defaults to request_id.
+        annotation:
+          $ref: '#/components/schemas/CalibrationAnnotation'
+    CalibrationForm:
+      type: object
+      additionalProperties: false
+      required: [app_id, request_id, annotation]
+      properties:
+        app_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: ID of the high-speed custom extraction application used for the original request.
+        request_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: Use data.request_id for synchronous extraction or data.task_id from task creation after asynchronous extraction succeeds.
+        client_document_id:
+          $ref: '#/components/schemas/CalibrationIdentifier'
+          description: Unique document identifier in your system. Defaults to request_id.
+        annotation:
+          type: string
+          description: Serialize the object containing fields and tables as a single UTF-8 JSON string up to 1 MiB.
+    CalibrationReceiptResponse:
+      type: object
+      required: [code, data]
+      properties:
+        code:
+          type: string
+          enum: [success]
+        message:
+          type: string
+        tips:
+          type: [string, 'null']
+        data:
+          $ref: '#/components/schemas/CalibrationReceipt'
+    CalibrationReceipt:
+      type: object
+      required: [import_id, client_document_id, data_id, app_id, import_status, reference_version_id, published_version_id, truth_status, prediction_status, compatibility, issues]
+      properties:
+        import_id:
+          type: string
+          description: Receipt ID for checking the latest import status.
+        request_id:
+          type: [string, 'null']
+          description: Original synchronous request ID or asynchronous task ID.
+        client_document_id:
+          type: string
+          description: Document ID in your system.
+        data_id:
+          type: string
+          description: ID of the document created in the application.
+        app_id:
+          type: string
+          description: ID of the high-speed custom extraction application.
+        import_status:
+          type: string
+          enum: [IMPORTED]
+          description: The annotation was imported. Check errors for document processing status.
+        reference_version_id:
+          type: string
+          description: Configuration version used for the original extraction.
+        published_version_id:
+          type: string
+          description: Published configuration version at the time of the response.
+        truth_status:
+          type: string
+          enum: [CONFIRMED, PENDING]
+          description: CONFIRMED means the annotation is confirmed. PENDING means confirmation is still needed.
+        prediction_status:
+          type: string
+          enum: [READY, MISSING]
+          description: READY means the original extraction result can be reused. MISSING means no reusable result is currently available.
+        compatibility:
+          type: string
+          enum: [COMPATIBLE, INCOMPATIBLE, UNCONFIRMED, NO_VERSION]
+          description: Whether the annotation matches the current published configuration, is incompatible, is unconfirmed, or has no version to compare against.
+        issues:
+          type: array
+          description: Field or column keys that do not match the current version.
+          items:
+            type: string
+        errors:
+          type: array
+          description: Document processing details. PROCESSING means work is in progress, DOCUMENT_FAILED indicates a processing failure, and NO_FILE means the source is unavailable.
+          items:
+            $ref: '#/components/schemas/CalibrationErrorDetail'
+    CalibrationErrorDetail:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Error or processing status code.
+        message:
+          type: string
+          description: Description of the error or processing status.
+        client_document_id:
+          type: [string, 'null']
+          description: Associated document ID in your system.
+        path:
+          type: [string, 'null']
+          description: Path to the invalid annotation field, such as tables.items[0].quantity.
+        retryable:
+          type: boolean
+          description: Whether you can retry the operation later.
+    CalibrationErrorResponse:
+      type: object
+      required: [code, message, error]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        tips:
+          type: [string, 'null']
+        error:
+          $ref: '#/components/schemas/CalibrationErrorDetail'
     WorkflowRunResultResponse:
       allOf:
         - $ref: '#/components/schemas/WorkflowRunResponse'
@@ -5181,6 +5506,7 @@ components:
       properties:
         task_id:
           type: string
+          description: Asynchronous task ID. After high-speed custom extraction succeeds, use it as request_id when submitting a final annotation.
         response_type:
           type: string
           const: extract
@@ -5234,6 +5560,10 @@ components:
           description: Fixed capability tag from upgraded services. Optional for older responses; null is not valid.
         task_id:
           type: string
+        request_id:
+          type: string
+          readOnly: true
+          description: Request ID for a successful synchronous high-speed custom extraction. Use it to submit a final annotation. For asynchronous extraction, use task_id from task creation.
         file_url:
           type: string
         message:

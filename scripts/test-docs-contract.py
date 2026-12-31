@@ -72,7 +72,8 @@ def operations(spec):
 
 
 def response_schema(spec, operation_id):
-    response = contract.resolve(spec, operations(spec)[operation_id]["responses"]["200"])
+    operation = operations(spec)[operation_id]
+    response = contract.resolve(spec, operation["responses"][contract.success_status(operation)])
     return response["content"]["application/json"]["schema"]
 
 
@@ -498,6 +499,9 @@ class DocsContractTests(unittest.TestCase):
                     with self.subTest(operation=operation_id):
                         instance_validator(spec, media["schema"]).validate(media["example"])
                         params = [contract.resolve(spec, item) for item in operation.get("parameters", [])]
+                        if media["schema"].get("$ref") == "#/components/schemas/CalibrationErrorResponse":
+                            self.assertEqual(media["example"]["error"]["path"], "tables.items[0].quantity")
+                            continue
                         for error in media["example"]["detail"]:
                             loc = error["loc"]
                             if loc[0] == "query":
@@ -976,6 +980,67 @@ class DocsContractTests(unittest.TestCase):
                 self.assertTrue(instance_validator(spec, {"anyOf": branches}).is_valid({}))
                 self.assertFalse(instance_validator(spec, {"oneOf": branches}).is_valid({}))
 
+    def test_calibration_submission_requires_complete_typed_annotation(self):
+        for lang, spec in self.specs.items():
+            with self.subTest(lang=lang):
+                submit = spec["paths"]["/open/agentic_doc_processor/{tenant_name}/v1/app/calibration/documents"]["post"]
+                self.assertEqual(submit["operationId"], "submitCalibrationDocument")
+                self.assertEqual(contract.success_status(submit), "201")
+                headers = [p["name"] for p in submit["parameters"] if p.get("in") == "header"]
+                self.assertIn("Idempotency-Key", headers)
+                media = submit["requestBody"]["content"]
+                body = media["application/json"]
+                form = media["multipart/form-data"]
+                sample = body["example"]
+                fields = sample["annotation"]["fields"]
+                self.assertEqual(json.loads(form["example"]["annotation"]), sample["annotation"])
+                validate = instance_validator(spec, body["schema"])
+                validate.validate(sample)
+                minimum = {key: sample[key] for key in ("app_id", "request_id", "annotation")}
+                validate.validate(minimum)
+                for key in minimum:
+                    self.assertFalse(validate.is_valid({k: v for k, v in minimum.items() if k != key}))
+                for change in (
+                    {"request_id": " "}, {"client_document_id": "x" * 256}, {"version_id": "v1"},
+                    {"annotation": form["example"]["annotation"]},
+                    {"annotation": {"fields": fields}}, {"annotation": {"tables": {}}},
+                    {"annotation": {"fields": {"note": "text"}, "tables": {}}},
+                    {"annotation": {"fields": fields, "tables": {"items": [{"quantity": [12]}]}}},
+                ):
+                    self.assertFalse(validate.is_valid({**sample, **change}), change)
+                form_validator = instance_validator(spec, form["schema"])
+                form_validator.validate(form["example"])
+                self.assertFalse(form_validator.is_valid(sample))
+                self.assertFalse(form_validator.is_valid({**form["example"], "file": "unexpected"}))
+
+    def test_calibration_receipt_and_error_examples(self):
+        for lang, spec in self.specs.items():
+            with self.subTest(lang=lang):
+                api = operations(spec)
+                submit = api["submitCalibrationDocument"]
+                query = spec["paths"]["/open/agentic_doc_processor/{tenant_name}/v1/app/calibration/imports/{import_id}"]["get"]
+                self.assertEqual(query["operationId"], "getCalibrationImport")
+                self.assertNotIn("requestBody", query)
+                created = contract.resolve(spec, submit["responses"]["201"])
+                self.assertEqual(created, contract.resolve(spec, query["responses"]["200"]))
+                receipt = created["content"]["application/json"]["example"]
+                validate = instance_validator(spec, response_schema(spec, "submitCalibrationDocument"))
+                validate.validate(receipt)
+                data = receipt["data"]
+                self.assertEqual(data["request_id"], submit["requestBody"]["content"]["application/json"]["example"]["request_id"])
+                self.assertTrue(data["import_id"])
+                self.assertFalse(validate.is_valid({**receipt, "data": {**data, "truth_status": "UNKNOWN"}}))
+                validate.validate({**receipt, "data": {
+                    **data, "prediction_status": "MISSING",
+                    "errors": [{"code": "PROCESSING", "message": "Processing", "retryable": True}],
+                }})
+                for status in ("409", "422"):
+                    media = submit["responses"][status]["content"]["application/json"]
+                    instance_validator(spec, media["schema"]).validate(media["example"])
+                extract = spec["components"]["schemas"]["DocumentExtractData"]
+                self.assertEqual(extract["properties"]["request_id"]["type"], "string")
+                self.assertNotIn("request_id", extract.get("required", []))
+
     def test_domestic_invoice_verification_is_opt_in_for_both_extraction_modes(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language):
@@ -1008,7 +1073,7 @@ class DocsContractTests(unittest.TestCase):
     def test_authentication_guard_controls(self):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
-                self.assertEqual(contract.check_api_key_auth(spec), 58)
+                self.assertEqual(contract.check_api_key_auth(spec), 60)
             for name, mutate in (
                 ("noncanonical_header", lambda candidate:
                  candidate["components"]["securitySchemes"]["ApiKeyAuth"].__setitem__("name", "X-API-Key")),
@@ -1028,7 +1093,7 @@ class DocsContractTests(unittest.TestCase):
         for language, spec in self.specs.items():
             with self.subTest(language=language, control="positive"):
                 self.assertEqual(contract.check_tenant_parameters(spec), {
-                    "parameterized_tenant_operations": 46, "literal_tenant_operations": 12,
+                    "parameterized_tenant_operations": 48, "literal_tenant_operations": 12,
                 })
             for field, value in (("default", "laiye"), ("const", "laiye"), ("minLength", 0)):
                 with self.subTest(language=language, mutation=field):

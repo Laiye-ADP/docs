@@ -16,6 +16,8 @@ from jsonschema import Draft202012Validator
 from openapi_spec_validator import validate
 from referencing import Registry, Resource
 
+from openapi_utils import success_status
+
 ROOT = Path(__file__).resolve().parents[1]
 METHODS = {"get", "post", "put", "patch", "delete", "head", "options"}
 DOCUMENT_RESULT_MODELS = {
@@ -124,7 +126,7 @@ def check_document_open_errors(spec: dict, source: object = "spec", *, preset: b
         for method, operation in item.items():
             if method not in METHODS:
                 continue
-            response = resolve(spec, operation["responses"]["200"])
+            response = resolve(spec, operation["responses"][success_status(operation)])
             schema = response["content"]["application/json"]["schema"]
             error = find_response_property(spec, schema, "error")
             if error is None:
@@ -354,7 +356,7 @@ def check_spec(path: Path) -> dict:
             if method not in METHODS:
                 continue
             count += 1
-            response = resolve(spec, operation["responses"].get("200", {}))
+            response = resolve(spec, operation["responses"][success_status(operation)])
             content = response.get("content", {})
             assert content and all(media.get("schema") for media in content.values()), f"{path}: missing successful schema for {method} {route}"
             for media in content.values():
@@ -498,8 +500,11 @@ def main() -> int:
             for method, operation in item.items():
                 if method not in METHODS:
                     continue
-                cn_response = resolve(cn, operation["responses"]["200"])
-                en_response = resolve(en, en["paths"][route][method]["responses"]["200"])
+                status = success_status(operation)
+                en_operation = en["paths"][route][method]
+                assert status == success_status(en_operation), f"CN/EN success status drift: {route}"
+                cn_response = resolve(cn, operation["responses"][status])
+                en_response = resolve(en, en_operation["responses"][status])
                 for mime, media in cn_response["content"].items():
                     cn_schema = resolve(cn, media["schema"])
                     en_schema = resolve(en, en_response["content"][mime]["schema"])

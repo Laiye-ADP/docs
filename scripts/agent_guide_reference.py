@@ -9,6 +9,8 @@ from collections import OrderedDict
 from copy import deepcopy
 import json
 
+from openapi_utils import success_status
+
 
 METHODS = {"get", "post", "put", "patch", "delete", "head", "options"}
 CORE_RESPONSE_FIELDS = {
@@ -248,12 +250,12 @@ def _body_profile(spec: dict, operation: dict) -> str:
     # Advanced long-document policies are intentionally not part of the core
     # guide. Do not leave an undefined nested model name in a one-file recipe.
     body = deepcopy(_resolve(spec, operation["requestBody"]))
-    for media in body.get("content", {}).values():
+    for mime, media in body.get("content", {}).items():
         fields, required = _fields(spec, media.get("schema", {}))
         fields.pop("long_doc_config", None)
         summary = ";".join(_field(spec, name, schemas, name in required) for name, schemas in fields.items())
         rules = ";".join(_unions(spec, media.get("schema", {})))
-        return ("multipart:" if "multipart/form-data" in body.get("content", {}) else "") + summary + (";" + rules if rules else "")
+        return ("multipart:" if mime == "multipart/form-data" else "") + summary + (";" + rules if rules else "")
     return ""
 
 
@@ -288,6 +290,8 @@ def _response_projection(value: object, name: str = "") -> object:
 def _nested_inputs(en: bool, specs: dict) -> list[str]:
     # Concrete minimum examples are shared by corresponding input model names.
     examples = OrderedDict([
+        ("CalibrationIdentifier", "order_031"),
+        ("CalibrationAnnotation", {"fields": {"order_no": ["PO-031"], "note": []}, "tables": {"items": [{"sku": ["A-17"], "quantity": ["12"]}]}}),
         ("DocumentRecognizeModelParams", {"pages": [1], "recognize_config": {"recognize_mode": "standard", "enable_highlight": 1}}),
         ("HighSpeedExtractionFieldConfig", {"field_key": "items", "field_name": "Items", "field_type": "table", "sub_fields": [{"field_key": "item_name", "field_name": "Item", "field_type": "string"}]}),
         ("ExtractionFieldConfig", {"field_name": "Invoice number", "field_type": "string"}),
@@ -356,13 +360,13 @@ def compact_reference(en: bool, specs: dict) -> list[str]:
                 body = _body_profile(spec, operation)
                 if body and body not in profiles:
                     profiles[body] = f"P{len(profiles) + 1}"
-                response = _resolve(spec, operation.get("responses", {}).get("200", {}))
+                response = _resolve(spec, operation["responses"][success_status(operation)])
                 sample = _sample(spec, response.get("content", {}).get("application/json", {}).get("schema", {}))
                 # Share the success envelope once, keeping bare account objects
                 # visibly distinct instead of pretending every API returns data.
                 wrapped = isinstance(sample, dict) and "code" in sample and "data" in sample
-                if operation["operationId"] == "listAppCatalog":
-                    # Keep the catalog's type, source, and capability together as in the public example.
+                if operation["operationId"] in {"listAppCatalog", "submitCalibrationDocument", "getCalibrationImport"}:
+                    # Keep related identifiers and status fields consistent with the public example.
                     core = response["content"]["application/json"]["example"]["data"]
                 else:
                     core = _response_projection(sample.get("data") if wrapped else sample)

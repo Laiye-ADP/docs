@@ -15,6 +15,7 @@ icon: "signpost"
 | 提取采购订单、送货单、卡证等单据的字段 | [文档抽取（同步）](/api-reference/adp-api/document-extraction/extract-document) | [对应单据的抽取应用 ID](/api-reference/adp-api/application-management/list-applications)（`app_id`） |
 | 临时指定要提取的字段，例如合同编号 | [直接抽取](/api-reference/adp-api/document-extraction/extract-document-direct-fast) | 文件 `file` 和字段列表 `fields`，无需应用 ID |
 | 按已配置的字段批量抽取，每份文件提交一个任务 | [文档抽取（异步）](/api-reference/adp-api/document-extraction/create-document-extract-task) | [抽取应用 ID](/api-reference/adp-api/application-management/list-applications)（`app_id`） |
+| 回传高速版自定义抽取的人工核对结果 | [提交终审标注](/api-reference/adp-api/document-extraction/submit-calibration-document)、[查询标注导入回执](/api-reference/adp-api/document-extraction/get-calibration-import) | 原应用 `app_id`、同步 `request_id` 或异步 `task_id` 及完整标注 |
 | 确认自定义抽取应用当前发布的是哪一版 | [查询抽取应用配置版本列表](/api-reference/adp-api/application-management/list-application-versions) | 有读取权限的经典版或高速版自定义抽取应用 ID（`app_id`） |
 | 已有票面信息，只需查验国内发票真伪 | [国内发票验真](/api-reference/preset-domestic-bills/verify-domestic-invoice) | 发票号码、开票日期及对应票种要求的其他信息，无需应用 ID |
 | 读取文档全文、表格和位置信息 | [文档解析（同步）](/api-reference/adp-api/document-parsing/recognize-document) | [解析应用 ID](/api-reference/adp-api/application-management/list-applications)（`app_id`） |
